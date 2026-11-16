@@ -80,7 +80,15 @@ export const DOCS_DATA: DocItem[] = [
         text: "Create a fully configured RovixJS project using the official CLI scaffold command:",
         code: {
           language: "bash",
-          content: "npx rovix my-app\ncd my-app\npnpm install\npnpm dev",
+          content: `# Scaffold with interactive project initializer
+npx rovix my-app
+# or
+pnpm create rovixjs my-app
+
+cd my-app
+pnpm run db:generate
+pnpm run db:migrate
+pnpm dev`,
         },
       },
       {
@@ -145,10 +153,20 @@ console.log("RovixJS server listening on http://127.0.0.1:3000");`,
     sections: [
       {
         title: "Installation Methods",
-        text: "You can either use the `npx rovix` starter generator or install framework dependencies directly into an existing repository.",
+        text: "You can scaffold a new project interactively, use deterministic CLI flags, or install framework dependencies directly into an existing repository:",
         code: {
           language: "bash",
-          content: "# Option A: Fast scaffold\nnpx rovix my-rovix-app\n\n# Option B: Manual pnpm installation\npnpm add @rovixjs/core @rovixjs/http @rovixjs/router @rovixjs/node @rovixjs/security\npnpm add -D typescript @types/node",
+          content: `# Method 1: Interactive Scaffolding (Recommended)
+npx rovix my-app
+# or
+pnpm create rovixjs my-app
+
+# Method 2: Non-Interactive Flag-Based Initializer
+pnpm create rovixjs my-app --starter database --database drizzle --dialect postgresql --package-manager pnpm --yes
+
+# Method 3: In-Project Tooling & Code Generators (@rovixjs/cli)
+pnpm exec rovix generate feature users
+pnpm exec rovix doctor`,
         },
       },
       {
@@ -192,31 +210,22 @@ console.log("RovixJS server listening on http://127.0.0.1:3000");`,
     sections: [
       {
         title: "Standard Directory Layout",
-        text: "RovixJS encourages a clean, modular structure where routes, providers, configuration, and domain features are cleanly isolated:",
+        text: "RovixJS scaffolds a clean, modular structure where routes, providers, configuration, and domain features are cleanly isolated:",
         code: {
           language: "text",
-          filename: "Directory Structure",
-          content: `my-rovix-app/
+          filename: "Project Structure",
+          content: `my-app/
 ├── src/
-│   ├── config/              # Application environment & snapshot configs
-│   │   ├── env.ts
-│   │   └── security.ts
-│   ├── features/            # Domain modules & business logic
-│   │   ├── users/
-│   │   │   ├── users.feature.ts
-│   │   │   ├── users.provider.ts
-│   │   │   └── users.routes.ts
-│   │   └── telemetry/
-│   ├── providers/           # Global DI service providers
-│   │   ├── database.provider.ts
-│   │   └── logger.provider.ts
-│   ├── server/              # HTTP entry point & router definitions
-│   │   ├── routes.ts
-│   │   └── server.ts
-│   └── index.ts             # Application bootstrapper
-├── dist/                    # Compiled production output
-├── package.json
-└── tsconfig.json`,
+│   ├── server.ts              # HTTP server entry and lifecycle management
+│   ├── app.ts                 # Application factory, container DI, feature registration
+│   ├── config.ts              # Type-safe configuration and environment snapshot
+│   └── features/              # Feature modules (health, users, business domains)
+│       ├── health/            # Liveness and readiness health probes
+│       └── users/             # Domain service, repository, and routes
+├── drizzle.config.ts          # Drizzle schema config
+├── package.json               # Pure ESM NodeNext
+├── tsconfig.json              # Strict TypeScript
+└── vitest.config.ts           # Vitest test runner configuration`,
         },
       },
       {

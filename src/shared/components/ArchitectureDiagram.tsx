@@ -1,70 +1,89 @@
 import React from "react";
-import { ZapIcon, ShieldIcon, LayersIcon, DatabaseIcon } from "./Icons.js";
+import { ZapIcon, ShieldIcon, LayersIcon, DatabaseIcon, CpuIcon, NetworkIcon, GitBranchIcon } from "./Icons.js";
 
 const PIPELINE_STAGES = [
   {
     step: "01",
-    name: "Incoming Socket",
+    name: "Incoming Socket & Transport",
     pkg: "@rovixjs/node",
-    desc: "Lightweight Node.js TCP socket listener with native AbortSignal propagation.",
-    color: "from-blue-500/20 to-blue-600/10 border-blue-500/30 text-blue-400",
+    metric: "< 0.5 ms",
+    desc: "Lightweight Node.js TCP socket listener with native AbortSignal propagation to immediately reclaim abandoned client resources.",
+    badge: "RFC 9110",
   },
   {
     step: "02",
-    name: "Proxy Trust & Security",
+    name: "Defense-in-Depth Security",
     pkg: "@rovixjs/security",
-    desc: "CIDR socket validation, sliding rate limiters, host header verification, and per-request CSP noncing.",
-    color: "from-emerald-500/20 to-emerald-600/10 border-emerald-500/30 text-emerald-400",
+    metric: "0-Overhead",
+    desc: "CIDR socket validation, sliding rate limiters, host header validation, and cryptographic per-request CSP dynamic noncing.",
+    badge: "OWASP Hardened",
   },
   {
     step: "03",
-    name: "Dual Radix Router",
+    name: "Dual Radix-Tree Router",
     pkg: "@rovixjs/router",
-    desc: "Sub-microsecond route dispatch dividing literal paths from parametric wildcard subtrees.",
-    color: "from-cyan-500/20 to-cyan-600/10 border-cyan-500/30 text-cyan-400",
+    metric: "2.0 µs",
+    desc: "Sub-microsecond route dispatch dividing literal paths from parametric wildcard subtrees with zero regular expression overhead.",
+    badge: "Dual Tree",
   },
   {
     step: "04",
-    name: "Constructor DI",
+    name: "Constructor DI Container",
     pkg: "@rovixjs/core",
-    desc: "Type-safe token injection without experimental reflect-metadata or decorator overhead.",
-    color: "from-purple-500/20 to-purple-600/10 border-purple-500/30 text-purple-400",
+    metric: "Compile-Time",
+    desc: "Deterministic dependency graph resolution using explicit InjectionToken without experimental decorators or runtime reflect-metadata.",
+    badge: "Zero Decorators",
   },
   {
     step: "05",
-    name: "React SSR & SEO",
+    name: "React 19 SSR & SEO Engine",
     pkg: "react-ssr-seo-toolkit",
-    desc: "React 19 SSR HTML markup generation, double-JSON hydration script, Open Graph & JSON-LD.",
-    color: "from-amber-500/20 to-amber-600/10 border-amber-500/30 text-amber-400",
+    metric: "6.5 ms p50",
+    desc: "React 19 server rendering, isolated double-JSON hydration script placement outside #root, Open Graph, and JSON-LD breadcrumbs.",
+    badge: "React 19",
   },
   {
     step: "06",
-    name: "RFC 9110 Response",
+    name: "RFC 9110 HTTP Response",
     pkg: "@rovixjs/http",
-    desc: "Zero-body HEAD semantics, multiple Set-Cookie preservation, and immutable asset cache headers.",
-    color: "from-rose-500/20 to-rose-600/10 border-rose-500/30 text-rose-400",
+    metric: "Zero-Body HEAD",
+    desc: "Strict compliance with RFC 9110: zero-body HEAD responses with matching Content-Length, Set-Cookie array preservation, and immutable cache headers.",
+    badge: "RFC 9110",
   },
 ];
 
 export function ArchitectureDiagram() {
   return (
-    <div className="w-full my-8">
+    <div className="w-full my-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {PIPELINE_STAGES.map((stage) => (
           <div
             key={stage.step}
-            className={`p-5 rounded-xl border bg-gradient-to-br ${stage.color} backdrop-blur-sm transition-all hover:scale-[1.01]`}
+            className="p-5 rounded-2xl border border-slate-800 bg-[#0B0F19] hover:border-emerald-500/40 transition-all hover:-translate-y-0.5 group shadow-sm flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-mono font-bold tracking-wider opacity-70">
-                PHASE {stage.step}
-              </span>
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-900/80 border border-slate-700/50">
-                {stage.pkg}
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-mono font-bold tracking-wider text-slate-400 group-hover:text-emerald-400 transition-colors">
+                  PHASE {stage.step}
+                </span>
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#070A12] border border-slate-800 text-slate-300">
+                  {stage.pkg}
+                </span>
+              </div>
+              <h4 className="text-base font-bold text-white mb-1.5 group-hover:text-emerald-300 transition-colors">
+                {stage.name}
+              </h4>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                {stage.desc}
+              </p>
+            </div>
+
+            <div className="pt-4 mt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+              <span className="font-mono text-emerald-400 font-semibold">{stage.metric}</span>
+              <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                {stage.badge}
               </span>
             </div>
-            <h4 className="text-base font-bold text-white mb-1.5">{stage.name}</h4>
-            <p className="text-xs text-slate-300 leading-relaxed">{stage.desc}</p>
           </div>
         ))}
       </div>

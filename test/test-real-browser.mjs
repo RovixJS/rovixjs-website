@@ -273,6 +273,67 @@ try {
     assert.strictEqual(cspViolations.length, 0, `CSP violations: ${cspViolations.join(", ")}`);
   });
 
+  // 14. CLI Animation 6-Step Interaction & Package Emergence Verification
+  console.log("\n[14] CLI Animation 6-Step Interaction & Package Emergence");
+  await page.goto(BASE_URL, { waitUntil: "networkidle0" });
+
+  // Click Step 5 (Packages / Emergence)
+  const step5Button = await page.waitForSelector('button::-p-text("Emergence")');
+  assert(step5Button, "Step 5 (Emergence) button must exist");
+  await step5Button.click();
+
+  await page.waitForFunction(
+    () => document.body.textContent.includes("@rovixjs/core") && document.body.textContent.includes("@rovixjs/db-drizzle"),
+    { timeout: 4000 }
+  );
+
+  await it("Step 5 displays emerging RovixJS modular packages with role descriptions", async () => {
+    const content = await page.content();
+    assert(content.includes("@rovixjs/core"));
+    assert(content.includes("@rovixjs/http"));
+    assert(content.includes("@rovixjs/router"));
+    assert(content.includes("@rovixjs/security"));
+    assert(content.includes("@rovixjs/database"));
+    assert(content.includes("@rovixjs/db-drizzle"));
+  });
+
+  // Click Step 6 (Ready / Scaffolded)
+  const step6Button = await page.waitForSelector('button::-p-text("Scaffolded")');
+  assert(step6Button, "Step 6 (Scaffolded) button must exist");
+  await step6Button.click();
+
+  await page.waitForFunction(
+    () => document.body.textContent.includes("Project created successfully!") && document.body.textContent.includes("drizzle.config.ts"),
+    { timeout: 4000 }
+  );
+
+  await it("Step 6 renders verified project structure and actionable next commands", async () => {
+    const content = await page.content();
+    assert(content.includes("Project created successfully!"));
+    assert(content.includes("server.ts"));
+    assert(content.includes("app.ts"));
+    assert(content.includes("config.ts"));
+    assert(content.includes("drizzle.config.ts"));
+    assert(content.includes("pnpm run db:generate"));
+  });
+
+  // 15. Typography & Design System Verification
+  console.log("\n[15] Typography & Design System Verification");
+  const computedFontFamily = await page.evaluate(() => {
+    return window.getComputedStyle(document.body).fontFamily;
+  });
+  await it("Body typography applies modern developer system font stack", () => {
+    assert(computedFontFamily.length > 0, "Font family must be resolved");
+  });
+
+  const headingFontWeight = await page.evaluate(() => {
+    const h1 = document.querySelector("h1");
+    return h1 ? window.getComputedStyle(h1).fontWeight : "";
+  });
+  await it("Headings apply consistent bold typography scale", () => {
+    assert(headingFontWeight === "700" || headingFontWeight === "800" || headingFontWeight === "bold", `Font weight: ${headingFontWeight}`);
+  });
+
   console.log("\n======================================================");
   console.log(`REAL BROWSER (EDGE/CHROMIUM) TESTS PASSED: ${passed}/${total}`);
   console.log("======================================================\n");

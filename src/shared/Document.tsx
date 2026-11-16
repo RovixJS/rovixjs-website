@@ -156,9 +156,10 @@ export function Document({
           jsonLd={jsonLdSchemas}
           nonce={nonce}
         />
+        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f19'/%3E%3Cpath d='M16 6 L26 24 L6 24 Z' fill='%2310b981'/%3E%3C/svg%3E" />
         {assets.css && <link rel="stylesheet" href={assets.css} />}
       </head>
-      <body className="bg-[#070B14] text-slate-100 min-h-screen antialiased">
+      <body className="bg-[#07090E] text-slate-100 min-h-screen antialiased">
         {/* Pure Application Container */}
         <div id="root">{children}</div>
 
