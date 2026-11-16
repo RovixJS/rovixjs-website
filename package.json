@@ -1,0 +1,41 @@
+{
+  "name": "rovixjs-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && node dist/server/main.js",
+    "build:client": "vite build --config vite.config.client.ts",
+    "build:server": "vite build --config vite.config.server.ts",
+    "build": "npm run build:client && npm run build:server",
+    "start": "node dist/server/main.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node test/run-all-tests.mjs"
+  },
+  "dependencies": {
+    "@rovixjs-internal/core": "file:./.packages/rovixjs-internal-core-0.0.0.tgz",
+    "@rovixjs-internal/database": "file:./.packages/rovixjs-internal-database-0.0.0.tgz",
+    "@rovixjs-internal/db-drizzle": "file:./.packages/rovixjs-internal-db-drizzle-0.0.0.tgz",
+    "@rovixjs-internal/http": "file:./.packages/rovixjs-internal-http-0.0.0.tgz",
+    "@rovixjs-internal/node": "file:./.packages/rovixjs-internal-node-0.0.0.tgz",
+    "@rovixjs-internal/router": "file:./.packages/rovixjs-internal-router-0.0.0.tgz",
+    "@rovixjs-internal/security": "file:./.packages/rovixjs-internal-security-0.0.0.tgz",
+    "@rovixjs-internal/validation": "file:./.packages/rovixjs-internal-validation-0.0.0.tgz",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "7.18.5",
+    "react-ssr-seo-toolkit": "^1.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^22.10.1",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^26.0.0",
+    "puppeteer-core": "^25.17.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  }
+}
