@@ -284,10 +284,7 @@ export function PnpmLogo({ className = "w-6 h-6", size = 24, ...props }: IconPro
 
 export function RovixMark({ className = "w-6 h-6", size = 24, ...props }: IconProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...props}>
-      <rect width="24" height="24" rx="6" fill="#0F172A" stroke="rgba(37, 99, 235, 0.35)" />
-      <path d="M12 6L18 17H6L12 6Z" fill="#2563EB" />
-    </svg>
+    <RovixLogo className={className} width={size} height={size} {...props} />
   );
 }
 
@@ -342,5 +339,61 @@ export function MonitorIcon({ className = "w-4 h-4", size = 16, ...props }: Icon
     </svg>
   );
 }
+
+export function RovixLogo({ className = "w-8 h-8", ...props }: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 800 500"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      aria-label="RovixJS Logo"
+      className={className}
+      {...props}
+    >
+      <defs>
+        <linearGradient id="rovix-silver" x1="0" y1="0" x2="0.95" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="0.55" stopColor="#DCE5F0" />
+          <stop offset="1" stopColor="#A7B7CA" />
+        </linearGradient>
+        <linearGradient id="rovix-blue" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#126BFF" />
+          <stop offset="1" stopColor="#16D8F2" />
+        </linearGradient>
+        <linearGradient id="rovix-arc" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#126BFF" />
+          <stop offset="1" stopColor="#16D8F2" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M382 145 C478 38 651 40 716 119 C746 156 743 190 724 218"
+        fill="none"
+        stroke="url(#rovix-arc)"
+        strokeWidth="17"
+        strokeLinecap="round"
+      />
+      <path
+        d="M62 206 H274 L300 224 H62 Z M92 263 H255 L275 279 H92 Z M142 319 H245 L260 334 H142 Z"
+        fill="url(#rovix-blue)"
+      />
+      <path
+        d="M270 145 H455 C520 145 558 180 558 232 C558 276 530 306 484 316 L626 414 H518 L391 323 H309 L247 414 H150 L270 145 Z M334 207 L312 267 H445 C472 267 488 254 488 233 C488 215 473 207 446 207 Z"
+        fill="url(#rovix-silver)"
+        fillRule="evenodd"
+      />
+      <path
+        d="M444 145 C503 125 563 132 612 163 L686 222 L622 215 C597 238 563 250 526 246 L490 231 C488 197 472 170 444 145 Z"
+        fill="url(#rovix-silver)"
+      />
+      <path d="M542 169 C574 171 600 184 620 204 L574 197 Z" fill="#A9B9CC" />
+      <path d="M585 188 L619 202 L590 208 L570 198 Z" fill="url(#rovix-blue)" />
+      <path d="M685 222 L730 238 L675 241 L622 215 Z" fill="url(#rovix-silver)" />
+      <path d="M610 236 C585 259 558 270 527 270 L553 244 Z" fill="#B8C7D8" />
+      <path d="M579 185 L610 197 L585 204 Z" fill="#0B8EFF" />
+    </svg>
+  );
+}
+
 
 

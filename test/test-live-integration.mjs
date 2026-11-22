@@ -206,6 +206,20 @@ try {
     });
   }
 
+  // 8B. Brand Assets Delivery (Favicon & SVG Logo)
+  console.log("\n[8B] Official Brand Assets Delivery");
+  const faviconRes = await rawRequest({ path: "/favicon.ico", method: "GET" });
+  it("Favicon endpoint /favicon.ico returns 200 OK", () => assert.strictEqual(faviconRes.statusCode, 200));
+  it("Favicon has image/x-icon Content-Type", () => {
+    assert(faviconRes.headers["content-type"].includes("image/x-icon"));
+  });
+
+  const logoRes = await rawRequest({ path: "/assets/rovixjs-logo.svg", method: "GET" });
+  it("Official logo /assets/rovixjs-logo.svg returns 200 OK", () => assert.strictEqual(logoRes.statusCode, 200));
+  it("Official logo has image/svg+xml Content-Type", () => {
+    assert(logoRes.headers["content-type"].includes("image/svg+xml"));
+  });
+
   // 9. Static Traversal Defenses
   console.log("\n[9] Static Traversal Security Defenses");
   const trav1 = await rawRequest({ path: "/assets/../manifest.json", method: "GET" });

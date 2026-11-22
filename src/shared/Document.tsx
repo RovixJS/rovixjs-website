@@ -156,7 +156,9 @@ export function Document({
           jsonLd={jsonLdSchemas}
           nonce={nonce}
         />
-        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Cpath d='M16 7 L25 24 L7 24 Z' fill='%232563EB'/%3E%3C/svg%3E" />
+        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+        <link rel="icon" type="image/svg+xml" href="/assets/rovixjs-logo.svg" />
+        <link rel="apple-touch-icon" href="/assets/rovixjs-logo.svg" />
         {/* Anti-FOUC Zero-Flash Theme Bootstrapper (Executes synchronously before first paint) */}
         <script
           nonce={nonce}

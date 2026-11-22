@@ -12,6 +12,7 @@ import {
   DatabaseIcon,
   BookOpenIcon,
   NetworkIcon,
+  RovixLogo,
 } from "./Icons.js";
 import { ThemeSwitcher, MobileThemeSegmented } from "./ThemeSwitcher.js";
 
@@ -126,13 +127,13 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/90 dark:bg-[#090A0D]/90 border-b border-slate-200/80 dark:border-[#222933] transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        {/* Brand Logo with Official Mark */}
+        {/* Brand Logo with Official Roadrunner Mark */}
         <Link
           to="/"
-          className="flex items-center gap-3.5 group focus:outline-none focus:ring-2 focus:ring-blue-500/40 rounded-xl p-1"
+          className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-blue-500/40 rounded-xl p-1"
         >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-sky-600 to-slate-900 border border-blue-400/30 dark:border-blue-500/40 flex items-center justify-center text-white font-black text-lg shadow-sm group-hover:scale-105 group-hover:shadow-blue-500/20 transition-all">
-            ▲
+          <div className="w-11 h-11 rounded-xl bg-slate-950 dark:bg-[#07090D] border border-slate-800/80 dark:border-[#222933] flex items-center justify-center p-1 shadow-sm group-hover:border-blue-500/50 group-hover:shadow-blue-500/20 group-hover:scale-105 transition-all">
+            <RovixLogo className="w-full h-full object-contain" />
           </div>
           <div className="flex items-center gap-2.5">
             <span className="font-extrabold text-xl sm:text-2xl tracking-tight text-slate-900 dark:text-[#EDEDEF] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">

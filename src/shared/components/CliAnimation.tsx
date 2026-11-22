@@ -20,6 +20,7 @@ import {
   PostgreSqlLogo,
   PnpmLogo,
   RovixMark,
+  RovixLogo,
   ZodLogo,
   EnterKeyIcon,
 } from "./Icons.js";
@@ -855,7 +856,8 @@ export function CliAnimation() {
             className="space-y-2.5 pl-3 border-l-2 border-blue-500/60 py-1"
           >
             <div className="flex items-center gap-2 text-blue-400 font-bold text-base">
-              <span>▲ RovixJS</span>
+              <RovixLogo className="w-5 h-5 inline-block" />
+              <span>RovixJS</span>
               <span className="text-slate-300 font-normal">— Official Project Initializer (create-rovixjs v1.0.0)</span>
             </div>
             <div className="space-y-1.5 text-base text-slate-300">
@@ -1034,8 +1036,8 @@ export function CliAnimation() {
               {/* Front Face */}
               <div className="box-face-3d box-front-3d">
                 <div className="text-center select-none space-y-1">
-                  <div className="w-9 h-9 mx-auto rounded-xl bg-blue-500/20 border border-blue-400/40 flex items-center justify-center text-blue-400 text-lg font-bold shadow-sm">
-                    ▲
+                  <div className="w-10 h-10 mx-auto rounded-xl bg-slate-950/80 border border-blue-400/40 flex items-center justify-center p-1 shadow-sm">
+                    <RovixLogo className="w-full h-full object-contain" />
                   </div>
                   <span className="text-xl font-extrabold text-white tracking-widest block font-sans">
                     ROVIX
@@ -1080,7 +1082,7 @@ export function CliAnimation() {
               {/* 3D Animated Top Lid */}
               <div ref={boxLidRef} className="box-lid-3d">
                 <div className="h-full w-full flex flex-col items-center justify-center select-none space-y-1">
-                  <span className="text-2xl text-blue-400 font-mono font-bold">▲</span>
+                  <RovixLogo className="w-8 h-8 object-contain" />
                   <span className="text-base text-slate-300 font-mono uppercase tracking-wider">
                     RovixJS
                   </span>

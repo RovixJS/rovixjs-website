@@ -102,6 +102,12 @@ export function buildServerApp(options: ServerOptions = {}) {
       return serveStaticAsset(ctx.request as NodeHttpRequest);
     });
 
+    // 5b. Direct Favicon Endpoint
+    r.get("/favicon.ico", async (ctx) => {
+      const staticReq = { ...(ctx.request as NodeHttpRequest), url: "/assets/favicon.ico" };
+      return serveStaticAsset(staticReq);
+    });
+
     // 6. SSR Web Routes (GET & HEAD)
     const handleSsr = async (ctx: { request: unknown }) => {
       try {

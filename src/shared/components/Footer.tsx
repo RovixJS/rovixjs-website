@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router";
-import { GitHubIcon } from "./Icons.js";
+import { GitHubIcon, RovixLogo } from "./Icons.js";
 
 export function Footer() {
   return (
@@ -9,8 +9,8 @@ export function Footer() {
         {/* Col 1: Brand & Identity */}
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-slate-800 border border-slate-700 flex items-center justify-center text-white font-black text-base shadow-sm">
-              ▲
+            <div className="w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center p-1 shadow-sm">
+              <RovixLogo className="w-full h-full object-contain" />
             </div>
             <span className="font-extrabold text-white text-xl">
               Rovix<span className="text-blue-500">JS</span>
