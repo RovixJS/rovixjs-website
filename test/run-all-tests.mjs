@@ -11,6 +11,7 @@ const suites = [
   { name: "React 19 & React Router 7 Hydration Suite", file: "test/test-hydration.mjs" },
   { name: "Live HTTP Integration & Performance Suite", file: "test/test-live-integration.mjs" },
   { name: "Real Chromium (Edge) End-to-End Suite", file: "test/test-real-browser.mjs" },
+  { name: "Real Chromium (Edge) Theme Switcher Suite", file: "test/test-theme-switcher.mjs" },
 ];
 
 let totalSuites = suites.length;
@@ -21,7 +22,7 @@ for (const suite of suites) {
   const t0 = performance.now();
   const res = spawnSync(process.execPath, [resolve(process.cwd(), suite.file)], {
     stdio: "inherit",
-    env: { ...process.env, NODE_ENV: "test" },
+    env: { ...process.env, NODE_ENV: process.env.NODE_ENV || "production" },
   });
   const duration = ((performance.now() - t0) / 1000).toFixed(2);
 

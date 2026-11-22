@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router";
-import { SearchIcon, CloseIcon, ChevronRightIcon } from "./Icons.js";
+import { SearchIcon, CloseIcon } from "./Icons.js";
 import { searchDocs, type SearchResult } from "../docs-data.js";
 
 export function DocsSearch() {
@@ -34,8 +34,8 @@ export function DocsSearch() {
   return (
     <div ref={containerRef} className="relative w-full max-w-md">
       <div className="relative">
-        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-          <SearchIcon className="w-4 h-4" />
+        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+          <SearchIcon className="w-5 h-5 text-blue-600 dark:text-blue-400" />
         </div>
         <input
           type="text"
@@ -54,24 +54,24 @@ export function DocsSearch() {
           aria-autocomplete="list"
           aria-label="Search documentation"
           placeholder="Search documentation (13 pages)..."
-          className="w-full pl-9 pr-9 py-2 text-xs sm:text-sm bg-slate-900/90 border border-slate-700/80 rounded-lg text-slate-100 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors"
+          className="w-full pl-11 pr-11 py-2.5 text-base bg-white dark:bg-[#151B22] border border-slate-200 dark:border-[#222933] rounded-xl text-slate-900 dark:text-[#EDEDEF] placeholder-slate-400 dark:placeholder-[#727D8C] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 focus:ring-1 focus:ring-blue-500 dark:focus:ring-blue-400 shadow-xs transition-colors"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
-            className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white"
+            className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-[#EDEDEF]"
           >
-            <CloseIcon className="w-4 h-4" />
+            <CloseIcon className="w-5 h-5" />
           </button>
         )}
       </div>
 
       {/* Results Dropdown */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-50 max-h-80 overflow-y-auto divide-y divide-slate-800">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-[#151B22] border border-slate-200 dark:border-[#222933] rounded-2xl shadow-xl dark:shadow-black/60 z-50 max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-[#222933]">
           {results.length === 0 ? (
-            <div className="p-4 text-xs text-slate-400 text-center">
+            <div className="p-5 text-base text-slate-500 dark:text-[#727D8C] text-center">
               No matching documentation topics found for "{query}".
             </div>
           ) : (
@@ -83,17 +83,17 @@ export function DocsSearch() {
                   setIsOpen(false);
                   setQuery("");
                 }}
-                className="block p-3 hover:bg-slate-800/80 transition-colors group"
+                className="block p-4 hover:bg-slate-50 dark:hover:bg-[#1C232C] transition-colors group"
               >
-                <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="font-semibold text-emerald-400 group-hover:text-emerald-300">
+                <div className="flex items-center justify-between text-base mb-1.5">
+                  <span className="font-semibold text-slate-900 dark:text-[#EDEDEF] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                     {res.title}
                   </span>
-                  <span className="text-[10px] uppercase tracking-wider text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">
+                  <span className="text-xs uppercase tracking-wider text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-800/60 font-semibold font-mono">
                     {res.section}
                   </span>
                 </div>
-                <div className="text-xs text-slate-300 line-clamp-1">{res.matchContext}</div>
+                <div className="text-base text-slate-500 dark:text-[#B0B8C4] line-clamp-1">{res.matchContext}</div>
               </Link>
             ))
           )}

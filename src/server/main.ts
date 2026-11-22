@@ -1,3 +1,7 @@
+if (!process.env.NODE_ENV || process.env.NODE_ENV === "test") {
+  process.env.NODE_ENV = "production";
+}
+
 import { createNodeHttpServer, createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs-internal/node";
 import { createRouter } from "@rovixjs-internal/router";
 import { securityHeaders, rateLimit } from "@rovixjs-internal/security";

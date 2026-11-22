@@ -85,6 +85,14 @@ export function ChevronRightIcon({ className = "w-4 h-4", size = 16, ...props }:
   );
 }
 
+export function ChevronDownIcon({ className = "w-4 h-4", size = 16, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  );
+}
+
 export function ChevronLeftIcon({ className = "w-4 h-4", size = 16, ...props }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
@@ -228,3 +236,111 @@ export function ExternalLinkIcon({ className = "w-4 h-4", size = 16, ...props }:
     </svg>
   );
 }
+
+export function TypeScriptLogo({ className = "w-6 h-6", size = 24, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...props}>
+      <rect width="24" height="24" rx="4" fill="#3178C6" />
+      <path d="M11.75 11.25H6.5V9.5H15V11.25H11.75V19H9.75V11.25H11.75Z" fill="white" />
+      <path d="M19.75 12.35C19.75 11.3 18.8 10.6 17.2 10.6C15.65 10.6 14.65 11.3 14.5 12.45H16.1C16.2 12 16.55 11.65 17.2 11.65C17.8 11.65 18.15 11.95 18.15 12.35C18.15 12.75 17.85 12.95 17.05 13.25L16.25 13.55C14.85 14.1 14.25 14.85 14.25 16.05C14.25 17.6 15.45 18.5 17.2 18.5C18.85 18.5 19.9 17.65 20.05 16.35H18.45C18.35 17.05 17.85 17.45 17.15 17.45C16.45 17.45 15.9 17.05 15.9 16.2C15.9 15.4 16.4 15.05 17.35 14.7L18.1 14.4C19.3 13.9 19.75 13.25 19.75 12.35Z" fill="white" />
+    </svg>
+  );
+}
+
+export function DrizzleLogo({ className = "w-6 h-6", size = 24, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...props}>
+      <rect width="24" height="24" rx="4" fill="#0F172A" stroke="rgba(197, 247, 79, 0.3)" />
+      <path d="M12 3L5.5 14H12.5L11 21L18.5 10H11.5L12 3Z" fill="#C5F74F" />
+    </svg>
+  );
+}
+
+export function PostgreSqlLogo({ className = "w-6 h-6", size = 24, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...props}>
+      <rect width="24" height="24" rx="4" fill="#0F172A" stroke="rgba(51, 103, 145, 0.4)" />
+      <path d="M12 4C8.5 4 6 6.5 6 10C6 12 7 13.5 8 14.5V18.5C8 19 8.5 19.5 9 19.5H10.5V17H11.5V19.5H13V15.5C14.5 15.5 16.5 14.5 17.5 13C18 12.2 18 11.2 18 10C18 6.5 15.5 4 12 4ZM10 11C9.4 11 9 10.6 9 10C9 9.4 9.4 9 10 9C10.6 9 11 9.4 11 10C11 10.6 10.6 11 10 11ZM14 11C13.4 11 13 10.6 13 10C13 9.4 13.4 9 14 9C14.6 9 15 9.4 15 10C15 10.6 14.6 11 14 11Z" fill="#336791" />
+      <path d="M9 13.5C8 14.5 7.5 16 7.5 18H9V13.5Z" fill="#588BAE" />
+    </svg>
+  );
+}
+
+export function PnpmLogo({ className = "w-6 h-6", size = 24, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...props}>
+      <rect width="24" height="24" rx="4" fill="#0F172A" stroke="rgba(246, 146, 32, 0.3)" />
+      <rect x="5" y="5" width="4.5" height="4.5" rx="0.5" fill="#F69220" />
+      <rect x="10" y="5" width="4.5" height="4.5" rx="0.5" fill="#F69220" />
+      <rect x="14.5" y="5" width="4.5" height="4.5" rx="0.5" fill="#F69220" />
+      <rect x="10" y="10" width="4.5" height="4.5" rx="0.5" fill="#F69220" />
+      <rect x="14.5" y="10" width="4.5" height="4.5" rx="0.5" fill="#F9AD00" />
+      <rect x="5" y="14.5" width="4.5" height="4.5" rx="0.5" fill="#4E5866" />
+      <rect x="10" y="14.5" width="4.5" height="4.5" rx="0.5" fill="#4E5866" />
+      <rect x="14.5" y="14.5" width="4.5" height="4.5" rx="0.5" fill="#F9AD00" />
+    </svg>
+  );
+}
+
+export function RovixMark({ className = "w-6 h-6", size = 24, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...props}>
+      <rect width="24" height="24" rx="6" fill="#0F172A" stroke="rgba(37, 99, 235, 0.35)" />
+      <path d="M12 6L18 17H6L12 6Z" fill="#2563EB" />
+    </svg>
+  );
+}
+
+export function ZodLogo({ className = "w-6 h-6", size = 24, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...props}>
+      <rect width="24" height="24" rx="4" fill="#3068B7" />
+      <path d="M6 7H18L10.5 17H18V19H6L13.5 9H6V7Z" fill="white" />
+    </svg>
+  );
+}
+
+export function EnterKeyIcon({ className = "w-4 h-4", size = 16, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+      <polyline points="9 10 4 15 9 20" />
+      <path d="M20 4v7a4 4 0 0 1-4 4H4" />
+    </svg>
+  );
+}
+
+export function SunIcon({ className = "w-4 h-4", size = 16, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+      <circle cx="12" cy="12" r="5" />
+      <line x1="12" y1="1" x2="12" y2="3" />
+      <line x1="12" y1="21" x2="12" y2="23" />
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+      <line x1="1" y1="12" x2="3" y2="12" />
+      <line x1="21" y1="12" x2="23" y2="12" />
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+    </svg>
+  );
+}
+
+export function MoonIcon({ className = "w-4 h-4", size = 16, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  );
+}
+
+export function MonitorIcon({ className = "w-4 h-4", size = 16, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+      <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+      <line x1="8" y1="21" x2="16" y2="21" />
+      <line x1="12" y1="17" x2="12" y2="21" />
+    </svg>
+  );
+}
+
+

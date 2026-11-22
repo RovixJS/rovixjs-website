@@ -11,24 +11,24 @@ export function ErrorBoundary() {
     }
 
     return (
-      <div className="py-24 px-4 max-w-xl mx-auto text-center space-y-6">
-        <div className="p-6 rounded-2xl bg-rose-950/40 border border-rose-800/80 text-rose-200">
-          <div className="text-4xl font-black font-mono mb-2">{error.status}</div>
-          <h2 className="text-xl font-bold">{error.statusText || "Request Error"}</h2>
-          <p className="mt-2 text-xs sm:text-sm text-slate-300">
+      <div className="py-28 px-4 max-w-xl mx-auto text-center space-y-6">
+        <div className="p-8 rounded-3xl bg-white dark:bg-[#0F1318] border border-rose-200 dark:border-rose-900/60 shadow-sm text-slate-900 dark:text-[#EDEDEF] space-y-3">
+          <div className="text-5xl font-black font-mono mb-2 text-rose-500">{error.status}</div>
+          <h2 className="text-2xl font-bold">{error.statusText || "Request Error"}</h2>
+          <p className="mt-3 text-base text-slate-600 dark:text-[#B0B8C4]">
             {typeof error.data === "string" ? error.data : "The requested resource could not be loaded."}
           </p>
         </div>
-        <div className="flex items-center justify-center gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
             to="/"
-            className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition-all"
+            className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-semibold text-base shadow-sm hover:shadow transition-all"
           >
             Return Home
           </Link>
           <Link
             to="/docs/getting-started"
-            className="px-6 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 text-xs sm:text-sm transition-all"
+            className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white dark:bg-[#151B22] border border-slate-200 dark:border-[#222933] text-slate-700 dark:text-[#EDEDEF] text-base font-semibold transition-all hover:bg-slate-50 dark:hover:bg-[#1C232C] shadow-xs"
           >
             Documentation
           </Link>
@@ -40,16 +40,16 @@ export function ErrorBoundary() {
   const errMessage = error instanceof Error ? error.message : "An unexpected server error occurred.";
 
   return (
-    <div className="py-24 px-4 max-w-xl mx-auto text-center space-y-6">
-      <div className="p-6 rounded-2xl bg-rose-950/40 border border-rose-800/80 text-rose-200">
-        <div className="text-4xl font-black font-mono mb-2">500</div>
-        <h2 className="text-xl font-bold">Internal Application Error</h2>
-        <p className="mt-2 text-xs sm:text-sm text-slate-300 font-mono">{errMessage}</p>
+    <div className="py-28 px-4 max-w-xl mx-auto text-center space-y-6">
+      <div className="p-8 rounded-3xl bg-white dark:bg-[#0F1318] border border-rose-200 dark:border-rose-900/60 shadow-sm text-slate-900 dark:text-[#EDEDEF] space-y-3">
+        <div className="text-5xl font-black font-mono mb-2 text-rose-500">500</div>
+        <h2 className="text-2xl font-bold">Internal Application Error</h2>
+        <p className="mt-3 text-base text-slate-600 dark:text-[#B0B8C4] font-mono">{errMessage}</p>
       </div>
       <div className="flex items-center justify-center gap-4">
         <Link
           to="/"
-          className="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition-all"
+          className="px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-semibold text-base shadow-sm hover:shadow transition-all"
         >
           Return Home
         </Link>

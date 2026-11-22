@@ -20,7 +20,6 @@ export function CopyButton({ text, className = "", label }: CopyButtonProps) {
         setTimeout(() => setCopied(false), 2000);
       }
     } catch {
-      // Fallback
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -31,13 +30,13 @@ export function CopyButton({ text, className = "", label }: CopyButtonProps) {
       type="button"
       onClick={handleCopy}
       aria-label="Copy code to clipboard"
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono rounded transition-colors border ${
+      className={`inline-flex items-center gap-2 px-3 py-1.5 text-base font-mono rounded-lg transition-colors border ${
         copied
-          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-          : "bg-slate-800/80 text-slate-300 border-slate-700/60 hover:bg-slate-700/70 hover:text-white"
+          ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40"
+          : "bg-slate-800 dark:bg-[#151B22] text-slate-300 dark:text-[#B0B8C4] border-slate-700 dark:border-[#303A48] hover:bg-slate-700 dark:hover:bg-[#1C232C] hover:text-white dark:hover:text-[#EDEDEF]"
       } ${className}`}
     >
-      {copied ? <CheckIcon className="w-3.5 h-3.5 text-emerald-400" /> : <CopyIcon className="w-3.5 h-3.5" />}
+      {copied ? <CheckIcon className="w-4 h-4 text-emerald-400" /> : <CopyIcon className="w-4 h-4" />}
       <span>{copied ? "Copied!" : label || "Copy"}</span>
     </button>
   );

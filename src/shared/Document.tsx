@@ -156,10 +156,17 @@ export function Document({
           jsonLd={jsonLdSchemas}
           nonce={nonce}
         />
-        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f19'/%3E%3Cpath d='M16 6 L26 24 L6 24 Z' fill='%2310b981'/%3E%3C/svg%3E" />
+        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Cpath d='M16 7 L25 24 L7 24 Z' fill='%232563EB'/%3E%3C/svg%3E" />
+        {/* Anti-FOUC Zero-Flash Theme Bootstrapper (Executes synchronously before first paint) */}
+        <script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var k='rovix-theme-preference';var p=localStorage.getItem(k)||'dark';var isDark=p==='dark'||(p==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.remove('light','dark');r.classList.add(isDark?'dark':'light');r.setAttribute('data-theme',isDark?'dark':'light');r.setAttribute('data-theme-preference',p);r.style.colorScheme=isDark?'dark':'light';}catch(e){document.documentElement.classList.add('dark');}})();`,
+          }}
+        />
         {assets.css && <link rel="stylesheet" href={assets.css} />}
       </head>
-      <body className="bg-[#07090E] text-slate-100 min-h-screen antialiased">
+      <body className="bg-[#F8FAFC] text-[#0F172A] dark:bg-[#090A0D] dark:text-[#EDEDEF] min-h-screen antialiased selection:bg-blue-600/10 selection:text-[#0F172A] dark:selection:bg-blue-500/20 dark:selection:text-blue-400">
         {/* Pure Application Container */}
         <div id="root">{children}</div>
 

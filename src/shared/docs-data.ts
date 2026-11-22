@@ -170,6 +170,35 @@ pnpm exec rovix doctor`,
         },
       },
       {
+        title: "Recommended package.json",
+        text: "A clean ESM `package.json` for a production-grade RovixJS service with type declarations and native NodeNext module resolution:",
+        code: {
+          language: "json",
+          filename: "package.json",
+          content: `{
+  "name": "my-rovix-app",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@rovixjs/core": "^1.0.0",
+    "@rovixjs/http": "^1.0.0",
+    "@rovixjs/node": "^1.0.0",
+    "@rovixjs/router": "^1.0.0",
+    "@rovixjs/security": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "typescript": "^5.7.3"
+  }
+}`,
+        },
+      },
+      {
         title: "Configuring TypeScript",
         text: "RovixJS requires TypeScript 5+ configured with `moduleResolution: NodeNext` or `Bundler`. The strict typechecking flags ensure compile-time guarantee of token and route safety:",
         code: {
@@ -308,6 +337,29 @@ export const DatabaseProvider = defineProvider({
 });`,
         },
       },
+      {
+        title: "Feature Controller Pattern",
+        text: "Controllers inject service tokens through explicit constructor parameters without decorator annotations:",
+        code: {
+          language: "typescript",
+          filename: "src/modules/users/users.controller.ts",
+          content: `import { type RouterContext } from "@rovixjs/router";
+import { type DatabaseService } from "../../tokens.js";
+
+export class UsersController {
+  constructor(private readonly db: DatabaseService) {}
+
+  async getUserById(ctx: RouterContext) {
+    const user = await this.db.query("SELECT * FROM users WHERE id = $1", [ctx.params.id]);
+    return {
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ user: user[0] }),
+    };
+  }
+}`,
+        },
+      },
     ],
   },
   {
@@ -443,7 +495,7 @@ export const router = createRouter((r) => {
         text: "RovixJS provides `createConfigurationSnapshot()` in `@rovixjs/core`. A configuration snapshot freezes application settings at boot time, preventing runtime mutation and race conditions across concurrent requests.",
         code: {
           language: "typescript",
-          filename: "src/config/app-config.ts",
+          filename: "src/config/app.config.ts",
           content: `import { createConfigurationSnapshot } from "@rovixjs/core";
 
 export const appConfig = createConfigurationSnapshot({
@@ -460,6 +512,24 @@ export const appConfig = createConfigurationSnapshot({
 
 // appConfig is deeply immutable (Object.freeze)
 // appConfig.server.port = 4000; // Throws TypeError in strict mode`,
+        },
+      },
+      {
+        title: "Environment Variables (.env)",
+        text: "Store sensitive secrets, ports, and external resource connections in an environment configuration file:",
+        code: {
+          language: "env",
+          filename: ".env",
+          content: `# Application HTTP Server
+PORT=3000
+HOST="127.0.0.1"
+NODE_ENV="production"
+
+# Database & Security Credentials
+DATABASE_URL="postgresql://postgres:secret@localhost:5432/rovix_db"
+ROVIX_SECRET="a8f3b271d9e4c5b6a7f8e9d0c1b2a3f4"
+RATE_LIMIT_MAX=5000
+TRUST_PROXY=true`,
         },
       },
     ],

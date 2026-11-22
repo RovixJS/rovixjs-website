@@ -4,6 +4,27 @@ import { compileProxyTrust, type ProxyTrustConfig } from "@rovixjs-internal/secu
 
 const VALID_HOST_PATTERN = /^[a-zA-Z0-9.-]+(?::[0-9]{1,5})?$/;
 
+const proxyTrustCache = new Map<string, (ip: string) => boolean>();
+
+function getCachedProxyTrust(trustConfig: ProxyTrustConfig): (ip: string) => boolean {
+  if (typeof trustConfig === "boolean") {
+    const key = String(trustConfig);
+    let fn = proxyTrustCache.get(key);
+    if (!fn) {
+      fn = compileProxyTrust(trustConfig);
+      proxyTrustCache.set(key, fn);
+    }
+    return fn;
+  }
+  const key = Array.isArray(trustConfig) ? trustConfig.join(",") : String(trustConfig);
+  let fn = proxyTrustCache.get(key);
+  if (!fn) {
+    fn = compileProxyTrust(trustConfig);
+    proxyTrustCache.set(key, fn);
+  }
+  return fn;
+}
+
 export function toFetchRequest(
   req: NodeHttpRequest,
   trustConfig: ProxyTrustConfig = false
@@ -13,7 +34,7 @@ export function toFetchRequest(
   const socketIp = rawSocket?.remoteAddress || "127.0.0.1";
 
   // Check if immediate proxy is trusted
-  const isTrustedProxy = compileProxyTrust(trustConfig);
+  const isTrustedProxy = getCachedProxyTrust(trustConfig);
   const isSocketTrusted = isTrustedProxy(socketIp);
 
   // 2. Resolve protocol
