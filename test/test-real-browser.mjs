@@ -84,7 +84,7 @@ try {
     const content = await page.content();
     assert(content.includes("The Native, High-Performance"));
     assert(content.includes("Node.js Web Framework"));
-    assert(content.includes("npx rovix my-app"));
+    assert(content.includes("npm create rovixjs@latest my-app"));
   });
 
   // 2. React 19 Client Hydration Verification
@@ -113,7 +113,7 @@ try {
   // Click Documentation link in the navigation
   await page.click('a[href="/docs/getting-started"]');
   await page.waitForFunction(() => window.location.pathname === "/docs/getting-started", { timeout: 5000 });
-  await page.waitForSelector("h1", { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector("h1")?.textContent === "Getting Started", { timeout: 5000 });
 
   await it("Client navigation executed without full page reload", () => {
     assert(page.url().includes("/docs/getting-started"));
@@ -132,7 +132,7 @@ try {
   // 4. Browser Refresh on Documentation Route
   console.log("\n[4] Browser Refresh on Documentation Route");
   const reloadRes = await page.reload({ waitUntil: "networkidle0" });
-  await page.waitForSelector("h1", { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector("h1")?.textContent === "Getting Started", { timeout: 5000 });
   await it("Page refresh returns HTTP 200", () => {
     assert.strictEqual(reloadRes.status(), 200);
   });

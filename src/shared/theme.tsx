@@ -13,16 +13,16 @@ export interface ThemeContextValue {
 const STORAGE_KEY = "rovix-theme-preference";
 
 export function getSystemTheme(): ResolvedTheme {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return "dark";
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return "light";
   try {
     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   } catch {
-    return "dark";
+    return "light";
   }
 }
 
 export function getStoredThemePreference(): ThemePreference {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return "light";
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === "dark" || stored === "light" || stored === "system") {
@@ -31,7 +31,7 @@ export function getStoredThemePreference(): ThemePreference {
   } catch {
     // Graceful fallback if localStorage is restricted
   }
-  return "dark";
+  return "light";
 }
 
 export function resolveTheme(preference: ThemePreference): ResolvedTheme {
@@ -56,15 +56,15 @@ export function applyThemeToDom(resolved: ResolvedTheme, preference: ThemePrefer
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  preference: "dark",
-  resolvedTheme: "dark",
+  preference: "light",
+  resolvedTheme: "light",
   setPreference: () => {},
   toggleTheme: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [preference, setPreferenceState] = useState<ThemePreference>("dark");
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("dark");
+  const [preference, setPreferenceState] = useState<ThemePreference>("light");
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("light");
   const [, startTransition] = useTransition();
 
   // Initialize preference and apply on mount
@@ -104,7 +104,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     // Listener for multi-tab synchronization
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === STORAGE_KEY) {
-        const updatedPref = (e.newValue as ThemePreference) || "dark";
+        const updatedPref = (e.newValue as ThemePreference) || "light";
         if (updatedPref === "dark" || updatedPref === "light" || updatedPref === "system") {
           const newResolved = resolveTheme(updatedPref);
           setPreferenceState(updatedPref);
@@ -150,5 +150,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useTheme(): ThemeContextValue {
-  return useContext(ThemeContext);
+  const context = useContext(ThemeContext);
+  if (!context) {
+    throw new Error("useTheme must be used within a ThemeProvider");
+  }
+  return context;
 }

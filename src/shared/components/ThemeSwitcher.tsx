@@ -98,20 +98,20 @@ export function ThemeSwitcher({ className = "" }: ThemeSwitcherProps) {
         aria-expanded={isOpen}
         aria-label={`Current theme: ${preference} (${resolvedTheme}). Select theme`}
         title={`Current theme: ${preference} (${resolvedTheme})`}
-        className="flex items-center gap-2 p-2 sm:px-3 sm:py-2 rounded-xl bg-white dark:bg-[#151B22] border border-slate-200 dark:border-[#222933] text-slate-700 dark:text-[#EDEDEF] hover:bg-slate-50 dark:hover:bg-[#1C232C] hover:border-slate-300 dark:hover:border-[#303A48] focus:outline-none focus:ring-2 focus:ring-blue-500/50 shadow-xs transition-all duration-200"
+        className="flex items-center gap-2 p-2 sm:px-3 sm:py-2 rounded-xl bg-white dark:bg-[#262A33] border border-[#EAE7E1] dark:border-[#3B3F49] text-[#181A1F] dark:text-[#F5F2ED] hover:bg-[#FDF1ED] dark:hover:bg-[#30343E] hover:border-[#D95D39]/40 dark:hover:border-[#D95D39]/40 focus:outline-none focus:ring-2 focus:ring-[#D95D39]/40 shadow-xs transition-all duration-200"
       >
         <span className="relative flex items-center justify-center w-5 h-5">
           {resolvedTheme === "dark" ? (
-            <MoonIcon className="w-5 h-5 text-blue-400 transition-transform duration-200 transform scale-100 rotate-0" />
+            <MoonIcon className="w-5 h-5 text-[#C59B6D] dark:text-[#E47755] transition-transform duration-200 transform scale-100 rotate-0" />
           ) : (
-            <SunIcon className="w-5 h-5 text-amber-500 transition-transform duration-200 transform scale-100 rotate-0" />
+            <SunIcon className="w-5 h-5 text-[#D95D39] transition-transform duration-200 transform scale-100 rotate-0" />
           )}
         </span>
         <span className="hidden sm:inline-block text-sm font-medium capitalize">
           {preference}
         </span>
         <ChevronDownIcon
-          className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
+          className={`w-3.5 h-3.5 text-[#858A93] dark:text-[#777D88] transition-transform duration-200 ${
             isOpen ? "transform rotate-180" : ""
           }`}
         />
@@ -123,9 +123,9 @@ export function ThemeSwitcher({ className = "" }: ThemeSwitcherProps) {
           role="menu"
           aria-orientation="vertical"
           aria-labelledby="theme-switcher-button"
-          className="absolute right-0 mt-2 w-44 rounded-2xl bg-white dark:bg-[#151B22] border border-slate-200 dark:border-[#222933] shadow-xl dark:shadow-black/60 py-1.5 z-50 focus:outline-none animate-fadeIn backdrop-blur-md"
+          className="absolute right-0 mt-2 w-44 rounded-2xl bg-white dark:bg-[#262A33] border border-[#EAE7E1] dark:border-[#3B3F49] shadow-card py-1.5 z-50 focus:outline-none animate-fadeIn backdrop-blur-md"
         >
-          <div className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-[#727D8C] border-b border-slate-100 dark:border-[#222933]">
+          <div className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#858A93] dark:text-[#777D88] border-b border-[#EAE7E1] dark:border-[#3B3F49]">
             Select Theme
           </div>
           {THEME_OPTIONS.map((opt, idx) => {
@@ -144,23 +144,23 @@ export function ThemeSwitcher({ className = "" }: ThemeSwitcherProps) {
                 onKeyDown={handleKeyDown}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 text-sm transition-colors cursor-pointer ${
                   isSelected
-                    ? "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-semibold"
-                    : "text-slate-700 dark:text-[#B0B8C4] hover:bg-slate-50 dark:hover:bg-[#1C232C] hover:text-slate-900 dark:hover:text-[#EDEDEF]"
+                    ? "bg-[#FDF1ED] dark:bg-[#3A2724] text-[#D95D39] dark:text-[#E47755] font-semibold"
+                    : "text-[#181A1F] dark:text-[#A6A8B0] hover:bg-[#F8F6F2] dark:hover:bg-[#30343E] hover:text-[#181A1F] dark:hover:text-[#F5F2ED]"
                 }`}
               >
                 <div className="flex items-center gap-2.5">
                   <Icon
                     className={`w-4 h-4 ${
                       opt.id === "light"
-                        ? "text-amber-500"
+                        ? "text-[#D95D39]"
                         : opt.id === "dark"
-                        ? "text-blue-400"
-                        : "text-slate-400"
+                        ? "text-[#C59B6D] dark:text-[#E47755]"
+                        : "text-[#858A93] dark:text-[#777D88]"
                     }`}
                   />
                   <span>{opt.label}</span>
                 </div>
-                {isSelected && <CheckIcon className="w-4 h-4 text-blue-600 dark:text-blue-400" />}
+                {isSelected && <CheckIcon className="w-4 h-4 text-[#D95D39] dark:text-[#E47755]" />}
               </button>
             );
           })}
@@ -175,13 +175,13 @@ export function MobileThemeSegmented({ className = "" }: { className?: string })
 
   return (
     <div className={`space-y-2 ${className}`}>
-      <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#727D8C]">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[#858A93] dark:text-[#777D88]">
         Theme Preference
       </div>
       <div
         role="radiogroup"
         aria-label="Theme preference"
-        className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-[#151B22] border border-slate-200 dark:border-[#222933]"
+        className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#F8F6F2] dark:bg-[#1E2128] border border-[#EAE7E1] dark:border-[#3B3F49]"
       >
         {THEME_OPTIONS.map((opt) => {
           const Icon = opt.icon;
@@ -195,17 +195,17 @@ export function MobileThemeSegmented({ className = "" }: { className?: string })
               onClick={() => setPreference(opt.id)}
               className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-sm font-medium transition-all ${
                 isSelected
-                  ? "bg-white dark:bg-[#090A0D] text-blue-600 dark:text-blue-400 shadow-xs border border-slate-200 dark:border-[#303A48] font-semibold"
-                  : "text-slate-600 dark:text-[#B0B8C4] hover:text-slate-900 dark:hover:text-white"
+                  ? "bg-white dark:bg-[#262A33] text-[#D95D39] dark:text-[#E47755] shadow-xs border border-[#EAE7E1] dark:border-[#3B3F49] font-semibold"
+                  : "text-[#646A73] dark:text-[#A6A8B0] hover:text-[#181A1F] dark:hover:text-[#F5F2ED]"
               }`}
             >
               <Icon
                 className={`w-4 h-4 ${
                   opt.id === "light"
-                    ? "text-amber-500"
+                    ? "text-[#D95D39]"
                     : opt.id === "dark"
-                    ? "text-blue-400"
-                    : "text-slate-400"
+                    ? "text-[#C59B6D] dark:text-[#E47755]"
+                    : "text-[#858A93] dark:text-[#777D88]"
                 }`}
               />
               <span>{opt.label}</span>

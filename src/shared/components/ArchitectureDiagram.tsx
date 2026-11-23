@@ -94,31 +94,32 @@ export function ArchitectureDiagram() {
   return (
     <div className="w-full my-10">
       {/* Visual Pipeline Flow Header */}
-      <div className="mb-8 p-8 rounded-2xl bg-white dark:bg-[#0F1318] border border-slate-200 dark:border-[#222933] shadow-sm">
+      <div className="mb-8 p-8 rounded-2xl bg-white dark:bg-[#262A33] border border-[#EAE7E1] dark:border-[#3B3F49] shadow-soft">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div>
-            <div className="flex items-center gap-2.5 text-base text-blue-600 dark:text-blue-400 font-mono mb-2 font-semibold">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-blue-400 animate-pulse" />
+            <div className="flex items-center gap-2.5 text-sm text-[#D95D39] dark:text-[#E47755] font-mono mb-2 font-semibold">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#D95D39] dark:bg-[#E47755] animate-pulse" />
               <span>REQUEST EXECUTION PIPELINE</span>
             </div>
-            <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-[#EDEDEF] tracking-tight">
+            <h3 className="text-2xl sm:text-3xl font-bold text-[#181A1F] dark:text-[#F5F2ED] tracking-tight">
               How RovixJS Processes Every Request
             </h3>
-            <p className="text-base text-slate-600 dark:text-[#B0B8C4] mt-2 max-w-2xl leading-relaxed">
-              From raw socket connection to validated RFC 9110 response with sub-microsecond routing and zero runtime decorators.
+            <p className="text-base text-[#646A73] dark:text-[#A6A8B0] mt-2 max-w-2xl leading-relaxed">
+              From raw socket connection to validated RFC 9110 response with
+              measured microsecond routing and zero runtime decorators.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 bg-slate-50 dark:bg-[#151B22] p-1.5 rounded-xl border border-slate-200 dark:border-[#303A48]">
+          <div className="flex flex-wrap items-center gap-2 bg-[#F8F6F2] dark:bg-[#1E2128] p-1.5 rounded-xl border border-[#EAE7E1] dark:border-[#3B3F49]">
             {ARCHITECTURE_LAYERS.map((layer, idx) => (
               <button
                 key={layer.step}
                 type="button"
                 onClick={() => setActiveLayer(idx)}
-                className={`px-3.5 py-1.5 rounded-lg text-base font-mono font-medium transition-colors ${
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-mono font-medium transition-colors ${
                   activeLayer === idx
-                    ? "bg-blue-600 text-white shadow-sm font-semibold"
-                    : "text-slate-600 dark:text-[#B0B8C4] hover:text-slate-900 dark:hover:text-[#EDEDEF] hover:bg-slate-200/50 dark:hover:bg-[#1C232C]"
+                    ? "bg-[#D95D39] text-white shadow-soft font-semibold"
+                    : "text-[#646A73] dark:text-[#A6A8B0] hover:text-[#181A1F] dark:hover:text-[#F5F2ED] hover:bg-[#FDF1ED] dark:hover:bg-[#262A33]"
                 }`}
               >
                 P{layer.step}
@@ -136,41 +137,46 @@ export function ArchitectureDiagram() {
             onClick={() => setActiveLayer(idx)}
             className={`p-7 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
               activeLayer === idx
-                ? "bg-white dark:bg-[#151B22] border-2 border-blue-600 dark:border-blue-500 shadow-lg shadow-blue-500/5 ring-4 ring-blue-500/10 dark:ring-blue-500/20 scale-[1.01]"
-                : "bg-white dark:bg-[#0F1318] border-slate-200 dark:border-[#222933] hover:border-blue-300 dark:hover:border-blue-500/40 hover:shadow-md hover:bg-slate-50/50 dark:hover:bg-[#151B22]/60"
+                ? "bg-white dark:bg-[#262A33] border-2 border-[#D95D39] dark:border-[#D95D39] shadow-card ring-4 ring-[#D95D39]/10 scale-[1.01]"
+                : "bg-white dark:bg-[#1E2128] border-[#EAE7E1] dark:border-[#3B3F49] hover:border-[#D95D39]/40 hover:shadow-soft hover:bg-[#FDF1ED]/30 dark:hover:bg-[#262A33]/60"
             }`}
           >
             <div>
               <div className="flex items-center justify-between mb-4">
-                <span className="text-base font-mono font-bold tracking-wider text-blue-600 dark:text-blue-400">
+                <span className="text-xs font-mono font-bold tracking-wider text-[#D95D39] dark:text-[#E47755]">
                   PHASE {layer.step} &bull; {layer.phase}
                 </span>
-                <span className="text-base font-mono px-2.5 py-0.5 rounded-md bg-slate-50 dark:bg-[#090A0D] border border-slate-200 dark:border-[#222933] text-slate-700 dark:text-[#B0B8C4]">
+                <span className="text-xs font-mono px-2.5 py-0.5 rounded-md bg-[#F8F6F2] dark:bg-[#181A1F] border border-[#EAE7E1] dark:border-[#3B3F49] text-[#646A73] dark:text-[#A6A8B0]">
                   {layer.pkg}
                 </span>
               </div>
 
-              <h4 className="text-xl font-bold text-slate-900 dark:text-[#EDEDEF] mb-2.5">
+              <h4 className="text-xl font-bold text-[#181A1F] dark:text-[#F5F2ED] mb-2.5">
                 {layer.name}
               </h4>
-              <p className="text-base text-slate-600 dark:text-[#B0B8C4] leading-relaxed mb-4">
+              <p className="text-sm sm:text-base text-[#646A73] dark:text-[#A6A8B0] leading-relaxed mb-4">
                 {layer.desc}
               </p>
 
               {/* Verified Architectural Details */}
               <ul className="space-y-2 mb-4">
                 {layer.details.map((detail, dIdx) => (
-                  <li key={dIdx} className="flex items-center gap-2 text-base text-slate-600 dark:text-[#B0B8C4]">
-                    <CheckIcon className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                  <li
+                    key={dIdx}
+                    className="flex items-center gap-2 text-sm text-[#646A73] dark:text-[#A6A8B0]"
+                  >
+                    <CheckIcon className="w-4 h-4 text-[#D95D39] dark:text-[#E47755] shrink-0" />
                     <span>{detail}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 dark:border-[#222933] flex items-center justify-between text-base">
-              <span className="font-mono text-blue-600 dark:text-blue-400 font-semibold">{layer.metric}</span>
-              <span className="text-base uppercase font-mono px-2.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-800/60 font-semibold">
+            <div className="pt-4 border-t border-[#EAE7E1] dark:border-[#3B3F49] flex items-center justify-between text-sm">
+              <span className="font-mono text-[#D95D39] dark:text-[#E47755] font-semibold">
+                {layer.metric}
+              </span>
+              <span className="text-xs uppercase font-mono px-2.5 py-0.5 rounded bg-[#FDF1ED] dark:bg-[#3A2724] text-[#D95D39] dark:text-[#E47755] border border-[#D95D39]/30 dark:border-[#D95D39]/40 font-semibold">
                 {layer.badge}
               </span>
             </div>

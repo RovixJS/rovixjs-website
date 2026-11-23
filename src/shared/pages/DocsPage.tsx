@@ -24,7 +24,7 @@ export function FormattedText({ text }: { text: string }) {
       parts.push(
         <code
           key={match.index}
-          className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-[#151B22] text-blue-700 dark:text-blue-400 border border-slate-200 dark:border-[#253040] font-mono text-base font-medium select-all"
+          className="px-1.5 py-0.5 rounded-md bg-[#F8F6F2] dark:bg-[#1E2128] text-[#B84625] dark:text-[#E47755] border border-[#EAE7E1] dark:border-[#3B3F49] font-mono text-sm font-medium select-all"
         >
           {codeContent}
         </code>
@@ -32,7 +32,7 @@ export function FormattedText({ text }: { text: string }) {
     } else if (token.startsWith("**") && token.endsWith("**")) {
       const boldContent = token.slice(2, -2);
       parts.push(
-        <strong key={match.index} className="font-semibold text-slate-900 dark:text-[#EDEDEF]">
+        <strong key={match.index} className="font-semibold text-[#181A1F] dark:text-[#F5F2ED]">
           {boldContent}
         </strong>
       );
@@ -43,7 +43,7 @@ export function FormattedText({ text }: { text: string }) {
           <a
             key={match.index}
             href={linkMatch[2]}
-            className="text-blue-600 dark:text-blue-400 underline hover:text-blue-700 dark:hover:text-blue-300 transition-colors font-medium"
+            className="text-[#D95D39] dark:text-[#E47755] underline hover:text-[#B84625] dark:hover:text-[#FDF1ED] transition-colors font-medium"
           >
             {linkMatch[1]}
           </a>
@@ -79,58 +79,66 @@ export function DocsPage() {
   return (
     <div className="space-y-10 animate-fadeIn max-w-4xl">
       {/* Chapter Breadcrumb Navigation - Deduplicated when section === title */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2.5 text-base text-slate-500 dark:text-[#727D8C]">
-        <Link to="/" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2.5 text-sm text-[#858A93] dark:text-[#777D88]">
+        <Link to="/" className="hover:text-[#D95D39] dark:hover:text-[#E47755] transition-colors">
           Home
         </Link>
-        <span className="text-slate-400 dark:text-slate-600">/</span>
-        <Link to="/docs/overview" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+        <span className="text-[#D5D1C7] dark:text-[#3B3F49]">/</span>
+        <Link to="/docs/overview" className="hover:text-[#D95D39] dark:hover:text-[#E47755] transition-colors">
           Docs
         </Link>
         {hasDistinctSection && (
           <>
-            <span className="text-slate-400 dark:text-slate-600">/</span>
-            <span className="text-slate-600 dark:text-[#B0B8C4]">{currentDoc.section}</span>
+            <span className="text-[#D5D1C7] dark:text-[#3B3F49]">/</span>
+            <span className="text-[#646A73] dark:text-[#A6A8B0]">{currentDoc.section}</span>
           </>
         )}
-        <span className="text-slate-400 dark:text-slate-600">/</span>
-        <span className="text-blue-600 dark:text-blue-400 font-medium truncate">{currentDoc.title}</span>
+        <span className="text-[#D5D1C7] dark:text-[#3B3F49]">/</span>
+        <span className="text-[#D95D39] dark:text-[#E47755] font-medium truncate">{currentDoc.title}</span>
       </nav>
 
       {/* Chapter Header Info */}
-      <div className="border-b border-slate-200 dark:border-[#222933] pb-8 space-y-4">
+      <div className="border-b border-[#EAE7E1] dark:border-[#3B3F49] pb-8 space-y-4">
         <div className="flex items-center gap-3">
-          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-3 py-1 rounded-lg border border-blue-200 dark:border-blue-800/60">
+          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#D95D39] dark:text-[#E47755] bg-[#FDF1ED] dark:bg-[#3A2724] px-3 py-1 rounded-lg border border-[#D95D39]/30 dark:border-[#D95D39]/40">
             {currentDoc.section}
           </span>
           {currentDoc.status && (
-            <span className="text-xs font-mono uppercase px-3 py-1 rounded-lg bg-slate-100 dark:bg-[#151B22] text-slate-600 dark:text-[#B0B8C4] border border-slate-200 dark:border-[#222933]">
+            <span className="text-xs font-mono uppercase px-3 py-1 rounded-lg bg-[#F8F6F2] dark:bg-[#1E2128] text-[#646A73] dark:text-[#A6A8B0] border border-[#EAE7E1] dark:border-[#3B3F49]">
               {currentDoc.status}
             </span>
           )}
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-[#EDEDEF] tracking-tight leading-tight">
+        <h1 className="text-3xl sm:text-5xl font-extrabold text-[#181A1F] dark:text-[#F5F2ED] tracking-tight leading-tight">
           {currentDoc.title}
         </h1>
 
-        <p className="text-lg sm:text-xl text-slate-600 dark:text-[#B0B8C4] leading-relaxed font-normal">
+        <p className="text-lg sm:text-xl text-[#646A73] dark:text-[#A6A8B0] leading-relaxed font-normal">
           <FormattedText text={currentDoc.description} />
         </p>
       </div>
 
       {/* Table of Contents Quick Jump Bar */}
       {currentDoc.headings && currentDoc.headings.length > 0 && (
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#0F1318] border border-slate-200 dark:border-[#222933] shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-[#727D8C] block mb-3">
+        <div className="p-6 rounded-2xl bg-[#F8F6F2] dark:bg-[#1E2128] border border-[#EAE7E1] dark:border-[#3B3F49] shadow-soft">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#858A93] dark:text-[#777D88] block mb-3">
             In This Chapter:
           </span>
-          <div className="flex flex-wrap gap-2.5 text-base">
+          <div className="flex flex-wrap gap-2.5 text-sm sm:text-base">
             {currentDoc.headings.map((h) => (
               <a
                 key={h.id}
                 href={`#${h.id}`}
-                className="px-3.5 py-1.5 rounded-xl bg-slate-50 dark:bg-[#151B22] text-slate-700 dark:text-[#B0B8C4] hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-[#1C232C] border border-slate-200 dark:border-[#222933] transition-colors font-medium"
+                onClick={(e) => {
+                  e.preventDefault();
+                  const target = document.getElementById(h.id);
+                  if (target) {
+                    target.scrollIntoView({ behavior: "smooth", block: "start" });
+                    window.history.pushState(null, "", `#${h.id}`);
+                  }
+                }}
+                className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#262A33] text-[#181A1F] dark:text-[#F5F2ED] hover:text-[#D95D39] dark:hover:text-[#E47755] hover:bg-[#FDF1ED] dark:hover:bg-[#30343E] border border-[#EAE7E1] dark:border-[#3B3F49] transition-colors font-medium shadow-xs"
               >
                 {h.text}
               </a>
@@ -146,14 +154,14 @@ export function DocsPage() {
             {sec.title && (
               <h2
                 id={sec.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
-                className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-[#EDEDEF] pt-8 border-t border-slate-200 dark:border-[#222933] tracking-tight"
+                className="text-2xl sm:text-3xl font-bold text-[#181A1F] dark:text-[#F5F2ED] pt-8 border-t border-[#EAE7E1] dark:border-[#3B3F49] tracking-tight scroll-mt-28"
               >
                 {sec.title}
               </h2>
             )}
 
             {sec.text && (
-              <p className="text-base sm:text-lg text-slate-600 dark:text-[#B0B8C4] leading-relaxed font-normal">
+              <p className="text-base sm:text-lg text-[#646A73] dark:text-[#A6A8B0] leading-relaxed font-normal">
                 <FormattedText text={sec.text} />
               </p>
             )}
@@ -162,31 +170,31 @@ export function DocsPage() {
               <div
                 className={`p-5 rounded-r-2xl border-l-4 text-base leading-relaxed ${
                   sec.callout.type === "warning"
-                    ? "bg-amber-50/80 dark:bg-[#1F1608]/90 border-amber-500 text-slate-800 dark:text-slate-200"
+                    ? "bg-[#FFFBEB] dark:bg-[#2A2018] border-[#C59B6D] text-[#181A1F] dark:text-[#F5F2ED]"
                     : sec.callout.type === "tip"
-                    ? "bg-blue-50/80 dark:bg-[#0C1A24]/90 border-blue-500 text-slate-800 dark:text-slate-200"
-                    : "bg-slate-100/80 dark:bg-[#12161E]/90 border-slate-400 dark:border-slate-600 text-slate-800 dark:text-slate-200"
+                    ? "bg-[#FDF1ED] dark:bg-[#3A2724] border-[#D95D39] text-[#181A1F] dark:text-[#F5F2ED]"
+                    : "bg-[#F8F6F2] dark:bg-[#1E2128] border-[#646A73] dark:border-[#777D88] text-[#181A1F] dark:text-[#F5F2ED]"
                 }`}
               >
                 <div
                   className={`font-bold uppercase tracking-wider text-xs mb-1.5 ${
                     sec.callout.type === "warning"
-                      ? "text-amber-800 dark:text-amber-400"
+                      ? "text-[#C59B6D] dark:text-[#C59B6D]"
                       : sec.callout.type === "tip"
-                      ? "text-blue-800 dark:text-blue-400"
-                      : "text-slate-700 dark:text-[#B0B8C4]"
+                      ? "text-[#D95D39] dark:text-[#E47755]"
+                      : "text-[#646A73] dark:text-[#A6A8B0]"
                   }`}
                 >
                   {sec.callout.type}
                 </div>
-                <div className="text-base text-slate-700 dark:text-slate-300">
+                <div className="text-base text-[#181A1F] dark:text-[#F5F2ED]">
                   <FormattedText text={sec.callout.text} />
                 </div>
               </div>
             )}
 
             {sec.list && (
-              <ul className="space-y-3 text-base text-slate-600 dark:text-[#B0B8C4] list-disc list-inside leading-relaxed pl-1">
+              <ul className="space-y-3 text-base text-[#646A73] dark:text-[#A6A8B0] list-disc list-inside leading-relaxed pl-1">
                 {sec.list.map((item, i) => (
                   <li key={i} className="leading-relaxed">
                     <FormattedText text={item} />
@@ -204,9 +212,9 @@ export function DocsPage() {
             )}
 
             {sec.table && (
-              <div className="overflow-x-auto my-6 rounded-2xl border border-slate-200 dark:border-[#222933] bg-white dark:bg-[#0F1318] shadow-xs">
+              <div className="overflow-x-auto my-6 rounded-2xl border border-[#EAE7E1] dark:border-[#3B3F49] bg-white dark:bg-[#262A33] shadow-soft">
                 <table className="w-full text-left text-base">
-                  <thead className="bg-slate-50 dark:bg-[#151B22] text-slate-900 dark:text-[#EDEDEF] font-semibold border-b border-slate-200 dark:border-[#222933]">
+                  <thead className="bg-[#F8F6F2] dark:bg-[#1E2128] text-[#181A1F] dark:text-[#F5F2ED] font-semibold border-b border-[#EAE7E1] dark:border-[#3B3F49]">
                     <tr>
                       {sec.table.headers.map((h, i) => (
                         <th key={i} className="px-5 py-4 font-semibold text-base">
@@ -215,11 +223,11 @@ export function DocsPage() {
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-[#1C232C] text-slate-600 dark:text-[#B0B8C4]">
+                  <tbody className="divide-y divide-[#EAE7E1] dark:divide-[#3B3F49] text-[#646A73] dark:text-[#A6A8B0]">
                     {sec.table.rows.map((row, rIdx) => (
-                      <tr key={rIdx} className="hover:bg-slate-50/70 dark:hover:bg-[#151B22]/70 transition-colors">
+                      <tr key={rIdx} className="hover:bg-[#FDF1ED]/40 dark:hover:bg-[#30343E]/50 transition-colors">
                         {row.map((cell, cIdx) => (
-                          <td key={cIdx} className="px-5 py-4 font-mono text-base">
+                          <td key={cIdx} className="px-5 py-4 font-mono text-sm sm:text-base">
                             <FormattedText text={cell} />
                           </td>
                         ))}
@@ -234,17 +242,17 @@ export function DocsPage() {
       </div>
 
       {/* Previous & Next Chapter Navigation Cards */}
-      <div className="pt-10 border-t border-slate-200 dark:border-[#222933] grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <div className="pt-10 border-t border-[#EAE7E1] dark:border-[#3B3F49] grid grid-cols-1 sm:grid-cols-2 gap-6">
         {prevDoc ? (
           <Link
             to={`/docs/${prevDoc.slug}`}
-            className="p-6 rounded-2xl border border-slate-200 dark:border-[#222933] hover:border-blue-300 dark:hover:border-blue-500/40 hover:shadow-md bg-white dark:bg-[#0F1318] hover:bg-slate-50/50 dark:hover:bg-[#151B22] transition-all group flex flex-col justify-between shadow-xs"
+            className="p-6 rounded-2xl border border-[#EAE7E1] dark:border-[#3B3F49] hover:border-[#D95D39]/40 dark:hover:border-[#D95D39]/40 hover:shadow-card bg-white dark:bg-[#262A33] hover:bg-[#FDF1ED]/30 dark:hover:bg-[#30343E] transition-all group flex flex-col justify-between shadow-soft"
           >
-            <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-[#727D8C] group-hover:text-blue-600 dark:group-hover:text-blue-400 mb-2 font-medium">
+            <div className="flex items-center gap-2 text-sm text-[#858A93] dark:text-[#777D88] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] mb-2 font-medium">
               <ChevronLeftIcon className="w-5 h-5" />
               <span>Previous Chapter</span>
             </div>
-            <span className="text-lg font-bold text-slate-900 dark:text-[#EDEDEF] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            <span className="text-lg font-bold text-[#181A1F] dark:text-[#F5F2ED] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] transition-colors">
               {prevDoc.title}
             </span>
           </Link>
@@ -255,13 +263,13 @@ export function DocsPage() {
         {nextDoc ? (
           <Link
             to={`/docs/${nextDoc.slug}`}
-            className="p-6 rounded-2xl border border-slate-200 dark:border-[#222933] hover:border-blue-300 dark:hover:border-blue-500/40 hover:shadow-md bg-white dark:bg-[#0F1318] hover:bg-slate-50/50 dark:hover:bg-[#151B22] transition-all group flex flex-col justify-between sm:text-right shadow-xs"
+            className="p-6 rounded-2xl border border-[#EAE7E1] dark:border-[#3B3F49] hover:border-[#D95D39]/40 dark:hover:border-[#D95D39]/40 hover:shadow-card bg-white dark:bg-[#262A33] hover:bg-[#FDF1ED]/30 dark:hover:bg-[#30343E] transition-all group flex flex-col justify-between sm:text-right shadow-soft"
           >
-            <div className="flex items-center justify-end gap-2 text-sm text-slate-500 dark:text-[#727D8C] group-hover:text-blue-600 dark:group-hover:text-blue-400 mb-2 font-medium">
+            <div className="flex items-center justify-end gap-2 text-sm text-[#858A93] dark:text-[#777D88] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] mb-2 font-medium">
               <span>Next Chapter</span>
               <ChevronRightIcon className="w-5 h-5" />
             </div>
-            <span className="text-lg font-bold text-slate-900 dark:text-[#EDEDEF] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            <span className="text-lg font-bold text-[#181A1F] dark:text-[#F5F2ED] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] transition-colors">
               {nextDoc.title}
             </span>
           </Link>

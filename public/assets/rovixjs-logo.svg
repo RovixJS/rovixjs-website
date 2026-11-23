@@ -1,25 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
-  <title id="title">RovixJS Roadrunner logo</title>
-  <desc id="desc">A minimal silver R fused with a streamlined roadrunner head, blue speed lines and a cyan orbital arc.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">RovixJS Logo</title>
+  <desc id="desc">Aerodynamic Roadrunner R crest with brand terracotta and gold gradients.</desc>
   <defs>
-    <linearGradient id="silver" x1="0" y1="0" x2="0.95" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#DCE5F0"/><stop offset="1" stop-color="#A7B7CA"/>
+    <linearGradient id="rovix-terracotta" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7E55" />
+      <stop offset="45%" stop-color="#D95D39" />
+      <stop offset="100%" stop-color="#B84625" />
     </linearGradient>
-    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#126BFF"/><stop offset="1" stop-color="#16D8F2"/>
+    <linearGradient id="rovix-crest-gold" x1="26" y1="6" x2="62" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="45%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#C59B6D" />
     </linearGradient>
-    <linearGradient id="arc" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#126BFF"/><stop offset="1" stop-color="#16D8F2"/>
+    <linearGradient id="rovix-stride-highlight" x1="38" y1="32" x2="60" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFA07A" />
+      <stop offset="100%" stop-color="#F59E0B" />
     </linearGradient>
   </defs>
-  <path d="M382 145 C478 38 651 40 716 119 C746 156 743 190 724 218" fill="none" stroke="url(#arc)" stroke-width="17" stroke-linecap="round"/>
-  <path d="M62 206 H274 L300 224 H62 Z M92 263 H255 L275 279 H92 Z M142 319 H245 L260 334 H142 Z" fill="url(#blue)"/>
-  <path d="M270 145 H455 C520 145 558 180 558 232 C558 276 530 306 484 316 L626 414 H518 L391 323 H309 L247 414 H150 L270 145 Z M334 207 L312 267 H445 C472 267 488 254 488 233 C488 215 473 207 446 207 Z" fill="url(#silver)" fill-rule="evenodd"/>
-  <path d="M444 145 C503 125 563 132 612 163 L686 222 L622 215 C597 238 563 250 526 246 L490 231 C488 197 472 170 444 145 Z" fill="url(#silver)"/>
-  <path d="M542 169 C574 171 600 184 620 204 L574 197 Z" fill="#A9B9CC"/>
-  <path d="M585 188 L619 202 L590 208 L570 198 Z" fill="url(#blue)"/>
-  <path d="M685 222 L730 238 L675 241 L622 215 Z" fill="url(#silver)"/>
-  <path d="M610 236 C585 259 558 270 527 270 L553 244 Z" fill="#B8C7D8"/>
-  <path d="M579 185 L610 197 L585 204 Z" fill="#0B8EFF"/>
+  <!-- Aerodynamic Roadrunner Crest Plume -->
+  <path
+    d="M27 6 C38 4 50 7 60 14 L53 18 C45 13 36 10 27 12 Z"
+    fill="url(#rovix-crest-gold)"
+  />
+  <path
+    d="M36 3 C44 2 53 5 60 10 L56 13 C50 9 43 7 36 8 Z"
+    fill="#FDE047"
+    opacity="0.8"
+  />
+  <!-- Sculpted Letter R with Hollow Speed Slots & Hollow Counter -->
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M13 10 H48 C57.5 10 63 16.5 63 25 C63 32.5 57 38.5 47 39 H35.5 L46.5 54 H33.5 L24 40 H20.5 L17.5 54 H6 L13 10 Z M26.5 17 L22 33 H44 C49 33 53 30 53 25 C53 20 49 17 44 17 H26.5 Z M8.5 21 L16 21 L14.5 26 L7.5 26 Z M6.5 30 L14 30 L12.5 35 L5.5 35 Z"
+    fill="url(#rovix-terracotta)"
+  />
+  <!-- Supersonic Forward Beak -->
+  <path d="M57 21 L64 25.5 L57 30 Z" fill="url(#rovix-crest-gold)" />
+  <!-- Propulsion Stride Leg & Highlight Bevel -->
+  <path
+    d="M35.5 39 H47 L60 54 H47 L35.5 39 Z"
+    fill="url(#rovix-terracotta)"
+  />
+  <path
+    d="M47 39 L60 54 H54 L42 39 Z"
+    fill="url(#rovix-stride-highlight)"
+  />
+  <!-- Leading Edge Light Catch -->
+  <path d="M13 10 H17 L10 54 H6 L13 10 Z" fill="#FFA07A" opacity="0.4" />
 </svg>

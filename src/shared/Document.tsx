@@ -132,7 +132,7 @@ export function Document({
     : [websiteJsonLd, organizationJsonLd];
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="light">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -163,12 +163,12 @@ export function Document({
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var k='rovix-theme-preference';var p=localStorage.getItem(k)||'dark';var isDark=p==='dark'||(p==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.remove('light','dark');r.classList.add(isDark?'dark':'light');r.setAttribute('data-theme',isDark?'dark':'light');r.setAttribute('data-theme-preference',p);r.style.colorScheme=isDark?'dark':'light';}catch(e){document.documentElement.classList.add('dark');}})();`,
+            __html: `(function(){try{var k='rovix-theme-preference';var p=localStorage.getItem(k);var sysDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var pref=p||(sysDark?'dark':'light');var isDark=pref==='dark'||(pref==='system'&&sysDark);var res=isDark?'dark':'light';var r=document.documentElement;r.classList.remove('light','dark');r.classList.add(res);r.setAttribute('data-theme',res);r.setAttribute('data-theme-preference',p||'light');r.style.colorScheme=res;}catch(e){document.documentElement.classList.add('light');}})();`,
           }}
         />
         {assets.css && <link rel="stylesheet" href={assets.css} />}
       </head>
-      <body className="bg-[#F8FAFC] text-[#0F172A] dark:bg-[#090A0D] dark:text-[#EDEDEF] min-h-screen antialiased selection:bg-blue-600/10 selection:text-[#0F172A] dark:selection:bg-blue-500/20 dark:selection:text-blue-400">
+      <body className="bg-white text-[#181A1F] dark:bg-[#181A1F] dark:text-[#F5F2ED] min-h-screen antialiased selection:bg-[#D95D39]/15 selection:text-[#D95D39] dark:selection:bg-[#D95D39]/30 dark:selection:text-[#F5F2ED]">
         {/* Pure Application Container */}
         <div id="root">{children}</div>
 

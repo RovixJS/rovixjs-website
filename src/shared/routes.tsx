@@ -24,7 +24,7 @@ export const routes: RouteObject[] = [
             tagline: "Ultra-fast radix routing, zero-decorator constructor DI, pure ESM.",
             description:
               "A modern, uncompromised backend framework designed for speed, type safety, and production resilience.",
-            installCommand: "npx rovix my-app",
+            installCommand: "npm create rovixjs@latest my-app",
             stats: [
               { label: "Radix Routing", value: "2.0 µs", detail: "Sub-microsecond route dispatch" },
               { label: "Median SSR", value: "6.5 ms", detail: "React 19 server rendering" },

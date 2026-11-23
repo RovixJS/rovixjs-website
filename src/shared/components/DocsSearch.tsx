@@ -34,8 +34,8 @@ export function DocsSearch() {
   return (
     <div ref={containerRef} className="relative w-full max-w-md">
       <div className="relative">
-        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
-          <SearchIcon className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#858A93] dark:text-[#777D88]">
+          <SearchIcon className="w-5 h-5 text-[#D95D39] dark:text-[#E47755]" />
         </div>
         <input
           type="text"
@@ -54,13 +54,13 @@ export function DocsSearch() {
           aria-autocomplete="list"
           aria-label="Search documentation"
           placeholder="Search documentation (13 pages)..."
-          className="w-full pl-11 pr-11 py-2.5 text-base bg-white dark:bg-[#151B22] border border-slate-200 dark:border-[#222933] rounded-xl text-slate-900 dark:text-[#EDEDEF] placeholder-slate-400 dark:placeholder-[#727D8C] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 focus:ring-1 focus:ring-blue-500 dark:focus:ring-blue-400 shadow-xs transition-colors"
+          className="w-full pl-11 pr-11 py-2.5 text-base bg-white dark:bg-[#1E2128] border border-[#EAE7E1] dark:border-[#3B3F49] rounded-xl text-[#181A1F] dark:text-[#F5F2ED] placeholder-[#858A93] dark:placeholder-[#777D88] focus:outline-none focus:border-[#D95D39] dark:focus:border-[#E47755] focus:ring-1 focus:ring-[#D95D39] dark:focus:ring-[#E47755] shadow-xs transition-colors"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
-            className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-[#EDEDEF]"
+            className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#858A93] dark:text-[#777D88] hover:text-[#181A1F] dark:hover:text-[#F5F2ED]"
           >
             <CloseIcon className="w-5 h-5" />
           </button>
@@ -69,9 +69,9 @@ export function DocsSearch() {
 
       {/* Results Dropdown */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-[#151B22] border border-slate-200 dark:border-[#222933] rounded-2xl shadow-xl dark:shadow-black/60 z-50 max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-[#222933]">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-[#262A33] border border-[#EAE7E1] dark:border-[#3B3F49] rounded-2xl shadow-card z-50 max-h-96 overflow-y-auto divide-y divide-[#EAE7E1] dark:divide-[#3B3F49]">
           {results.length === 0 ? (
-            <div className="p-5 text-base text-slate-500 dark:text-[#727D8C] text-center">
+            <div className="p-5 text-base text-[#646A73] dark:text-[#777D88] text-center">
               No matching documentation topics found for "{query}".
             </div>
           ) : (
@@ -83,17 +83,17 @@ export function DocsSearch() {
                   setIsOpen(false);
                   setQuery("");
                 }}
-                className="block p-4 hover:bg-slate-50 dark:hover:bg-[#1C232C] transition-colors group"
+                className="block p-4 hover:bg-[#FDF1ED] dark:hover:bg-[#30343E] transition-colors group"
               >
                 <div className="flex items-center justify-between text-base mb-1.5">
-                  <span className="font-semibold text-slate-900 dark:text-[#EDEDEF] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  <span className="font-semibold text-[#181A1F] dark:text-[#F5F2ED] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] transition-colors">
                     {res.title}
                   </span>
-                  <span className="text-xs uppercase tracking-wider text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-800/60 font-semibold font-mono">
+                  <span className="text-xs uppercase tracking-wider text-[#D95D39] dark:text-[#E47755] bg-[#FDF1ED] dark:bg-[#3A2724] px-2 py-0.5 rounded border border-[#D95D39]/30 dark:border-[#D95D39]/40 font-semibold font-mono">
                     {res.section}
                   </span>
                 </div>
-                <div className="text-base text-slate-500 dark:text-[#B0B8C4] line-clamp-1">{res.matchContext}</div>
+                <div className="text-sm text-[#646A73] dark:text-[#A6A8B0] line-clamp-1">{res.matchContext}</div>
               </Link>
             ))
           )}

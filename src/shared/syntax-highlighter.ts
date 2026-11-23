@@ -8,6 +8,8 @@ import "prismjs/components/prism-json.js";
 import "prismjs/components/prism-yaml.js";
 import "prismjs/components/prism-sql.js";
 import "prismjs/components/prism-css.js";
+import "prismjs/components/prism-markup.js";
+import "prismjs/components/prism-markdown.js";
 import "prismjs/components/prism-docker.js";
 
 // Custom grammar for Environment / .env files
@@ -38,6 +40,8 @@ export type SupportedLanguage =
   | "yaml"
   | "sql"
   | "css"
+  | "markup"
+  | "markdown"
   | "dockerfile"
   | "env"
   | "text";
@@ -73,6 +77,15 @@ export function normalizeLanguage(lang?: string): string {
       return "sql";
     case "css":
       return "css";
+    case "html":
+    case "htm":
+    case "xml":
+    case "svg":
+    case "markup":
+      return "markup";
+    case "md":
+    case "markdown":
+      return "markdown";
     case "docker":
     case "dockerfile":
       return "docker";
@@ -124,12 +137,25 @@ export interface FileMetadata {
   filename: string;
   extension: string;
   badgeLabel: string;
-  badgeType: "ts" | "js" | "json" | "env" | "docker" | "shell" | "sql" | "yaml" | "generic";
+  badgeType:
+    | "ts"
+    | "js"
+    | "json"
+    | "env"
+    | "docker"
+    | "shell"
+    | "sql"
+    | "yaml"
+    | "html"
+    | "css"
+    | "md"
+    | "folder"
+    | "generic";
 }
 
 /**
  * Parses file paths like "src/config/app.config.ts" into directory, filename, and extension
- * with appropriate badge types for IDE styling.
+ * with appropriate badge types for VS Code IDE styling.
  */
 export function parseFilePath(filePath?: string): FileMetadata | null {
   if (!filePath) return null;
@@ -148,23 +174,26 @@ export function parseFilePath(filePath?: string): FileMetadata | null {
   let badgeLabel = extension.replace(".", "").toUpperCase();
   let badgeType: FileMetadata["badgeType"] = "generic";
 
-  if (extension === ".ts" || extension === ".tsx") {
+  if (filename.toLowerCase() === "project structure" || filename.toLowerCase().includes("tree")) {
+    badgeLabel = "TREE";
+    badgeType = "folder";
+  } else if (filename.toLowerCase().includes("dockerfile") || filename.toLowerCase().includes("docker-compose")) {
+    badgeLabel = "DOCKER";
+    badgeType = "docker";
+  } else if (extension === ".ts" || extension === ".tsx") {
     badgeLabel = extension === ".tsx" ? "TSX" : "TS";
     badgeType = "ts";
   } else if (extension === ".js" || extension === ".jsx" || extension === ".mjs" || extension === ".cjs") {
     badgeLabel = extension.includes("x") ? "JSX" : "JS";
     badgeType = "js";
   } else if (extension === ".json") {
-    badgeLabel = "{ }";
+    badgeLabel = "JSON";
     badgeType = "json";
   } else if (filename.startsWith(".env") || extension === ".env") {
     badgeLabel = "ENV";
     badgeType = "env";
-  } else if (filename.toLowerCase().includes("dockerfile")) {
-    badgeLabel = "DOCKER";
-    badgeType = "docker";
   } else if (extension === ".sh" || extension === ".bash") {
-    badgeLabel = "$_";
+    badgeLabel = "BASH";
     badgeType = "shell";
   } else if (extension === ".sql") {
     badgeLabel = "SQL";
@@ -172,6 +201,15 @@ export function parseFilePath(filePath?: string): FileMetadata | null {
   } else if (extension === ".yaml" || extension === ".yml") {
     badgeLabel = "YAML";
     badgeType = "yaml";
+  } else if (extension === ".html" || extension === ".htm") {
+    badgeLabel = "HTML";
+    badgeType = "html";
+  } else if (extension === ".css") {
+    badgeLabel = "CSS";
+    badgeType = "css";
+  } else if (extension === ".md" || extension === ".markdown") {
+    badgeLabel = "MD";
+    badgeType = "md";
   } else if (!badgeLabel) {
     badgeLabel = "FILE";
   }
@@ -183,4 +221,117 @@ export function parseFilePath(filePath?: string): FileMetadata | null {
     badgeLabel,
     badgeType,
   };
+}
+
+/**
+ * Resolves full file and badge metadata from either a filename or language specification.
+ */
+export function resolveFileMeta(filePath?: string, language?: string): FileMetadata {
+  if (filePath) {
+    const parsed = parseFilePath(filePath);
+    if (parsed) return parsed;
+  }
+
+  const normLang = normalizeLanguage(language);
+  switch (normLang) {
+    case "typescript":
+    case "tsx":
+      return {
+        directory: "",
+        filename: normLang === "tsx" ? "Component.tsx" : "TypeScript",
+        extension: normLang === "tsx" ? ".tsx" : ".ts",
+        badgeLabel: normLang === "tsx" ? "TSX" : "TS",
+        badgeType: "ts",
+      };
+    case "javascript":
+    case "jsx":
+      return {
+        directory: "",
+        filename: normLang === "jsx" ? "Component.jsx" : "JavaScript",
+        extension: normLang === "jsx" ? ".jsx" : ".js",
+        badgeLabel: normLang === "jsx" ? "JSX" : "JS",
+        badgeType: "js",
+      };
+    case "docker":
+      return {
+        directory: "",
+        filename: "Dockerfile",
+        extension: "",
+        badgeLabel: "DOCKER",
+        badgeType: "docker",
+      };
+    case "bash":
+      return {
+        directory: "",
+        filename: "Terminal",
+        extension: ".sh",
+        badgeLabel: "BASH",
+        badgeType: "shell",
+      };
+    case "json":
+      return {
+        directory: "",
+        filename: "data.json",
+        extension: ".json",
+        badgeLabel: "JSON",
+        badgeType: "json",
+      };
+    case "yaml":
+      return {
+        directory: "",
+        filename: "config.yaml",
+        extension: ".yaml",
+        badgeLabel: "YAML",
+        badgeType: "yaml",
+      };
+    case "sql":
+      return {
+        directory: "",
+        filename: "query.sql",
+        extension: ".sql",
+        badgeLabel: "SQL",
+        badgeType: "sql",
+      };
+    case "html":
+    case "markup":
+      return {
+        directory: "",
+        filename: "index.html",
+        extension: ".html",
+        badgeLabel: "HTML",
+        badgeType: "html",
+      };
+    case "css":
+      return {
+        directory: "",
+        filename: "styles.css",
+        extension: ".css",
+        badgeLabel: "CSS",
+        badgeType: "css",
+      };
+    case "markdown":
+      return {
+        directory: "",
+        filename: "README.md",
+        extension: ".md",
+        badgeLabel: "MD",
+        badgeType: "md",
+      };
+    case "env":
+      return {
+        directory: "",
+        filename: ".env",
+        extension: ".env",
+        badgeLabel: "ENV",
+        badgeType: "env",
+      };
+    default:
+      return {
+        directory: "",
+        filename: (language || "Text").toUpperCase(),
+        extension: "",
+        badgeLabel: (language || "TEXT").toUpperCase(),
+        badgeType: "generic",
+      };
+  }
 }

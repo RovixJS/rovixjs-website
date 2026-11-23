@@ -6,7 +6,7 @@ import { buildServerApp } from "../dist/server/main.js";
 const BROWSER_PATH = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const PORT = 4399;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
-const SCREENSHOT_DIR = "C:/Users/TONMOY/.gemini/antigravity/brain/fd870cff-e077-4d29-a35d-a5c7cead7ebd/screenshots";
+const SCREENSHOT_DIR = "C:/Users/TONMOY/.gemini/antigravity/brain/393e51db-0e23-49ee-8cd0-52de49d1897e/screenshots";
 
 mkdirSync(SCREENSHOT_DIR, { recursive: true });
 

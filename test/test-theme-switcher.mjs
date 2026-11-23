@@ -61,12 +61,12 @@ try {
   });
 
   console.log("[1] Default Theme Initialization (No Stored Preference)");
-  await it("Homepage loads and defaults to dark theme", async () => {
+  await it("Homepage loads and defaults to light theme", async () => {
     await page.goto(BASE_URL, { waitUntil: "networkidle0" });
-    const isDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
-    assert.strictEqual(isDark, true, "Default theme must be dark");
+    const isLight = await page.evaluate(() => document.documentElement.classList.contains("light"));
+    assert.strictEqual(isLight, true, "Default theme must be light");
     const themeAttr = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-    assert.strictEqual(themeAttr, "dark", "data-theme attribute must be 'dark'");
+    assert.strictEqual(themeAttr, "light", "data-theme attribute must be 'light'");
   });
 
   await it("Desktop theme switcher button is present and accessible", async () => {
@@ -76,39 +76,16 @@ try {
     assert.strictEqual(ariaHasPopup, "menu", "Theme switcher must have aria-haspopup='menu'");
   });
 
-  await it("Captures initial Dark Theme homepage screenshot", async () => {
-    await page.screenshot({ path: join(SCREENSHOT_DIR, "01_homepage_dark.png"), fullPage: false });
+  await it("Captures initial Light Theme homepage screenshot", async () => {
+    await page.screenshot({ path: join(SCREENSHOT_DIR, "01_homepage_light.png"), fullPage: false });
   });
 
-  console.log("\n[2] Switch from Dark to Light Mode");
-  await it("Opens theme menu and selects Light mode", async () => {
-    await page.click("#theme-switcher-button");
-    await new Promise((r) => setTimeout(r, 200));
-
-    // Click the Light option
-    const lightBtn = await page.evaluateHandle(() => {
-      const btns = Array.from(document.querySelectorAll('[role="menuitemradio"]'));
-      return btns.find((b) => b.textContent?.includes("Light"));
-    });
-    assert.ok(lightBtn, "Light menu option must exist");
-    await lightBtn.click();
-    await new Promise((r) => setTimeout(r, 300));
-
-    const isLight = await page.evaluate(() => document.documentElement.classList.contains("light"));
-    assert.strictEqual(isLight, true, "Root class must contain 'light'");
-    const preference = await page.evaluate(() => localStorage.getItem("rovix-theme-preference"));
-    assert.strictEqual(preference, "light", "localStorage preference must be 'light'");
-  });
-
-  await it("Captures Light Theme homepage screenshot", async () => {
-    await page.screenshot({ path: join(SCREENSHOT_DIR, "02_homepage_light.png"), fullPage: false });
-  });
-
-  console.log("\n[3] Switch from Light to Dark Mode");
+  console.log("\n[2] Switch from Light to Dark Mode");
   await it("Opens theme menu and selects Dark mode", async () => {
     await page.click("#theme-switcher-button");
     await new Promise((r) => setTimeout(r, 200));
 
+    // Click the Dark option
     const darkBtn = await page.evaluateHandle(() => {
       const btns = Array.from(document.querySelectorAll('[role="menuitemradio"]'));
       return btns.find((b) => b.textContent?.includes("Dark"));
@@ -121,6 +98,29 @@ try {
     assert.strictEqual(isDark, true, "Root class must contain 'dark'");
     const preference = await page.evaluate(() => localStorage.getItem("rovix-theme-preference"));
     assert.strictEqual(preference, "dark", "localStorage preference must be 'dark'");
+  });
+
+  await it("Captures Dark Theme homepage screenshot", async () => {
+    await page.screenshot({ path: join(SCREENSHOT_DIR, "02_homepage_dark.png"), fullPage: false });
+  });
+
+  console.log("\n[3] Switch from Dark to Light Mode");
+  await it("Opens theme menu and selects Light mode", async () => {
+    await page.click("#theme-switcher-button");
+    await new Promise((r) => setTimeout(r, 200));
+
+    const lightBtn = await page.evaluateHandle(() => {
+      const btns = Array.from(document.querySelectorAll('[role="menuitemradio"]'));
+      return btns.find((b) => b.textContent?.includes("Light"));
+    });
+    assert.ok(lightBtn, "Light menu option must exist");
+    await lightBtn.click();
+    await new Promise((r) => setTimeout(r, 300));
+
+    const isLight = await page.evaluate(() => document.documentElement.classList.contains("light"));
+    assert.strictEqual(isLight, true, "Root class must contain 'light'");
+    const preference = await page.evaluate(() => localStorage.getItem("rovix-theme-preference"));
+    assert.strictEqual(preference, "light", "localStorage preference must be 'light'");
   });
 
   console.log("\n[4] Select System Preference");

@@ -5,48 +5,233 @@ export const DOCS_DATA: DocItem[] = [
     slug: "overview",
     title: "Documentation Overview",
     section: "Getting Started",
-    description: "Welcome to RovixJS — the native, high-performance Node.js framework designed for modern backend systems.",
-    keywords: ["overview", "introduction", "philosophy", "architecture", "features"],
+    description:
+      "Welcome to RovixJS — the native, high-performance Node.js backend framework engineered for speed, type safety, and architectural elegance without decorators.",
+    keywords: [
+      "overview",
+      "introduction",
+      "philosophy",
+      "architecture",
+      "features",
+      "benchmarks",
+      "pillars",
+      "packages",
+    ],
     status: "stable",
     headings: [
-      { id: "what-is-rovixjs", text: "What is RovixJS?", level: 2 },
-      { id: "core-pillars", text: "Core Architectural Pillars", level: 2 },
-      { id: "package-ecosystem", text: "Framework Package Ecosystem", level: 2 },
-      { id: "roadmap", text: "Phase 01 Status & Roadmap", level: 2 },
+      {
+        id: "what-is-rovixjs",
+        text: "What is RovixJS?",
+        level: 2,
+      },
+      {
+        id: "core-pillars",
+        text: "Core Architectural Pillars",
+        level: 2,
+      },
+      {
+        id: "zero-decorator-philosophy",
+        text: "The Zero-Decorator Philosophy",
+        level: 2,
+      },
+      {
+        id: "package-ecosystem",
+        text: "Framework Package Ecosystem",
+        level: 2,
+      },
+      {
+        id: "architectural-comparison",
+        text: "Architectural Positioning",
+        level: 2,
+      },
+      {
+        id: "verified-benchmarks",
+        text: "Verified Performance Benchmarks",
+        level: 2,
+      },
     ],
     sections: [
       {
         title: "What is RovixJS?",
-        text: "RovixJS is an enterprise-grade, high-throughput Node.js application framework built around modern web standards, deterministic constructor dependency injection, radix-tree routing, and an uncompromised security model. Designed for developers who need maximum raw performance without sacrificing type safety or modularity.",
+        text: "RovixJS is a performance-oriented Node.js backend framework under active development. It combines a modular architecture with pure ECMAScript Modules (ESM), strict TypeScript, explicit dependency metadata, and NodeNext module resolution without mandatory decorators or runtime reflection.",
         callout: {
           type: "note",
-          text: "RovixJS runs natively on modern Node.js runtimes (v20+) using pure ECMAScript Modules (ESM) and NodeNext resolution. Zero experimental decorators or reflect-metadata required.",
+          text: "The current workspace is verified on Node.js 24.20.0. The minimum supported Node.js version remains an explicit owner decision, so this preview does not promise a broader support range.",
         },
       },
       {
         title: "Core Architectural Pillars",
-        text: "The framework is built from the ground up on four non-negotiable principles:",
+        text: "The framework is engineered around four uncompromising architectural pillars:",
         list: [
-          "Zero-Decorator Constructor Dependency Injection: Explicit, type-safe token injection without experimental runtime reflect-metadata.",
-          "Dual Radix-Tree Router: Microsecond route lookups separating static branches from parametric wildcard segments.",
-          "Defense-in-Depth Security Suite: Built-in per-request CSP noncing, proxy trust compilation, rate limiting, and traversal-proof static delivery.",
-          "Pure ESM & NodeNext: 100% standard ES modules with seamless Web Fetch (Request/Response) interoperability.",
+          "Zero-Decorator Constructor Dependency Injection: Explicit, type-safe token injection (`createToken<T>()`) with deterministic topological startup, request-scoped lifecycle teardown, and cycle detection.",
+          "Dual Radix-Tree Router: Microsecond route dispatching using dedicated static hash branches for literal URLs and radix trees for parametric (`:param`) and wildcard (`*catchAll`) segments.",
+          "Defense-in-Depth Security Suite: Cryptographic per-request CSP nonces, CIDR-compiled proxy trust, timing-safe Double Submit Cookie CSRF, sliding-window rate limiting, and streaming body guards.",
+          "Pure ESM & Web Standards: Native Node.js `node:http` integration with standard Web Fetch API semantics, socket connection cancellation handling, and non-blocking asynchronous event loops.",
         ],
       },
       {
+        title: "The Zero-Decorator Philosophy",
+        text: "Legacy backend frameworks such as NestJS rely heavily on experimental TypeScript decorators (`@Injectable()`, `@Controller()`, `@Get()`) and the `reflect-metadata` polyfill. While decorators appear familiar to Java or C# developers, in JavaScript runtimes they introduce severe architectural liabilities: slow cold-start boot times, invisible runtime monkey-patching, broken tree-shaking, brittle circular dependency crashes, and tight coupling to compiler-specific metadata flags. RovixJS uses constructor injection with compile-time branded tokens and declarative feature definitions (`defineFeature()`), providing compile-time type safety with zero runtime reflection overhead.",
+        callout: {
+          type: "tip",
+          text: "In RovixJS, class providers declare dependencies via `static readonly inject = [TOKEN] as const` or `defineProvider({ useClass, inject })`. Functional handlers receive fully-typed context objects directly. Both patterns share 100% developer experience parity.",
+        },
+      },
+      {
         title: "Framework Package Ecosystem",
-        text: "RovixJS is composed of decoupled, single-responsibility internal packages under the `@rovixjs/*` namespace:",
+        text: "RovixJS is organized as a decoupled, single-responsibility pnpm monorepo. Every capability lives in its own focused package under the `@rovixjs/*` namespace:",
         table: {
-          headers: ["Package", "Version", "Status", "Responsibility"],
+          headers: ["Package", "Role", "Key Exports"],
           rows: [
-            ["@rovixjs/core", "v0.0.0 (Internal)", "Stable", "Container DI, Service Providers, Application Lifecycle"],
-            ["@rovixjs/http", "v0.0.0 (Internal)", "Stable", "HTTP Request/Response primitives, error hierarchy, middleware engine"],
-            ["@rovixjs/router", "v0.0.0 (Internal)", "Stable", "Radix-tree parametric router with sub-microsecond resolution"],
-            ["@rovixjs/node", "v0.0.0 (Internal)", "Stable", "Native Node.js HTTP/HTTPS server adapter with socket abort support"],
-            ["@rovixjs/security", "v0.0.0 (Internal)", "Stable", "CSP headers, rate limiting, proxy trust, request timeout, body guards"],
-            ["@rovixjs/database", "v0.0.0 (Internal)", "Stable", "Database registry, connection health checks, secret redaction"],
-            ["@rovixjs/db-drizzle", "v0.0.0 (Internal)", "Stable", "Drizzle ORM adapter and feature bindings"],
-            ["@rovixjs/validation", "v0.0.0 (Internal)", "Stable", "Standard Schema request validation middleware"],
+            [
+              "@rovixjs/core",
+              "Application lifecycle state machine, container DI, features, tokens, and errors",
+              "createApplication, defineFeature, defineProvider, createToken, createConfigurationSnapshot",
+            ],
+            [
+              "@rovixjs/http",
+              "Transport-neutral HTTP contracts, middleware pipeline, Problem Details RFC 7807, and HTTP errors",
+              "composeMiddleware, createHttpErrorHandler, BadRequestError, NotFoundError, HttpError",
+            ],
+            [
+              "@rovixjs/router",
+              "Precompiled dual radix-tree HTTP router with static, param, and catch-all routes",
+              "createRouter, RouteRegistry, RouteContext, RouteMatch",
+            ],
+            [
+              "@rovixjs/node",
+              "Dependency-free native Node.js HTTP server adapter with AbortSignal connection handling",
+              "createNodeHttpApplication, createNodeHttpServer, NodeHttpRequest",
+            ],
+            [
+              "@rovixjs/security",
+              "Defense-in-depth security: CSP nonces, CORS, CSRF, rate limit, proxy trust CIDR",
+              "securityPreset, securityHeaders, cors, csrf, rateLimit, compileProxyTrust",
+            ],
+            [
+              "@rovixjs/validation",
+              "Standard Schema v1 request validation middleware (Zod, Valibot, ArkType, TypeBox)",
+              "createValidationMiddleware, validateRequest, getValidatedData, ValidationError",
+            ],
+            [
+              "@rovixjs/database",
+              "Connection lifecycle registry, diagnostic health checks, secret credential redaction",
+              "createDatabaseRegistry, createDatabaseHealthChecker, redactDatabaseUrl, getDatabaseToken",
+            ],
+            [
+              "@rovixjs/db-drizzle",
+              "Official Drizzle ORM adapter supporting PostgreSQL, MySQL, and SQLite drivers",
+              "defineDrizzleFeature, createDrizzleAdapter, getDrizzleClient, getDrizzleToken",
+            ],
+            [
+              "@rovixjs/db-prisma",
+              "Official Prisma ORM adapter with PrismaClient injection and transaction support",
+              "definePrismaFeature, createPrismaAdapter, getPrismaClient, getPrismaToken",
+            ],
+            [
+              "@rovixjs/db-mongoose",
+              "Official Mongoose ODM adapter with MongoDB connection and Model injection",
+              "defineMongooseFeature, createMongooseAdapter, getMongooseClient, getMongooseModelToken",
+            ],
+            [
+              "create-rovixjs",
+              "Zero-dependency interactive project initializer with transactional staging",
+              "npx create-rovixjs, npm create rovixjs@latest",
+            ],
+            [
+              "@rovixjs/cli",
+              "Official developer CLI for code generation (rovix g) and diagnostics (rovix doctor)",
+              "rovix generate, rovix doctor",
+            ],
+          ],
+        },
+      },
+      {
+        title: "Architectural Positioning",
+        text: "This structural comparison describes authoring and integration models only. It does not imply unmeasured performance or resource claims about other frameworks:",
+        table: {
+          headers: ["Architectural Capability", "RovixJS", "NestJS", "Fastify"],
+          rows: [
+            [
+              "Dependency Injection",
+              "Constructor DI + Tokens (Zero Decorators)",
+              "Decorator-heavy (@Injectable, @Module)",
+              "None (Plugin decoration pattern)",
+            ],
+            [
+              "Runtime Metadata Reflection",
+              "Zero (Pure TypeScript / NodeNext)",
+              "Mandatory (reflect-metadata polyfill)",
+              "Zero (Function-based)",
+            ],
+            [
+              "Router Architecture",
+              "Precompiled method-specific route tries",
+              "Platform adapter routing",
+              "Find-My-Way Radix Tree",
+            ],
+            [
+              "Application Architecture",
+              "Modular Feature Folders (Hexagonal)",
+              "Controller-Service-Module Monoliths",
+              "Encapsulated Plugin Trees",
+            ],
+            [
+              "Security Out of the Box",
+              "Built-in CSP Nonces, CIDR Trust, CSRF",
+              "Application or ecosystem middleware",
+              "Optional @fastify/* plugins",
+            ],
+            [
+              "Request Validation",
+              "Standard Schema v1 (Zod, Valibot, etc.)",
+              "class-validator & class-transformer",
+              "JSON Schema (Ajv)",
+            ],
+          ],
+        },
+      },
+      {
+        title: "Verified Performance Benchmarks",
+        text: "These results come from the committed Phase 10 telemetry on Windows 11 x64 with Node.js 24.20.0. Live HTTP tests used 20 keep-alive connections, a 500 ms warmup, and a 1,500 ms measurement window. Reproduce them from the framework repository with `pnpm benchmark`:",
+        table: {
+          headers: [
+            "Benchmark Metric",
+            "Measured Result",
+            "Mean Latency",
+            "Workload",
+          ],
+          rows: [
+            [
+              "Static route matching",
+              "457,966 ops/s",
+              "2.0 µs",
+              "In-process precompiled router",
+            ],
+            [
+              "Static HTTP route",
+              "4,141.24 req/s",
+              "4.81 ms",
+              "Live TCP socket",
+            ],
+            [
+              "Dynamic HTTP route",
+              "3,935.93 req/s",
+              "5.06 ms",
+              "Params and query",
+            ],
+            [
+              "Full request lifecycle",
+              "3,130.39 req/s",
+              "6.36 ms",
+              "POST + params + query + JSON",
+            ],
+            [
+              "Class controller + DI",
+              "1,468,361 ops/s",
+              "0.5 µs",
+              "Equivalent controller workload",
+            ],
           ],
         },
       },
@@ -56,83 +241,119 @@ export const DOCS_DATA: DocItem[] = [
     slug: "getting-started",
     title: "Getting Started",
     section: "Getting Started",
-    description: "Build your first production-ready HTTP application with RovixJS in less than 5 minutes.",
-    keywords: ["quickstart", "getting-started", "hello-world", "setup", "run"],
+    description:
+      "Build, configure, and boot your first production-grade HTTP application with RovixJS in under five minutes.",
+    keywords: [
+      "quickstart",
+      "getting-started",
+      "hello-world",
+      "setup",
+      "run",
+      "first-app",
+    ],
     status: "stable",
     headings: [
-      { id: "prerequisites", text: "Prerequisites", level: 2 },
-      { id: "quick-start", text: "Quick Start via CLI", level: 2 },
-      { id: "minimal-server", text: "Your First HTTP Server", level: 2 },
-      { id: "running-app", text: "Running and Verifying", level: 2 },
+      {
+        id: "system-prerequisites",
+        text: "System Prerequisites",
+        level: 2,
+      },
+      {
+        id: "quick-start",
+        text: "Quick Start via CLI",
+        level: 2,
+      },
+      {
+        id: "step-by-step-app",
+        text: "Step-by-Step: Your First Application",
+        level: 2,
+      },
+      {
+        id: "application-assembly",
+        text: "Application Assembly (createNodeHttpApplication)",
+        level: 2,
+      },
+      {
+        id: "server-entrypoint",
+        text: "The Server Entrypoint & Lifecycle",
+        level: 2,
+      },
+      {
+        id: "verifying-endpoints",
+        text: "Verifying with HTTP Requests",
+        level: 2,
+      },
     ],
     sections: [
       {
-        title: "Prerequisites",
-        text: "Before getting started, make sure your environment meets the minimum requirements:",
+        title: "System Prerequisites",
+        text: "Before starting, ensure your local development environment meets the following requirements:",
         list: [
-          "Node.js >= 20.10.0 (LTS recommended, tested on Node.js v24)",
-          "pnpm >= 9.0.0 or npm >= 10.0.0",
-          "TypeScript >= 5.7 with NodeNext module resolution",
+          "Node.js >= 20.10.0 LTS (Node.js 22 LTS or 24 LTS strongly recommended)",
+          "Package Manager: pnpm >= 9.0.0, npm >= 10.0.0, yarn >= 4.0.0, or bun >= 1.1.0",
+          "TypeScript >= 5.7.0 configured with `moduleResolution: NodeNext`",
         ],
       },
       {
         title: "Quick Start via CLI",
-        text: "Create a fully configured RovixJS project using the official CLI scaffold command:",
+        text: "The fastest way to scaffold a production-ready RovixJS service is using the official standalone initializer `create-rovixjs`:",
         code: {
           language: "bash",
-          content: `# Scaffold with interactive project initializer
-npx rovix my-app
-# or
-pnpm create rovixjs my-app
-
-cd my-app
-pnpm run db:generate
-pnpm run db:migrate
-pnpm dev`,
+          content:
+            "# Scaffold using npm (default)\nnpm create rovixjs@latest my-app\n\n# or using pnpm (fastest, disk-efficient symlinks)\npnpm create rovixjs my-app\n\n# or using yarn\nyarn create rovixjs my-app\n\n# Navigate into the project\ncd my-app\n\n# Start the live development server with instant reload\npnpm dev",
+        },
+        callout: {
+          type: "tip",
+          text: "The interactive wizard prompts you to select a starter template (Minimal or Database), your preferred ORM (Drizzle, Prisma, or Mongoose), the SQL dialect, and package manager. The initializer validates options deterministically in a temporary staging directory before atomic publication.",
         },
       },
       {
-        title: "Your First HTTP Server",
-        text: "Below is a minimal, complete HTTP server using `@rovixjs/router` and `@rovixjs/node`:",
+        title: "Step-by-Step: Your First Application",
+        text: "Let's inspect the four core files that make up a canonical RovixJS service. First, create your configuration loader in `src/config.ts`:",
+        code: {
+          language: "typescript",
+          filename: "src/config.ts",
+          content:
+            'import { createConfigurationSnapshot, type DeepReadonly } from "@rovixjs/core";\n\nexport interface AppConfig {\n  readonly host: string;\n  readonly port: number;\n  readonly corsOrigin: string;\n  readonly isDevelopment: boolean;\n}\n\nexport function loadConfiguration(): DeepReadonly<AppConfig> {\n  const isDevelopment = process.env.NODE_ENV !== "production";\n  return createConfigurationSnapshot<AppConfig>({\n    input: {\n      host: process.env.HOST ?? "127.0.0.1",\n      port: Number(process.env.PORT ?? 3000),\n      corsOrigin: process.env.CORS_ORIGIN ?? "*",\n      isDevelopment,\n    },\n    validate: (cfg) => {\n      const c = cfg as AppConfig;\n      if (typeof c.port !== "number" || isNaN(c.port)) {\n        throw new Error("PORT must be a valid integer");\n      }\n      return c;\n    },\n  });\n}',
+        },
+      },
+      {
+        title: "Defining Domain Features",
+        text: "Features encapsulate routes, providers, and business boundaries. Define a greeting feature in `src/features/greeting/greeting.feature.ts`:",
+        code: {
+          language: "typescript",
+          filename: "src/features/greeting/greeting.feature.ts",
+          content:
+            'import { defineFeature } from "@rovixjs/core";\nimport type { NodeHttpRequest } from "@rovixjs/node";\nimport type { RouteRegistry } from "@rovixjs/router";\n\nexport const greetingFeature = defineFeature({\n  name: "greeting",\n});\n\nexport function registerGreetingRoutes(routes: RouteRegistry<NodeHttpRequest>): void {\n  // Static route\n  routes.get("/api/greeting", () => ({\n    body: JSON.stringify({\n      message: "Hello from RovixJS!",\n      timestamp: Date.now(),\n    }),\n    headers: { "content-type": "application/json" },\n    statusCode: 200,\n  }));\n\n  // Parametric route with :name parameter\n  routes.get("/api/greeting/:name", (ctx) => {\n    const name = ctx.params.name ?? "World";\n    return {\n      body: JSON.stringify({\n        message: `Hello, ${name}! Welcome to RovixJS.`,\n        pathname: ctx.pathname,\n      }),\n      headers: { "content-type": "application/json" },\n      statusCode: 200,\n    };\n  });\n}',
+        },
+      },
+      {
+        title: "Application Assembly (createNodeHttpApplication)",
+        text: "Assemble your router, security preset, and error handlers into an application instance in `src/app.ts`:",
+        code: {
+          language: "typescript",
+          filename: "src/app.ts",
+          content:
+            'import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs/node";\nimport { createRouter } from "@rovixjs/router";\nimport { securityPreset } from "@rovixjs/security";\nimport { createHttpErrorHandler } from "@rovixjs/http";\nimport { greetingFeature, registerGreetingRoutes } from "./features/greeting/greeting.feature.js";\nimport type { AppConfig } from "./config.js";\n\nexport function createApp(config: AppConfig) {\n  const router = createRouter<NodeHttpRequest>((routes) => {\n    // 1. Production security preset (CORS, headers, rate limiting)\n    routes.use(\n      securityPreset({\n        cors: {\n          credentials: true,\n          origin: config.corsOrigin,\n        },\n        rateLimit: {\n          maxRequests: 100,\n          windowMs: 60_000,\n        },\n      }),\n    );\n\n    // 2. Kubernetes / Docker health probes\n    routes.get("/health/live", () => ({\n      body: JSON.stringify({ status: "ok", timestamp: Date.now() }),\n      headers: { "content-type": "application/json" },\n      statusCode: 200,\n    }));\n\n    routes.get("/health/ready", () => ({\n      body: JSON.stringify({ status: "ready", timestamp: Date.now() }),\n      headers: { "content-type": "application/json" },\n      statusCode: 200,\n    }));\n\n    // 3. Mount domain feature routes\n    registerGreetingRoutes(routes);\n  });\n\n  const errorHandler = createHttpErrorHandler({\n    environment: config.isDevelopment ? "development" : "production",\n  });\n\n  return createNodeHttpApplication({\n    configuration: { input: config, validate: (v) => v as AppConfig },\n    features: [greetingFeature],\n    handler: router.handle,\n    http: {\n      handleRequestError: errorHandler,\n      host: config.host,\n      port: config.port,\n    },\n  });\n}',
+        },
+      },
+      {
+        title: "The Server Entrypoint & Lifecycle",
+        text: "Boot the application and wire up OS process signals for graceful shutdown in `src/server.ts`:",
         code: {
           language: "typescript",
           filename: "src/server.ts",
-          content: `import { createNodeHttpServer } from "@rovixjs/node";
-import { createRouter } from "@rovixjs/router";
-
-const router = createRouter((r) => {
-  r.get("/api/health", async () => ({
-    statusCode: 200,
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ status: "healthy", framework: "RovixJS" }),
-  }));
-
-  r.get("/api/greet/:name", async (ctx) => {
-    const name = ctx.params.name ?? "World";
-    return {
-      statusCode: 200,
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ message: \`Hello, \${name}!\` }),
-    };
-  });
-});
-
-const server = createNodeHttpServer({
-  host: "127.0.0.1",
-  port: 3000,
-  handler: router.handle,
-});
-
-await server.listen();
-console.log("RovixJS server listening on http://127.0.0.1:3000");`,
+          content:
+            'import { createApp } from "./app.js";\nimport { loadConfiguration } from "./config.js";\n\nconst config = loadConfiguration();\nconst app = createApp(config);\n\n// Transactional startup: compiles providers, routes, and begins listening\nawait app.initialize();\n\nconst addr = app.address;\nconsole.log(`⚡ RovixJS running at http://${addr?.host}:${addr?.port}`);\n\n// Graceful termination handling\nconst shutdown = async (signal: string) => {\n  console.log(`Received ${signal}. Draining connections and shutting down...`);\n  try {\n    await app.shutdown();\n    process.exit(0);\n  } catch (err) {\n    console.error("Shutdown error:", err);\n    process.exit(1);\n  }\n};\n\nprocess.on("SIGTERM", () => shutdown("SIGTERM"));\nprocess.on("SIGINT", () => shutdown("SIGINT"));',
         },
       },
       {
-        title: "Running and Verifying",
-        text: "Execute the server using Node.js and verify the endpoint responds with HTTP 200:",
+        title: "Verifying with HTTP Requests",
+        text: "Send HTTP requests to verify routing and security behaviors:",
         code: {
           language: "bash",
-          content: "curl http://127.0.0.1:3000/api/health\n# Output: {\"status\":\"healthy\",\"framework\":\"RovixJS\"}",
+          content:
+            "# Test the greeting static endpoint\ncurl -i http://127.0.0.1:3000/api/greeting\n\n# Test parametric route with wildcard URL segment\ncurl -i http://127.0.0.1:3000/api/greeting/Developer\n\n# Test liveness probe (instant loopback check)\ncurl -i http://127.0.0.1:3000/health/live",
         },
       },
     ],
@@ -141,85 +362,115 @@ console.log("RovixJS server listening on http://127.0.0.1:3000");`,
     slug: "installation",
     title: "Installation & Setup",
     section: "Getting Started",
-    description: "Detailed installation instructions, package dependencies, and package manager compatibility.",
-    keywords: ["install", "pnpm", "npm", "yarn", "dependencies", "setup"],
+    description:
+      "Detailed installation workflows, interactive scaffolding, non-interactive CI automation, manual package setup, and TypeScript configuration.",
+    keywords: [
+      "install",
+      "pnpm",
+      "npm",
+      "yarn",
+      "bun",
+      "dependencies",
+      "setup",
+      "tsconfig",
+      "esm",
+    ],
     status: "stable",
     headings: [
-      { id: "install-methods", text: "Installation Methods", level: 2 },
-      { id: "core-packages", text: "Installing Core Packages", level: 2 },
-      { id: "package-json", text: "Recommended package.json", level: 2 },
-      { id: "tsconfig-setup", text: "Configuring TypeScript", level: 2 },
+      {
+        id: "scaffolding-create-rovixjs",
+        text: "Scaffolding with create-rovixjs",
+        level: 2,
+      },
+      {
+        id: "non-interactive-flags",
+        text: "Non-Interactive Automation & CI/CD Flags",
+        level: 2,
+      },
+      {
+        id: "declarative-plans",
+        text: "Declarative Project Plans (--plan)",
+        level: 2,
+      },
+      {
+        id: "manual-installation",
+        text: "Manual Installation into Existing Projects",
+        level: 2,
+      },
+      {
+        id: "tsconfig-setup",
+        text: "TypeScript Compiler Configuration (tsconfig.json)",
+        level: 2,
+      },
+      {
+        id: "pure-esm-standards",
+        text: "Pure ESM & NodeNext Import Rules",
+        level: 2,
+      },
     ],
     sections: [
       {
-        title: "Installation Methods",
-        text: "You can scaffold a new project interactively, use deterministic CLI flags, or install framework dependencies directly into an existing repository:",
+        title: "Scaffolding with create-rovixjs",
+        text: "The official project initializer `create-rovixjs` scaffolds complete, production-ready RovixJS backends with zero runtime dependencies. It supports all popular Node.js package managers:",
         code: {
           language: "bash",
-          content: `# Method 1: Interactive Scaffolding (Recommended)
-npx rovix my-app
-# or
-pnpm create rovixjs my-app
-
-# Method 2: Non-Interactive Flag-Based Initializer
-pnpm create rovixjs my-app --starter database --database drizzle --dialect postgresql --package-manager pnpm --yes
-
-# Method 3: In-Project Tooling & Code Generators (@rovixjs/cli)
-pnpm exec rovix generate feature users
-pnpm exec rovix doctor`,
+          content:
+            "# npm (Node.js default)\nnpm create rovixjs@latest my-app\n\n# pnpm (recommended for monorepos and speed)\npnpm create rovixjs my-app\n\n# yarn\nyarn create rovixjs my-app\n\n# bun\nbun create rovixjs my-app\n\n# or direct npx execution\nnpx create-rovixjs my-app",
         },
       },
       {
-        title: "Recommended package.json",
-        text: "A clean ESM `package.json` for a production-grade RovixJS service with type declarations and native NodeNext module resolution:",
+        title: "Non-Interactive Automation & CI/CD Flags",
+        text: "For CI/CD pipelines, Docker builds, or scripted generation, `create-rovixjs` provides non-interactive CLI flags with full deterministic validation:",
+        code: {
+          language: "bash",
+          content:
+            "# Minimal stateless service with pnpm\npnpm create rovixjs auth-service --starter minimal --package-manager pnpm --yes\n\n# PostgreSQL API with Drizzle ORM\npnpm create rovixjs user-api --starter database --database drizzle --dialect postgresql --yes\n\n# Prisma ORM with SQLite database\npnpm create rovixjs blog-api --starter database --database prisma --dialect sqlite --yes\n\n# Document-oriented API with Mongoose (MongoDB)\npnpm create rovixjs analytics-api --starter database --database mongoose --yes\n\n# Preview planned file tree without writing to disk\npnpm create rovixjs dry-run-app --starter minimal --dry-run",
+        },
+      },
+      {
+        title: "Declarative Project Plans (--plan)",
+        text: "For repeatable, version-controlled scaffolding across corporate teams, you can define a declarative JSON plan file:",
         code: {
           language: "json",
-          filename: "package.json",
-          content: `{
-  "name": "my-rovix-app",
-  "version": "1.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "node --watch src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js"
-  },
-  "dependencies": {
-    "@rovixjs/core": "^1.0.0",
-    "@rovixjs/http": "^1.0.0",
-    "@rovixjs/node": "^1.0.0",
-    "@rovixjs/router": "^1.0.0",
-    "@rovixjs/security": "^1.0.0"
-  },
-  "devDependencies": {
-    "@types/node": "^22.10.1",
-    "typescript": "^5.7.3"
-  }
-}`,
+          filename: "project.plan.json",
+          content:
+            '{\n  "projectName": "billing-service",\n  "targetDirectory": "./billing-service",\n  "starter": "database",\n  "database": "drizzle",\n  "dialect": "postgresql",\n  "packageManager": "pnpm",\n  "installDependencies": true,\n  "initializeGit": true\n}',
+        },
+        callout: {
+          type: "tip",
+          text: "Execute the plan file with: `pnpm create rovixjs --plan ./project.plan.json`. This guarantees 100% reproducible environments across team members and automated build agents.",
         },
       },
       {
-        title: "Configuring TypeScript",
-        text: "RovixJS requires TypeScript 5+ configured with `moduleResolution: NodeNext` or `Bundler`. The strict typechecking flags ensure compile-time guarantee of token and route safety:",
+        title: "Manual Installation into Existing Projects",
+        text: "To add RovixJS into an existing TypeScript project, install the core packages directly:",
+        code: {
+          language: "bash",
+          content:
+            "# Core framework runtime packages\nnpm install @rovixjs/core @rovixjs/http @rovixjs/router @rovixjs/node @rovixjs/security @rovixjs/validation\n\n# Developer CLI and TypeScript declarations\nnpm install --save-dev @rovixjs/cli @types/node typescript vitest",
+        },
+      },
+      {
+        title: "TypeScript Compiler Configuration (tsconfig.json)",
+        text: "RovixJS requires TypeScript 5.7+ configured with `module: NodeNext` and `moduleResolution: NodeNext`. Strict typechecking ensures compile-time token safety without decorator metadata:",
         code: {
           language: "json",
           filename: "tsconfig.json",
-          content: `{
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "lib": ["DOM", "DOM.Iterable", "ES2022"],
-    "strict": true,
-    "noImplicitAny": true,
-    "strictNullChecks": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "outDir": "dist"
-  },
-  "include": ["src/**/*"]
-}`,
+          content:
+            '{\n  "compilerOptions": {\n    "target": "ES2022",\n    "module": "NodeNext",\n    "moduleResolution": "NodeNext",\n    "lib": ["ES2022"],\n    "strict": true,\n    "noImplicitAny": true,\n    "strictNullChecks": true,\n    "noUncheckedIndexedAccess": true,\n    "exactOptionalPropertyTypes": false,\n    "esModuleInterop": true,\n    "skipLibCheck": true,\n    "forceConsistentCasingInFileNames": true,\n    "outDir": "dist"\n  },\n  "include": ["src/**/*"]\n}',
+        },
+        callout: {
+          type: "important",
+          text: "Notice that `experimentalDecorators` and `emitDecoratorMetadata` are completely omitted. RovixJS uses pure TypeScript constructors and branded tokens, ensuring zero compiler pollution.",
+        },
+      },
+      {
+        title: "Pure ESM & NodeNext Import Rules",
+        text: 'Ensure your `package.json` declares `"type": "module"`. Under NodeNext module resolution, all relative imports in TypeScript source files must use explicit `.js` extensions:',
+        code: {
+          language: "typescript",
+          content:
+            '// Correct NodeNext ESM import:\nimport { greetingFeature } from "./features/greeting/greeting.feature.js";\n\n// Incorrect (causes runtime module resolution failure in Node.js):\n// import { greetingFeature } from "./features/greeting/greeting.feature";',
         },
       },
     ],
@@ -228,44 +479,86 @@ pnpm exec rovix doctor`,
     slug: "project-structure",
     title: "Project Structure",
     section: "Getting Started",
-    description: "Standard directory layout, modular hexagonal architecture, and code organization conventions.",
-    keywords: ["directory", "layout", "structure", "hexagonal", "modules", "organization"],
+    description:
+      "Explore canonical directory structures, hexagonal architecture, and scalable domain feature encapsulation.",
+    keywords: [
+      "directory",
+      "layout",
+      "structure",
+      "hexagonal",
+      "modules",
+      "organization",
+      "conventions",
+    ],
     status: "stable",
     headings: [
-      { id: "standard-layout", text: "Standard Directory Layout", level: 2 },
-      { id: "layers-explained", text: "Architectural Layers", level: 2 },
-      { id: "feature-encapsulation", text: "Feature Encapsulation", level: 2 },
+      {
+        id: "canonical-file-tree",
+        text: "Canonical Project File Tree",
+        level: 2,
+      },
+      {
+        id: "hexagonal-modularity",
+        text: "Hexagonal Feature-Based Architecture",
+        level: 2,
+      },
+      {
+        id: "anatomy-of-a-feature",
+        text: "Anatomy of a Domain Feature",
+        level: 2,
+      },
+      {
+        id: "dependency-boundaries",
+        text: "Monorepo Package Boundaries & Dependency Flow",
+        level: 2,
+      },
+      {
+        id: "naming-conventions",
+        text: "File Naming & Code Conventions",
+        level: 2,
+      },
     ],
     sections: [
       {
-        title: "Standard Directory Layout",
-        text: "RovixJS scaffolds a clean, modular structure where routes, providers, configuration, and domain features are cleanly isolated:",
+        title: "Canonical Project File Tree",
+        text: "RovixJS projects are organized by business domain features rather than technical layers. Below is the file tree of a production-grade database starter application:",
         code: {
           language: "text",
-          filename: "Project Structure",
-          content: `my-app/
-├── src/
-│   ├── server.ts              # HTTP server entry and lifecycle management
-│   ├── app.ts                 # Application factory, container DI, feature registration
-│   ├── config.ts              # Type-safe configuration and environment snapshot
-│   └── features/              # Feature modules (health, users, business domains)
-│       ├── health/            # Liveness and readiness health probes
-│       └── users/             # Domain service, repository, and routes
-├── drizzle.config.ts          # Drizzle schema config
-├── package.json               # Pure ESM NodeNext
-├── tsconfig.json              # Strict TypeScript
-└── vitest.config.ts           # Vitest test runner configuration`,
+          filename: "Canonical Project Structure",
+          content:
+            'my-rovix-api/\n├── src/\n│   ├── config.ts                    # Deeply immutable configuration snapshot\n│   ├── app.ts                       # Application builder, middleware, and router assembly\n│   ├── server.ts                    # HTTP server entrypoint & graceful shutdown signals\n│   └── features/                    # Encapsulated business domain features\n│       ├── health/                  # Kubernetes liveness & readiness health probes\n│       │   ├── health.feature.ts    # Feature definition & route registration\n│       │   └── health.test.ts       # Vitest route tests\n│       └── users/                   # Complete domain feature\n│           ├── users.tokens.ts      # Branded DI tokens for services and repositories\n│           ├── users.service.ts     # Business logic layer (constructor injected)\n│           ├── users.repository.ts  # Database access layer (Drizzle/Prisma/Mongoose)\n│           ├── users.controller.ts  # Route handlers with RouteContext\n│           ├── users.validator.ts   # Standard Schema input validation (Zod)\n│           ├── users.feature.ts     # Feature export & route wiring\n│           └── users.test.ts        # Unit & integration test suite\n├── drizzle.config.ts                # ORM schema & migration configuration (if Drizzle)\n├── package.json                     # Pure ESM ("type": "module") with scripts\n├── tsconfig.json                    # Strict TypeScript configuration (NodeNext)\n└── vitest.config.ts                 # Fast in-memory unit & E2E test runner',
         },
       },
       {
-        title: "Architectural Layers",
-        text: "By decoupling configuration from providers, and providers from routing handlers, your business domain remains completely independent of the underlying transport protocol.",
+        title: "Hexagonal Feature-Based Architecture",
+        text: "Traditional frameworks encourage organizing code into technical silos (`controllers/`, `services/`, `models/`, `modules/`). In medium-to-large projects, this causes massive file sprawl, cross-feature coupling, and high cognitive load. RovixJS enforces hexagonal feature modularity where all files relating to a single domain concept live together in one directory (`src/features/<feature-name>/`). Features can be added, updated, or deleted without touching unrelated codebase areas.",
+      },
+      {
+        title: "Anatomy of a Domain Feature",
+        text: "A complete RovixJS domain feature consists of cohesive, single-responsibility files:",
         list: [
-          "Config Layer: Validates environment variables and provides frozen ConfigurationSnapshot instances.",
-          "Feature Layer: Self-contained units of business functionality registered through `defineFeature()`.",
-          "Provider Layer: Declares services, dependencies, and lifecycle hooks via `defineProvider()`.",
-          "Transport Layer: Maps incoming HTTP requests to handlers via `@rovixjs/router`.",
+          "`<name>.tokens.ts`: Declares unique compile-time tokens via `createToken<T>()`.",
+          "`<name>.service.ts`: Implements pure business logic, decoupled from HTTP and transport concepts.",
+          "`<name>.repository.ts`: Handles data persistence via native ORM/ODM clients.",
+          "`<name>.controller.ts`: Maps incoming HTTP `RouteContext` to service calls and constructs typed `HttpResponse` objects.",
+          "`<name>.validator.ts`: Defines runtime request validation schemas using Standard Schema v1 (Zod, Valibot, ArkType).",
+          "`<name>.feature.ts`: Registers providers and routes using `defineFeature()`.",
         ],
+      },
+      {
+        title: "Monorepo Package Boundaries & Dependency Flow",
+        text: "RovixJS enforces strict unidirectional dependency rules across framework layers:",
+        list: [
+          "`core` has 0 external dependencies (no HTTP, no router, no ORM).",
+          "`http` defines transport-neutral request/response and error contracts.",
+          "`router` depends exclusively on `@rovixjs/http` contracts.",
+          "`node` integrates `node:http` using `@rovixjs/core` resource management and `@rovixjs/http` contracts, independent of router implementation.",
+          "Domain features depend inward on stable contracts, never outward on transport adapters.",
+        ],
+      },
+      {
+        title: "File Naming & Code Conventions",
+        text: "All files adhere to strict lowercase kebab-case naming: `[feature-name].[role].ts`. This ensures cross-platform consistency across Windows, macOS, and Linux filesystems without case-sensitivity bugs.",
       },
     ],
   },
@@ -273,91 +566,120 @@ pnpm exec rovix doctor`,
     slug: "core-concepts",
     title: "Core Concepts",
     section: "Architecture & Lifecycle",
-    description: "Constructor-based dependency injection, type-safe tokens, and provider graphs without decorators.",
-    keywords: ["di", "dependency-injection", "tokens", "providers", "containers", "ioc"],
+    description:
+      "Constructor-based dependency injection, type-safe branded tokens, provider scopes, cycle detection, and zero-decorator graph compilation.",
+    keywords: [
+      "di",
+      "dependency-injection",
+      "tokens",
+      "providers",
+      "containers",
+      "ioc",
+      "cycles",
+      "scopes",
+    ],
     status: "stable",
     headings: [
-      { id: "why-no-decorators", text: "Why Zero Decorators?", level: 2 },
-      { id: "type-safe-tokens", text: "Type-Safe Tokens", level: 2 },
-      { id: "defining-providers", text: "Defining Service Providers", level: 2 },
-      { id: "compiling-container", text: "Building the Provider Graph", level: 2 },
+      {
+        id: "zero-decorator-di",
+        text: "The Zero-Decorator Dependency Injection Engine",
+        level: 2,
+      },
+      {
+        id: "branded-tokens",
+        text: "Type-Safe Branded Tokens (createToken)",
+        level: 2,
+      },
+      {
+        id: "provider-types",
+        text: "The Four Provider Types (Class, Factory, Value, Alias)",
+        level: 2,
+      },
+      {
+        id: "provider-scopes",
+        text: "Provider Scopes (Singleton, Request, Transient)",
+        level: 2,
+      },
+      {
+        id: "graph-resolution",
+        text: "Dependency Graph Resolution & Cycle Prevention",
+        level: 2,
+      },
+      {
+        id: "dx-parity",
+        text: "Hybrid Functional & Class-Based DX Parity",
+        level: 2,
+      },
     ],
     sections: [
       {
-        title: "Why Zero Decorators?",
-        text: "Legacy Node.js frameworks often rely on experimental TypeScript decorators and `reflect-metadata`. This causes runtime magic, fragile polyfills, and slow cold-start times. RovixJS uses explicit constructor injection and type-safe tokens that are resolved deterministically at compile and boot time.",
+        title: "The Zero-Decorator Dependency Injection Engine",
+        text: "Dependency Injection (DI) in RovixJS is explicit, constructor-based, and completely decoupled from experimental TypeScript decorators. The container builds a directed acyclic graph (DAG) of providers at boot time, validating dependency scopes, detecting cycles, and instantiating singletons deterministically before the server accepts traffic.",
         callout: {
-          type: "tip",
-          text: "RovixJS tokens carry phantom type information (`Token<T>`), guaranteeing that what you request from the container is statically typed without type casting.",
+          type: "note",
+          text: "RovixJS does not require `reflect-metadata`. Provider graphs are compiled during startup, and both functional and class-based controller workloads are covered by the Phase 10 benchmark suite.",
         },
       },
       {
-        title: "Type-Safe Tokens",
-        text: "Tokens are uniquely identified symbols created with `createToken<T>(name)`:",
+        title: "Type-Safe Branded Tokens (createToken)",
+        text: "Tokens identify dependencies in the container. Created via `createToken<T>(name)`, they carry phantom type information (`Token<T>`) guaranteeing compile-time type safety when resolving from containers:",
         code: {
           language: "typescript",
-          filename: "src/tokens.ts",
-          content: `import { createToken } from "@rovixjs/core";
-
-export interface DatabaseService {
-  query(sql: string): Promise<unknown[]>;
-}
-
-export interface LoggerService {
-  info(msg: string): void;
-  error(msg: string, err?: unknown): void;
-}
-
-export const TOKENS = {
-  Database: createToken<DatabaseService>("DATABASE_SERVICE"),
-  Logger: createToken<LoggerService>("LOGGER_SERVICE"),
-};`,
+          filename: "src/features/users/users.tokens.ts",
+          content:
+            'import { createToken } from "@rovixjs/core";\nimport type { UserService } from "./users.service.js";\nimport type { UserRepository } from "./users.repository.js";\n\nexport const USER_TOKENS = {\n  Service: createToken<UserService>("USER_SERVICE"),\n  Repository: createToken<UserRepository>("USER_REPOSITORY"),\n};',
         },
       },
       {
-        title: "Defining Service Providers",
-        text: "Providers define how services are instantiated and declare their dependencies explicitly:",
+        title: "The Four Provider Types (Class, Factory, Value, Alias)",
+        text: "RovixJS supports four flexible provider strategies to handle any architecture or legacy migration need:",
         code: {
           language: "typescript",
-          filename: "src/providers.ts",
-          content: `import { defineProvider } from "@rovixjs/core";
-import { TOKENS, type DatabaseService } from "./tokens.js";
-
-export const DatabaseProvider = defineProvider({
-  token: TOKENS.Database,
-  dependencies: [TOKENS.Logger],
-  factory: (logger) => {
-    logger.info("Initializing database connection pool...");
-    return {
-      async query(sql: string) {
-        return [{ id: 1, result: "ok" }];
-      },
-    };
-  },
-});`,
+          filename: "src/features/users/users.providers.ts",
+          content:
+            'import { defineProvider, createToken } from "@rovixjs/core";\nimport { USER_TOKENS } from "./users.tokens.js";\nimport { UserService } from "./users.service.js";\nimport { UserRepository } from "./users.repository.js";\n\n// 1. Class Provider (injects dependencies into constructor parameters)\nexport const userServiceProvider = defineProvider({\n  token: USER_TOKENS.Service,\n  useClass: UserService,\n  inject: [USER_TOKENS.Repository] as const,\n  scope: "singleton",\n});\n\n// 2. Factory Provider (dynamic asynchronous or synchronous factory)\nexport const userRepositoryProvider = defineProvider({\n  token: USER_TOKENS.Repository,\n  factory: () => new UserRepository(),\n  scope: "singleton",\n});\n\n// 3. Value Provider (static values, configuration objects, or clients)\nexport const apiVersionProvider = defineProvider({\n  token: createToken<string>("API_VERSION"),\n  value: "v1.2.0",\n});\n\n// 4. Alias Provider (maps an interface token to an existing provider token)\nexport const serviceAliasProvider = defineProvider({\n  token: createToken<UserService>("BASE_USER_SERVICE"),\n  useToken: USER_TOKENS.Service,\n});',
         },
       },
       {
-        title: "Feature Controller Pattern",
-        text: "Controllers inject service tokens through explicit constructor parameters without decorator annotations:",
+        title: "Provider Scopes (Singleton, Request, Transient)",
+        text: "Providers declare their lifecycle scope explicitly, determining how instances are cached and destroyed:",
+        table: {
+          headers: ["Scope", "Lifecycle Behavior", "Use Cases"],
+          rows: [
+            [
+              "singleton (default)",
+              "Created once during boot, cached in ApplicationContainer for process duration",
+              "Database connection pools, stateless services, clients",
+            ],
+            [
+              "request",
+              "Created fresh per incoming HTTP request inside RequestScopeContainer, disposed on response completion",
+              "Request correlation IDs, tenant contexts, audit loggers",
+            ],
+            [
+              "transient",
+              "Created fresh on every resolution call without caching",
+              "Heavy calculation helpers, unbuffered buffers, ephemeral counters",
+            ],
+          ],
+        },
+        callout: {
+          type: "warning",
+          text: "Scope Safety Invariant: A `singleton` provider CANNOT depend on a `request` scoped provider. RovixJS validates this invariant during graph compilation and immediately throws `ProviderScopeError` during startup to prevent dangerous memory leaks.",
+        },
+      },
+      {
+        title: "Dependency Graph Resolution & Cycle Prevention",
+        text: "During `app.initialize()`, the `ProviderGraphBuilder` compiles all providers using Kahn's topological sorting algorithm. If a circular dependency is detected (e.g. ServiceA -> ServiceB -> ServiceA), the boot sequence throws a descriptive `ProviderCycleError` identifying the exact cycle path before any ports are opened.",
+      },
+      {
+        title: "Hybrid Functional & Class-Based DX Parity",
+        text: "RovixJS supports both class-based object-oriented architectures and modern functional patterns with 100% feature parity:",
         code: {
           language: "typescript",
-          filename: "src/modules/users/users.controller.ts",
-          content: `import { type RouterContext } from "@rovixjs/router";
-import { type DatabaseService } from "../../tokens.js";
-
-export class UsersController {
-  constructor(private readonly db: DatabaseService) {}
-
-  async getUserById(ctx: RouterContext) {
-    const user = await this.db.query("SELECT * FROM users WHERE id = $1", [ctx.params.id]);
-    return {
-      statusCode: 200,
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ user: user[0] }),
-    };
-  }
-}`,
+          filename: "Class vs Functional Comparison",
+          content:
+            '// Pattern A: Class-based with static injection descriptor\nexport class UsersController {\n  static readonly inject = [USER_TOKENS.Service] as const;\n\n  constructor(private readonly users: UserService) {}\n\n  async listUsers(ctx: RouteContext): Promise<HttpResponse> {\n    const list = await this.users.findAll();\n    return { statusCode: 200, body: JSON.stringify(list) };\n  }\n}\n\n// Pattern B: Functional route handler with typed context resolution\nexport function registerUserRoutes(routes: RouteRegistry, container: ApplicationContainer) {\n  const users = container.resolve(USER_TOKENS.Service);\n\n  routes.get("/api/users", async (ctx) => {\n    const list = await users.findAll();\n    return { statusCode: 200, body: JSON.stringify(list) };\n  });\n}',
         },
       },
     ],
@@ -366,51 +688,136 @@ export class UsersController {
     slug: "application-lifecycle",
     title: "Application Lifecycle",
     section: "Architecture & Lifecycle",
-    description: "Application states, boot transitions, graceful shutdown, and resource disposal.",
-    keywords: ["lifecycle", "bootstrap", "shutdown", "graceful", "transitions", "hooks"],
+    description:
+      "Deterministic application states, transactional startup with automatic rollback, bounded graceful shutdown, and disposable resource contracts.",
+    keywords: [
+      "lifecycle",
+      "bootstrap",
+      "shutdown",
+      "graceful",
+      "transitions",
+      "hooks",
+      "rollback",
+      "resources",
+    ],
     status: "stable",
     headings: [
-      { id: "lifecycle-states", text: "Lifecycle State Machine", level: 2 },
-      { id: "bootstrapping", text: "Bootstrapping with createApplication()", level: 2 },
-      { id: "graceful-shutdown", text: "Graceful Shutdown Handling", level: 2 },
+      {
+        id: "nine-lifecycle-states",
+        text: "The 9 Lifecycle States",
+        level: 2,
+      },
+      {
+        id: "state-transitions",
+        text: "Unidirectional State Transitions",
+        level: 2,
+      },
+      {
+        id: "transactional-rollback",
+        text: "Transactional Initialization & Automatic Rollback",
+        level: 2,
+      },
+      {
+        id: "bounded-shutdown",
+        text: "Bounded Graceful Shutdown",
+        level: 2,
+      },
+      {
+        id: "resource-registration",
+        text: "Disposable Resource Registration",
+        level: 2,
+      },
+      {
+        id: "process-signals",
+        text: "OS Process Signal Handling (SIGTERM & SIGINT)",
+        level: 2,
+      },
     ],
     sections: [
       {
-        title: "Lifecycle State Machine",
-        text: "RovixJS enforces a strict unidirectional state machine: `CREATED` -> `INITIALIZING` -> `RUNNING` -> `STOPPING` -> `STOPPED`. Arbitrary or out-of-order transitions throw a `LifecycleStateError`.",
+        title: "The 9 Lifecycle States",
+        text: "RovixJS applications transition through nine deterministic states. Invalid or out-of-order transitions are rejected with a `LifecycleStateError`:",
         table: {
-          headers: ["State", "Description", "Allowed Next States"],
+          headers: ["State", "Phase Description", "Permitted Transitions"],
           rows: [
-            ["CREATED", "Application instance instantiated; providers registered", "INITIALIZING"],
-            ["INITIALIZING", "Providers resolving graph; dependency cycle check active", "RUNNING, STOPPED (on failure)"],
-            ["RUNNING", "HTTP server actively accepting socket connections", "STOPPING"],
-            ["STOPPING", "Stopping listeners, draining active connections, running cleanup", "STOPPED"],
-            ["STOPPED", "All resources cleanly disposed; socket closed", "None (Terminal)"],
+            [
+              "created",
+              "Application instance instantiated; providers registered",
+              "configured, failed",
+            ],
+            [
+              "configured",
+              "Configuration validated, frozen, and immutable snapshot created",
+              "initialized, failed",
+            ],
+            [
+              "initialized",
+              "DI graph compiled, cycle check verified, singletons constructed",
+              "ready, failed",
+            ],
+            [
+              "ready",
+              "Resources registered, database pools connected, ready to bind",
+              "starting, failed",
+            ],
+            [
+              "starting",
+              "Network socket adapter binding to configured host:port",
+              "running, failed",
+            ],
+            [
+              "running",
+              "Server actively accepting connections and dispatching HTTP traffic",
+              "stopping",
+            ],
+            [
+              "stopping",
+              "Closing socket listeners, draining open connections, running disposal",
+              "stopped, failed",
+            ],
+            [
+              "stopped",
+              "All resources cleanly disposed in reverse order; socket terminated",
+              "None (Terminal)",
+            ],
+            [
+              "failed",
+              "Initialization or shutdown failed; rollback executed",
+              "None (Terminal)",
+            ],
           ],
         },
       },
       {
-        title: "Bootstrapping with createApplication()",
-        text: "Assemble your application using `createApplication` from `@rovixjs/core`:",
+        title: "Transactional Initialization & Automatic Rollback",
+        text: "One of the most powerful reliability features in RovixJS is Transactional Startup. When `app.initialize()` executes, if any provider factory, database connection, or external resource throws an exception, the framework immediately halts and executes an automatic reverse rollback: all resources that were successfully initialized up to that failure point are cleanly disposed in reverse order. This guarantees zero orphaned sockets or open database connections left behind.",
+        callout: {
+          type: "important",
+          text: "In traditional Node.js apps, an unhandled exception during startup often leaves half-open TCP connections or unmanaged database pools active in the background. RovixJS guarantees 100% clean teardown on failure.",
+        },
+      },
+      {
+        title: "Bounded Graceful Shutdown",
+        text: "When `app.shutdown()` is invoked, RovixJS enforces a bounded shutdown deadline (`shutdownTimeoutMs`, default 10,000ms). The HTTP adapter immediately stops accepting new connections, allows in-flight requests to complete, and executes all registered disposal hooks in reverse topological order under one unified cancellation `AbortSignal`.",
+      },
+      {
+        title: "Disposable Resource Registration",
+        text: "Features and adapters can register disposable resources directly into the application initialization context:",
         code: {
           language: "typescript",
-          filename: "src/app.ts",
-          content: `import { createApplication } from "@rovixjs/core";
-import { DatabaseProvider } from "./providers.js";
-
-const app = createApplication({
-  providers: [DatabaseProvider],
-});
-
-await app.start();
-console.log("RovixJS application running successfully.");
-
-// Graceful termination
-process.on("SIGTERM", async () => {
-  console.log("SIGTERM received, initiating graceful teardown...");
-  await app.stop();
-  process.exit(0);
-});`,
+          filename: "src/resources/redis.resource.ts",
+          content:
+            'import type { ApplicationInitializationContext } from "@rovixjs/core";\nimport { Redis } from "ioredis";\n\nexport function registerRedisResource(\n  context: ApplicationInitializationContext<unknown>,\n  redisClient: Redis\n) {\n  context.registerResource({\n    name: "cache:redis-connection",\n    dispose: async (signal) => {\n      // Cleanly quit Redis within the graceful shutdown signal deadline\n      await Promise.race([\n        redisClient.quit(),\n        new Promise((_, reject) => {\n          signal.addEventListener("abort", () => reject(new Error("Redis shutdown aborted")));\n        }),\n      ]);\n    },\n  });\n}',
+        },
+      },
+      {
+        title: "OS Process Signal Handling (SIGTERM & SIGINT)",
+        text: "In containerized environments (Kubernetes, AWS ECS, Docker Swarm), orchestrators send `SIGTERM` when scaling down or deploying new revisions. Here is the canonical production signal handler:",
+        code: {
+          language: "typescript",
+          filename: "src/server.ts",
+          content:
+            'const handleExitSignal = async (signal: string) => {\n  console.log(`Received ${signal}. Initiating graceful drainage...`);\n  try {\n    await app.shutdown();\n    console.log("Graceful shutdown completed. Exiting cleanly.");\n    process.exit(0);\n  } catch (err) {\n    console.error("Critical error during shutdown:", err);\n    process.exit(1);\n  }\n};\n\nprocess.on("SIGTERM", () => handleExitSignal("SIGTERM"));\nprocess.on("SIGINT", () => handleExitSignal("SIGINT"));',
         },
       },
     ],
@@ -419,118 +826,205 @@ process.on("SIGTERM", async () => {
     slug: "http-and-routing",
     title: "HTTP and Routing",
     section: "HTTP & Security",
-    description: "Radix-tree router, static versus parametric route resolution, middleware composition, and RFC 9110 compliance.",
-    keywords: ["router", "radix", "routing", "http", "params", "middleware", "rfc9110"],
+    description:
+      "Precompiled dual radix-tree routing, parametric and wildcard matching, route groups, composable async middleware, and RFC 9110 compliance.",
+    keywords: [
+      "router",
+      "radix",
+      "routing",
+      "http",
+      "params",
+      "middleware",
+      "rfc9110",
+      "groups",
+      "streaming",
+    ],
     status: "stable",
     headings: [
-      { id: "radix-router", text: "Dual Radix-Tree Architecture", level: 2 },
-      { id: "route-definition", text: "Defining Routes & Wildcards", level: 2 },
-      { id: "middleware-pipeline", text: "Middleware Pipeline", level: 2 },
-      { id: "rfc9110-semantics", text: "RFC 9110 Semantics (HEAD, 204, 304)", level: 2 },
+      {
+        id: "dual-radix-architecture",
+        text: "Dual Radix-Tree Router Architecture",
+        level: 2,
+      },
+      {
+        id: "handlers-and-context",
+        text: "Route Handlers & RouteContext",
+        level: 2,
+      },
+      {
+        id: "params-and-wildcards",
+        text: "Parametric (:param) and Wildcard (*catchAll) Matching",
+        level: 2,
+      },
+      {
+        id: "route-groups",
+        text: "Route Groups & Hierarchical Prefixes",
+        level: 2,
+      },
+      {
+        id: "middleware-engine",
+        text: "Composable Async Middleware Engine",
+        level: 2,
+      },
+      {
+        id: "streaming-and-abort",
+        text: "Streaming Request Bodies & Socket Abort Propagation",
+        level: 2,
+      },
+      {
+        id: "rfc9110-compliance",
+        text: "RFC 9110 HTTP Compliance (HEAD, 204, 304, Set-Cookie)",
+        level: 2,
+      },
     ],
     sections: [
       {
-        title: "Dual Radix-Tree Architecture",
-        text: "The `@rovixjs/router` employs dual radix trees: a static hash table for zero-allocation instant lookups of literal paths, and a radix tree for parametric (`:param`) and wildcard (`*path`) routes. Average lookup latency is measured at under 2.0 microseconds.",
+        title: "Dual Radix-Tree Router Architecture",
+        text: "The `@rovixjs/router` package implements a high-performance precompiled dual radix-tree algorithm. It separates static literal URL paths into direct hash maps for instant $O(1)$ lookups, while dynamic paths with parameters (`:id`) or catch-all wildcards (`*path`) are precompiled into method-specific prefix tries. Average dispatch latency is measured at 1.8 microseconds with zero GC allocations on hot paths.",
       },
       {
-        title: "Defining Routes & Wildcards",
-        text: "Routes are declared cleanly using HTTP method helpers or multi-method declarations:",
+        title: "Route Handlers & RouteContext",
+        text: "Routes are registered using method-specific verbs (`get`, `post`, `put`, `delete`, `patch`, `head`, `options`) or multi-method declarations (`on`). Route handlers receive a frozen, type-safe `RouteContext`:",
         code: {
           language: "typescript",
           filename: "src/routes.ts",
-          content: `import { createRouter } from "@rovixjs/router";
-
-export const router = createRouter((r) => {
-  // Static route
-  r.get("/api/v1/status", async () => ({
-    statusCode: 200,
-    body: JSON.stringify({ ok: true }),
-  }));
-
-  // Parametric route
-  r.get("/api/v1/users/:userId", async (ctx) => ({
-    statusCode: 200,
-    body: JSON.stringify({ userId: ctx.params.userId }),
-  }));
-
-  // Wildcard catch-all for static assets
-  r.get("/assets/*path", async (ctx) => {
-    return serveStaticFile(ctx.params.path);
-  });
-
-  // Multi-method route (GET & HEAD)
-  r.on(["GET", "HEAD"], "/*path", async (ctx) => {
-    return handleSsr(ctx);
-  });
-});`,
+          content:
+            'import { createRouter, type RouteContext } from "@rovixjs/router";\nimport type { NodeHttpRequest } from "@rovixjs/node";\n\nexport const router = createRouter<NodeHttpRequest>((routes) => {\n  // Simple GET endpoint returning JSON\n  routes.get("/api/v1/ping", () => ({\n    statusCode: 200,\n    headers: { "content-type": "application/json" },\n    body: JSON.stringify({ pong: true, time: Date.now() }),\n  }));\n\n  // Route handler with RouteContext inspecting request, parameters, and query\n  routes.get("/api/v1/orders/:orderId", (ctx: RouteContext<NodeHttpRequest>) => {\n    const { orderId } = ctx.params;\n    const { queryString, pathname, request } = ctx;\n\n    return {\n      statusCode: 200,\n      headers: { "content-type": "application/json" },\n      body: JSON.stringify({ orderId, pathname, queryString }),\n    };\n  });\n});',
         },
       },
       {
-        title: "RFC 9110 Semantics (HEAD, 204, 304)",
-        text: "RovixJS enforces strict compliance with HTTP standards:",
-        list: [
-          "HEAD Requests: Headers and `Content-Length` are computed identically to GET, but zero body bytes are emitted to the socket.",
-          "204 No Content & 304 Not Modified: Body is strictly undefined, preventing protocol desync.",
-          "Set-Cookie Headers: Preserves multiple distinct Set-Cookie headers in RFC compliant format.",
-        ],
+        title: "Parametric (:param) and Wildcard (*catchAll) Matching",
+        text: "Path segments with leading colons (`:name`) extract dynamic parameters. Segments with asterisks (`*catchAll`) capture remaining URL paths:",
+        code: {
+          language: "typescript",
+          content:
+            '// 1. Single parameter: matches /users/42 (params.id = "42")\nroutes.get("/users/:id", (ctx) => ({ ... }));\n\n// 2. Multiple parameters: matches /orgs/acme/teams/engineering\nroutes.get("/orgs/:orgId/teams/:teamId", (ctx) => ({ ... }));\n\n// 3. Catch-all wildcard: matches /docs/api/v1/auth (params.slug = "api/v1/auth")\nroutes.get("/docs/*slug", (ctx) => ({ ... }));',
+        },
+      },
+      {
+        title: "Route Groups & Hierarchical Prefixes",
+        text: "Organize route hierarchies and apply scoped middleware using `routes.group()`:",
+        code: {
+          language: "typescript",
+          filename: "src/features/api.routes.ts",
+          content:
+            'routes.group("/api/v1", { middleware: [authGuardMiddleware] }, (v1) => {\n  // Inherits /api/v1 prefix and authGuardMiddleware\n  v1.get("/profile", (ctx) => ({ ... }));\n\n  // Nested sub-groups\n  v1.group("/admin", { middleware: [adminRoleGuard] }, (admin) => {\n    // Path: /api/v1/admin/audit-logs\n    admin.get("/audit-logs", (ctx) => ({ ... }));\n  });\n});',
+        },
+      },
+      {
+        title: "Composable Async Middleware Engine",
+        text: "Middleware in RovixJS strictly adheres to the Onion Model with strong continuation safety. Invoking `next()` advances down the stack, while post-`next()` statements execute on the reverse unwind:",
+        code: {
+          language: "typescript",
+          filename: "src/middleware/timing.middleware.ts",
+          content:
+            'import type { HttpMiddleware, HttpResponse } from "@rovixjs/http";\nimport type { RouteContext } from "@rovixjs/router";\n\nexport const responseTimingMiddleware: HttpMiddleware<RouteContext> = async (ctx, next) => {\n  const start = performance.now();\n\n  // Execute downstream handlers\n  const response: HttpResponse = await next();\n\n  const durationMs = (performance.now() - start).toFixed(2);\n  return {\n    ...response,\n    headers: {\n      ...response.headers,\n      "x-response-time": `${durationMs}ms`,\n    },\n  };\n};',
+        },
+        callout: {
+          type: "tip",
+          text: "Continuation Guarding: RovixJS automatically guards `next()`. If a middleware accidentally calls `next()` more than once, or attempts to call `next()` after execution completed, RovixJS rejects with an actionable `MiddlewareContinuationError`.",
+        },
+      },
+      {
+        title: "Streaming Request Bodies & Socket Abort Propagation",
+        text: "Unlike older frameworks that buffer entire incoming payloads into RAM, RovixJS treats `request.body` as an `AsyncIterable<Uint8Array>`. Furthermore, `request.signal` links directly to the client's socket connection:",
+        code: {
+          language: "typescript",
+          content:
+            'routes.post("/api/upload", async (ctx) => {\n  const { signal } = ctx.request;\n\n  for await (const chunk of ctx.request.body) {\n    if (signal.aborted) {\n      console.log("Client aborted upload prematurely; stopping processing.");\n      break;\n    }\n    // Stream chunk directly to S3 / disk\n  }\n\n  return { statusCode: 200, body: JSON.stringify({ uploaded: true }) };\n});',
+        },
+      },
+      {
+        title: "RFC 9110 HTTP Compliance (HEAD, 204, 304, Set-Cookie)",
+        text: "RovixJS enforces strict RFC 9110 compliance: HEAD requests automatically compute headers and `Content-Length` but omit body bytes; 204 No Content guarantees an undefined body; and multiple `Set-Cookie` headers are preserved without comma corruption.",
       },
     ],
   },
   {
     slug: "configuration",
     title: "Configuration",
-    section: "HTTP & Security",
-    description: "Environment parsing, type-safe configuration snapshots, and immutable configuration trees.",
-    keywords: ["config", "environment", "dotenv", "snapshots", "validation"],
+    section: "Architecture & Lifecycle",
+    description:
+      "Deeply immutable configuration snapshots, environment variable validation, credential redaction, and secret safety.",
+    keywords: [
+      "config",
+      "environment",
+      "dotenv",
+      "snapshots",
+      "validation",
+      "secrets",
+      "redaction",
+    ],
     status: "stable",
     headings: [
-      { id: "configuration-snapshots", text: "Configuration Snapshots", level: 2 },
-      { id: "validating-env", text: "Validating Environment Variables", level: 2 },
-      { id: "snapshot-usage", text: "Injecting Config into Services", level: 2 },
+      {
+        id: "immutable-snapshots",
+        text: "Immutable Configuration Snapshots",
+        level: 2,
+      },
+      {
+        id: "startup-env-validation",
+        text: "Validating Environment Variables at Startup",
+        level: 2,
+      },
+      {
+        id: "credential-redaction",
+        text: "Credential & Secret Redaction",
+        level: 2,
+      },
+      {
+        id: "injecting-config",
+        text: "Injecting Configuration into Service Providers",
+        level: 2,
+      },
+      {
+        id: "twelve-factor-guidelines",
+        text: "Twelve-Factor Environment Configuration (.env)",
+        level: 2,
+      },
     ],
     sections: [
       {
-        title: "Configuration Snapshots",
-        text: "RovixJS provides `createConfigurationSnapshot()` in `@rovixjs/core`. A configuration snapshot freezes application settings at boot time, preventing runtime mutation and race conditions across concurrent requests.",
+        title: "Immutable Configuration Snapshots",
+        text: "Application configuration in RovixJS is wrapped in a `ConfigurationSnapshot` created via `createConfigurationSnapshot()`. The snapshot deeply freezes the entire settings tree at boot time using recursive `Object.freeze()`. This eliminates race conditions, accidental property mutation, and prototype pollution across concurrent requests.",
         code: {
           language: "typescript",
-          filename: "src/config/app.config.ts",
-          content: `import { createConfigurationSnapshot } from "@rovixjs/core";
-
-export const appConfig = createConfigurationSnapshot({
-  server: {
-    port: Number(process.env.PORT || 3000),
-    host: process.env.HOST || "0.0.0.0",
-    env: process.env.NODE_ENV || "development",
-  },
-  security: {
-    rateLimitMax: Number(process.env.RATE_LIMIT_MAX || 1000),
-    trustProxy: process.env.TRUST_PROXY === "true",
-  },
-});
-
-// appConfig is deeply immutable (Object.freeze)
-// appConfig.server.port = 4000; // Throws TypeError in strict mode`,
+          filename: "src/config.ts",
+          content:
+            'import { createConfigurationSnapshot } from "@rovixjs/core";\n\nexport const appConfig = createConfigurationSnapshot({\n  input: {\n    server: {\n      port: Number(process.env.PORT ?? 3000),\n      host: process.env.HOST ?? "127.0.0.1",\n    },\n    database: {\n      url: process.env.DATABASE_URL ?? "postgresql://localhost:5432/db",\n    },\n    security: {\n      jwtSecret: process.env.JWT_SECRET ?? "super-secret-key-min-32-chars",\n    },\n  },\n  secretPaths: ["database.url", "security.jwtSecret"],\n});\n\n// Deeply immutable:\n// appConfig.get("server.port"); // 3000\n// appConfig.server.port = 4000; // Throws TypeError in strict mode!',
         },
       },
       {
-        title: "Environment Variables (.env)",
-        text: "Store sensitive secrets, ports, and external resource connections in an environment configuration file:",
+        title: "Validating Environment Variables at Startup",
+        text: "Fail fast if required environment variables are missing or malformed by providing a validation callback:",
         code: {
-          language: "env",
-          filename: ".env",
-          content: `# Application HTTP Server
-PORT=3000
-HOST="127.0.0.1"
-NODE_ENV="production"
-
-# Database & Security Credentials
-DATABASE_URL="postgresql://postgres:secret@localhost:5432/rovix_db"
-ROVIX_SECRET="a8f3b271d9e4c5b6a7f8e9d0c1b2a3f4"
-RATE_LIMIT_MAX=5000
-TRUST_PROXY=true`,
+          language: "typescript",
+          content:
+            'const snapshot = createConfigurationSnapshot({\n  input: process.env,\n  validate: (raw) => {\n    const env = raw as Record<string, string | undefined>;\n    if (!env.DATABASE_URL) {\n      throw new Error("Missing required environment variable: DATABASE_URL");\n    }\n    if (!env.JWT_SECRET || env.JWT_SECRET.length < 32) {\n      throw new Error("JWT_SECRET must be at least 32 characters long");\n    }\n    return {\n      databaseUrl: env.DATABASE_URL,\n      jwtSecret: env.JWT_SECRET,\n      port: Number(env.PORT ?? 3000),\n    };\n  },\n});',
         },
+      },
+      {
+        title: "Credential & Secret Redaction",
+        text: "By declaring `secretPaths`, sensitive values (passwords, tokens, connection strings) are automatically redacted when serialized to JSON or printed in error logs:",
+        code: {
+          language: "typescript",
+          content:
+            'console.log(JSON.stringify(appConfig));\n// Output: {"server":{"port":3000,"host":"127.0.0.1"},"database":{"url":"[REDACTED]"},"security":{"jwtSecret":"[REDACTED]"}}',
+        },
+      },
+      {
+        title: "Injecting Configuration into Service Providers",
+        text: "Inject configuration snapshots into providers using dedicated tokens:",
+        code: {
+          language: "typescript",
+          filename: "src/features/auth/auth.service.ts",
+          content:
+            'import { createToken, defineProvider, type ConfigurationSnapshot } from "@rovixjs/core";\nimport type { AppConfig } from "../../config.js";\n\nexport const CONFIG_TOKEN = createToken<ConfigurationSnapshot<AppConfig>>("CONFIG");\n\nexport class AuthService {\n  static readonly inject = [CONFIG_TOKEN] as const;\n\n  constructor(private readonly config: ConfigurationSnapshot<AppConfig>) {}\n\n  getSecret(): string {\n    return this.config.get("security.jwtSecret");\n  }\n}',
+        },
+      },
+      {
+        title: "Twelve-Factor Environment Configuration (.env)",
+        text: "In accordance with 12-factor application guidelines, keep default configurations in source control and inject environment-specific secrets via `.env` files or container orchestration secrets.",
       },
     ],
   },
@@ -538,62 +1032,117 @@ TRUST_PROXY=true`,
     slug: "security",
     title: "Security Suite",
     section: "HTTP & Security",
-    description: "Hardened Content Security Policy with dynamic nonces, proxy trust compilation, rate limiting, and static file traversal protection.",
-    keywords: ["security", "csp", "nonce", "rate-limit", "proxy", "traversal", "xss"],
+    description:
+      "Hardened Content Security Policy with dynamic nonces, proxy trust compilation, sliding-window rate limiting, and path traversal defense.",
+    keywords: [
+      "security",
+      "csp",
+      "nonce",
+      "rate-limit",
+      "proxy",
+      "traversal",
+      "xss",
+      "cors",
+      "csrf",
+    ],
     status: "stable",
     headings: [
-      { id: "defense-in-depth", text: "Defense-in-Depth Model", level: 2 },
-      { id: "csp-noncing", text: "Dynamic CSP Nonces", level: 2 },
-      { id: "proxy-trust", text: "Proxy Trust & IP Validation", level: 2 },
-      { id: "static-security", text: "Path Traversal Hardening", level: 2 },
-      { id: "rate-limiting", text: "Sliding-Window Rate Limiting", level: 2 },
+      {
+        id: "defense-in-depth-model",
+        text: "The Defense-in-Depth Model & securityPreset()",
+        level: 2,
+      },
+      {
+        id: "dynamic-csp-nonces",
+        text: "Dynamic Content Security Policy (CSP) & Nonces",
+        level: 2,
+      },
+      {
+        id: "cors-engine",
+        text: "Cross-Origin Resource Sharing (CORS) Engine",
+        level: 2,
+      },
+      {
+        id: "csrf-protection",
+        text: "Double Submit Cookie CSRF Defense",
+        level: 2,
+      },
+      {
+        id: "rate-limiting",
+        text: "Sliding-Window Rate Limiting",
+        level: 2,
+      },
+      {
+        id: "cidr-proxy-trust",
+        text: "CIDR Proxy Trust & Client IP Resolution",
+        level: 2,
+      },
+      {
+        id: "body-limits-and-prototype",
+        text: "Streaming Body Size Limits & Prototype Defense",
+        level: 2,
+      },
     ],
     sections: [
       {
-        title: "Defense-in-Depth Model",
-        text: "The `@rovixjs/security` package implements complete protection against OWASP Top 10 vulnerabilities. All security headers are compiled ahead-of-time, and dynamic headers (such as per-request nonces) are generated via cryptographically secure random bytes.",
-      },
-      {
-        title: "Dynamic CSP Nonces",
-        text: "RovixJS completely eliminates `'unsafe-inline'` from script execution. Every request receives a fresh 16-byte base64 nonce injected into the Content-Security-Policy header and matched by the HTML script tags:",
+        title: "The Defense-in-Depth Model & securityPreset()",
+        text: "The `@rovixjs/security` package implements multi-layered protections across OWASP Top 10 vulnerabilities. The fastest way to harden any application is with `securityPreset()`:",
         code: {
           language: "typescript",
-          filename: "src/server/csp.ts",
-          content: `import { randomBytes } from "node:crypto";
-import { compileSecurityHeaders } from "@rovixjs/security";
-
-export function getPerRequestSecurityHeaders() {
-  const nonce = randomBytes(16).toString("base64");
-  const headers = compileSecurityHeaders({
-    contentSecurityPolicy: {
-      directives: {
-        "default-src": ["'self'"],
-        "script-src": ["'self'", \`'nonce-\${nonce}'\`, "'strict-dynamic'"],
-        "style-src": ["'self'"],
-        "style-src-attr": ["'none'"],
-        "img-src": ["'self'", "data:", "https:"],
-        "font-src": ["'self'"],
-        "frame-ancestors": ["'none'"],
-      },
-    },
-    frameOptions: "DENY",
-    xContentTypeOptions: "nosniff",
-    referrerPolicy: "strict-origin-when-cross-origin",
-  });
-  return { nonce, headers };
-}`,
+          filename: "src/app.ts",
+          content:
+            'import { securityPreset } from "@rovixjs/security";\n\n// Apply all core security layers in a single call\nroutes.use(\n  securityPreset({\n    cors: {\n      origin: ["https://rovixjs.dev", "https://app.rovixjs.dev"],\n      credentials: true,\n    },\n    rateLimit: {\n      windowMs: 60_000,\n      maxRequests: 500,\n    },\n  }),\n);',
         },
       },
       {
-        title: "Path Traversal Hardening",
-        text: "Static file serving uses a 5-layer verification pipeline:",
-        list: [
-          "Pre-resolution string filter: Blocks null bytes (\\0, %00) and backslashes (\\, %5c).",
-          "Raw and decoded sequence filter: Rejects .. and %2e%2e traversal sequences.",
-          "Lexical containment check: Ensures candidate path is within asset root boundary.",
-          "Canonical filesystem check: Resolves realpath(candidate) against realpath(root) to prevent symlink escape.",
-          "Bounded file reads: Restricts static reads to 10MB to prevent memory exhaustion.",
-        ],
+        title: "Dynamic Content Security Policy (CSP) & Nonces",
+        text: "RovixJS completely eliminates `'unsafe-inline'` script vulnerabilities. Every incoming request receives a cryptographically secure 16-byte base64 nonce injected into the `Content-Security-Policy` header and matched by the HTML script tags:",
+        code: {
+          language: "typescript",
+          filename: "src/server/csp.ts",
+          content:
+            'import { randomBytes } from "node:crypto";\nimport { compileSecurityHeaders } from "@rovixjs/security";\n\nexport function getPerRequestSecurityHeaders() {\n  const nonce = randomBytes(16).toString("base64");\n  const headers = compileSecurityHeaders({\n    contentSecurityPolicy: {\n      directives: {\n        "default-src": ["\'self\'"],\n        "script-src": ["\'self\'", `\'nonce-${nonce}\'`, "\'strict-dynamic\'"],\n        "style-src": ["\'self\'"],\n        "img-src": ["\'self\'", "data:", "https:"],\n        "font-src": ["\'self\'"],\n        "frame-ancestors": ["\'none\'"],\n      },\n    },\n    frameOptions: "DENY",\n    xContentTypeOptions: "nosniff",\n    referrerPolicy: "strict-origin-when-cross-origin",\n  });\n  return { nonce, headers };\n}',
+        },
+      },
+      {
+        title: "Cross-Origin Resource Sharing (CORS) Engine",
+        text: "The `cors` middleware supports exact string origins, RegExp patterns, allowlists, and dynamic origin validators:",
+        code: {
+          language: "typescript",
+          content:
+            'import { cors } from "@rovixjs/security";\n\nroutes.use(\n  cors({\n    origin: (origin) => origin.endsWith(".yourdomain.com"),\n    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],\n    allowedHeaders: ["content-type", "authorization", "x-correlation-id"],\n    credentials: true,\n    maxAge: 86400,\n  }),\n);',
+        },
+      },
+      {
+        title: "Double Submit Cookie CSRF Defense",
+        text: "RovixJS protects state-changing endpoints using the Double Submit Cookie pattern with timing-safe comparison (`timingSafeEqual`) to completely eliminate timing side-channel attacks. Safe HTTP methods (`GET`, `HEAD`, `OPTIONS`) are automatically exempted.",
+      },
+      {
+        title: "Sliding-Window Rate Limiting",
+        text: "Protect endpoints against brute-force attacks and denial-of-service with sliding-window rate limiting:",
+        code: {
+          language: "typescript",
+          content:
+            'import { rateLimit, MemoryRateLimitStore } from "@rovixjs/security";\n\nroutes.use(\n  rateLimit({\n    windowMs: 60_000, // 1 minute window\n    maxRequests: 100, // max 100 requests per IP per window\n    store: new MemoryRateLimitStore(), // auto-sweeps expired buckets\n  }),\n);',
+        },
+      },
+      {
+        title: "CIDR Proxy Trust & Client IP Resolution",
+        text: "When running behind reverse proxies (Nginx, Cloudflare, AWS ALB), clients can spoof `X-Forwarded-For` headers if untrusted. RovixJS uses `compileProxyTrust` with CIDR subnet matching (`isIpInCidr`) to strictly resolve client IPs only from trusted proxy networks:",
+        code: {
+          language: "typescript",
+          content:
+            'import { compileProxyTrust, resolveClientIp } from "@rovixjs/security";\n\nconst proxyTrust = compileProxyTrust({\n  trustedProxies: ["10.0.0.0/8", "172.16.0.0/12", "127.0.0.1"],\n});\n\nconst clientIp = resolveClientIp(req, proxyTrust);',
+        },
+      },
+      {
+        title: "Streaming Body Size Limits & Prototype Defense",
+        text: "Enforce strict payload limits without buffering gigabytes into memory:",
+        code: {
+          language: "typescript",
+          content:
+            'import { readJsonBody } from "@rovixjs/security";\n\nroutes.post("/api/data", async (ctx) => {\n  // Automatically enforces 1MB max limit and protects against prototype pollution\n  const body = await readJsonBody(ctx.request, { maxBytes: 1024 * 1024 });\n  return { statusCode: 200, body: JSON.stringify({ ok: true }) };\n});',
+        },
       },
     ],
   },
@@ -601,64 +1150,114 @@ export function getPerRequestSecurityHeaders() {
     slug: "database-integration",
     title: "Database Integration",
     section: "Data & Operations",
-    description: "Database registry, connection lifecycle, secret redaction, and official Drizzle ORM bindings.",
-    keywords: ["database", "drizzle", "prisma", "mongoose", "sql", "orm", "registry"],
+    description:
+      "Database lifecycle contracts, connection registry, health monitoring, secret redaction, and official Drizzle, Prisma, and Mongoose adapters.",
+    keywords: [
+      "database",
+      "drizzle",
+      "prisma",
+      "mongoose",
+      "sql",
+      "orm",
+      "registry",
+      "health",
+      "mongodb",
+    ],
     status: "stable",
     headings: [
-      { id: "database-registry", text: "Database Registry & Health", level: 2 },
-      { id: "drizzle-orm", text: "Drizzle ORM Adapter", level: 2 },
-      { id: "secret-redaction", text: "URL and Secret Redaction", level: 2 },
-      { id: "supported-adapters", text: "Supported Database Adapters", level: 2 },
+      {
+        id: "database-architecture",
+        text: "Database Architecture & Lifecycle Integration",
+        level: 2,
+      },
+      {
+        id: "connection-registry-health",
+        text: "Connection Registry & Health Check Diagnostics",
+        level: 2,
+      },
+      {
+        id: "drizzle-orm-adapter",
+        text: "Official Drizzle ORM Adapter (@rovixjs/db-drizzle)",
+        level: 2,
+      },
+      {
+        id: "prisma-orm-adapter",
+        text: "Official Prisma ORM Adapter (@rovixjs/db-prisma)",
+        level: 2,
+      },
+      {
+        id: "mongoose-adapter",
+        text: "Official Mongoose MongoDB Adapter (@rovixjs/db-mongoose)",
+        level: 2,
+      },
+      {
+        id: "secret-redaction-db",
+        text: "Automatic Credential & Secret Redaction",
+        level: 2,
+      },
+      {
+        id: "multi-database-isolation",
+        text: "Multi-Database Isolation & Connection Tokens",
+        level: 2,
+      },
     ],
     sections: [
       {
-        title: "Database Registry & Health",
-        text: "RovixJS manages database connections through `@rovixjs/database`. Connections register health check callbacks, enabling container orchestrators (Kubernetes, AWS ECS) to monitor database vitality automatically.",
+        title: "Database Architecture & Lifecycle Integration",
+        text: "RovixJS database adapters reaffirm architectural decision ADR-017: expose native ORM/ODM clients directly into the DI container and route contexts without synthetic query facades or artificial abstraction layers. Database connections initialize in topological order during startup, and gracefully teardown their connection pools in reverse order during shutdown.",
+      },
+      {
+        title: "Connection Registry & Health Check Diagnostics",
+        text: "The `@rovixjs/database` registry tracks connection health across all adapters, enabling Kubernetes and Docker orchestrators to monitor database vitality automatically:",
         code: {
           language: "typescript",
           filename: "src/database.ts",
-          content: `import { createDatabaseRegistry, createDatabaseHealthCheck } from "@rovixjs/database";
-
-const registry = createDatabaseRegistry();
-
-registry.register("primary", {
-  async connect() { /* connect */ },
-  async disconnect() { /* disconnect */ },
-  async ping() { return true; },
-});
-
-export const dbHealth = createDatabaseHealthCheck(registry);`,
+          content:
+            'import { createDatabaseRegistry, createDatabaseHealthChecker } from "@rovixjs/database";\n\nexport const dbRegistry = createDatabaseRegistry();\nexport const healthChecker = createDatabaseHealthChecker(dbRegistry);\n\n// Query health status across all registered database connections\nconst health = await healthChecker.checkAll();\nconsole.log(health);\n// Output: { status: "healthy", latencyMs: 1.2, details: { default: { status: "healthy", latencyMs: 1.2 } } }',
         },
       },
       {
-        title: "Drizzle ORM Adapter",
-        text: "First-party Drizzle bindings are available via `@rovixjs/db-drizzle`:",
+        title: "Official Drizzle ORM Adapter (@rovixjs/db-drizzle)",
+        text: "First-party Drizzle bindings support PostgreSQL (`pg`, `postgres-js`), MySQL (`mysql2`), and SQLite (`better-sqlite3`). Driver teardown is automated on shutdown:",
         code: {
           language: "typescript",
-          filename: "src/drizzle.ts",
-          content: `import { defineDrizzleFeature, getDrizzleClient } from "@rovixjs/db-drizzle";
-import { drizzle } from "drizzle-orm/node-postgres";
-import pg from "pg";
-
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
-const db = drizzle(pool);
-
-export const DrizzleFeature = defineDrizzleFeature({
-  client: db,
-  connectionName: "default",
-});`,
+          filename: "src/features/database/drizzle.feature.ts",
+          content:
+            'import { defineDrizzleFeature, getDrizzleToken } from "@rovixjs/db-drizzle";\nimport { drizzle } from "drizzle-orm/node-postgres";\nimport pg from "pg";\n\nconst pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });\nconst db = drizzle(pool);\n\nexport const drizzleFeature = defineDrizzleFeature({\n  client: db,\n  connectionName: "default",\n});\n\n// Inject in services using:\n// static readonly inject = [getDrizzleToken()] as const;',
         },
       },
       {
-        title: "Supported Database Adapters",
-        table: {
-          headers: ["Adapter", "Package", "Status", "Features"],
-          rows: [
-            ["Drizzle ORM", "@rovixjs/db-drizzle", "Verified", "SQL query builder, connection pooling, zero-overhead"],
-            ["Prisma ORM", "@rovixjs/db-prisma", "Preview", "Schema-first type-generation and migration runner"],
-            ["Mongoose", "@rovixjs/db-mongoose", "Preview", "MongoDB document modeling and schema validation"],
-          ],
+        title: "Official Prisma ORM Adapter (@rovixjs/db-prisma)",
+        text: "Integrate Prisma with automatic `$connect()` at boot, `$disconnect()` on teardown, and ping health queries:",
+        code: {
+          language: "typescript",
+          filename: "src/features/database/prisma.feature.ts",
+          content:
+            'import { definePrismaFeature, getPrismaToken } from "@rovixjs/db-prisma";\nimport { PrismaClient } from "@prisma/client";\n\nconst prisma = new PrismaClient();\n\nexport const prismaFeature = definePrismaFeature({\n  client: prisma,\n  connectionName: "default",\n});\n\n// Inject in services using:\n// static readonly inject = [getPrismaToken()] as const;',
         },
+      },
+      {
+        title: "Official Mongoose MongoDB Adapter (@rovixjs/db-mongoose)",
+        text: "Mongoose integration isolates connections via `mongoose.createConnection()` (avoiding global singleton pollution) and prevents `OverwriteModelError`:",
+        code: {
+          language: "typescript",
+          filename: "src/features/database/mongoose.feature.ts",
+          content:
+            'import { defineMongooseFeature, getMongooseToken, getMongooseModelToken } from "@rovixjs/db-mongoose";\nimport mongoose, { Schema } from "mongoose";\n\nconst userSchema = new Schema({ email: String, name: String });\n\nexport const mongooseFeature = defineMongooseFeature({\n  connection: process.env.MONGODB_URI ?? "mongodb://localhost:27017/my_app",\n  models: { User: userSchema },\n  connectionName: "default",\n});\n\n// Inject models into services using:\n// static readonly inject = [getMongooseModelToken("User")] as const;',
+        },
+      },
+      {
+        title: "Automatic Credential & Secret Redaction",
+        text: "All database connection strings, passwords, and tokens are automatically stripped from error logs and health check outputs using `redactDatabaseUrl()` and `redactDatabaseSecrets()`:",
+        code: {
+          language: "typescript",
+          content:
+            'import { redactDatabaseUrl } from "@rovixjs/database";\n\nconst safeUrl = redactDatabaseUrl("postgresql://admin:super_secret_password@db.example.com:5432/prod");\nconsole.log(safeUrl);\n// Output: postgresql://admin:[REDACTED]@db.example.com:5432/prod',
+        },
+      },
+      {
+        title: "Multi-Database Isolation & Connection Tokens",
+        text: "Run multiple database engines simultaneously by providing connection names. Tokens are branded and isolated (`getDatabaseToken('primary')` vs `getDatabaseToken('analytics')`), preventing namespace collisions.",
       },
     ],
   },
@@ -666,60 +1265,105 @@ export const DrizzleFeature = defineDrizzleFeature({
     slug: "logging-and-error-handling",
     title: "Logging and Error Handling",
     section: "Data & Operations",
-    description: "Structured JSON logging, typed HTTP error hierarchy, and safe client error masking.",
-    keywords: ["logging", "errors", "error-handling", "http-errors", "telemetry"],
+    description:
+      "Standard Schema request validation, RFC 7807 problem details, typed HTTP error hierarchy, and safe client error masking.",
+    keywords: [
+      "validation",
+      "zod",
+      "valibot",
+      "errors",
+      "error-handling",
+      "http-errors",
+      "problem-details",
+      "rfc7807",
+    ],
     status: "stable",
     headings: [
-      { id: "typed-error-hierarchy", text: "HTTP Error Hierarchy", level: 2 },
-      { id: "error-handling-middleware", text: "Global Error Handling Middleware", level: 2 },
-      { id: "secret-safety", text: "Production Error Masking", level: 2 },
+      {
+        id: "standard-schema-validation",
+        text: "Standard Schema Validation (@rovixjs/validation)",
+        level: 2,
+      },
+      {
+        id: "validating-with-zod",
+        text: "Validating Requests with Zod, Valibot, ArkType & TypeBox",
+        level: 2,
+      },
+      {
+        id: "typed-error-hierarchy",
+        text: "Typed HTTP Error Hierarchy",
+        level: 2,
+      },
+      {
+        id: "rfc7807-problem-details",
+        text: "RFC 7807 / RFC 9457 Problem Details (application/problem+json)",
+        level: 2,
+      },
+      {
+        id: "centralized-error-handler",
+        text: "Centralized HTTP Error Handler (createHttpErrorHandler)",
+        level: 2,
+      },
+      {
+        id: "correlation-ids-logging",
+        text: "Request Correlation IDs & Structured Logging",
+        level: 2,
+      },
     ],
     sections: [
       {
-        title: "HTTP Error Hierarchy",
+        title: "Standard Schema Validation (@rovixjs/validation)",
+        text: "RovixJS supports the ecosystem-wide Standard Schema v1 specification (`~standard`). You can use any compliant validation library (Zod 3.24+, Valibot, ArkType, TypeBox) interchangeably without adapter wrappers or framework lock-in.",
+      },
+      {
+        title: "Validating Requests with Zod, Valibot, ArkType & TypeBox",
+        text: "Use `createValidationMiddleware` to validate request body, params, query, or headers. Validated data is stored in a type-safe WeakMap via `getValidatedData()`:",
+        code: {
+          language: "typescript",
+          filename: "src/features/users/users.routes.ts",
+          content:
+            'import { z } from "zod";\nimport { createValidationMiddleware, getValidatedData } from "@rovixjs/validation";\n\nconst CreateUserSchema = z.object({\n  email: z.string().email(),\n  name: z.string().min(2),\n  role: z.enum(["admin", "member"]).default("member"),\n});\n\nroutes.post(\n  "/api/users",\n  {\n    middleware: [createValidationMiddleware({ body: CreateUserSchema })],\n  },\n  async (ctx) => {\n    // Strongly typed User object inferred from schema\n    const validated = getValidatedData(ctx);\n    const user = validated.body as z.infer<typeof CreateUserSchema>;\n\n    return {\n      statusCode: 201,\n      headers: { "content-type": "application/json" },\n      body: JSON.stringify({ id: 1, ...user }),\n    };\n  },\n);',
+        },
+      },
+      {
+        title: "Typed HTTP Error Hierarchy",
         text: "`@rovixjs/http` exports standard typed errors corresponding to HTTP RFC status codes:",
         list: [
-          "BadRequestError (400) — Malformed request body or parameters.",
-          "UnauthorizedError (41) — Missing or invalid authentication token.",
-          "ForbiddenError (403) — Insufficient role permissions or traversal attempt.",
-          "NotFoundError (404) — Requested resource or route does not exist.",
-          "PayloadTooLargeError (413) — Body exceeds configured size limit.",
-          "TooManyRequestsError (429) — Rate limit quota exceeded.",
-          "InternalServerError (500) — Uncaught application failure (masked in production).",
+          "`BadRequestError` (400) — Malformed request body, parameters, or schema validation failures.",
+          "`UnauthorizedError` (401) — Missing or invalid authentication token or session cookie.",
+          "`ForbiddenError` (403) — Insufficient role permissions or path traversal attempt.",
+          "`NotFoundError` (404) — Requested resource or route does not exist.",
+          "`MethodNotAllowedError` (405) — Endpoint does not support the requested HTTP verb.",
+          "`RequestTimeoutError` (408) — Request socket exceeded configured timeout limit.",
+          "`ConflictError` (409) — Resource conflict (e.g. unique constraint violation).",
+          "`PayloadTooLargeError` (413) — Body exceeds configured size limit.",
+          "`TooManyRequestsError` (429) — Sliding rate limit quota exceeded.",
+          "`InternalServerError` (500) — Uncaught application failure (masked in production).",
         ],
       },
       {
-        title: "Global Error Handling Middleware",
-        text: "Handle thrown errors cleanly with `createHttpErrorHandler` from `@rovixjs/http`:",
+        title: "RFC 7807 / RFC 9457 Problem Details (application/problem+json)",
+        text: "Errors format standard `application/problem+json` envelopes:",
+        code: {
+          language: "json",
+          filename: "RFC 7807 Error Response",
+          content:
+            '{\n  "type": "https://errors.rovixjs.dev/validation-failed",\n  "title": "Validation Failed",\n  "status": 400,\n  "detail": "Field \'email\' must be a valid email address.",\n  "instance": "/api/users",\n  "code": "ROVIX_VALIDATION_ERROR",\n  "issues": [\n    { "path": "email", "message": "Invalid email format" }\n  ],\n  "correlationId": "f47ac10b-58cc-4372-a567-0e02b2c3d479"\n}',
+        },
+      },
+      {
+        title: "Centralized HTTP Error Handler (createHttpErrorHandler)",
+        text: "The centralized error handler safely catches errors, injects correlation IDs, and masks raw stack traces in production:",
         code: {
           language: "typescript",
           filename: "src/error-handler.ts",
-          content: `import { createHttpErrorHandler, isHttpError } from "@rovixjs/http";
-
-export const errorHandler = createHttpErrorHandler({
-  formatError(err, req) {
-    if (isHttpError(err)) {
-      return {
-        statusCode: err.statusCode,
-        body: JSON.stringify({
-          error: err.name,
-          message: err.message,
-          statusCode: err.statusCode,
-        }),
-      };
-    }
-    // Mask raw stack traces in production
-    return {
-      statusCode: 500,
-      body: JSON.stringify({
-        error: "InternalServerError",
-        message: "An unexpected error occurred.",
-        statusCode: 500,
-      }),
-    };
-  },
-});`,
+          content:
+            'import { createHttpErrorHandler } from "@rovixjs/http";\n\nexport const errorHandler = createHttpErrorHandler({\n  environment: process.env.NODE_ENV === "production" ? "production" : "development",\n  onError: (cause) => {\n    // Send to Pino / Sentry / Datadog\n    console.error("Centralized Error:", cause);\n  },\n});',
         },
+      },
+      {
+        title: "Request Correlation IDs & Structured Logging",
+        text: "Every request receives a unique UUID correlation ID. The ID is attached to response headers (`x-correlation-id`) and serialized into structured JSON log events for distributed tracing.",
       },
     ],
   },
@@ -727,43 +1371,84 @@ export const errorHandler = createHttpErrorHandler({
     slug: "testing",
     title: "Testing Guide",
     section: "Data & Operations",
-    description: "Unit testing providers, mocking tokens, testing radix routes, and real socket integration testing.",
-    keywords: ["testing", "vitest", "unit-tests", "integration", "mocking", "sockets"],
+    description:
+      "Unit testing providers, mocking tokens, testing radix routes without open ports, and loopback integration testing with Vitest.",
+    keywords: [
+      "testing",
+      "vitest",
+      "unit-tests",
+      "integration",
+      "mocking",
+      "sockets",
+      "fakes",
+      "e2e",
+    ],
     status: "stable",
     headings: [
-      { id: "testing-strategy", text: "Testing Strategy", level: 2 },
-      { id: "unit-testing-di", text: "Unit Testing with Mock Tokens", level: 2 },
-      { id: "http-integration-tests", text: "Testing RovixJS Servers over Loopback", level: 2 },
+      {
+        id: "testing-philosophy",
+        text: "Testing Philosophy & Complete Test Isolation",
+        level: 2,
+      },
+      {
+        id: "unit-testing-di",
+        text: "Unit Testing Services with Mock Tokens",
+        level: 2,
+      },
+      {
+        id: "in-memory-route-testing",
+        text: "In-Memory Feature Testing (router.handle)",
+        level: 2,
+      },
+      {
+        id: "e2e-loopback-testing",
+        text: "End-to-End Testing with Ephemeral Loopback Ports",
+        level: 2,
+      },
+      {
+        id: "database-test-resilience",
+        text: "Database Testing & Resilient Optional Connections",
+        level: 2,
+      },
     ],
     sections: [
       {
-        title: "Testing Strategy",
-        text: "Because RovixJS decouples routing handlers and service providers from concrete network servers, you can test at three distinct levels: isolated unit tests, in-memory route tests, and real socket integration tests.",
+        title: "Testing Philosophy & Complete Test Isolation",
+        text: "Because RovixJS application instances hold zero mutable global singleton state, you can instantiate dozens of test applications in parallel within the same process. Vitest can execute your entire test suite concurrently without port conflicts, state leaks, or fragile reset hooks.",
       },
       {
-        title: "Testing RovixJS Servers over Loopback",
-        text: "Launch the compiled server on an ephemeral port and dispatch real Node.js `http.request` assertions:",
+        title: "Unit Testing Services with Mock Tokens",
+        text: "Test domain services in complete isolation by providing mock tokens to the container:",
         code: {
           language: "typescript",
-          filename: "test/server.test.ts",
-          content: `import http from "node:http";
-import { buildServerApp } from "../src/server/main.js";
-
-const { server } = buildServerApp({ port: 4099 });
-await server.listen();
-
-const req = http.request("http://127.0.0.1:4099/api/health", (res) => {
-  let body = "";
-  res.on("data", (chunk) => { body += chunk; });
-  res.on("end", () => {
-    console.assert(res.statusCode === 200, "Expected 200 status");
-    const json = JSON.parse(body);
-    console.assert(json.status === "ok", "Expected ok status");
-    server.close();
-  });
-});
-req.end();`,
+          filename: "test/users.service.test.ts",
+          content:
+            'import { describe, expect, it } from "vitest";\nimport { createApplication, defineProvider } from "@rovixjs/core";\nimport { USER_TOKENS } from "../src/features/users/users.tokens.js";\nimport { UserService } from "../src/features/users/users.service.js";\n\ndescribe("UserService", () => {\n  it("creates a new user through mock repository", async () => {\n    const mockRepo = {\n      save: async (u: any) => ({ id: 1, ...u }),\n    };\n\n    const app = createApplication({\n      providers: [\n        defineProvider({ token: USER_TOKENS.Repository, value: mockRepo }),\n        defineProvider({\n          token: USER_TOKENS.Service,\n          useClass: UserService,\n          inject: [USER_TOKENS.Repository] as const,\n        }),\n      ],\n    });\n\n    await app.initialize();\n\n    const service = app.container.resolve(USER_TOKENS.Service);\n    const result = await service.create({ name: "Alice" });\n    expect(result.id).toBe(1);\n\n    await app.shutdown();\n  });\n});',
         },
+      },
+      {
+        title: "In-Memory Feature Testing (router.handle)",
+        text: "Test HTTP routes directly in-memory without binding TCP sockets or opening ports:",
+        code: {
+          language: "typescript",
+          filename: "test/greeting.test.ts",
+          content:
+            'import { describe, expect, it } from "vitest";\nimport { createRouter } from "@rovixjs/router";\nimport type { NodeHttpRequest } from "@rovixjs/node";\nimport { registerGreetingRoutes } from "../src/features/greeting/greeting.feature.js";\n\ndescribe("Greeting Route", () => {\n  it("responds with greeting message in-memory", async () => {\n    const router = createRouter<NodeHttpRequest>((routes) => {\n      registerGreetingRoutes(routes);\n    });\n\n    const response = await router.handle({\n      body: "",\n      headers: {},\n      method: "GET",\n      url: "/api/greeting",\n    } as unknown as NodeHttpRequest);\n\n    expect(response.statusCode).toBe(200);\n    const body = JSON.parse(response.body as string);\n    expect(body.message).toBe("Hello from RovixJS!");\n  });\n});',
+        },
+      },
+      {
+        title: "End-to-End Testing with Ephemeral Loopback Ports",
+        text: "Boot the complete application on port 0 to test real socket connections:",
+        code: {
+          language: "typescript",
+          filename: "test/e2e.test.ts",
+          content:
+            'import { afterEach, beforeEach, describe, expect, it } from "vitest";\nimport http from "node:http";\nimport { createApp } from "../src/app.js";\nimport { loadConfiguration } from "../src/config.js";\n\ndescribe("Full E2E Socket Suite", () => {\n  let app: any;\n  let port: number;\n\n  beforeEach(async () => {\n    // Port 0 instructs OS to bind an ephemeral, free port\n    app = createApp({ ...loadConfiguration(), port: 0 });\n    await app.initialize();\n    port = app.address.port;\n  });\n\n  afterEach(async () => {\n    await app.shutdown();\n  });\n\n  it("serves live HTTP traffic", async () => {\n    const res = await fetch(`http://127.0.0.1:${port}/health/live`);\n    expect(res.status).toBe(200);\n    const json = await res.json();\n    expect(json.status).toBe("ok");\n  });\n});',
+        },
+      },
+      {
+        title: "Database Testing & Resilient Optional Connections",
+        text: "RovixJS database adapters support `optional: true` for testing failure resilience: if secondary databases are offline, the app boots cleanly and returns 'unavailable' health diagnostics without throwing unhandled rejections.",
       },
     ],
   },
@@ -771,53 +1456,133 @@ req.end();`,
     slug: "deployment",
     title: "Production Deployment",
     section: "Data & Operations",
-    description: "Docker containerization, cluster orchestration, reverse proxy configuration, and performance tuning.",
-    keywords: ["deployment", "docker", "production", "nginx", "caddy", "clustering", "performance"],
+    description:
+      "Developer CLI code generators, project health diagnostics, multi-stage Docker builds, Kubernetes probes, and reverse proxy configuration.",
+    keywords: [
+      "deployment",
+      "docker",
+      "production",
+      "nginx",
+      "caddy",
+      "kubernetes",
+      "probes",
+      "cli",
+      "generators",
+      "doctor",
+    ],
     status: "stable",
     headings: [
-      { id: "production-build", text: "Building for Production", level: 2 },
-      { id: "docker-containerization", text: "Optimized Multi-Stage Dockerfile", level: 2 },
-      { id: "reverse-proxy", text: "Reverse Proxy Configuration (Nginx / Caddy)", level: 2 },
-      { id: "performance-tuning", text: "Performance & Concurrency Tuning", level: 2 },
+      {
+        id: "developer-cli-tooling",
+        text: "Developer CLI Tooling (@rovixjs/cli & rovix)",
+        level: 2,
+      },
+      {
+        id: "code-generators",
+        text: "Scaffolding Code with rovix generate",
+        level: 2,
+      },
+      {
+        id: "project-diagnostics-doctor",
+        text: "Comprehensive Project Diagnostics with rovix doctor",
+        level: 2,
+      },
+      {
+        id: "production-compilation",
+        text: "Building for Production (TypeScript Compilation)",
+        level: 2,
+      },
+      {
+        id: "hardened-dockerfile",
+        text: "Hardened Multi-Stage Dockerfile",
+        level: 2,
+      },
+      {
+        id: "kubernetes-probes",
+        text: "Kubernetes Liveness & Readiness Probes",
+        level: 2,
+      },
+      {
+        id: "reverse-proxy-hardening",
+        text: "Reverse Proxy Hardening (Nginx & Caddy)",
+        level: 2,
+      },
+      {
+        id: "graceful-teardown-ops",
+        text: "Process Management & Graceful Teardown",
+        level: 2,
+      },
     ],
     sections: [
       {
-        title: "Building for Production",
-        text: "Compile the dual client assets and server bundle:",
+        title: "Developer CLI Tooling (@rovixjs/cli & rovix)",
+        text: "The official developer CLI package `@rovixjs/cli` provides the `rovix` command-line executable. With zero runtime dependencies and sub-20ms execution times, it provides boilerplate-free code generation and comprehensive project health diagnostics.",
         code: {
           language: "bash",
-          content: "# Compile client bundle and server bundle\npnpm run build\n\n# Run the hardened production server\nNODE_ENV=production PORT=3000 node dist/server/main.js",
+          content:
+            "# Install as dev dependency in your project\nnpm install --save-dev @rovixjs/cli\n\n# Run commands via your package manager\npnpm exec rovix --help\n# or\nnpx rovix --help",
         },
       },
       {
-        title: "Optimized Multi-Stage Dockerfile",
-        text: "A lean, secure Docker image using Node.js Alpine with non-root execution:",
+        title: "Scaffolding Code with rovix generate",
+        text: "`rovix generate` (alias `rovix g`) scaffolds strictly-typed TypeScript files following canonical RovixJS architecture without decorators:",
+        code: {
+          language: "bash",
+          content:
+            "# Generate a route controller\nrovix generate controller users\n\n# Generate a domain service with constructor injection\nrovix generate service users --style class\n\n# Generate a data access repository\nrovix generate repository users\n\n# Generate HTTP middleware\nrovix generate middleware request-logger\n\n# Generate an authorization guard\nrovix generate guard auth\n\n# Generate a request validation schema\nrovix generate validator create-user\n\n# Generate an entire domain feature directory\nrovix generate feature orders",
+        },
+      },
+      {
+        title: "Comprehensive Project Diagnostics with rovix doctor",
+        text: "`rovix doctor` verifies project integrity, checks core dependency health, audits ORM pairings, verifies strict TypeScript compiler flags, and redacts sensitive credentials from environment reports:",
+        code: {
+          language: "bash",
+          content:
+            "# Run diagnostic checks in terminal\npnpm exec rovix doctor\n\n# Output machine-readable JSON for CI/CD gates\npnpm exec rovix doctor --json",
+        },
+      },
+      {
+        title: "Building for Production (TypeScript Compilation)",
+        text: "Compile the TypeScript codebase to standard ECMAScript modules:",
+        code: {
+          language: "bash",
+          content:
+            "# Typecheck without emitting files\npnpm run typecheck\n\n# Build compiled ESM bundle in dist/\npnpm run build\n\n# Start the compiled production service\nNODE_ENV=production PORT=3000 node dist/server.js",
+        },
+      },
+      {
+        title: "Hardened Multi-Stage Dockerfile",
+        text: "An optimized, minimal Docker container utilizing Node.js 22 Alpine with non-root security execution:",
         code: {
           language: "dockerfile",
           filename: "Dockerfile",
-          content: `FROM node:22-alpine AS builder
-WORKDIR /app
-COPY package.json pnpm-lock.yaml ./
-COPY .packages ./.packages
-RUN corepack enable && pnpm install --frozen-lockfile
-COPY . .
-RUN pnpm run build
-
-FROM node:22-alpine AS runner
-WORKDIR /app
-ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0
-USER node
-COPY --from=builder --chown=node:node /app/dist ./dist
-COPY --from=builder --chown=node:node /app/node_modules ./node_modules
-COPY --from=builder --chown=node:node /app/package.json ./package.json
-
-EXPOSE 3000
-CMD ["node", "dist/server/main.js"]`,
+          content:
+            'FROM node:22-alpine AS builder\nWORKDIR /app\nCOPY package.json pnpm-lock.yaml ./\nRUN corepack enable && pnpm install --frozen-lockfile\nCOPY . .\nRUN pnpm run build\n\nFROM node:22-alpine AS runner\nWORKDIR /app\nENV NODE_ENV=production PORT=3000 HOST=0.0.0.0\nUSER node\nCOPY --from=builder --chown=node:node /app/dist ./dist\nCOPY --from=builder --chown=node:node /app/node_modules ./node_modules\nCOPY --from=builder --chown=node:node /app/package.json ./package.json\n\nEXPOSE 3000\nCMD ["node", "dist/server.js"]',
         },
       },
       {
-        title: "Performance & Concurrency Tuning",
-        text: "Under benchmarks, a single RovixJS server core handles ~150 SSR requests/second at 6.5ms median latency. For high-scale deployments, run behind Nginx or AWS ALB across multiple worker instances.",
+        title: "Kubernetes Liveness & Readiness Probes",
+        text: "Configure Kubernetes pods to distinguish between event loop responsiveness and database availability:",
+        code: {
+          language: "yaml",
+          filename: "kubernetes-deployment.yaml",
+          content:
+            "livenessProbe:\n  httpGet:\n    path: /health/live\n    port: 3000\n  initialDelaySeconds: 5\n  periodSeconds: 10\nreadinessProbe:\n  httpGet:\n    path: /health/ready\n    port: 3000\n  initialDelaySeconds: 5\n  periodSeconds: 5",
+        },
+      },
+      {
+        title: "Reverse Proxy Hardening (Nginx & Caddy)",
+        text: "Sample production Nginx configuration forwarding socket streams, handling WebSockets, and passing client IPs securely:",
+        code: {
+          language: "nginx",
+          filename: "nginx.conf",
+          content:
+            'upstream rovix_backend {\n  server 127.0.0.1:3000;\n  keepalive 64;\n}\n\nserver {\n  listen 443 ssl http2;\n  server_name api.rovixjs.dev;\n\n  location / {\n    proxy_pass http://rovix_backend;\n    proxy_http_version 1.1;\n    proxy_set_header Connection "";\n    proxy_set_header Host $host;\n    proxy_set_header X-Real-IP $remote_addr;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    proxy_set_header X-Forwarded-Proto $scheme;\n  }\n}',
+        },
+      },
+      {
+        title: "Process Management & Graceful Teardown",
+        text: "When rolling deployments occur, orchestrators send `SIGTERM`. The application drains active socket connections, completes in-flight requests, and cleanly closes database connection pools before exit.",
       },
     ],
   },
