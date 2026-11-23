@@ -298,7 +298,11 @@ export const DOCS_DATA: DocItem[] = [
         title: "Quick Start via CLI",
         text: "The fastest way to scaffold a production-ready RovixJS service is using the official standalone initializer `create-rovixjs`:",
         code: {
+          id: "getting-started:cli-quickstart",
           language: "bash",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "Interactive and shell CLI quickstart commands",
           content:
             "# Scaffold using npm (default)\nnpm create rovixjs@latest my-app\n\n# or using pnpm (fastest, disk-efficient symlinks)\npnpm create rovixjs my-app\n\n# or using yarn\nyarn create rovixjs my-app\n\n# Navigate into the project\ncd my-app\n\n# Start the live development server with instant reload\npnpm dev",
         },
@@ -311,18 +315,26 @@ export const DOCS_DATA: DocItem[] = [
         title: "Step-by-Step: Your First Application",
         text: "Let's inspect the four core files that make up a canonical RovixJS service. First, create your configuration loader in `src/config.ts`:",
         code: {
+          id: "getting-started:config",
           language: "typescript",
           filename: "src/config.ts",
+          executable: true,
+          verificationType: "fixture",
+          verificationNotes: "Immutable configuration snapshot loader with strict validation",
           content:
-            'import { createConfigurationSnapshot, type DeepReadonly } from "@rovixjs/core";\n\nexport interface AppConfig {\n  readonly host: string;\n  readonly port: number;\n  readonly corsOrigin: string;\n  readonly isDevelopment: boolean;\n}\n\nexport function loadConfiguration(): DeepReadonly<AppConfig> {\n  const isDevelopment = process.env.NODE_ENV !== "production";\n  return createConfigurationSnapshot<AppConfig>({\n    input: {\n      host: process.env.HOST ?? "127.0.0.1",\n      port: Number(process.env.PORT ?? 3000),\n      corsOrigin: process.env.CORS_ORIGIN ?? "*",\n      isDevelopment,\n    },\n    validate: (cfg) => {\n      const c = cfg as AppConfig;\n      if (typeof c.port !== "number" || isNaN(c.port)) {\n        throw new Error("PORT must be a valid integer");\n      }\n      return c;\n    },\n  });\n}',
+            'import { createConfigurationSnapshot, type DeepReadonly } from "@rovixjs/core";\n\nexport interface AppConfig {\n  readonly host: string;\n  readonly port: number;\n  readonly corsOrigin: string;\n  readonly isDevelopment: boolean;\n}\n\nexport async function loadConfiguration(): Promise<DeepReadonly<AppConfig>> {\n  const isDevelopment = process.env.NODE_ENV !== "production";\n  const snapshot = await createConfigurationSnapshot<AppConfig>({\n    input: {\n      host: process.env.HOST ?? "127.0.0.1",\n      port: Number(process.env.PORT ?? 3000),\n      corsOrigin: process.env.CORS_ORIGIN ?? "http://localhost:3000",\n      isDevelopment,\n    },\n    validate: (cfg) => {\n      const c = cfg as AppConfig;\n      if (typeof c.port !== "number" || isNaN(c.port)) {\n        throw new Error("PORT must be a valid integer");\n      }\n      return c;\n    },\n  });\n  return snapshot.get();\n}',
         },
       },
       {
         title: "Defining Domain Features",
         text: "Features encapsulate routes, providers, and business boundaries. Define a greeting feature in `src/features/greeting/greeting.feature.ts`:",
         code: {
+          id: "getting-started:feature",
           language: "typescript",
           filename: "src/features/greeting/greeting.feature.ts",
+          executable: true,
+          verificationType: "fixture",
+          verificationNotes: "Domain feature definition and static/parametric route registration",
           content:
             'import { defineFeature } from "@rovixjs/core";\nimport type { NodeHttpRequest } from "@rovixjs/node";\nimport type { RouteRegistry } from "@rovixjs/router";\n\nexport const greetingFeature = defineFeature({\n  name: "greeting",\n});\n\nexport function registerGreetingRoutes(routes: RouteRegistry<NodeHttpRequest>): void {\n  // Static route\n  routes.get("/api/greeting", () => ({\n    body: JSON.stringify({\n      message: "Hello from RovixJS!",\n      timestamp: Date.now(),\n    }),\n    headers: { "content-type": "application/json" },\n    statusCode: 200,\n  }));\n\n  // Parametric route with :name parameter\n  routes.get("/api/greeting/:name", (ctx) => {\n    const name = ctx.params.name ?? "World";\n    return {\n      body: JSON.stringify({\n        message: `Hello, ${name}! Welcome to RovixJS.`,\n        pathname: ctx.pathname,\n      }),\n      headers: { "content-type": "application/json" },\n      statusCode: 200,\n    };\n  });\n}',
         },
@@ -331,27 +343,39 @@ export const DOCS_DATA: DocItem[] = [
         title: "Application Assembly (createNodeHttpApplication)",
         text: "Assemble your router, security preset, and error handlers into an application instance in `src/app.ts`:",
         code: {
+          id: "getting-started:app",
           language: "typescript",
           filename: "src/app.ts",
+          executable: true,
+          verificationType: "fixture",
+          verificationNotes: "Application assembly with security preset, health probes, and error handling",
           content:
-            'import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs/node";\nimport { createRouter } from "@rovixjs/router";\nimport { securityPreset } from "@rovixjs/security";\nimport { createHttpErrorHandler } from "@rovixjs/http";\nimport { greetingFeature, registerGreetingRoutes } from "./features/greeting/greeting.feature.js";\nimport type { AppConfig } from "./config.js";\n\nexport function createApp(config: AppConfig) {\n  const router = createRouter<NodeHttpRequest>((routes) => {\n    // 1. Production security preset (CORS, headers, rate limiting)\n    routes.use(\n      securityPreset({\n        cors: {\n          credentials: true,\n          origin: config.corsOrigin,\n        },\n        rateLimit: {\n          maxRequests: 100,\n          windowMs: 60_000,\n        },\n      }),\n    );\n\n    // 2. Kubernetes / Docker health probes\n    routes.get("/health/live", () => ({\n      body: JSON.stringify({ status: "ok", timestamp: Date.now() }),\n      headers: { "content-type": "application/json" },\n      statusCode: 200,\n    }));\n\n    routes.get("/health/ready", () => ({\n      body: JSON.stringify({ status: "ready", timestamp: Date.now() }),\n      headers: { "content-type": "application/json" },\n      statusCode: 200,\n    }));\n\n    // 3. Mount domain feature routes\n    registerGreetingRoutes(routes);\n  });\n\n  const errorHandler = createHttpErrorHandler({\n    environment: config.isDevelopment ? "development" : "production",\n  });\n\n  return createNodeHttpApplication({\n    configuration: { input: config, validate: (v) => v as AppConfig },\n    features: [greetingFeature],\n    handler: router.handle,\n    http: {\n      handleRequestError: errorHandler,\n      host: config.host,\n      port: config.port,\n    },\n  });\n}',
+            'import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs/node";\nimport { createRouter } from "@rovixjs/router";\nimport { securityPreset } from "@rovixjs/security";\nimport { createHttpErrorHandler } from "@rovixjs/http";\nimport { greetingFeature, registerGreetingRoutes } from "./features/greeting/greeting.feature.js";\nimport type { AppConfig } from "./config.js";\n\nexport function createApp(config: AppConfig) {\n  const router = createRouter<NodeHttpRequest>((routes) => {\n    // 1. Production security preset (CORS, headers, rate limiting)\n    routes.use(\n      securityPreset({\n        cors: {\n          credentials: true,\n          origin: config.corsOrigin,\n        },\n        rateLimit: {\n          maxRequests: 100,\n          windowMs: 60_000,\n        },\n      }),\n    );\n\n    // 2. Kubernetes / Docker health probes\n    routes.get("/health/live", () => ({\n      body: JSON.stringify({ status: "ok", timestamp: Date.now() }),\n      headers: { "content-type": "application/json" },\n      statusCode: 200,\n    }));\n\n    routes.get("/health/ready", () => ({\n      body: JSON.stringify({ status: "ready", timestamp: Date.now() }),\n      headers: { "content-type": "application/json" },\n      statusCode: 200,\n    }));\n\n    // 3. Mount domain feature routes\n    registerGreetingRoutes(routes);\n  });\n\n  const errorHandler = createHttpErrorHandler<NodeHttpRequest>({\n    environment: config.isDevelopment ? "development" : "production",\n  });\n\n  return createNodeHttpApplication({\n    configuration: { input: config, validate: (v) => v as AppConfig },\n    features: [greetingFeature],\n    handler: router.handle,\n    http: {\n      handleRequestError: errorHandler,\n      host: config.host,\n      port: config.port,\n    },\n  });\n}',
         },
       },
       {
         title: "The Server Entrypoint & Lifecycle",
         text: "Boot the application and wire up OS process signals for graceful shutdown in `src/server.ts`:",
         code: {
+          id: "getting-started:server",
           language: "typescript",
           filename: "src/server.ts",
+          executable: true,
+          verificationType: "fixture",
+          verificationNotes: "Server startup and graceful shutdown signal handling",
           content:
-            'import { createApp } from "./app.js";\nimport { loadConfiguration } from "./config.js";\n\nconst config = loadConfiguration();\nconst app = createApp(config);\n\n// Transactional startup: compiles providers, routes, and begins listening\nawait app.initialize();\n\nconst addr = app.address;\nconsole.log(`⚡ RovixJS running at http://${addr?.host}:${addr?.port}`);\n\n// Graceful termination handling\nconst shutdown = async (signal: string) => {\n  console.log(`Received ${signal}. Draining connections and shutting down...`);\n  try {\n    await app.shutdown();\n    process.exit(0);\n  } catch (err) {\n    console.error("Shutdown error:", err);\n    process.exit(1);\n  }\n};\n\nprocess.on("SIGTERM", () => shutdown("SIGTERM"));\nprocess.on("SIGINT", () => shutdown("SIGINT"));',
+            'import { createApp } from "./app.js";\nimport { loadConfiguration } from "./config.js";\n\nconst config = await loadConfiguration();\nconst app = createApp(config);\n\n// Transactional startup: compiles providers, routes, and begins listening\nawait app.initialize();\n\nconst addr = app.address;\nconsole.log(`⚡ RovixJS running at http://${addr?.host}:${addr?.port}`);\n\n// Graceful termination handling\nconst shutdown = async (signal: string) => {\n  console.log(`Received ${signal}. Draining connections and shutting down...`);\n  try {\n    await app.shutdown();\n    process.exit(0);\n  } catch (err) {\n    console.error("Shutdown error:", err);\n    process.exit(1);\n  }\n};\n\nprocess.on("SIGTERM", () => shutdown("SIGTERM"));\nprocess.on("SIGINT", () => shutdown("SIGINT"));',
         },
       },
       {
         title: "Verifying with HTTP Requests",
         text: "Send HTTP requests to verify routing and security behaviors:",
         code: {
+          id: "getting-started:curl",
           language: "bash",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "Curl command examples",
           content:
             "# Test the greeting static endpoint\ncurl -i http://127.0.0.1:3000/api/greeting\n\n# Test parametric route with wildcard URL segment\ncurl -i http://127.0.0.1:3000/api/greeting/Developer\n\n# Test liveness probe (instant loopback check)\ncurl -i http://127.0.0.1:3000/health/live",
         },
@@ -413,7 +437,11 @@ export const DOCS_DATA: DocItem[] = [
         title: "Scaffolding with create-rovixjs",
         text: "The official project initializer `create-rovixjs` scaffolds complete, production-ready RovixJS backends with zero runtime dependencies. It supports all popular Node.js package managers:",
         code: {
+          id: "installation:create-rovixjs",
           language: "bash",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "Scaffolding commands for npm, pnpm, yarn, and bun",
           content:
             "# npm (Node.js default)\nnpm create rovixjs@latest my-app\n\n# pnpm (recommended for monorepos and speed)\npnpm create rovixjs my-app\n\n# yarn\nyarn create rovixjs my-app\n\n# bun\nbun create rovixjs my-app\n\n# or direct npx execution\nnpx create-rovixjs my-app",
         },
@@ -422,7 +450,11 @@ export const DOCS_DATA: DocItem[] = [
         title: "Non-Interactive Automation & CI/CD Flags",
         text: "For CI/CD pipelines, Docker builds, or scripted generation, `create-rovixjs` provides non-interactive CLI flags with full deterministic validation:",
         code: {
+          id: "installation:flags",
           language: "bash",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "Non-interactive automation CLI flags",
           content:
             "# Minimal stateless service with pnpm\npnpm create rovixjs auth-service --starter minimal --package-manager pnpm --yes\n\n# PostgreSQL API with Drizzle ORM\npnpm create rovixjs user-api --starter database --database drizzle --dialect postgresql --yes\n\n# Prisma ORM with SQLite database\npnpm create rovixjs blog-api --starter database --database prisma --dialect sqlite --yes\n\n# Document-oriented API with Mongoose (MongoDB)\npnpm create rovixjs analytics-api --starter database --database mongoose --yes\n\n# Preview planned file tree without writing to disk\npnpm create rovixjs dry-run-app --starter minimal --dry-run",
         },
@@ -431,8 +463,12 @@ export const DOCS_DATA: DocItem[] = [
         title: "Declarative Project Plans (--plan)",
         text: "For repeatable, version-controlled scaffolding across corporate teams, you can define a declarative JSON plan file:",
         code: {
+          id: "installation:plan-json",
           language: "json",
           filename: "project.plan.json",
+          executable: true,
+          verificationType: "cli",
+          verificationNotes: "Declarative project plan schema validation",
           content:
             '{\n  "projectName": "billing-service",\n  "targetDirectory": "./billing-service",\n  "starter": "database",\n  "database": "drizzle",\n  "dialect": "postgresql",\n  "packageManager": "pnpm",\n  "installDependencies": true,\n  "initializeGit": true\n}',
         },
@@ -445,7 +481,11 @@ export const DOCS_DATA: DocItem[] = [
         title: "Manual Installation into Existing Projects",
         text: "To add RovixJS into an existing TypeScript project, install the core packages directly:",
         code: {
+          id: "installation:manual-install",
           language: "bash",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "Package installation commands",
           content:
             "# Core framework runtime packages\nnpm install @rovixjs/core @rovixjs/http @rovixjs/router @rovixjs/node @rovixjs/security @rovixjs/validation\n\n# Developer CLI and TypeScript declarations\nnpm install --save-dev @rovixjs/cli @types/node typescript vitest",
         },
@@ -454,8 +494,12 @@ export const DOCS_DATA: DocItem[] = [
         title: "TypeScript Compiler Configuration (tsconfig.json)",
         text: "RovixJS requires TypeScript 5.7+ configured with `module: NodeNext` and `moduleResolution: NodeNext`. Strict typechecking ensures compile-time token safety without decorator metadata:",
         code: {
+          id: "installation:tsconfig",
           language: "json",
           filename: "tsconfig.json",
+          executable: false,
+          verificationType: "compile",
+          verificationNotes: "Canonical TypeScript configuration for pure ESM",
           content:
             '{\n  "compilerOptions": {\n    "target": "ES2022",\n    "module": "NodeNext",\n    "moduleResolution": "NodeNext",\n    "lib": ["ES2022"],\n    "strict": true,\n    "noImplicitAny": true,\n    "strictNullChecks": true,\n    "noUncheckedIndexedAccess": true,\n    "exactOptionalPropertyTypes": false,\n    "esModuleInterop": true,\n    "skipLibCheck": true,\n    "forceConsistentCasingInFileNames": true,\n    "outDir": "dist"\n  },\n  "include": ["src/**/*"]\n}',
         },
@@ -468,7 +512,11 @@ export const DOCS_DATA: DocItem[] = [
         title: "Pure ESM & NodeNext Import Rules",
         text: 'Ensure your `package.json` declares `"type": "module"`. Under NodeNext module resolution, all relative imports in TypeScript source files must use explicit `.js` extensions:',
         code: {
+          id: "installation:nodenext-imports",
           language: "typescript",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "Illustrative ESM syntax rules",
           content:
             '// Correct NodeNext ESM import:\nimport { greetingFeature } from "./features/greeting/greeting.feature.js";\n\n// Incorrect (causes runtime module resolution failure in Node.js):\n// import { greetingFeature } from "./features/greeting/greeting.feature";',
         },
@@ -523,8 +571,12 @@ export const DOCS_DATA: DocItem[] = [
         title: "Canonical Project File Tree",
         text: "RovixJS projects are organized by business domain features rather than technical layers. Below is the file tree of a production-grade database starter application:",
         code: {
+          id: "project-structure:tree",
           language: "text",
           filename: "Canonical Project Structure",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "Canonical directory layout specification",
           content:
             'my-rovix-api/\n├── src/\n│   ├── config.ts                    # Deeply immutable configuration snapshot\n│   ├── app.ts                       # Application builder, middleware, and router assembly\n│   ├── server.ts                    # HTTP server entrypoint & graceful shutdown signals\n│   └── features/                    # Encapsulated business domain features\n│       ├── health/                  # Kubernetes liveness & readiness health probes\n│       │   ├── health.feature.ts    # Feature definition & route registration\n│       │   └── health.test.ts       # Vitest route tests\n│       └── users/                   # Complete domain feature\n│           ├── users.tokens.ts      # Branded DI tokens for services and repositories\n│           ├── users.service.ts     # Business logic layer (constructor injected)\n│           ├── users.repository.ts  # Database access layer (Drizzle/Prisma/Mongoose)\n│           ├── users.controller.ts  # Route handlers with RouteContext\n│           ├── users.validator.ts   # Standard Schema input validation (Zod)\n│           ├── users.feature.ts     # Feature export & route wiring\n│           └── users.test.ts        # Unit & integration test suite\n├── drizzle.config.ts                # ORM schema & migration configuration (if Drizzle)\n├── package.json                     # Pure ESM ("type": "module") with scripts\n├── tsconfig.json                    # Strict TypeScript configuration (NodeNext)\n└── vitest.config.ts                 # Fast in-memory unit & E2E test runner',
         },
@@ -624,8 +676,12 @@ export const DOCS_DATA: DocItem[] = [
         title: "Type-Safe Branded Tokens (createToken)",
         text: "Tokens identify dependencies in the container. Created via `createToken<T>(name)`, they carry phantom type information (`Token<T>`) guaranteeing compile-time type safety when resolving from containers:",
         code: {
+          id: "core-concepts:tokens",
           language: "typescript",
           filename: "src/features/users/users.tokens.ts",
+          executable: true,
+          verificationType: "compile",
+          verificationNotes: "Branded dependency injection tokens with compile-time type safety",
           content:
             'import { createToken } from "@rovixjs/core";\nimport type { UserService } from "./users.service.js";\nimport type { UserRepository } from "./users.repository.js";\n\nexport const USER_TOKENS = {\n  Service: createToken<UserService>("USER_SERVICE"),\n  Repository: createToken<UserRepository>("USER_REPOSITORY"),\n};',
         },
@@ -634,10 +690,14 @@ export const DOCS_DATA: DocItem[] = [
         title: "The Four Provider Types (Class, Factory, Value, Alias)",
         text: "RovixJS supports four flexible provider strategies to handle any architecture or legacy migration need:",
         code: {
+          id: "core-concepts:providers",
           language: "typescript",
           filename: "src/features/users/users.providers.ts",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Provider definitions across class, factory, value, and alias strategies",
           content:
-            'import { defineProvider, createToken } from "@rovixjs/core";\nimport { USER_TOKENS } from "./users.tokens.js";\nimport { UserService } from "./users.service.js";\nimport { UserRepository } from "./users.repository.js";\n\n// 1. Class Provider (injects dependencies into constructor parameters)\nexport const userServiceProvider = defineProvider({\n  token: USER_TOKENS.Service,\n  useClass: UserService,\n  inject: [USER_TOKENS.Repository] as const,\n  scope: "singleton",\n});\n\n// 2. Factory Provider (dynamic asynchronous or synchronous factory)\nexport const userRepositoryProvider = defineProvider({\n  token: USER_TOKENS.Repository,\n  factory: () => new UserRepository(),\n  scope: "singleton",\n});\n\n// 3. Value Provider (static values, configuration objects, or clients)\nexport const apiVersionProvider = defineProvider({\n  token: createToken<string>("API_VERSION"),\n  value: "v1.2.0",\n});\n\n// 4. Alias Provider (maps an interface token to an existing provider token)\nexport const serviceAliasProvider = defineProvider({\n  token: createToken<UserService>("BASE_USER_SERVICE"),\n  useToken: USER_TOKENS.Service,\n});',
+            'import { defineProvider, createToken } from "@rovixjs/core";\nimport { USER_TOKENS } from "./users.tokens.js";\nimport { UserService } from "./users.service.js";\nimport { UserRepository } from "./users.repository.js";\n\n// 1. Class Provider (injects dependencies into constructor parameters)\nexport const userServiceProvider = defineProvider({\n  provide: USER_TOKENS.Service,\n  useClass: UserService,\n  inject: [USER_TOKENS.Repository] as const,\n  scope: "singleton",\n});\n\n// 2. Factory Provider (dynamic asynchronous or synchronous factory)\nexport const userRepositoryProvider = defineProvider({\n  provide: USER_TOKENS.Repository,\n  factory: () => new UserRepository(),\n  scope: "singleton",\n});\n\n// 3. Value Provider (static values, configuration objects, or clients)\nexport const apiVersionProvider = defineProvider({\n  provide: createToken<string>("API_VERSION"),\n  useValue: "v1.2.0",\n});\n\n// 4. Alias Provider (maps an interface token to an existing provider token)\nexport const serviceAliasProvider = defineProvider({\n  provide: createToken<UserService>("BASE_USER_SERVICE"),\n  useExisting: USER_TOKENS.Service,\n});',
         },
       },
       {
@@ -676,10 +736,14 @@ export const DOCS_DATA: DocItem[] = [
         title: "Hybrid Functional & Class-Based DX Parity",
         text: "RovixJS supports both class-based object-oriented architectures and modern functional patterns with 100% feature parity:",
         code: {
+          id: "core-concepts:hybrid-dx",
           language: "typescript",
           filename: "Class vs Functional Comparison",
+          executable: true,
+          verificationType: "compile",
+          verificationNotes: "Class controller vs functional handler DX comparison",
           content:
-            '// Pattern A: Class-based with static injection descriptor\nexport class UsersController {\n  static readonly inject = [USER_TOKENS.Service] as const;\n\n  constructor(private readonly users: UserService) {}\n\n  async listUsers(ctx: RouteContext): Promise<HttpResponse> {\n    const list = await this.users.findAll();\n    return { statusCode: 200, body: JSON.stringify(list) };\n  }\n}\n\n// Pattern B: Functional route handler with typed context resolution\nexport function registerUserRoutes(routes: RouteRegistry, container: ApplicationContainer) {\n  const users = container.resolve(USER_TOKENS.Service);\n\n  routes.get("/api/users", async (ctx) => {\n    const list = await users.findAll();\n    return { statusCode: 200, body: JSON.stringify(list) };\n  });\n}',
+            '// Pattern A: Class-based with static injection descriptor\nexport class UsersController {\n  static readonly inject = [USER_TOKENS.Service] as const;\n\n  constructor(private readonly users: UserService) {}\n\n  async listUsers(ctx: RouteContext): Promise<HttpResponse> {\n    const list = await this.users.findAll();\n    return { statusCode: 200, body: JSON.stringify(list) };\n  }\n}\n\n// Pattern B: Functional route handler with typed context resolution\nexport function registerUserRoutes(routes: RouteRegistry, container: ApplicationContainer) {\n  const users = container.get(USER_TOKENS.Service);\n\n  routes.get("/api/users", async (ctx) => {\n    const list = await users.findAll();\n    return { statusCode: 200, body: JSON.stringify(list) };\n  });\n}',
         },
       },
     ],
@@ -804,8 +868,12 @@ export const DOCS_DATA: DocItem[] = [
         title: "Disposable Resource Registration",
         text: "Features and adapters can register disposable resources directly into the application initialization context:",
         code: {
+          id: "lifecycle:disposable-resource",
           language: "typescript",
           filename: "src/resources/redis.resource.ts",
+          executable: true,
+          verificationType: "fixture",
+          verificationNotes: "Disposable resource registration and shutdown hook",
           content:
             'import type { ApplicationInitializationContext } from "@rovixjs/core";\nimport { Redis } from "ioredis";\n\nexport function registerRedisResource(\n  context: ApplicationInitializationContext<unknown>,\n  redisClient: Redis\n) {\n  context.registerResource({\n    name: "cache:redis-connection",\n    dispose: async (signal) => {\n      // Cleanly quit Redis within the graceful shutdown signal deadline\n      await Promise.race([\n        redisClient.quit(),\n        new Promise((_, reject) => {\n          signal.addEventListener("abort", () => reject(new Error("Redis shutdown aborted")));\n        }),\n      ]);\n    },\n  });\n}',
         },
@@ -814,8 +882,12 @@ export const DOCS_DATA: DocItem[] = [
         title: "OS Process Signal Handling (SIGTERM & SIGINT)",
         text: "In containerized environments (Kubernetes, AWS ECS, Docker Swarm), orchestrators send `SIGTERM` when scaling down or deploying new revisions. Here is the canonical production signal handler:",
         code: {
+          id: "lifecycle:signals",
           language: "typescript",
           filename: "src/server.ts",
+          executable: true,
+          verificationType: "compile",
+          verificationNotes: "OS process termination signal wiring",
           content:
             'const handleExitSignal = async (signal: string) => {\n  console.log(`Received ${signal}. Initiating graceful drainage...`);\n  try {\n    await app.shutdown();\n    console.log("Graceful shutdown completed. Exiting cleanly.");\n    process.exit(0);\n  } catch (err) {\n    console.error("Critical error during shutdown:", err);\n    process.exit(1);\n  }\n};\n\nprocess.on("SIGTERM", () => handleExitSignal("SIGTERM"));\nprocess.on("SIGINT", () => handleExitSignal("SIGINT"));',
         },
@@ -886,8 +958,12 @@ export const DOCS_DATA: DocItem[] = [
         title: "Route Handlers & RouteContext",
         text: "Routes are registered using method-specific verbs (`get`, `post`, `put`, `delete`, `patch`, `head`, `options`) or multi-method declarations (`on`). Route handlers receive a frozen, type-safe `RouteContext`:",
         code: {
+          id: "routing:handlers",
           language: "typescript",
           filename: "src/routes.ts",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Route handlers with RouteContext and parameter inspection",
           content:
             'import { createRouter, type RouteContext } from "@rovixjs/router";\nimport type { NodeHttpRequest } from "@rovixjs/node";\n\nexport const router = createRouter<NodeHttpRequest>((routes) => {\n  // Simple GET endpoint returning JSON\n  routes.get("/api/v1/ping", () => ({\n    statusCode: 200,\n    headers: { "content-type": "application/json" },\n    body: JSON.stringify({ pong: true, time: Date.now() }),\n  }));\n\n  // Route handler with RouteContext inspecting request, parameters, and query\n  routes.get("/api/v1/orders/:orderId", (ctx: RouteContext<NodeHttpRequest>) => {\n    const { orderId } = ctx.params;\n    const { queryString, pathname, request } = ctx;\n\n    return {\n      statusCode: 200,\n      headers: { "content-type": "application/json" },\n      body: JSON.stringify({ orderId, pathname, queryString }),\n    };\n  });\n});',
         },
@@ -896,27 +972,39 @@ export const DOCS_DATA: DocItem[] = [
         title: "Parametric (:param) and Wildcard (*catchAll) Matching",
         text: "Path segments with leading colons (`:name`) extract dynamic parameters. Segments with asterisks (`*catchAll`) capture remaining URL paths:",
         code: {
+          id: "routing:params-wildcard",
           language: "typescript",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Parametric (:param) and wildcard (*catchAll) route matching",
           content:
-            '// 1. Single parameter: matches /users/42 (params.id = "42")\nroutes.get("/users/:id", (ctx) => ({ ... }));\n\n// 2. Multiple parameters: matches /orgs/acme/teams/engineering\nroutes.get("/orgs/:orgId/teams/:teamId", (ctx) => ({ ... }));\n\n// 3. Catch-all wildcard: matches /docs/api/v1/auth (params.slug = "api/v1/auth")\nroutes.get("/docs/*slug", (ctx) => ({ ... }));',
+            '// 1. Single parameter: matches /users/42 (params.id = "42")\nroutes.get("/users/:id", (ctx) => ({ statusCode: 200, body: JSON.stringify({ id: ctx.params.id }) }));\n\n// 2. Multiple parameters: matches /orgs/acme/teams/engineering\nroutes.get("/orgs/:orgId/teams/:teamId", (ctx) => ({ statusCode: 200, body: JSON.stringify({ org: ctx.params.orgId, team: ctx.params.teamId }) }));\n\n// 3. Catch-all wildcard: matches /docs/api/v1/auth (params.slug = "api/v1/auth")\nroutes.get("/docs/*slug", (ctx) => ({ statusCode: 200, body: JSON.stringify({ slug: ctx.params.slug }) }));',
         },
       },
       {
         title: "Route Groups & Hierarchical Prefixes",
         text: "Organize route hierarchies and apply scoped middleware using `routes.group()`:",
         code: {
+          id: "routing:groups",
           language: "typescript",
           filename: "src/features/api.routes.ts",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Route grouping with prefix and scoped middleware",
           content:
-            'routes.group("/api/v1", { middleware: [authGuardMiddleware] }, (v1) => {\n  // Inherits /api/v1 prefix and authGuardMiddleware\n  v1.get("/profile", (ctx) => ({ ... }));\n\n  // Nested sub-groups\n  v1.group("/admin", { middleware: [adminRoleGuard] }, (admin) => {\n    // Path: /api/v1/admin/audit-logs\n    admin.get("/audit-logs", (ctx) => ({ ... }));\n  });\n});',
+            'routes.group("/api/v1", { middleware: [authGuardMiddleware] }, (v1) => {\n  // Inherits /api/v1 prefix and authGuardMiddleware\n  v1.get("/profile", (ctx) => ({ statusCode: 200, body: JSON.stringify({ user: "ok" }) }));\n\n  // Nested sub-groups\n  v1.group("/admin", { middleware: [adminRoleGuard] }, (admin) => {\n    // Path: /api/v1/admin/audit-logs\n    admin.get("/audit-logs", (ctx) => ({ statusCode: 200, body: JSON.stringify({ logs: [] }) }));\n  });\n});',
         },
       },
       {
         title: "Composable Async Middleware Engine",
         text: "Middleware in RovixJS strictly adheres to the Onion Model with strong continuation safety. Invoking `next()` advances down the stack, while post-`next()` statements execute on the reverse unwind:",
         code: {
+          id: "routing:timing-middleware",
           language: "typescript",
           filename: "src/middleware/timing.middleware.ts",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Onion-model async timing middleware with response header injection",
           content:
             'import type { HttpMiddleware, HttpResponse } from "@rovixjs/http";\nimport type { RouteContext } from "@rovixjs/router";\n\nexport const responseTimingMiddleware: HttpMiddleware<RouteContext> = async (ctx, next) => {\n  const start = performance.now();\n\n  // Execute downstream handlers\n  const response: HttpResponse = await next();\n\n  const durationMs = (performance.now() - start).toFixed(2);\n  return {\n    ...response,\n    headers: {\n      ...response.headers,\n      "x-response-time": `${durationMs}ms`,\n    },\n  };\n};',
         },
@@ -929,7 +1017,11 @@ export const DOCS_DATA: DocItem[] = [
         title: "Streaming Request Bodies & Socket Abort Propagation",
         text: "Unlike older frameworks that buffer entire incoming payloads into RAM, RovixJS treats `request.body` as an `AsyncIterable<Uint8Array>`. Furthermore, `request.signal` links directly to the client's socket connection:",
         code: {
+          id: "routing:streaming-abort",
           language: "typescript",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Streaming request body processing with client abort signal checking",
           content:
             'routes.post("/api/upload", async (ctx) => {\n  const { signal } = ctx.request;\n\n  for await (const chunk of ctx.request.body) {\n    if (signal.aborted) {\n      console.log("Client aborted upload prematurely; stopping processing.");\n      break;\n    }\n    // Stream chunk directly to S3 / disk\n  }\n\n  return { statusCode: 200, body: JSON.stringify({ uploaded: true }) };\n});',
         },
@@ -988,26 +1080,38 @@ export const DOCS_DATA: DocItem[] = [
         title: "Immutable Configuration Snapshots",
         text: "Application configuration in RovixJS is wrapped in a `ConfigurationSnapshot` created via `createConfigurationSnapshot()`. The snapshot deeply freezes the entire settings tree at boot time using recursive `Object.freeze()`. This eliminates race conditions, accidental property mutation, and prototype pollution across concurrent requests.",
         code: {
+          id: "config:snapshots",
           language: "typescript",
           filename: "src/config.ts",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Configuration snapshot creation and deep immutability",
           content:
-            'import { createConfigurationSnapshot } from "@rovixjs/core";\n\nexport const appConfig = createConfigurationSnapshot({\n  input: {\n    server: {\n      port: Number(process.env.PORT ?? 3000),\n      host: process.env.HOST ?? "127.0.0.1",\n    },\n    database: {\n      url: process.env.DATABASE_URL ?? "postgresql://localhost:5432/db",\n    },\n    security: {\n      jwtSecret: process.env.JWT_SECRET ?? "super-secret-key-min-32-chars",\n    },\n  },\n  secretPaths: ["database.url", "security.jwtSecret"],\n});\n\n// Deeply immutable:\n// appConfig.get("server.port"); // 3000\n// appConfig.server.port = 4000; // Throws TypeError in strict mode!',
+            'import { createConfigurationSnapshot } from "@rovixjs/core";\n\nexport const appConfig = await createConfigurationSnapshot({\n  input: {\n    server: {\n      port: Number(process.env.PORT ?? 3000),\n      host: process.env.HOST ?? "127.0.0.1",\n    },\n    database: {\n      url: process.env.DATABASE_URL ?? "postgresql://localhost:5432/db",\n    },\n    security: {\n      jwtSecret: process.env.JWT_SECRET ?? "super-secret-key-min-32-chars",\n    },\n  },\n  validate: (v) => v as {\n    server: { port: number; host: string };\n    database: { url: string };\n    security: { jwtSecret: string };\n  },\n  secretPaths: [["database", "url"], ["security", "jwtSecret"]],\n});\n\n// Deeply immutable:\n// appConfig.get().server.port; // 3000\n// (appConfig.get().server as any).port = 4000; // Throws TypeError in strict mode!',
         },
       },
       {
         title: "Validating Environment Variables at Startup",
         text: "Fail fast if required environment variables are missing or malformed by providing a validation callback:",
         code: {
+          id: "config:env-validation",
           language: "typescript",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Fail-fast environment variable validation at startup",
           content:
-            'const snapshot = createConfigurationSnapshot({\n  input: process.env,\n  validate: (raw) => {\n    const env = raw as Record<string, string | undefined>;\n    if (!env.DATABASE_URL) {\n      throw new Error("Missing required environment variable: DATABASE_URL");\n    }\n    if (!env.JWT_SECRET || env.JWT_SECRET.length < 32) {\n      throw new Error("JWT_SECRET must be at least 32 characters long");\n    }\n    return {\n      databaseUrl: env.DATABASE_URL,\n      jwtSecret: env.JWT_SECRET,\n      port: Number(env.PORT ?? 3000),\n    };\n  },\n});',
+            'import { createConfigurationSnapshot } from "@rovixjs/core";\n\nexport const snapshot = await createConfigurationSnapshot({\n  input: process.env,\n  validate: (raw) => {\n    const env = raw as Record<string, string | undefined>;\n    if (!env.DATABASE_URL) {\n      throw new Error("Missing required environment variable: DATABASE_URL");\n    }\n    if (!env.JWT_SECRET || env.JWT_SECRET.length < 32) {\n      throw new Error("JWT_SECRET must be at least 32 characters long");\n    }\n    return {\n      databaseUrl: env.DATABASE_URL,\n      jwtSecret: env.JWT_SECRET,\n      port: Number(env.PORT ?? 3000),\n    };\n  },\n});',
         },
       },
       {
         title: "Credential & Secret Redaction",
         text: "By declaring `secretPaths`, sensitive values (passwords, tokens, connection strings) are automatically redacted when serialized to JSON or printed in error logs:",
         code: {
+          id: "config:redaction",
           language: "typescript",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Automatic credential and secret redaction",
           content:
             'console.log(JSON.stringify(appConfig));\n// Output: {"server":{"port":3000,"host":"127.0.0.1"},"database":{"url":"[REDACTED]"},"security":{"jwtSecret":"[REDACTED]"}}',
         },
@@ -1016,10 +1120,14 @@ export const DOCS_DATA: DocItem[] = [
         title: "Injecting Configuration into Service Providers",
         text: "Inject configuration snapshots into providers using dedicated tokens:",
         code: {
+          id: "config:injecting",
           language: "typescript",
           filename: "src/features/auth/auth.service.ts",
+          executable: true,
+          verificationType: "compile",
+          verificationNotes: "Injecting configuration snapshot into service constructor",
           content:
-            'import { createToken, defineProvider, type ConfigurationSnapshot } from "@rovixjs/core";\nimport type { AppConfig } from "../../config.js";\n\nexport const CONFIG_TOKEN = createToken<ConfigurationSnapshot<AppConfig>>("CONFIG");\n\nexport class AuthService {\n  static readonly inject = [CONFIG_TOKEN] as const;\n\n  constructor(private readonly config: ConfigurationSnapshot<AppConfig>) {}\n\n  getSecret(): string {\n    return this.config.get("security.jwtSecret");\n  }\n}',
+            'import { createToken, defineProvider, type ConfigurationSnapshot } from "@rovixjs/core";\nimport type { AppConfig } from "../../config.js";\n\nexport const CONFIG_TOKEN = createToken<ConfigurationSnapshot<AppConfig>>("CONFIG");\n\nexport class AuthService {\n  static readonly inject = [CONFIG_TOKEN] as const;\n\n  constructor(private readonly config: ConfigurationSnapshot<AppConfig>) {}\n\n  getSecret(): string {\n    return this.config.get().security.jwtSecret;\n  }\n}',
         },
       },
       {
@@ -1088,8 +1196,12 @@ export const DOCS_DATA: DocItem[] = [
         title: "The Defense-in-Depth Model & securityPreset()",
         text: "The `@rovixjs/security` package implements multi-layered protections across OWASP Top 10 vulnerabilities. The fastest way to harden any application is with `securityPreset()`:",
         code: {
+          id: "security:preset",
           language: "typescript",
           filename: "src/app.ts",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Comprehensive security preset configuring CORS and sliding rate limits",
           content:
             'import { securityPreset } from "@rovixjs/security";\n\n// Apply all core security layers in a single call\nroutes.use(\n  securityPreset({\n    cors: {\n      origin: ["https://rovixjs.dev", "https://app.rovixjs.dev"],\n      credentials: true,\n    },\n    rateLimit: {\n      windowMs: 60_000,\n      maxRequests: 500,\n    },\n  }),\n);',
         },
@@ -1098,8 +1210,12 @@ export const DOCS_DATA: DocItem[] = [
         title: "Dynamic Content Security Policy (CSP) & Nonces",
         text: "RovixJS completely eliminates `'unsafe-inline'` script vulnerabilities. Every incoming request receives a cryptographically secure 16-byte base64 nonce injected into the `Content-Security-Policy` header and matched by the HTML script tags:",
         code: {
+          id: "security:csp-nonces",
           language: "typescript",
           filename: "src/server/csp.ts",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Per-request dynamic CSP nonces with strict-dynamic directive",
           content:
             'import { randomBytes } from "node:crypto";\nimport { compileSecurityHeaders } from "@rovixjs/security";\n\nexport function getPerRequestSecurityHeaders() {\n  const nonce = randomBytes(16).toString("base64");\n  const headers = compileSecurityHeaders({\n    contentSecurityPolicy: {\n      directives: {\n        "default-src": ["\'self\'"],\n        "script-src": ["\'self\'", `\'nonce-${nonce}\'`, "\'strict-dynamic\'"],\n        "style-src": ["\'self\'"],\n        "img-src": ["\'self\'", "data:", "https:"],\n        "font-src": ["\'self\'"],\n        "frame-ancestors": ["\'none\'"],\n      },\n    },\n    frameOptions: "DENY",\n    xContentTypeOptions: "nosniff",\n    referrerPolicy: "strict-origin-when-cross-origin",\n  });\n  return { nonce, headers };\n}',
         },
@@ -1108,7 +1224,11 @@ export const DOCS_DATA: DocItem[] = [
         title: "Cross-Origin Resource Sharing (CORS) Engine",
         text: "The `cors` middleware supports exact string origins, RegExp patterns, allowlists, and dynamic origin validators:",
         code: {
+          id: "security:cors",
           language: "typescript",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Configurable CORS middleware with dynamic origin validation",
           content:
             'import { cors } from "@rovixjs/security";\n\nroutes.use(\n  cors({\n    origin: (origin) => origin.endsWith(".yourdomain.com"),\n    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],\n    allowedHeaders: ["content-type", "authorization", "x-correlation-id"],\n    credentials: true,\n    maxAge: 86400,\n  }),\n);',
         },
@@ -1121,7 +1241,11 @@ export const DOCS_DATA: DocItem[] = [
         title: "Sliding-Window Rate Limiting",
         text: "Protect endpoints against brute-force attacks and denial-of-service with sliding-window rate limiting:",
         code: {
+          id: "security:rate-limit",
           language: "typescript",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Sliding-window rate limiter with memory sweep bucket store",
           content:
             'import { rateLimit, MemoryRateLimitStore } from "@rovixjs/security";\n\nroutes.use(\n  rateLimit({\n    windowMs: 60_000, // 1 minute window\n    maxRequests: 100, // max 100 requests per IP per window\n    store: new MemoryRateLimitStore(), // auto-sweeps expired buckets\n  }),\n);',
         },
@@ -1130,16 +1254,24 @@ export const DOCS_DATA: DocItem[] = [
         title: "CIDR Proxy Trust & Client IP Resolution",
         text: "When running behind reverse proxies (Nginx, Cloudflare, AWS ALB), clients can spoof `X-Forwarded-For` headers if untrusted. RovixJS uses `compileProxyTrust` with CIDR subnet matching (`isIpInCidr`) to strictly resolve client IPs only from trusted proxy networks:",
         code: {
+          id: "security:proxy-trust",
           language: "typescript",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "CIDR proxy subnet trust compiler and client IP resolution",
           content:
-            'import { compileProxyTrust, resolveClientIp } from "@rovixjs/security";\n\nconst proxyTrust = compileProxyTrust({\n  trustedProxies: ["10.0.0.0/8", "172.16.0.0/12", "127.0.0.1"],\n});\n\nconst clientIp = resolveClientIp(req, proxyTrust);',
+            'import { compileProxyTrust, resolveClientIp } from "@rovixjs/security";\n\nconst proxyTrust = compileProxyTrust(["10.0.0.0/8", "172.16.0.0/12", "127.0.0.1"]);\n\nconst clientIp = resolveClientIp(req, proxyTrust);',
         },
       },
       {
         title: "Streaming Body Size Limits & Prototype Defense",
         text: "Enforce strict payload limits without buffering gigabytes into memory:",
         code: {
+          id: "security:body-limits",
           language: "typescript",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Streaming request body parser with byte limits and prototype pollution defense",
           content:
             'import { readJsonBody } from "@rovixjs/security";\n\nroutes.post("/api/data", async (ctx) => {\n  // Automatically enforces 1MB max limit and protects against prototype pollution\n  const body = await readJsonBody(ctx.request, { maxBytes: 1024 * 1024 });\n  return { statusCode: 200, body: JSON.stringify({ ok: true }) };\n});',
         },
@@ -1210,49 +1342,69 @@ export const DOCS_DATA: DocItem[] = [
         title: "Connection Registry & Health Check Diagnostics",
         text: "The `@rovixjs/database` registry tracks connection health across all adapters, enabling Kubernetes and Docker orchestrators to monitor database vitality automatically:",
         code: {
+          id: "db:health-checker",
           language: "typescript",
           filename: "src/database.ts",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Database connection registry and health checking diagnostics",
           content:
-            'import { createDatabaseRegistry, createDatabaseHealthChecker } from "@rovixjs/database";\n\nexport const dbRegistry = createDatabaseRegistry();\nexport const healthChecker = createDatabaseHealthChecker(dbRegistry);\n\n// Query health status across all registered database connections\nconst health = await healthChecker.checkAll();\nconsole.log(health);\n// Output: { status: "healthy", latencyMs: 1.2, details: { default: { status: "healthy", latencyMs: 1.2 } } }',
+            'import { createDatabaseHealthChecker, type DatabaseConnection } from "@rovixjs/database";\n\n// Create a health checker monitoring active database connections\nexport function setupDatabaseHealth(connections: readonly DatabaseConnection[]) {\n  const healthChecker = createDatabaseHealthChecker(connections);\n  return healthChecker;\n}\n\n// Query health status across registered database connections\n// const health = await healthChecker.check("default");\n// console.log(health.status); // "healthy"',
         },
       },
       {
         title: "Official Drizzle ORM Adapter (@rovixjs/db-drizzle)",
         text: "First-party Drizzle bindings support PostgreSQL (`pg`, `postgres-js`), MySQL (`mysql2`), and SQLite (`better-sqlite3`). Driver teardown is automated on shutdown:",
         code: {
+          id: "db:drizzle",
           language: "typescript",
           filename: "src/features/database/drizzle.feature.ts",
+          executable: true,
+          verificationType: "fixture",
+          verificationNotes: "Drizzle ORM adapter feature definition with automated teardown",
           content:
-            'import { defineDrizzleFeature, getDrizzleToken } from "@rovixjs/db-drizzle";\nimport { drizzle } from "drizzle-orm/node-postgres";\nimport pg from "pg";\n\nconst pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });\nconst db = drizzle(pool);\n\nexport const drizzleFeature = defineDrizzleFeature({\n  client: db,\n  connectionName: "default",\n});\n\n// Inject in services using:\n// static readonly inject = [getDrizzleToken()] as const;',
+            'import { defineDrizzleFeature, getDrizzleToken } from "@rovixjs/db-drizzle";\nimport { drizzle } from "drizzle-orm/node-postgres";\nimport pg from "pg";\n\nconst pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });\nconst db = drizzle(pool);\n\nexport const drizzleFeature = defineDrizzleFeature({\n  db,\n  name: "default",\n});\n\n// Inject in services using:\n// static readonly inject = [getDrizzleToken()] as const;',
         },
       },
       {
         title: "Official Prisma ORM Adapter (@rovixjs/db-prisma)",
         text: "Integrate Prisma with automatic `$connect()` at boot, `$disconnect()` on teardown, and ping health queries:",
         code: {
+          id: "db:prisma",
           language: "typescript",
           filename: "src/features/database/prisma.feature.ts",
+          executable: true,
+          verificationType: "compile",
+          verificationNotes: "Prisma ORM adapter feature definition",
           content:
-            'import { definePrismaFeature, getPrismaToken } from "@rovixjs/db-prisma";\nimport { PrismaClient } from "@prisma/client";\n\nconst prisma = new PrismaClient();\n\nexport const prismaFeature = definePrismaFeature({\n  client: prisma,\n  connectionName: "default",\n});\n\n// Inject in services using:\n// static readonly inject = [getPrismaToken()] as const;',
+            'import { definePrismaFeature, getPrismaToken } from "@rovixjs/db-prisma";\nimport { PrismaClient } from "@prisma/client";\n\nconst prisma = new PrismaClient();\n\nexport const prismaFeature = definePrismaFeature({\n  client: prisma,\n  name: "default",\n});\n\n// Inject in services using:\n// static readonly inject = [getPrismaToken()] as const;',
         },
       },
       {
         title: "Official Mongoose MongoDB Adapter (@rovixjs/db-mongoose)",
         text: "Mongoose integration isolates connections via `mongoose.createConnection()` (avoiding global singleton pollution) and prevents `OverwriteModelError`:",
         code: {
+          id: "db:mongoose",
           language: "typescript",
           filename: "src/features/database/mongoose.feature.ts",
+          executable: true,
+          verificationType: "compile",
+          verificationNotes: "Mongoose MongoDB adapter feature definition",
           content:
-            'import { defineMongooseFeature, getMongooseToken, getMongooseModelToken } from "@rovixjs/db-mongoose";\nimport mongoose, { Schema } from "mongoose";\n\nconst userSchema = new Schema({ email: String, name: String });\n\nexport const mongooseFeature = defineMongooseFeature({\n  connection: process.env.MONGODB_URI ?? "mongodb://localhost:27017/my_app",\n  models: { User: userSchema },\n  connectionName: "default",\n});\n\n// Inject models into services using:\n// static readonly inject = [getMongooseModelToken("User")] as const;',
+            'import { defineMongooseFeature, getMongooseToken, getMongooseModelToken } from "@rovixjs/db-mongoose";\nimport mongoose, { Schema } from "mongoose";\n\nconst userSchema = new Schema({ email: String, name: String });\n\nexport const mongooseFeature = defineMongooseFeature({\n  connection: process.env.MONGODB_URI ?? "mongodb://localhost:27017/my_app",\n  models: { User: userSchema },\n  name: "default",\n});\n\n// Inject models into services using:\n// static readonly inject = [getMongooseModelToken("User")] as const;',
         },
       },
       {
         title: "Automatic Credential & Secret Redaction",
         text: "All database connection strings, passwords, and tokens are automatically stripped from error logs and health check outputs using `redactDatabaseUrl()` and `redactDatabaseSecrets()`:",
         code: {
+          id: "db:redaction",
           language: "typescript",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Database URL credential and secret redaction",
           content:
-            'import { redactDatabaseUrl } from "@rovixjs/database";\n\nconst safeUrl = redactDatabaseUrl("postgresql://admin:super_secret_password@db.example.com:5432/prod");\nconsole.log(safeUrl);\n// Output: postgresql://admin:[REDACTED]@db.example.com:5432/prod',
+            'import { redactDatabaseUrl } from "@rovixjs/database";\n\nconst safeUrl = redactDatabaseUrl("postgresql://admin:super_secret_password@db.example.com:5432/prod");\nconsole.log(safeUrl);\n// Output: postgresql://admin:***@db.example.com:5432/prod',
         },
       },
       {
@@ -1319,10 +1471,14 @@ export const DOCS_DATA: DocItem[] = [
         title: "Validating Requests with Zod, Valibot, ArkType & TypeBox",
         text: "Use `createValidationMiddleware` to validate request body, params, query, or headers. Validated data is stored in a type-safe WeakMap via `getValidatedData()`:",
         code: {
+          id: "logging-errors:validation",
           language: "typescript",
           filename: "src/features/users/users.routes.ts",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Request schema validation with getValidatedData",
           content:
-            'import { z } from "zod";\nimport { createValidationMiddleware, getValidatedData } from "@rovixjs/validation";\n\nconst CreateUserSchema = z.object({\n  email: z.string().email(),\n  name: z.string().min(2),\n  role: z.enum(["admin", "member"]).default("member"),\n});\n\nroutes.post(\n  "/api/users",\n  {\n    middleware: [createValidationMiddleware({ body: CreateUserSchema })],\n  },\n  async (ctx) => {\n    // Strongly typed User object inferred from schema\n    const validated = getValidatedData(ctx);\n    const user = validated.body as z.infer<typeof CreateUserSchema>;\n\n    return {\n      statusCode: 201,\n      headers: { "content-type": "application/json" },\n      body: JSON.stringify({ id: 1, ...user }),\n    };\n  },\n);',
+            'import { z } from "zod";\nimport { createValidationMiddleware, getValidatedData } from "@rovixjs/validation";\nimport { readJsonBody } from "@rovixjs/security";\n\nconst CreateUserSchema = z.object({\n  email: z.string().email(),\n  name: z.string().min(2),\n  role: z.enum(["admin", "member"]).default("member"),\n});\n\nroutes.post(\n  "/api/users",\n  {\n    middleware: [\n      createValidationMiddleware({\n        body: CreateUserSchema,\n        getBody: async (ctx) => readJsonBody(ctx.request),\n      }),\n    ],\n  },\n  async (ctx) => {\n    // Strongly typed User object inferred from schema\n    const validated = getValidatedData(ctx);\n    const user = validated.body as z.infer<typeof CreateUserSchema>;\n\n    return {\n      statusCode: 201,\n      headers: { "content-type": "application/json" },\n      body: JSON.stringify({ id: 1, ...user }),\n    };\n  },\n);',
         },
       },
       {
@@ -1345,8 +1501,12 @@ export const DOCS_DATA: DocItem[] = [
         title: "RFC 7807 / RFC 9457 Problem Details (application/problem+json)",
         text: "Errors format standard `application/problem+json` envelopes:",
         code: {
+          id: "logging-errors:problem-details",
           language: "json",
           filename: "RFC 7807 Error Response",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "RFC 7807 JSON error envelope format specification",
           content:
             '{\n  "type": "https://errors.rovixjs.dev/validation-failed",\n  "title": "Validation Failed",\n  "status": 400,\n  "detail": "Field \'email\' must be a valid email address.",\n  "instance": "/api/users",\n  "code": "ROVIX_VALIDATION_ERROR",\n  "issues": [\n    { "path": "email", "message": "Invalid email format" }\n  ],\n  "correlationId": "f47ac10b-58cc-4372-a567-0e02b2c3d479"\n}',
         },
@@ -1355,10 +1515,14 @@ export const DOCS_DATA: DocItem[] = [
         title: "Centralized HTTP Error Handler (createHttpErrorHandler)",
         text: "The centralized error handler safely catches errors, injects correlation IDs, and masks raw stack traces in production:",
         code: {
+          id: "logging-errors:error-handler",
           language: "typescript",
           filename: "src/error-handler.ts",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Centralized HTTP error handler with logger",
           content:
-            'import { createHttpErrorHandler } from "@rovixjs/http";\n\nexport const errorHandler = createHttpErrorHandler({\n  environment: process.env.NODE_ENV === "production" ? "production" : "development",\n  onError: (cause) => {\n    // Send to Pino / Sentry / Datadog\n    console.error("Centralized Error:", cause);\n  },\n});',
+            'import { createHttpErrorHandler } from "@rovixjs/http";\n\nexport const errorHandler = createHttpErrorHandler({\n  environment: process.env.NODE_ENV === "production" ? "production" : "development",\n  logger: ({ error, correlationId, message }) => {\n    // Send to Pino / Sentry / Datadog\n    console.error(`[${correlationId}] ${message}:`, error);\n  },\n});',
         },
       },
       {
@@ -1420,18 +1584,26 @@ export const DOCS_DATA: DocItem[] = [
         title: "Unit Testing Services with Mock Tokens",
         text: "Test domain services in complete isolation by providing mock tokens to the container:",
         code: {
+          id: "testing:unit-service",
           language: "typescript",
           filename: "test/users.service.test.ts",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "Isolated unit test with mock tokens and container resolution",
           content:
-            'import { describe, expect, it } from "vitest";\nimport { createApplication, defineProvider } from "@rovixjs/core";\nimport { USER_TOKENS } from "../src/features/users/users.tokens.js";\nimport { UserService } from "../src/features/users/users.service.js";\n\ndescribe("UserService", () => {\n  it("creates a new user through mock repository", async () => {\n    const mockRepo = {\n      save: async (u: any) => ({ id: 1, ...u }),\n    };\n\n    const app = createApplication({\n      providers: [\n        defineProvider({ token: USER_TOKENS.Repository, value: mockRepo }),\n        defineProvider({\n          token: USER_TOKENS.Service,\n          useClass: UserService,\n          inject: [USER_TOKENS.Repository] as const,\n        }),\n      ],\n    });\n\n    await app.initialize();\n\n    const service = app.container.resolve(USER_TOKENS.Service);\n    const result = await service.create({ name: "Alice" });\n    expect(result.id).toBe(1);\n\n    await app.shutdown();\n  });\n});',
+            'import { describe, expect, it } from "vitest";\nimport { createApplication, defineProvider } from "@rovixjs/core";\nimport { USER_TOKENS } from "../src/features/users/users.tokens.js";\nimport { UserService } from "../src/features/users/users.service.js";\n\ndescribe("UserService", () => {\n  it("creates a new user through mock repository", async () => {\n    const mockRepo = {\n      save: async (u: any) => ({ id: 1, ...u }),\n    };\n\n    const app = createApplication({\n      configuration: { input: {}, validate: (v) => v },\n      providers: [\n        defineProvider({ provide: USER_TOKENS.Repository, useValue: mockRepo }),\n        defineProvider({\n          provide: USER_TOKENS.Service,\n          useClass: UserService,\n          inject: [USER_TOKENS.Repository] as const,\n        }),\n      ],\n    });\n\n    await app.initialize();\n\n    const service = app.container!.get(USER_TOKENS.Service);\n    const result = await service.create({ name: "Alice" });\n    expect(result.id).toBe(1);\n\n    await app.shutdown();\n  });\n});',
         },
       },
       {
         title: "In-Memory Feature Testing (router.handle)",
         text: "Test HTTP routes directly in-memory without binding TCP sockets or opening ports:",
         code: {
+          id: "testing:in-memory-route",
           language: "typescript",
           filename: "test/greeting.test.ts",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "In-memory route dispatching with router.handle",
           content:
             'import { describe, expect, it } from "vitest";\nimport { createRouter } from "@rovixjs/router";\nimport type { NodeHttpRequest } from "@rovixjs/node";\nimport { registerGreetingRoutes } from "../src/features/greeting/greeting.feature.js";\n\ndescribe("Greeting Route", () => {\n  it("responds with greeting message in-memory", async () => {\n    const router = createRouter<NodeHttpRequest>((routes) => {\n      registerGreetingRoutes(routes);\n    });\n\n    const response = await router.handle({\n      body: "",\n      headers: {},\n      method: "GET",\n      url: "/api/greeting",\n    } as unknown as NodeHttpRequest);\n\n    expect(response.statusCode).toBe(200);\n    const body = JSON.parse(response.body as string);\n    expect(body.message).toBe("Hello from RovixJS!");\n  });\n});',
         },
@@ -1440,10 +1612,14 @@ export const DOCS_DATA: DocItem[] = [
         title: "End-to-End Testing with Ephemeral Loopback Ports",
         text: "Boot the complete application on port 0 to test real socket connections:",
         code: {
+          id: "testing:e2e-loopback",
           language: "typescript",
           filename: "test/e2e.test.ts",
+          executable: true,
+          verificationType: "execute",
+          verificationNotes: "E2E testing with ephemeral loopback port binding",
           content:
-            'import { afterEach, beforeEach, describe, expect, it } from "vitest";\nimport http from "node:http";\nimport { createApp } from "../src/app.js";\nimport { loadConfiguration } from "../src/config.js";\n\ndescribe("Full E2E Socket Suite", () => {\n  let app: any;\n  let port: number;\n\n  beforeEach(async () => {\n    // Port 0 instructs OS to bind an ephemeral, free port\n    app = createApp({ ...loadConfiguration(), port: 0 });\n    await app.initialize();\n    port = app.address.port;\n  });\n\n  afterEach(async () => {\n    await app.shutdown();\n  });\n\n  it("serves live HTTP traffic", async () => {\n    const res = await fetch(`http://127.0.0.1:${port}/health/live`);\n    expect(res.status).toBe(200);\n    const json = await res.json();\n    expect(json.status).toBe("ok");\n  });\n});',
+            'import { afterEach, beforeEach, describe, expect, it } from "vitest";\nimport http from "node:http";\nimport { createApp } from "../src/app.js";\nimport { loadConfiguration } from "../src/config.js";\n\ndescribe("Full E2E Socket Suite", () => {\n  let app: any;\n  let port: number;\n\n  beforeEach(async () => {\n    // Port 0 instructs OS to bind an ephemeral, free port\n    const config = await loadConfiguration();\n    app = createApp({ ...config, port: 0 });\n    await app.initialize();\n    port = app.address.port;\n  });\n\n  afterEach(async () => {\n    await app.shutdown();\n  });\n\n  it("serves live HTTP traffic", async () => {\n    const res = await fetch(`http://127.0.0.1:${port}/health/live`);\n    expect(res.status).toBe(200);\n    const json = await res.json();\n    expect(json.status).toBe("ok");\n  });\n});',
         },
       },
       {
@@ -1518,7 +1694,11 @@ export const DOCS_DATA: DocItem[] = [
         title: "Developer CLI Tooling (@rovixjs/cli & rovix)",
         text: "The official developer CLI package `@rovixjs/cli` provides the `rovix` command-line executable. With zero runtime dependencies and sub-20ms execution times, it provides boilerplate-free code generation and comprehensive project health diagnostics.",
         code: {
+          id: "deployment:cli-tooling",
           language: "bash",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "CLI installation and help flags",
           content:
             "# Install as dev dependency in your project\nnpm install --save-dev @rovixjs/cli\n\n# Run commands via your package manager\npnpm exec rovix --help\n# or\nnpx rovix --help",
         },
@@ -1527,7 +1707,11 @@ export const DOCS_DATA: DocItem[] = [
         title: "Scaffolding Code with rovix generate",
         text: "`rovix generate` (alias `rovix g`) scaffolds strictly-typed TypeScript files following canonical RovixJS architecture without decorators:",
         code: {
+          id: "deployment:cli-generate",
           language: "bash",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "Developer generator subcommands",
           content:
             "# Generate a route controller\nrovix generate controller users\n\n# Generate a domain service with constructor injection\nrovix generate service users --style class\n\n# Generate a data access repository\nrovix generate repository users\n\n# Generate HTTP middleware\nrovix generate middleware request-logger\n\n# Generate an authorization guard\nrovix generate guard auth\n\n# Generate a request validation schema\nrovix generate validator create-user\n\n# Generate an entire domain feature directory\nrovix generate feature orders",
         },
@@ -1536,7 +1720,11 @@ export const DOCS_DATA: DocItem[] = [
         title: "Comprehensive Project Diagnostics with rovix doctor",
         text: "`rovix doctor` verifies project integrity, checks core dependency health, audits ORM pairings, verifies strict TypeScript compiler flags, and redacts sensitive credentials from environment reports:",
         code: {
+          id: "deployment:cli-doctor",
           language: "bash",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "Diagnostic health check command",
           content:
             "# Run diagnostic checks in terminal\npnpm exec rovix doctor\n\n# Output machine-readable JSON for CI/CD gates\npnpm exec rovix doctor --json",
         },
@@ -1545,7 +1733,11 @@ export const DOCS_DATA: DocItem[] = [
         title: "Building for Production (TypeScript Compilation)",
         text: "Compile the TypeScript codebase to standard ECMAScript modules:",
         code: {
+          id: "deployment:build",
           language: "bash",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "Production build commands",
           content:
             "# Typecheck without emitting files\npnpm run typecheck\n\n# Build compiled ESM bundle in dist/\npnpm run build\n\n# Start the compiled production service\nNODE_ENV=production PORT=3000 node dist/server.js",
         },
@@ -1554,8 +1746,12 @@ export const DOCS_DATA: DocItem[] = [
         title: "Hardened Multi-Stage Dockerfile",
         text: "An optimized, minimal Docker container utilizing Node.js 22 Alpine with non-root security execution:",
         code: {
+          id: "deployment:dockerfile",
           language: "dockerfile",
           filename: "Dockerfile",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "Production multi-stage Docker build specification",
           content:
             'FROM node:22-alpine AS builder\nWORKDIR /app\nCOPY package.json pnpm-lock.yaml ./\nRUN corepack enable && pnpm install --frozen-lockfile\nCOPY . .\nRUN pnpm run build\n\nFROM node:22-alpine AS runner\nWORKDIR /app\nENV NODE_ENV=production PORT=3000 HOST=0.0.0.0\nUSER node\nCOPY --from=builder --chown=node:node /app/dist ./dist\nCOPY --from=builder --chown=node:node /app/node_modules ./node_modules\nCOPY --from=builder --chown=node:node /app/package.json ./package.json\n\nEXPOSE 3000\nCMD ["node", "dist/server.js"]',
         },
@@ -1564,8 +1760,12 @@ export const DOCS_DATA: DocItem[] = [
         title: "Kubernetes Liveness & Readiness Probes",
         text: "Configure Kubernetes pods to distinguish between event loop responsiveness and database availability:",
         code: {
+          id: "deployment:k8s-probes",
           language: "yaml",
           filename: "kubernetes-deployment.yaml",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "Kubernetes liveness and readiness probe definitions",
           content:
             "livenessProbe:\n  httpGet:\n    path: /health/live\n    port: 3000\n  initialDelaySeconds: 5\n  periodSeconds: 10\nreadinessProbe:\n  httpGet:\n    path: /health/ready\n    port: 3000\n  initialDelaySeconds: 5\n  periodSeconds: 5",
         },
@@ -1574,8 +1774,12 @@ export const DOCS_DATA: DocItem[] = [
         title: "Reverse Proxy Hardening (Nginx & Caddy)",
         text: "Sample production Nginx configuration forwarding socket streams, handling WebSockets, and passing client IPs securely:",
         code: {
+          id: "deployment:nginx",
           language: "nginx",
           filename: "nginx.conf",
+          executable: false,
+          verificationType: "none",
+          verificationNotes: "Nginx reverse proxy security and streaming configuration",
           content:
             'upstream rovix_backend {\n  server 127.0.0.1:3000;\n  keepalive 64;\n}\n\nserver {\n  listen 443 ssl http2;\n  server_name api.rovixjs.dev;\n\n  location / {\n    proxy_pass http://rovix_backend;\n    proxy_http_version 1.1;\n    proxy_set_header Connection "";\n    proxy_set_header Host $host;\n    proxy_set_header X-Real-IP $remote_addr;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    proxy_set_header X-Forwarded-Proto $scheme;\n  }\n}',
         },

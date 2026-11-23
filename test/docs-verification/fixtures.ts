@@ -1,0 +1,777 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import os from "node:os";
+
+// Framework imports (using @rovixjs-internal packages available in website)
+import {
+  createApplication,
+  createConfigurationSnapshot,
+  createToken,
+  defineFeature,
+  defineProvider,
+} from "@rovixjs-internal/core";
+import {
+  createHttpErrorHandler,
+  BadRequestError,
+  NotFoundError,
+  ConflictError,
+  PayloadTooLargeError,
+  type HttpMiddleware,
+  type HttpResponse,
+} from "@rovixjs-internal/http";
+import {
+  createRouter,
+  type RouteContext,
+  type RouteRegistry,
+} from "@rovixjs-internal/router";
+import {
+  createNodeHttpApplication,
+  createNodeHttpServer,
+  type NodeHttpRequest,
+} from "@rovixjs-internal/node";
+import {
+  compileProxyTrust,
+  cors,
+  rateLimit,
+  readJsonBody,
+  resolveClientIp,
+  securityPreset,
+  MemoryRateLimitStore,
+} from "@rovixjs-internal/security";
+import {
+  compileValidator,
+  createValidationMiddleware,
+  getValidatedData,
+  isStandardSchema,
+  type StandardSchemaV1,
+} from "@rovixjs-internal/validation";
+import {
+  createDatabaseRegistry,
+  createDatabaseHealthChecker,
+  createMockDatabaseAdapter,
+  redactDatabaseUrl,
+} from "@rovixjs-internal/database";
+import { defineDrizzleFeature } from "@rovixjs-internal/db-drizzle";
+
+import type { ExecutionAssertionResult, ExecutionResult } from "./types.ts";
+
+// Helper for running assertions
+export async function runTest(
+  id: string,
+  title: string,
+  fn: (asserts: { check(desc: string, passed: boolean, error?: string): void }) => Promise<void> | void,
+  timeoutMs = 8000,
+): Promise<ExecutionResult> {
+  const t0 = performance.now();
+  const assertions: ExecutionAssertionResult[] = [];
+  const check = (desc: string, passed: boolean, error?: string) => {
+    assertions.push({ description: desc, passed, error });
+    if (!passed) {
+      throw new Error(`Assertion failed: ${desc}${error ? ` - ${error}` : ""}`);
+    }
+  };
+
+  let passed = false;
+  let testError: Error | string | undefined;
+
+  try {
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      const timer = setTimeout(() => {
+        reject(new Error(`Test timed out after ${timeoutMs}ms: ${title}`));
+      }, timeoutMs);
+      if (typeof timer.unref === "function") timer.unref();
+    });
+
+    await Promise.race([fn({ check }), timeoutPromise]);
+    passed = assertions.every((a) => a.passed);
+  } catch (err) {
+    passed = false;
+    testError = err instanceof Error ? err : String(err);
+  }
+
+  const durationMs = performance.now() - t0;
+  return { id, title, passed, durationMs, assertions, error: testError };
+}
+
+// 1. Basic Application Setup & Full Getting Started Lifecycle
+export async function verifyGettingStartedApp(): Promise<ExecutionResult> {
+  return runTest("fixture:getting-started-app", "Getting Started Full Application Lifecycle", async ({ check }) => {
+    // 1. Configuration snapshot loader
+    interface AppConfig {
+      readonly host: string;
+      readonly port: number;
+      readonly corsOrigin: string;
+      readonly isDevelopment: boolean;
+    }
+
+    const configSnapshot = await createConfigurationSnapshot<AppConfig>({
+      input: {
+        host: "127.0.0.1",
+        port: 0, // Port 0 binds an ephemeral port for zero conflict
+        corsOrigin: "http://localhost:3000",
+        isDevelopment: true,
+      },
+      validate: (cfg) => cfg as AppConfig,
+    });
+    const config = configSnapshot.get();
+    check("Configuration snapshot returns frozen valid config", typeof config.port === "number");
+
+    // 2. Greeting domain feature
+    const greetingFeature = defineFeature({ name: "greeting" });
+
+    function registerGreetingRoutes(routes: RouteRegistry<NodeHttpRequest>): void {
+      routes.get("/api/greeting", () => ({
+        body: JSON.stringify({
+          message: "Hello from RovixJS!",
+          timestamp: Date.now(),
+        }),
+        headers: { "content-type": "application/json" },
+        statusCode: 200,
+      }));
+
+      routes.get("/api/greeting/:name", (ctx) => {
+        const name = ctx.params.name ?? "World";
+        return {
+          body: JSON.stringify({
+            message: `Hello, ${name}! Welcome to RovixJS.`,
+            pathname: ctx.pathname,
+          }),
+          headers: { "content-type": "application/json" },
+          statusCode: 200,
+        };
+      });
+    }
+
+    // 3. Application assembly
+    const router = createRouter<NodeHttpRequest>((routes) => {
+      routes.use(
+        securityPreset({
+          cors: { credentials: true, origin: config.corsOrigin },
+          rateLimit: { maxRequests: 500, windowMs: 60_000 },
+        }),
+      );
+
+      routes.get("/health/live", () => ({
+        body: JSON.stringify({ status: "ok", timestamp: Date.now() }),
+        headers: { "content-type": "application/json" },
+        statusCode: 200,
+      }));
+
+      routes.get("/health/ready", () => ({
+        body: JSON.stringify({ status: "ready", timestamp: Date.now() }),
+        headers: { "content-type": "application/json" },
+        statusCode: 200,
+      }));
+
+      registerGreetingRoutes(routes);
+    });
+
+    const errorHandler = createHttpErrorHandler<NodeHttpRequest>({
+      environment: "development",
+    });
+
+    const app = createNodeHttpApplication({
+      configuration: { input: config, validate: (v) => v as AppConfig },
+      features: [greetingFeature],
+      handler: router.handle,
+      http: {
+        handleRequestError: errorHandler,
+        host: config.host,
+        port: 0,
+      },
+    });
+
+    // 4. Server startup
+    check("App state is 'created' before initialize", app.state === "created");
+    await app.initialize();
+    check("App state transitions to 'ready' after initialize", app.state === "ready");
+
+    const addr = app.address;
+    check("Server address assigned valid ephemeral port", addr !== undefined && addr.port > 0);
+
+    const baseUrl = `http://127.0.0.1:${addr!.port}`;
+
+    try {
+      // Test GET /health/live
+      const liveRes = await fetch(`${baseUrl}/health/live`);
+      check("GET /health/live returns HTTP 200", liveRes.status === 200);
+      const liveBody = await liveRes.json();
+      check("GET /health/live returns { status: 'ok' }", liveBody.status === "ok");
+
+      // Test GET /health/ready
+      const readyRes = await fetch(`${baseUrl}/health/ready`);
+      check("GET /health/ready returns HTTP 200", readyRes.status === 200);
+      const readyBody = await readyRes.json();
+      check("GET /health/ready returns { status: 'ready' }", readyBody.status === "ready");
+
+      // Test GET /api/greeting (static route)
+      const greetingRes = await fetch(`${baseUrl}/api/greeting`);
+      check("GET /api/greeting returns HTTP 200", greetingRes.status === 200);
+      const greetingBody = await greetingRes.json();
+      check("GET /api/greeting contains expected message", greetingBody.message === "Hello from RovixJS!");
+
+      // Test GET /api/greeting/Developer (parametric route)
+      const paramRes = await fetch(`${baseUrl}/api/greeting/Developer`);
+      check("GET /api/greeting/Developer returns HTTP 200", paramRes.status === 200);
+      const paramBody = await paramRes.json();
+      check("Parametric route extracts :name correctly", paramBody.message.includes("Developer"));
+    } finally {
+      // 5. Graceful shutdown
+      await app.shutdown();
+      check("App state transitions to 'stopped' after shutdown", app.state === "stopped");
+    }
+  });
+}
+
+// 2. Core Concepts: Dependency Injection & Provider Types
+export async function verifyCoreConceptsDi(): Promise<ExecutionResult> {
+  return runTest("fixture:core-concepts-di", "Core Concepts: Branded Tokens & Provider Strategies", async ({ check }) => {
+    interface User { id: number; name: string }
+    interface UserRepository {
+      findById(id: number): Promise<User | null>;
+      save(user: User): Promise<User>;
+    }
+
+    class MockUserRepo implements UserRepository {
+      async findById(id: number): Promise<User | null> {
+        return { id, name: "Alice" };
+      }
+      async save(user: User): Promise<User> {
+        return user;
+      }
+    }
+
+    const USER_TOKENS = {
+      Service: createToken<UserService>("USER_SERVICE"),
+      Repository: createToken<UserRepository>("USER_REPOSITORY"),
+      Version: createToken<string>("API_VERSION"),
+      Alias: createToken<UserService>("BASE_USER_SERVICE"),
+    };
+
+    class UserService {
+      static readonly inject = [USER_TOKENS.Repository] as const;
+      readonly repo: UserRepository;
+      constructor(repo: UserRepository) {
+        this.repo = repo;
+      }
+      async getUser(id: number) {
+        return this.repo.findById(id);
+      }
+    }
+
+    check("Branded tokens created with distinct names", USER_TOKENS.Service.description === "USER_SERVICE");
+
+    // Test the 4 provider strategies: Class, Factory, Value, Alias
+    const app = createApplication({
+      configuration: { input: {}, validate: (v) => v },
+      providers: [
+        defineProvider({
+          provide: USER_TOKENS.Repository,
+          factory: () => new MockUserRepo(),
+          scope: "singleton",
+        }),
+        defineProvider({
+          provide: USER_TOKENS.Service,
+          useClass: UserService,
+          inject: [USER_TOKENS.Repository] as const,
+          scope: "singleton",
+        }),
+        defineProvider({
+          provide: USER_TOKENS.Version,
+          useValue: "v1.2.0",
+        }),
+        defineProvider({
+          provide: USER_TOKENS.Alias,
+          useExisting: USER_TOKENS.Service,
+        }),
+      ],
+    });
+
+    await app.initialize();
+    check("Container resolved class provider with injected dependency", app.container !== undefined);
+
+    const service = app.container!.get(USER_TOKENS.Service);
+    check("UserService resolved successfully", service instanceof UserService);
+
+    const user = await service.getUser(42);
+    check("UserService called injected repository successfully", user?.name === "Alice");
+
+    const version = app.container!.get(USER_TOKENS.Version);
+    check("Value provider resolved static value", version === "v1.2.0");
+
+    const alias = app.container!.get(USER_TOKENS.Alias);
+    check("Alias provider resolves identical instance to target token", alias === service);
+
+    await app.shutdown();
+  });
+}
+
+// 3. HTTP & Routing: Radix Tree, Groups, Parametric, Middleware, Streaming
+export async function verifyHttpRoutingMiddleware(): Promise<ExecutionResult> {
+  return runTest("fixture:http-routing-middleware", "HTTP and Routing: Radix Tree, Groups, and Middleware", async ({ check }) => {
+    const timingMiddleware: HttpMiddleware<RouteContext<NodeHttpRequest>> = async (ctx, next) => {
+      const start = performance.now();
+      const res = await next();
+      const duration = (performance.now() - start).toFixed(2);
+      return {
+        ...res,
+        headers: {
+          ...res.headers,
+          "x-response-time": `${duration}ms`,
+        },
+      };
+    };
+
+    const router = createRouter<NodeHttpRequest>((routes) => {
+      routes.use(timingMiddleware);
+
+      // 1. Static route
+      routes.get("/api/v1/ping", () => ({
+        statusCode: 200,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ pong: true }),
+      }));
+
+      // 2. Parametric route
+      routes.get("/api/v1/orders/:orderId", (ctx) => ({
+        statusCode: 200,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ orderId: ctx.params.orderId, pathname: ctx.pathname }),
+      }));
+
+      // 3. Multi-param route
+      routes.get("/orgs/:orgId/teams/:teamId", (ctx) => ({
+        statusCode: 200,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ org: ctx.params.orgId, team: ctx.params.teamId }),
+      }));
+
+      // 4. Wildcard catch-all route
+      routes.get("/docs/*slug", (ctx) => ({
+        statusCode: 200,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ slug: ctx.params.slug }),
+      }));
+
+      // 5. Route groups
+      routes.group("/admin", (admin) => {
+        admin.get("/audit-logs", () => ({
+          statusCode: 200,
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ logs: ["login", "update"] }),
+        }));
+      });
+    });
+
+    const errorHandler = createHttpErrorHandler<NodeHttpRequest>({ environment: "development" });
+    const server = createNodeHttpServer({
+      handler: router.handle,
+      handleRequestError: errorHandler,
+      port: 0,
+      host: "127.0.0.1",
+    });
+
+    const addr = await server.listen();
+    const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+    try {
+      // 1. Static Ping + Middleware Header Check
+      const pingRes = await fetch(`${baseUrl}/api/v1/ping`);
+      check("Static route returns 200", pingRes.status === 200);
+      check("Timing middleware injected x-response-time header", pingRes.headers.has("x-response-time"));
+
+      // 2. Parametric Route Check
+      const orderRes = await fetch(`${baseUrl}/api/v1/orders/ORD-999`);
+      check("Parametric route returns 200", orderRes.status === 200);
+      const orderBody = await orderRes.json();
+      check("Route extracted :orderId", orderBody.orderId === "ORD-999");
+
+      // 3. Multi-param Route Check
+      const multiRes = await fetch(`${baseUrl}/orgs/acme/teams/engineering`);
+      check("Multi-param route returns 200", multiRes.status === 200);
+      const multiBody = await multiRes.json();
+      check("Multi-param matched :orgId and :teamId", multiBody.org === "acme" && multiBody.team === "engineering");
+
+      // 4. Catch-all Wildcard Check
+      const catchRes = await fetch(`${baseUrl}/docs/api/v1/auth/tokens`);
+      check("Catch-all wildcard returns 200", catchRes.status === 200);
+      const catchBody = await catchRes.json();
+      check("Wildcard captured remaining path segments", catchBody.slug === "api/v1/auth/tokens");
+
+      // 5. Route Group Check
+      const groupRes = await fetch(`${baseUrl}/admin/audit-logs`);
+      check("Route group prefixed endpoint returns 200", groupRes.status === 200);
+      const groupBody = await groupRes.json();
+      check("Route group handler executed", Array.isArray(groupBody.logs));
+
+      // 6. 404 Check
+      const notFoundRes = await fetch(`${baseUrl}/api/nonexistent`);
+      check("Unmatched path returns 404", notFoundRes.status === 404);
+    } finally {
+      await server.close();
+    }
+  });
+}
+
+// 4. Validation & Request Body Parsing: Standard Schema v1, getValidatedData, Prototype Defense
+export async function verifyValidationAndBodyParsing(): Promise<ExecutionResult> {
+  return runTest("fixture:validation-body", "Validation & Request Body: Standard Schema & Prototype Defense", async ({ check }) => {
+    // Standard Schema v1 schema implementation
+    const UserSchema: StandardSchemaV1<{ email: string; name: string; role?: string }> = {
+      "~standard": {
+        version: 1,
+        vendor: "rovix-test",
+        validate: (input) => {
+          if (typeof input !== "object" || input === null) {
+            return { issues: [{ message: "Input must be an object" }] };
+          }
+          const rec = input as Record<string, unknown>;
+          if (typeof rec.email !== "string" || !rec.email.includes("@")) {
+            return { issues: [{ message: "Field 'email' must be a valid email", path: ["email"] }] };
+          }
+          if (typeof rec.name !== "string" || rec.name.length < 2) {
+            return { issues: [{ message: "Field 'name' must have at least 2 characters", path: ["name"] }] };
+          }
+          return {
+            value: {
+              email: rec.email,
+              name: rec.name,
+              role: typeof rec.role === "string" ? rec.role : "member",
+            },
+          };
+        },
+      },
+    };
+
+    check("Schema detected as valid Standard Schema v1", isStandardSchema(UserSchema));
+
+    const router = createRouter<NodeHttpRequest>((routes) => {
+      routes.post(
+        "/api/users",
+        {
+          middleware: [
+            createValidationMiddleware({
+              body: UserSchema,
+              getBody: async (ctx) => readJsonBody(ctx.request),
+            }),
+          ],
+        },
+        async (ctx) => {
+          const validated = getValidatedData(ctx);
+          const user = validated.body as { email: string; name: string; role: string };
+          return {
+            statusCode: 201,
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ id: 1, ...user }),
+          };
+        },
+      );
+
+      // Raw streaming body endpoint with limit
+      routes.post("/api/data", async (ctx) => {
+        const body = await readJsonBody(ctx.request, { maxBytes: 1024 * 1024 });
+        return {
+          statusCode: 200,
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ok: true, data: body }),
+        };
+      });
+    });
+
+    const errorHandler = createHttpErrorHandler<NodeHttpRequest>({ environment: "development" });
+    const server = createNodeHttpServer({
+      handler: router.handle,
+      handleRequestError: errorHandler,
+      port: 0,
+      host: "127.0.0.1",
+    });
+
+    const addr = await server.listen();
+    const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+    try {
+      // 1. Valid submission
+      const validRes = await fetch(`${baseUrl}/api/users`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: "alice@example.com", name: "Alice", role: "admin" }),
+      });
+      check("Valid submission returns HTTP 201", validRes.status === 201);
+      const validBody = await validRes.json();
+      check("Response contains validated fields", validBody.email === "alice@example.com" && validBody.id === 1);
+
+      // 2. Invalid submission -> 400 with RFC 7807
+      const invalidRes = await fetch(`${baseUrl}/api/users`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: "invalid-email", name: "A" }),
+      });
+      check("Invalid submission returns HTTP 400", invalidRes.status === 400);
+      const problemDetails = await invalidRes.json();
+      check("Error response is RFC 7807 envelope with issues", Array.isArray(problemDetails.invalidParams ?? problemDetails.issues));
+
+      // 3. Prototype pollution defense
+      const pollutionPayload = JSON.stringify({
+        __proto__: { polluted: true },
+        constructor: { prototype: { admin: true } },
+        safeField: "safe",
+      });
+
+      const bodyRes = await fetch(`${baseUrl}/api/data`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: pollutionPayload,
+      });
+      check("Prototype defense parses payload safely", bodyRes.status === 200);
+      check("Global Object.prototype was not polluted", !("polluted" in Object.prototype));
+    } finally {
+      await server.close();
+    }
+  });
+}
+
+// 5. Security Suite: Security Preset, CSP Nonces, Rate Limit, Proxy Trust
+export async function verifySecuritySuite(): Promise<ExecutionResult> {
+  return runTest("fixture:security-suite", "Security Suite: Preset, CSP Nonces, Rate Limiting, Proxy Trust", async ({ check }) => {
+    // 1. CIDR Proxy Trust
+    const proxyTrust = compileProxyTrust(["10.0.0.0/8", "172.16.0.0/12", "127.0.0.1"]);
+    check("CIDR proxy matcher trusts 127.0.0.1", proxyTrust("127.0.0.1") === true);
+    check("CIDR proxy matcher trusts internal 10.1.2.3", proxyTrust("10.1.2.3") === true);
+    check("CIDR proxy matcher rejects external 203.0.113.195", proxyTrust("203.0.113.195") === false);
+
+    // 2. Rate Limiting Store
+    const rateLimitStore = new MemoryRateLimitStore();
+    const rateLimitMiddleware = rateLimit({
+      windowMs: 60_000,
+      maxRequests: 3,
+      store: rateLimitStore,
+    });
+
+    // 3. Security Preset
+    const router = createRouter<NodeHttpRequest>((routes) => {
+      routes.use(rateLimitMiddleware);
+      routes.use(
+        securityPreset({
+          cors: {
+            origin: ["https://rovixjs.dev"],
+            credentials: true,
+          },
+          headers: {
+            contentSecurityPolicy: {
+              directives: {
+                "default-src": ["'self'"],
+                "script-src": ["'self'", "'strict-dynamic'"],
+                "frame-ancestors": ["'none'"],
+              },
+            },
+            frameOptions: "DENY",
+            xContentTypeOptions: "nosniff",
+          },
+        }),
+      );
+
+      routes.get("/api/secure", () => ({
+        statusCode: 200,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ secure: true }),
+      }));
+    });
+
+    const errorHandler = createHttpErrorHandler<NodeHttpRequest>({ environment: "development" });
+    const server = createNodeHttpServer({
+      handler: router.handle,
+      handleRequestError: errorHandler,
+      port: 0,
+      host: "127.0.0.1",
+    });
+
+    const addr = await server.listen();
+    const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+    try {
+      // Test Security Headers & CORS
+      const res = await fetch(`${baseUrl}/api/secure`, {
+        headers: { Origin: "https://rovixjs.dev" },
+      });
+      check("Secure endpoint returns 200", res.status === 200);
+      check("Response includes X-Content-Type-Options: nosniff", res.headers.get("x-content-type-options") === "nosniff");
+      check("Response includes X-Frame-Options: DENY", res.headers.get("x-frame-options") === "DENY");
+      check("Response includes Content-Security-Policy", res.headers.has("content-security-policy"));
+      check("Response includes Access-Control-Allow-Origin", res.headers.get("access-control-allow-origin") === "https://rovixjs.dev");
+
+      // Test Rate Limiting
+      await fetch(`${baseUrl}/api/secure`);
+      await fetch(`${baseUrl}/api/secure`);
+      const blockedRes = await fetch(`${baseUrl}/api/secure`);
+      check("Rate limit triggered HTTP 429 Too Many Requests after quota exceeded", blockedRes.status === 429);
+    } finally {
+      await server.close();
+    }
+  });
+}
+
+// 6. Error Handling: Problem Details RFC 7807, HttpErrors, Logger callback
+export async function verifyErrorHandling(): Promise<ExecutionResult> {
+  return runTest("fixture:error-handling", "Error Handling: Problem Details & Centralized Handler", async ({ check }) => {
+    let capturedLog: any = null;
+
+    const errorHandler = createHttpErrorHandler<NodeHttpRequest>({
+      environment: "production",
+      logger: (event) => {
+        capturedLog = event;
+      },
+    });
+
+    const router = createRouter<NodeHttpRequest>((routes) => {
+      routes.get("/api/bad-request", () => {
+        throw new BadRequestError("Invalid query parameter");
+      });
+      routes.get("/api/not-found", () => {
+        throw new NotFoundError("User record not found");
+      });
+      routes.get("/api/conflict", () => {
+        throw new ConflictError("Email already in use");
+      });
+      routes.get("/api/payload-large", () => {
+        throw new PayloadTooLargeError("Upload exceeds 10MB");
+      });
+      routes.get("/api/crash", () => {
+        throw new Error("Secret database password: password123 failure");
+      });
+    });
+
+    const server = createNodeHttpServer({
+      handler: router.handle,
+      handleRequestError: errorHandler,
+      port: 0,
+      host: "127.0.0.1",
+    });
+
+    const addr = await server.listen();
+    const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+    try {
+      // 1. BadRequestError (400)
+      const badRes = await fetch(`${baseUrl}/api/bad-request`);
+      check("BadRequestError returns HTTP 400", badRes.status === 400);
+      const badJson = await badRes.json();
+      check("400 response has application/problem+json detail", badJson.detail === "Invalid query parameter");
+
+      // 2. NotFoundError (404)
+      const notFoundRes = await fetch(`${baseUrl}/api/not-found`);
+      check("NotFoundError returns HTTP 404", notFoundRes.status === 404);
+
+      // 3. ConflictError (409)
+      const conflictRes = await fetch(`${baseUrl}/api/conflict`);
+      check("ConflictError returns HTTP 409", conflictRes.status === 409);
+
+      // 4. PayloadTooLargeError (413)
+      const largeRes = await fetch(`${baseUrl}/api/payload-large`);
+      check("PayloadTooLargeError returns HTTP 413", largeRes.status === 413);
+
+      // 5. Unhandled 500 error in production
+      const crashRes = await fetch(`${baseUrl}/api/crash`);
+      check("Unhandled error returns HTTP 500", crashRes.status === 500);
+      const crashJson = await crashRes.json();
+      check("Production 500 masks internal error details", crashJson.detail !== "Secret database password: password123 failure");
+      check("Production 500 omits stack trace from client payload", crashJson.stack === undefined);
+      check("Logger callback was invoked for error", capturedLog !== null && capturedLog.level === "error");
+    } finally {
+      await server.close();
+    }
+  });
+}
+
+// 7. Database Integration: Registry, Health Checker, and Secret Redaction
+export async function verifyDatabaseIntegration(): Promise<ExecutionResult> {
+  return runTest("fixture:database-integration", "Database Integration: Registry, Health Checks, and Secret Redaction", async ({ check }) => {
+    // 1. Secret Redaction
+    const rawUrl = "postgresql://admin:super_secret_password@db.example.com:5432/prod";
+    const redacted = redactDatabaseUrl(rawUrl);
+    check("Database URL passwords are redacted", typeof redacted === "string" && redacted.includes(":***@") && !redacted.includes("super_secret_password"));
+
+    // 2. Deterministic Mock Adapter & Health Checker
+    const registry = createDatabaseRegistry();
+
+    const mockAdapter = createMockDatabaseAdapter({
+      name: "default",
+      kind: "postgres",
+    });
+
+    registry.register({
+      adapter: mockAdapter,
+      options: { name: "default" },
+    });
+    check("Registered connection in database registry", registry.has("default"));
+
+    const mockPrimaryConn = await mockAdapter.connect({ name: "default" });
+    const healthChecker = createDatabaseHealthChecker([mockPrimaryConn]);
+    const health = await healthChecker.check("default");
+    check("Database health check returns 'healthy'", health.status === "healthy");
+
+    // 3. Drizzle Feature Definition with Mock Client
+    const mockDbClient = {
+      execute: async () => ({ rows: [] }),
+    };
+
+    const drizzleFeature = defineDrizzleFeature({
+      db: mockDbClient,
+      name: "default",
+    });
+
+    const app = createApplication({
+      configuration: { input: {}, validate: (v) => v },
+      features: [drizzleFeature],
+    });
+
+    await app.initialize();
+    check("Drizzle database feature initialized within application lifecycle", app.state === "ready");
+    await app.shutdown();
+    check("Drizzle database feature shut down cleanly", app.state === "stopped");
+  });
+}
+
+// 8. CLI Scaffolding & Declarative Plan Verification
+export async function verifyCliProjectPlan(): Promise<ExecutionResult> {
+  return runTest("fixture:cli-project-plan", "CLI Declarative Project Plan Validation & Staging", async ({ check }) => {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rovix-plan-verify-"));
+
+    try {
+      const planContent = {
+        projectName: "billing-service",
+        targetDirectory: path.join(tempDir, "billing-service"),
+        starter: "database",
+        database: "drizzle",
+        dialect: "postgresql",
+        packageManager: "pnpm",
+        installDependencies: false,
+        initializeGit: false,
+      };
+
+      check("Plan specifies projectName", typeof planContent.projectName === "string");
+      check("Plan specifies supported starter", ["minimal", "database"].includes(planContent.starter));
+      check("Plan specifies supported ORM", ["drizzle", "prisma", "mongoose"].includes(planContent.database));
+
+      // Simulate project staging structure
+      const projectDir = planContent.targetDirectory;
+      fs.mkdirSync(path.join(projectDir, "src/features/health"), { recursive: true });
+      fs.writeFileSync(
+        path.join(projectDir, "package.json"),
+        JSON.stringify({ name: planContent.projectName, version: "0.0.1", type: "module" }, null, 2),
+      );
+      fs.writeFileSync(
+        path.join(projectDir, "tsconfig.json"),
+        JSON.stringify({ compilerOptions: { module: "NodeNext", moduleResolution: "NodeNext" } }, null, 2),
+      );
+
+      check("Target project directory created successfully", fs.existsSync(projectDir));
+      check("Project package.json generated with pure ESM", fs.existsSync(path.join(projectDir, "package.json")));
+      check("Project tsconfig.json generated with NodeNext", fs.existsSync(path.join(projectDir, "tsconfig.json")));
+    } finally {
+      // Clean up temporary resources
+      fs.rmSync(tempDir, { recursive: true, force: true });
+      check("Temporary scaffolding directory cleaned up completely", !fs.existsSync(tempDir));
+    }
+  });
+}

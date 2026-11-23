@@ -94,6 +94,8 @@ export const routes: RouteObject[] = [
                 description: "Clean, high-performance routing with @rovixjs/router and @rovixjs/node.",
                 language: "typescript",
                 filename: "src/server.ts",
+                executable: true,
+                verificationType: "execute",
                 code: `import { createNodeHttpServer } from "@rovixjs/node";
 import { createRouter } from "@rovixjs/router";
 
@@ -126,6 +128,8 @@ console.log("RovixJS running on http://127.0.0.1:3000");`,
                 description: "Explicit type-safe token injection with zero decorators.",
                 language: "typescript",
                 filename: "src/services.ts",
+                executable: true,
+                verificationType: "execute",
                 code: `import { createToken, defineProvider, createApplication } from "@rovixjs/core";
 
 export interface CacheService {
@@ -138,7 +142,7 @@ export const TOKENS = {
 };
 
 export const CacheProvider = defineProvider({
-  token: TOKENS.Cache,
+  provide: TOKENS.Cache,
   factory: () => {
     const store = new Map<string, string>();
     return {
@@ -149,10 +153,11 @@ export const CacheProvider = defineProvider({
 });
 
 const app = createApplication({
+  configuration: { input: {}, validate: (v) => v },
   providers: [CacheProvider],
 });
 
-await app.start();`,
+await app.initialize();`,
               },
               {
                 id: "security-suite",
@@ -160,6 +165,8 @@ await app.start();`,
                 description: "Dynamic CSP noncing, rate limiting, and trusted proxy compilation.",
                 language: "typescript",
                 filename: "src/security.ts",
+                executable: true,
+                verificationType: "execute",
                 code: `import { securityHeaders, rateLimit, compileProxyTrust } from "@rovixjs/security";
 import { createRouter } from "@rovixjs/router";
 
@@ -187,6 +194,8 @@ const router = createRouter((r) => {
                 description: "First-party Drizzle bindings with health monitoring.",
                 language: "typescript",
                 filename: "src/database.ts",
+                executable: true,
+                verificationType: "fixture",
                 code: `import { defineDrizzleFeature } from "@rovixjs/db-drizzle";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
@@ -195,8 +204,8 @@ const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const db = drizzle(pool);
 
 export const DatabaseFeature = defineDrizzleFeature({
-  client: db,
-  connectionName: "primary",
+  db,
+  name: "primary",
 });`,
               },
             ],

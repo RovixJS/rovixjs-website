@@ -10,7 +10,9 @@
     "build": "npm run build:client && npm run build:server",
     "start": "node dist/server/main.js",
     "typecheck": "tsc --noEmit",
-    "test": "node test/run-all-tests.mjs"
+    "test": "node test/run-all-tests.mjs",
+    "test:examples": "node test/test-docs-examples.mjs",
+    "verify:docs": "node test/test-docs-examples.mjs"
   },
   "dependencies": {
     "@rovixjs-internal/core": "file:./.packages/rovixjs-internal-core-0.0.0.tgz",

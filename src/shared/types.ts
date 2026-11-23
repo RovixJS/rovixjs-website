@@ -8,6 +8,13 @@ export interface FeatureItem {
   icon: string;
 }
 
+export type ExampleVerificationType =
+  | "execute"
+  | "compile"
+  | "fixture"
+  | "cli"
+  | "none";
+
 export interface CodeExample {
   id: string;
   title: string;
@@ -15,6 +22,10 @@ export interface CodeExample {
   language: string;
   code: string;
   filename: string;
+  executable?: boolean;
+  verificationType?: ExampleVerificationType;
+  expectedOutput?: string;
+  verificationNotes?: string;
 }
 
 export interface ArchitectureStep {
@@ -44,14 +55,21 @@ export interface DocHeading {
   level: number;
 }
 
+export interface DocSectionCode {
+  language: string;
+  filename?: string;
+  content: string;
+  id?: string;
+  executable?: boolean;
+  verificationType?: ExampleVerificationType;
+  expectedOutput?: string;
+  verificationNotes?: string;
+}
+
 export interface DocSectionContent {
   title?: string;
   text?: string;
-  code?: {
-    language: string;
-    filename?: string;
-    content: string;
-  };
+  code?: DocSectionCode;
   callout?: {
     type: "note" | "tip" | "important" | "warning";
     text: string;

@@ -33,28 +33,31 @@ const SNIPPETS: SnippetDef[] = [
     filename: "server.ts",
     icon: TypeScriptLogo,
     tag: "Dual Radix Router",
-    code: `import { createServer } from "@rovixjs/core";
+    code: `import { createNodeHttpServer } from "@rovixjs/node";
 import { createRouter } from "@rovixjs/router";
 
-const router = createRouter();
+const router = createRouter((r) => {
+  // O(1) hash map lookup for static endpoints
+  r.get("/api/health", async () => ({
+    statusCode: 200,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ status: "healthy", runtime: "Node.js 24 LTS" }),
+  }));
 
-// O(1) hash map lookup for static endpoints
-router.get("/api/health", async () => ({
-  status: "healthy",
-  runtime: "Node.js 24 LTS",
-  uptime: process.uptime()
-}));
+  // Precompiled parametric route trie
+  r.get("/api/users/:id", async (ctx) => ({
+    statusCode: 200,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      id: ctx.params.id,
+      name: "Alex Vance",
+      role: "engineer",
+      framework: "RovixJS",
+    }),
+  }));
+});
 
-// Precompiled parametric route trie
-router.get("/api/users/:id", async ({ params }) => ({
-  id: params.id,
-  name: "Alex Vance",
-  role: "engineer",
-  dispatch: "measured by pnpm benchmark",
-  framework: "RovixJS"
-}));
-
-const server = createServer({ router, port: 3000 });
+const server = createNodeHttpServer({ handler: router.handle, port: 3000 });
 await server.listen();`,
     terminalOutput: {
       command: "node --loader ts-node src/server.ts",
@@ -77,22 +80,26 @@ await server.listen();`,
     icon: ZodLogo,
     tag: "Zod Schema V1",
     code: `import { z } from "zod";
-import { validate } from "@rovixjs/validation";
+import { createValidationMiddleware, getValidatedData } from "@rovixjs/validation";
 
 const UserSchema = z.object({
   username: z.string().min(3),
   email: z.string().email(),
-  role: z.enum(["admin", "member"])
+  role: z.enum(["admin", "member"]),
 });
 
 // Compile-time inferred request validation
 router.post(
   "/api/users",
-  validate({ body: UserSchema }),
-  async ({ body }) => {
-    // body is type-safe & sanitized
-    return { success: true, user: body };
-  }
+  { middleware: [createValidationMiddleware({ body: UserSchema })] },
+  async (ctx) => {
+    const data = getValidatedData(ctx);
+    return {
+      statusCode: 201,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ success: true, user: data.body }),
+    };
+  },
 );`,
     terminalOutput: {
       command: "pnpm test:schema",
@@ -113,13 +120,13 @@ router.post(
     filename: "di.ts",
     icon: LayersIcon,
     tag: "Zero-Decorator DI",
-    code: `import { Token, defineProvider } from "@rovixjs/core";
+    code: `import { createToken, defineProvider } from "@rovixjs/core";
 
 export interface DatabaseService {
-  query(sql: string): Promise<unknown>;
+  query(sql: string, params?: unknown[]): Promise<unknown>;
 }
 
-export const DB_TOKEN = new Token<DatabaseService>("DB");
+export const DB_TOKEN = createToken<DatabaseService>("DB");
 
 // Compile-time constructor DI: Zero reflect-metadata
 export class UserService {
@@ -131,9 +138,9 @@ export class UserService {
 }
 
 export const userProvider = defineProvider({
-  token: UserService,
-  dependencies: [DB_TOKEN],
-  factory: (db) => new UserService(db)
+  provide: UserService,
+  inject: [DB_TOKEN],
+  factory: (db) => new UserService(db as DatabaseService),
 });`,
     terminalOutput: {
       command: "rovix inspect:di",
