@@ -141,8 +141,8 @@ try {
     assert.notStrictEqual(cspNonce, nonceMatch2[1]);
   });
 
-  // 3. All 13 Documentation Pages Direct SSR Navigation
-  console.log("\n[3] All 13 Documentation Pages Direct SSR Navigation");
+  // 3. All 19 Documentation Pages Direct SSR Navigation
+  console.log("\n[3] All 19 Documentation Pages Direct SSR Navigation");
   for (const doc of DOCS_DATA) {
     const docRes = await rawRequest({
       path: `/docs/${doc.slug}`,

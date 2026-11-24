@@ -26,7 +26,7 @@ export const routes: RouteObject[] = [
               "A modern, uncompromised backend framework designed for speed, type safety, and production resilience.",
             installCommand: "npm create rovixjs@latest my-app",
             stats: [
-              { label: "Radix Routing", value: "2.0 µs", detail: "Sub-microsecond route dispatch" },
+              { label: "Radix Routing", value: "< 5 µs", detail: "Sub-5 µs route dispatch (2.9 µs min)" },
               { label: "Median SSR", value: "6.5 ms", detail: "React 19 server rendering" },
               { label: "Decorators", value: "0", detail: "Pure constructor injection tokens" },
               { label: "ESM Standards", value: "100%", detail: "Native NodeNext web compliance" },
@@ -38,7 +38,7 @@ export const routes: RouteObject[] = [
                 tagline: "Sub-microsecond route resolution",
                 description:
                   "Separate hash tables for static literal paths and radix trees for parametric & wildcard routes, eliminating router bottleneck.",
-                metrics: "2.0 µs",
+                metrics: "2.9 µs min",
                 icon: "zap",
               },
               {
@@ -230,6 +230,72 @@ export const app = createNodeHttpApplication({
     }));
   },
 });`,
+              },
+              {
+                id: "crud-service-example",
+                title: "Drizzle ORM CRUD",
+                description: "Complete CRUD domain service with Drizzle ORM and constructor dependency injection.",
+                language: "typescript",
+                filename: "src/features/users/users.service.ts",
+                executable: true,
+                verificationType: "compile",
+                code: `import { getDrizzleToken } from "@rovixjs/db-drizzle";
+import { users } from "./schema.js";
+import { eq, desc } from "drizzle-orm";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import { NotFoundError } from "@rovixjs/http";
+
+export class UserService {
+  static readonly inject = [getDrizzleToken()] as const;
+
+  constructor(private readonly db: NodePgDatabase) {}
+
+  async create(name: string, email: string) {
+    const [user] = await this.db.insert(users).values({ name, email }).returning();
+    return user;
+  }
+
+  async findById(id: string) {
+    const [user] = await this.db.select().from(users).where(eq(users.id, id));
+    if (!user) throw new NotFoundError("User not found");
+    return user;
+  }
+
+  async list(limit = 20, offset = 0) {
+    return this.db.select().from(users).limit(limit).offset(offset).orderBy(desc(users.createdAt));
+  }
+
+  async update(id: string, name: string) {
+    const [user] = await this.db.update(users).set({ name }).where(eq(users.id, id)).returning();
+    if (!user) throw new NotFoundError("User not found");
+    return user;
+  }
+
+  async delete(id: string) {
+    await this.db.delete(users).where(eq(users.id, id));
+  }
+}`,
+              },
+              {
+                id: "cli-tooling-example",
+                title: "Developer CLI",
+                description: "Dual-style feature code generation and instant project health diagnostics with @rovixjs/cli.",
+                language: "bash",
+                filename: "terminal",
+                executable: false,
+                verificationType: "cli",
+                code: `# Generate complete domain CRUD feature with constructor injection
+pnpm exec rovix generate feature users
+pnpm exec rovix generate controller users --style class
+pnpm exec rovix generate service users --style class
+pnpm exec rovix generate repository users --style class
+
+# Run comprehensive environment and database pairing diagnostics
+pnpm exec rovix doctor
+# Output:
+# [PASS] 14/14 monorepo packages verified
+# [PASS] Database adapter: @rovixjs/db-drizzle (PostgreSQL)
+# [PASS] Secrets Masking: DATABASE_URL=postgresql://[REDACTED_SECRET]@localhost/db`,
               },
             ],
             architectureSteps: [

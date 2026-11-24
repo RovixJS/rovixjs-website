@@ -36,7 +36,7 @@ export function DocsLayout() {
   }, [mobileSidebarOpen]);
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-8 sm:py-10">
       {/* Documentation Sub-Header & Search Toolbar */}
       <div className="flex flex-col lg:flex-row items-center justify-between gap-5 pb-7 mb-8 border-b border-[#EAE7E1] dark:border-[#3B3F49]">
         <div className="flex items-center justify-between w-full lg:w-auto gap-4">
@@ -69,7 +69,7 @@ export function DocsLayout() {
         <DocsSearch />
       </div>
 
-      <div className="flex gap-10 lg:gap-12 items-start">
+      <div className="flex gap-8 lg:gap-10 xl:gap-12 items-start">
         {/* Desktop Sticky Sidebar */}
         <DocsSidebar className="hidden lg:block sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pr-3 scrollbar-thin" />
 
@@ -106,8 +106,8 @@ export function DocsLayout() {
           </div>
         )}
 
-        {/* Main Documentation Page Content Container */}
-        <article className="flex-1 min-w-0 max-w-4xl pb-20">
+        {/* Main Documentation Page Content Container - EXPANDED CONTAINER */}
+        <article className="flex-1 min-w-0 pb-20">
           <Outlet />
         </article>
       </div>

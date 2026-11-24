@@ -14,9 +14,16 @@ if (!process.execArgv.includes("--experimental-strip-types")) {
   process.exit(result.status ?? 1);
 }
 
+const { validateDocsLinks } = await import("./validate-docs-links.mjs");
 const { runDocumentationVerification } = await import("./docs-verification/runner.ts");
 
 try {
+  const linksValid = validateDocsLinks("docs");
+  if (!linksValid) {
+    console.error("Documentation link validation failed!");
+    process.exit(1);
+  }
+
   const { success } = await runDocumentationVerification();
   process.exit(success ? 0 : 1);
 } catch (err) {

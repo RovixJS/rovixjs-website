@@ -130,7 +130,7 @@ const PACKAGES: EcosystemPackage[] = [
     description:
       "First-class Drizzle ORM adapter providing type-safe relational schemas, query profiling, and automated pool teardown.",
     install: "pnpm add @rovixjs/db-drizzle",
-    docSlug: "database-integration",
+    docSlug: "drizzle-orm",
     icon: DatabaseIcon,
     tags: ["Drizzle ORM", "Type-Safe SQL", "Zero Overhead"],
   },
@@ -141,7 +141,7 @@ const PACKAGES: EcosystemPackage[] = [
     description:
       "Official Prisma database adapter exposing native PrismaClient directly into DI container with transaction support.",
     install: "pnpm add @rovixjs/db-prisma",
-    docSlug: "database-integration",
+    docSlug: "prisma-orm",
     icon: DatabaseIcon,
     tags: ["PrismaClient", "Transactions", "Automated Teardown"],
   },
@@ -152,7 +152,7 @@ const PACKAGES: EcosystemPackage[] = [
     description:
       "Official Mongoose adapter providing isolated connections, model compile-cache safety, and session transactions.",
     install: "pnpm add @rovixjs/db-mongoose",
-    docSlug: "database-integration",
+    docSlug: "mongoose-odm",
     icon: DatabaseIcon,
     tags: ["MongoDB", "Mongoose Models", "Isolated Pools"],
   },
@@ -163,7 +163,7 @@ const PACKAGES: EcosystemPackage[] = [
     description:
       "Standalone interactive and non-interactive project initializer with transactional staging and 4 ready starter templates.",
     install: "npm create rovixjs@latest",
-    docSlug: "installation",
+    docSlug: "cli",
     icon: TerminalIcon,
     tags: ["Project Initializer", "Interactive Wizard", "Transactional Staging"],
   },
@@ -174,7 +174,7 @@ const PACKAGES: EcosystemPackage[] = [
     description:
       "Official developer CLI with 8 dual-style code generators (controllers, services, guards, etc.) and deep doctor diagnostics.",
     install: "pnpm add -D @rovixjs/cli",
-    docSlug: "deployment",
+    docSlug: "cli",
     icon: TerminalIcon,
     tags: ["Code Generator", "Doctor Diagnostics", "Sub-20ms CLI"],
   },
