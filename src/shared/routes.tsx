@@ -208,6 +208,29 @@ export const DatabaseFeature = defineDrizzleFeature({
   name: "primary",
 });`,
               },
+              {
+                id: "observability-tracing",
+                title: "Distributed Tracing & Metrics",
+                description: "Zero-dependency W3C trace context, OpenTelemetry conventions, and Prometheus /metrics.",
+                language: "typescript",
+                filename: "src/telemetry.ts",
+                executable: true,
+                verificationType: "compile",
+                code: `import { observability } from "@rovixjs/observability";
+import { createNodeHttpApplication } from "@rovixjs/node";
+
+export const app = createNodeHttpApplication({
+  // Enables W3C traceparent headers and Prometheus metrics
+  observability: observability(),
+  routes: (r) => {
+    r.get("/api/users", () => ({
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify([{ id: 1, name: "Ada Lovelace" }]),
+    }));
+  },
+});`,
+              },
             ],
             architectureSteps: [
               {

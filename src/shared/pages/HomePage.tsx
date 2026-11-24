@@ -18,6 +18,7 @@ import {
   ChevronRightIcon,
   GitHubIcon,
   NetworkIcon,
+  BoxIcon,
 } from "../components/Icons.js";
 
 export function HomePage() {
@@ -101,6 +102,10 @@ export function HomePage() {
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F6F2] dark:bg-[#20232B] border border-[#EAE7E1] dark:border-[#3B3F49]">
                 <TerminalIcon className="w-3.5 h-3.5 text-[#D95D39] dark:text-[#E47755]" />
                 <span>100% ESM NodeNext</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F6F2] dark:bg-[#20232B] border border-[#EAE7E1] dark:border-[#3B3F49]">
+                <BoxIcon className="w-3.5 h-3.5 text-[#D95D39] dark:text-[#E47755]" />
+                <span>14 Focused Packages</span>
               </span>
             </div>
 

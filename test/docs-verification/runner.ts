@@ -134,6 +134,54 @@ export async function runDocumentationVerification(rootDir = process.cwd()): Pro
     filename: "src/error-handler.ts",
   });
 
+  // Project G: Complete Users CRUD Tutorial Architecture
+  const crudSchema = catalog.all.find((e) => e.id === "crud:schema")?.content || "";
+  const crudConnection = catalog.all.find((e) => e.id === "crud:connection")?.content || "";
+  const crudValidator = catalog.all.find((e) => e.id === "crud:validator")?.content || "";
+  const crudService = catalog.all.find((e) => e.id === "crud:service")?.content || "";
+  const crudController = catalog.all.find((e) => e.id === "crud:controller")?.content || "";
+  const crudFeature = catalog.all.find((e) => e.id === "crud:feature")?.content || "";
+  const crudApp = catalog.all.find((e) => e.id === "crud:app")?.content || "";
+
+  const crudProjectRes = compileVirtualProject({
+    "src/types/ambient.d.ts": `
+      declare module "drizzle-orm" {
+        export function eq(a: any, b: any): any;
+      }
+      declare module "drizzle-orm/pg-core" {
+        export function pgTable(name: string, cols: any): any;
+        export function varchar(name: string, opts?: any): any;
+        export function text(name: string): any;
+        export function timestamp(name: string): any;
+      }
+      declare module "drizzle-orm/node-postgres" {
+        export function drizzle(client: any, opts?: any): any;
+        export type NodePgDatabase<TSchema = any> = any;
+      }
+      declare module "pg" {
+        export default class pg {
+          static Pool: any;
+        }
+        export class Pool {
+          constructor(opts?: any);
+          end(): Promise<void>;
+        }
+      }
+    `,
+    "src/database/schema.ts": crudSchema,
+    "src/database/connection.ts": crudConnection,
+    "src/features/users/users.validator.ts": crudValidator,
+    "src/features/users/users.service.ts": crudService,
+    "src/features/users/users.controller.ts": crudController,
+    "src/features/users/users.feature.ts": crudFeature,
+    "src/app.ts": crudApp,
+  }, rootDir);
+  compilationResults.push({
+    ...crudProjectRes,
+    id: "project:crud-tutorial-users",
+    filename: "src/{database,users,app}.ts",
+  });
+
   // Report compilation diagnostics
   for (const c of compilationResults) {
     if (c.success) {

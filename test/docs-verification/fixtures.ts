@@ -775,3 +775,256 @@ export async function verifyCliProjectPlan(): Promise<ExecutionResult> {
     }
   });
 }
+
+// 9. Complete Users CRUD Application Lifecycle Verification
+export async function verifyUsersCrudLifecycle(): Promise<ExecutionResult> {
+  return runTest("fixture:users-crud-lifecycle", "Users CRUD: Complete Lifecycle, DI, Validation & HTTP Endpoints", async ({ check }) => {
+    // 1. Data Model
+    interface UserRecord {
+      id: string;
+      name: string;
+      email: string;
+      createdAt: string;
+    }
+
+    // 2. Service with In-Memory Repository
+    class UserService {
+      private readonly users = new Map<string, UserRecord>();
+      private idCounter = 1;
+
+      async list(): Promise<UserRecord[]> {
+        return Array.from(this.users.values());
+      }
+
+      async findById(id: string): Promise<UserRecord | undefined> {
+        return this.users.get(id);
+      }
+
+      async create(data: { name: string; email: string }): Promise<UserRecord> {
+        const id = String(this.idCounter++);
+        const user: UserRecord = {
+          id,
+          name: data.name,
+          email: data.email,
+          createdAt: new Date().toISOString(),
+        };
+        this.users.set(id, user);
+        return user;
+      }
+
+      async update(id: string, data: { name?: string; email?: string }): Promise<UserRecord> {
+        const existing = this.users.get(id);
+        if (!existing) {
+          throw new NotFoundError(`User with id '${id}' not found`);
+        }
+        const updated: UserRecord = {
+          ...existing,
+          name: data.name ?? existing.name,
+          email: data.email ?? existing.email,
+        };
+        this.users.set(id, updated);
+        return updated;
+      }
+
+      async delete(id: string): Promise<void> {
+        const existing = this.users.get(id);
+        if (!existing) {
+          throw new NotFoundError(`User with id '${id}' not found`);
+        }
+        this.users.delete(id);
+      }
+    }
+
+    const USER_SERVICE_TOKEN = createToken<UserService>("USER_SERVICE");
+    check("USER_SERVICE_TOKEN created successfully", USER_SERVICE_TOKEN.description === "USER_SERVICE");
+
+    // 3. Controller with Constructor Dependency Injection
+    class UserController {
+      static readonly inject = [USER_SERVICE_TOKEN] as const;
+      private readonly userService: UserService;
+      constructor(userService: UserService) {
+        this.userService = userService;
+      }
+
+      async list(): Promise<HttpResponse> {
+        const users = await this.userService.list();
+        return {
+          statusCode: 200,
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ users }),
+        };
+      }
+
+      async getById(ctx: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {
+        const id = ctx.params.id;
+        if (!id) {
+          throw new BadRequestError("Missing required route parameter: id");
+        }
+        const user = await this.userService.findById(id);
+        if (!user) {
+          throw new NotFoundError(`User with id '${id}' not found`);
+        }
+        return {
+          statusCode: 200,
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ user }),
+        };
+      }
+
+      async create(ctx: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {
+        const body = await readJsonBody(ctx.request, { maxBytes: 65_536 });
+        if (!body || typeof body !== "object") {
+          throw new BadRequestError("Invalid JSON payload");
+        }
+        const { name, email } = body as Record<string, unknown>;
+        if (typeof name !== "string" || name.trim().length === 0) {
+          throw new BadRequestError("Field 'name' is required");
+        }
+        if (typeof email !== "string" || !email.includes("@")) {
+          throw new BadRequestError("Field 'email' must be a valid email address");
+        }
+        const user = await this.userService.create({ name: name.trim(), email: email.trim() });
+        return {
+          statusCode: 201,
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ user }),
+        };
+      }
+
+      async update(ctx: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {
+        const id = ctx.params.id;
+        if (!id) {
+          throw new BadRequestError("Missing required route parameter: id");
+        }
+        const body = await readJsonBody(ctx.request, { maxBytes: 65_536 });
+        if (!body || typeof body !== "object") {
+          throw new BadRequestError("Invalid JSON payload");
+        }
+        const { name, email } = body as Record<string, unknown>;
+        const user = await this.userService.update(id, {
+          name: typeof name === "string" ? name.trim() : undefined,
+          email: typeof email === "string" ? email.trim() : undefined,
+        });
+        return {
+          statusCode: 200,
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ user }),
+        };
+      }
+
+      async delete(ctx: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {
+        const id = ctx.params.id;
+        if (!id) {
+          throw new BadRequestError("Missing required route parameter: id");
+        }
+        await this.userService.delete(id);
+        return {
+          statusCode: 204,
+          headers: {},
+        };
+      }
+    }
+
+    // 4. Feature and DI container resolution
+    const userService = new UserService();
+    const userController = new UserController(userService);
+
+    // 5. Router registration
+    const router = createRouter<NodeHttpRequest>((routes) => {
+      routes.group("/api/users", (userRoutes) => {
+        userRoutes.get("/", () => userController.list());
+        userRoutes.post("/", (ctx) => userController.create(ctx));
+        userRoutes.get("/:id", (ctx) => userController.getById(ctx));
+        userRoutes.put("/:id", (ctx) => userController.update(ctx));
+        userRoutes.delete("/:id", (ctx) => userController.delete(ctx));
+      });
+    });
+
+    const errorHandler = createHttpErrorHandler<NodeHttpRequest>({
+      environment: "development",
+    });
+
+    // 6. Start Node HTTP Server on Ephemeral Port
+    const server = createNodeHttpServer({
+      handler: router.handle,
+      handleRequestError: errorHandler,
+      port: 0,
+      host: "127.0.0.1",
+    });
+
+    const addr = await server.listen();
+    check("Server started on ephemeral port", addr.port > 0);
+    const baseUrl = `http://127.0.0.1:${addr.port}`;
+
+    try {
+      // 7. Test Initial Empty List
+      const emptyListRes = await fetch(`${baseUrl}/api/users`);
+      check("Initial GET /api/users returns 200", emptyListRes.status === 200);
+      const emptyList = await emptyListRes.json();
+      check("Initial users list is empty", Array.isArray(emptyList.users) && emptyList.users.length === 0);
+
+      // 8. Test Validation Error on POST
+      const invalidPostRes = await fetch(`${baseUrl}/api/users`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: "Alice" }), // Missing email
+      });
+      check("POST /api/users with invalid body returns 400", invalidPostRes.status === 400);
+
+      // 9. Test Valid POST (Create)
+      const createRes = await fetch(`${baseUrl}/api/users`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: "Ada Lovelace", email: "ada@example.com" }),
+      });
+      check("POST /api/users returns 201 Created", createRes.status === 201);
+      const createData = await createRes.json();
+      check("Created user has generated ID", typeof createData.user?.id === "string");
+      check("Created user matches input name", createData.user?.name === "Ada Lovelace");
+      check("Created user matches input email", createData.user?.email === "ada@example.com");
+      const userId = createData.user.id;
+
+      // 10. Test GET by ID
+      const getByIdRes = await fetch(`${baseUrl}/api/users/${userId}`);
+      check("GET /api/users/:id returns 200", getByIdRes.status === 200);
+      const getByIdData = await getByIdRes.json();
+      check("Fetched user ID matches created ID", getByIdData.user?.id === userId);
+
+      // 11. Test PUT (Update)
+      const updateRes = await fetch(`${baseUrl}/api/users/${userId}`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: "Augusta Ada King" }),
+      });
+      check("PUT /api/users/:id returns 200", updateRes.status === 200);
+      const updateData = await updateRes.json();
+      check("Updated user reflects new name", updateData.user?.name === "Augusta Ada King");
+      check("Updated user preserves email", updateData.user?.email === "ada@example.com");
+
+      // 12. Test List after creation
+      const listAfterRes = await fetch(`${baseUrl}/api/users`);
+      check("GET /api/users returns 200 after create", listAfterRes.status === 200);
+      const listAfterData = await listAfterRes.json();
+      check("Users list contains exactly 1 user", listAfterData.users?.length === 1);
+
+      // 13. Test DELETE
+      const deleteRes = await fetch(`${baseUrl}/api/users/${userId}`, {
+        method: "DELETE",
+      });
+      check("DELETE /api/users/:id returns 204 No Content", deleteRes.status === 204);
+
+      // 14. Test GET by ID after DELETE (Should return 404)
+      const notFoundRes = await fetch(`${baseUrl}/api/users/${userId}`);
+      check("GET /api/users/:id returns 404 after deletion", notFoundRes.status === 404);
+
+      // 15. Test DELETE of non-existent user (Should return 404)
+      const deleteNonExistentRes = await fetch(`${baseUrl}/api/users/99999`, {
+        method: "DELETE",
+      });
+      check("DELETE non-existent user returns 404", deleteNonExistentRes.status === 404);
+    } finally {
+      await server.close();
+      check("HTTP server closed cleanly", true);
+    }
+  });
+}

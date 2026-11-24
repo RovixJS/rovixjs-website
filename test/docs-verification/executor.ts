@@ -7,6 +7,7 @@ import {
   verifyErrorHandling,
   verifyDatabaseIntegration,
   verifyCliProjectPlan,
+  verifyUsersCrudLifecycle,
 } from "./fixtures.ts";
 import type { ExecutionResult } from "./types.ts";
 
@@ -20,6 +21,7 @@ export async function executeAllVerificationFixtures(): Promise<ExecutionResult[
     verifyErrorHandling,
     verifyDatabaseIntegration,
     verifyCliProjectPlan,
+    verifyUsersCrudLifecycle,
   ];
 
   const results: ExecutionResult[] = [];
