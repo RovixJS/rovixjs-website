@@ -1,0 +1,15 @@
+{
+  "totalDiscovered": 60,
+  "compileOnlyTsBlocks": 34,
+  "compilationUnits": 28,
+  "passedCompilations": 28,
+  "failedCompilations": 0,
+  "runtimeFixtures": 12,
+  "passedExecutions": 12,
+  "failedExecutions": 0,
+  "totalAssertions": 118,
+  "passedAssertions": 118,
+  "failedAssertions": 0,
+  "cliBlocks": 5,
+  "nonExecutableBlocks": 21
+}

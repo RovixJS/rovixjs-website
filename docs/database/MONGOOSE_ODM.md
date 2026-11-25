@@ -1,128 +1,99 @@
-# RovixJS Mongoose ODM Guide
+# Mongoose ODM Integration Guide
 
-**Framework:** RovixJS (`@rovixjs/db-mongoose`, `@rovixjs/database`)  
-**Audience:** Developers connecting MongoDB document stores to RovixJS  
-**Prerequisites:** MongoDB, Mongoose schemas and models  
-**Verification:** Verified against `tests/db-mongoose-core.test.ts` (16 tests) and `tests/db-mongoose-integration.test.ts` (8 tests)  
-
----
-
-## 1. Overview — Native MongoDB Integration
-
-**Mongoose** is the standard Object-Document Mapper (ODM) for Node.js and MongoDB.
-
-The official RovixJS adapter (`@rovixjs/db-mongoose`) provides production-grade MongoDB integration:
-- **Isolated Connection Instances**: Avoids mutating global `mongoose` state by managing explicit `mongoose.createConnection()` pools.
-- **Model Overwrite Defense**: Safely registers schemas and models without `OverwriteModelError` during testing or development reloading.
-- **Automated Lifecycle Drain**: Closes MongoDB connection pools cleanly during application shutdown.
-- **Constructor DI Tokens**: Injects typed Mongoose `Connection` or `Model` instances into repositories via branded tokens.
+**Framework Package:** `@rovixjs/db-mongoose` (`packages/db-mongoose/src/*`)  
+**Audience:** Backend Developers  
+**Level:** Beginner to Intermediate  
+**Prerequisites:** [Database Integration](./DATABASE_INTEGRATION.md), familiarity with MongoDB & Mongoose (`mongoose` >= 7.0 or >= 8.0 optional peer)  
+**Related Guides:** [Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md), [Testing Guide](../operations/TESTING.md)
 
 ---
 
-## 2. Installation
+## 1. What Is This & Why Does It Exist?
 
-Install Mongoose and the RovixJS database packages:
+Standard Mongoose usage often relies on the global `mongoose.connect()` singleton, which leaks connections across parallel test suites and prevents connecting cleanly to two distinct MongoDB databases in one process.
 
-```bash
-npm install @rovixjs/database @rovixjs/db-mongoose mongoose
-npm install -D @types/node
-```
+`@rovixjs/db-mongoose` binds **isolated Mongoose `Connection` instances** (`mongoose.createConnection()`) and per-model DI tokens into Core's application container (`ADR-031`), disposing connections automatically during `app.shutdown()`.
 
 ---
 
-## 3. Defining Schemas & Models
+## 2. Exact Verified Contracts (`@rovixjs/db-mongoose`)
 
-Define your document interface and Mongoose schema in `src/database/models/user.ts`:
+| Export | Signature / Purpose |
+| :--- | :--- |
+| `createMongooseFeature(options)` (`defineMongooseFeature`) | Registers connection + client + each entry in `models: readonly MongooseModelDefinition[]` inside a Core `FeatureDefinition`. Notice **no `connectionString` option exists** — pass **`uri`** (or **`connection`**). |
+| `getMongooseToken(name = "default")` | Returns DI token for the isolated Mongoose `Connection`. *(No built-in `MONGOOSE_TOKEN` constant is exported.)* |
+| `getMongooseModelToken(modelName, connName = "default")` | Returns DI token for a registered model (`MongooseModelDefinition` `{ name, schema, collection?, token? }`). |
+| `getMongooseClient(container, name)` / `getMongooseModel(container, modelName, connName)` | Container resolution helpers that throw `DatabaseConnectionError` when `optional: true` startup failed. |
+| `registerMongooseModel(connection, def)` / `registerMongooseModels(connection, defs)` | Attaches or retrieves compiled models safely on an isolated `Connection` without model-overwrite errors. |
+
+---
+
+## 3. Complete Mongoose Feature & Model Injection Example
+
+`models` **must be an array** of `MongooseModelDefinition` objects `{ name, schema, collection?, token? }`:
 
 ```typescript
-import mongoose, { Schema, type Document, type Model } from "mongoose";
-
-export interface UserDocument extends Document {
-  name: string;
-  email: string;
-  createdAt: Date;
-}
-
-export const userSchema = new Schema<UserDocument>({
-  name: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  createdAt: { type: Date, default: Date.now },
-});
-```
-
----
-
-## 4. Configuring the Mongoose Adapter & Feature
-
-In `src/database/index.ts`, instantiate the adapter and create the Mongoose feature:
-
-```typescript
-import mongoose from "mongoose";
-import { 
-  createMongooseAdapter, 
-  createMongooseFeature, 
-  getMongooseToken, 
-  getMongooseModelToken 
+import {
+  createMongooseFeature,
+  getMongooseModelToken,
+  getMongooseToken,
+  type MongooseConnectionLike,
+  type MongooseModelLike,
 } from "@rovixjs/db-mongoose";
-import { userSchema, type UserDocument } from "./models/user.js";
+import { createNodeHttpApplication } from "@rovixjs/node";
 
-// 1. Create isolated connection instance
-const connection = mongoose.createConnection(
-  process.env.MONGODB_URI || "mongodb://localhost:27017/mydb"
-);
+// In a real app with mongoose installed:
+// import mongoose from "mongoose";
+// const UserSchema = new mongoose.Schema({ email: { type: String, required: true } });
 
-// 2. Wrap connection in official RovixJS adapter
-export const mongooseAdapter = createMongooseAdapter({
-  name: "primary",
-  connection,
-  models: [
-    { name: "User", schema: userSchema },
-  ],
-});
-
-// 3. Create modular feature for DI container
-export const mongooseFeature = createMongooseFeature({
-  adapter: mongooseAdapter,
-});
-
-// 4. Export injection tokens
-export const MONGOOSE_TOKEN = getMongooseToken("primary");
+const EXAMPLE_SCHEMA = { paths: ["email"] };
+export const MONGO_CONN_TOKEN = getMongooseToken("primary");
 export const USER_MODEL_TOKEN = getMongooseModelToken("User", "primary");
-```
 
----
+export class AccountsService {
+  static readonly inject = [USER_MODEL_TOKEN, MONGO_CONN_TOKEN] as const;
 
-## 5. Injecting Mongoose Models into Repositories
+  constructor(
+    private readonly userModel: MongooseModelLike,
+    private readonly connection: MongooseConnectionLike,
+  ) {}
 
-Inject the registered Mongoose model directly into your domain repository:
-
-```typescript
-import type { Model } from "mongoose";
-import { USER_MODEL_TOKEN } from "../database/index.js";
-import type { UserDocument } from "../database/models/user.js";
-
-export class UserRepository {
-  static readonly inject = [USER_MODEL_TOKEN] as const;
-
-  constructor(private readonly userModel: Model<UserDocument>) {}
-
-  async findById(id: string): Promise<UserDocument | null> {
-    return this.userModel.findById(id).exec();
-  }
-
-  async create(data: { name: string; email: string }): Promise<UserDocument> {
-    return this.userModel.create(data);
-  }
-
-  async delete(id: string): Promise<void> {
-    await this.userModel.findByIdAndDelete(id).exec();
+  async listUsers() {
+    return (await this.userModel.find?.({})) ?? [];
   }
 }
+
+// Pass `uri` for live MongoDB (dynamic import of "mongoose"),
+// OR pass a `connection` instance / factory for custom/test connections:
+export function createMongoAppFeature(customConnection?: MongooseConnectionLike) {
+  return createMongooseFeature({
+    name: "primary",
+    token: MONGO_CONN_TOKEN,
+    uri: customConnection ? undefined : process.env["MONGODB_URI"],
+    connection: customConnection,
+    models: [
+      {
+        name: "User",
+        schema: EXAMPLE_SCHEMA,
+        collection: "users",
+        token: USER_MODEL_TOKEN,
+      },
+    ],
+  });
+}
+
+void createNodeHttpApplication;
 ```
 
 ---
 
-## 6. Next Steps
+## 4. Transactions & Replica Sets
 
-- Explore [Database Core & Registry](./DATABASE_INTEGRATION.md).
-- Follow the [Complete Users CRUD Master Tutorial](../tutorials/CRUD_TUTORIAL.md).
+Multi-document MongoDB transactions (`await session.withTransaction(...)` via `connection.startSession()`) require a **MongoDB Replica Set** (single standalone `mongod` instances do not support transactions). Check connection readiness and handle `session.endSession()` in a `finally` block.
+
+---
+
+## 5. Next Steps
+
+- [Database Integration](./DATABASE_INTEGRATION.md) — Health check aggregation across multiple connections.
+- [Testing Guide](../operations/TESTING.md) — Test Mongoose services deterministically using isolated connection instances.

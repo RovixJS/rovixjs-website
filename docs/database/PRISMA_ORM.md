@@ -1,153 +1,105 @@
-# RovixJS Prisma ORM Guide
+# Prisma ORM Integration Guide
 
-**Framework:** RovixJS (`@rovixjs/db-prisma`, `@rovixjs/database`)  
-**Audience:** Developers using Prisma ORM with RovixJS  
-**Prerequisites:** Prisma schema syntax, SQL databases  
-**Verification:** Verified against `tests/db-prisma-core.test.ts` (12 tests) and `tests/db-prisma-integration.test.ts` (9 tests)  
-
----
-
-## 1. Overview — Prisma ORM Integration
-
-**Prisma** is a widely adopted declarative ORM featuring automatic migrations, type generation, and intuitive query APIs.
-
-The official RovixJS adapter (`@rovixjs/db-prisma`) integrates `PrismaClient` directly into the framework execution graph:
-- **Lifecycle Coordination**: `$connect()` is executed during `app.initialize()`; `$disconnect()` is safely called during `app.shutdown()`.
-- **Health Checks**: Standardized `$queryRaw` ping checks measure latency and report database status to readiness probes.
-- **Constructor DI**: The typed `PrismaClient` is injected into repositories via `getPrismaToken()`.
+**Framework Package:** `@rovixjs/db-prisma` (`packages/db-prisma/src/*`)  
+**Audience:** Backend Developers  
+**Level:** Beginner to Intermediate  
+**Prerequisites:** [Database Integration](./DATABASE_INTEGRATION.md), familiarity with Prisma Client (`@prisma/client` >= 5.0.0 optional peer)  
+**Related Guides:** [CLI & Generators](../cli/CLI_AND_GENERATORS.md), [Production Deployment](../operations/DEPLOYMENT.md)
 
 ---
 
-## 2. Installation & Setup
+## 1. What Is This & Why Does It Exist?
 
-Install Prisma and the RovixJS database packages:
-
-```bash
-npm install @rovixjs/database @rovixjs/db-prisma @prisma/client
-npm install -D prisma
-```
-
-Initialize your Prisma schema:
-
-```bash
-npx prisma init
-```
-
-Define your models in `prisma/schema.prisma`:
-
-```prisma
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
-
-generator client {
-  provider = "prisma-client-js"
-}
-
-model User {
-  id        String   @id @default(uuid())
-  name      String
-  email     String   @unique
-  createdAt DateTime @default(now())
-}
-```
-
-Generate the Prisma Client:
-
-```bash
-npx prisma generate
-```
+`@rovixjs/db-prisma` manages `PrismaClient` connection (`$connect()`), graceful disconnection (`$disconnect()`) during Core shutdown, secret-redacted startup diagnostics, and health checks without wrapping Prisma's generated type-safe client APIs.
 
 ---
 
-## 3. Configuring the Prisma Adapter & Feature
+## 2. Exported API (`@rovixjs/db-prisma`)
 
-In `src/database/index.ts`, instantiate the adapter and create the Prisma feature:
+| Export | Purpose |
+| :--- | :--- |
+| `createPrismaFeature(options)` (`definePrismaFeature`) | Registers `DatabaseConnection<TClient>` and `TClient` providers as a Core `FeatureDefinition`. |
+| `createPrismaAdapter(options)` | Creates a `DatabaseAdapter<TClient, PrismaConnectionOptions>` for `DatabaseRegistry`. |
+| `getPrismaToken<T>(name = "default")` | Returns the typed DI `Token<T>` (`database.client.<name>`). *(Note: Call `getPrismaToken("...")`; there is no static `PRISMA_TOKEN` constant export.)* |
+| `getPrismaConnectionToken<T>(name = "default")` | Returns `Token<DatabaseConnection<T>>` for health checks. |
+| `getPrismaClient<T>(container, name = "default")` | Resolves the client and throws `DatabaseConnectionError` if unavailable (`optional: true`). |
+| `isPrismaClientAvailable(client)` | Checks if a resolved `PrismaClient` connected successfully. |
+
+---
+
+## 3. Complete Prisma Feature & DI Example
+
+`options.client` in `createPrismaFeature` accepts an instantiated `PrismaClient`, a constructor `PrismaClient`, or a factory `(opts) => PrismaClient`:
 
 ```typescript
-import { PrismaClient } from "@prisma/client";
-import { createPrismaAdapter, createPrismaFeature, getPrismaToken } from "@rovixjs/db-prisma";
+import { defineProvider } from "@rovixjs/core";
+import { createPrismaFeature, getPrismaToken, type PrismaClientLike } from "@rovixjs/db-prisma";
+import { createNodeHttpApplication } from "@rovixjs/node";
+// In a generated project with @prisma/client installed:
+// import { PrismaClient } from "@prisma/client";
 
-// 1. Create client instance
-export const prismaClient = new PrismaClient({
-  log: ["warn", "error"],
-});
+export const PRISMA_PRIMARY = getPrismaToken<PrismaClientLike>("primary");
 
-// 2. Wrap client in official RovixJS adapter
-export const prismaAdapter = createPrismaAdapter({
-  name: "primary",
-  client: prismaClient,
-});
-
-// 3. Create modular feature for DI container
-export const prismaFeature = createPrismaFeature({
-  adapter: prismaAdapter,
-});
-
-// 4. Export injection token for repositories
-export const PRISMA_TOKEN = getPrismaToken("primary");
-```
-
----
-
-## 4. Injecting Prisma into Repositories
-
-Inject `PrismaClient` into domain repositories via constructor DI:
-
-```typescript
-import type { PrismaClient, User } from "@prisma/client";
-import { PRISMA_TOKEN } from "../database/index.js";
-
-export class UserRepository {
-  static readonly inject = [PRISMA_TOKEN] as const;
-
-  constructor(private readonly prisma: PrismaClient) {}
-
-  async findById(id: string): Promise<User | null> {
-    return this.prisma.user.findUnique({
-      where: { id },
-    });
-  }
-
-  async create(data: { name: string; email: string }): Promise<User> {
-    return this.prisma.user.create({
-      data,
-    });
-  }
-
-  async delete(id: string): Promise<void> {
-    await this.prisma.user.delete({
-      where: { id },
-    });
+// Mock minimal PrismaClientLike shape (swap with real `PrismaClient` in your app)
+class ExamplePrismaClient implements PrismaClientLike {
+  async $connect() {}
+  async $disconnect() {}
+  async $queryRawUnsafe(_query: string, ..._values: readonly unknown[]) {
+    return [{ ok: 1 }];
   }
 }
-```
 
----
+export class UsersService {
+  static readonly inject = [PRISMA_PRIMARY] as const;
 
-## 5. Registering in Application Bootstrap
+  constructor(private readonly prisma: PrismaClientLike) {}
 
-Register the `prismaFeature` when starting your application:
+  async pingDatabase(): Promise<unknown> {
+    return this.prisma.$queryRawUnsafe?.("SELECT 1");
+  }
+}
 
-```typescript
-import { createApplication } from "@rovixjs/node";
-import { prismaFeature } from "./database/index.js";
-import { usersFeature } from "./features/users/feature.js";
-
-const app = createApplication({
-  features: [prismaFeature, usersFeature],
+export const app = createNodeHttpApplication({
+  features: [
+    createPrismaFeature<PrismaClientLike>({
+      name: "primary",
+      token: PRISMA_PRIMARY,
+      client: ExamplePrismaClient, // Constructor, instance, or factory
+      options: {
+        url: process.env["DATABASE_URL"],
+        log: ["warn", "error"],
+      },
+    }),
+  ],
+  providers: [
+    defineProvider<unknown>({
+      provide: UsersService,
+      inject: [PRISMA_PRIMARY],
+      useClass: UsersService,
+    }),
+  ],
+  routes: (r) => {
+    r.get("/api/prisma-ping", async (ctx) => {
+      const users = app.container?.get(UsersService);
+      return ctx.json({ ok: true, result: await users?.pingDatabase() });
+    });
+  },
 });
 
-await app.initialize();
-await app.start();
+// Start via app.listen() (never app.start())
+// await app.listen(3000, "127.0.0.1");
 ```
-
-During shutdown (`await app.shutdown()`), RovixJS automatically calls `prismaClient.$disconnect()`, releasing database connections without manual boilerplate.
 
 ---
 
-## 6. Next Steps
+## 4. Transactions & Migrations (Native Prisma)
 
-- Explore [Database Core & Registry](./DATABASE_INTEGRATION.md).
-- Follow the [Complete Users CRUD Master Tutorial](../tutorials/CRUD_TUTORIAL.md).
+- **Transactions**: Use `await prisma.$transaction(async (tx) => { ... })` directly on your injected `PrismaClient`.
+- **Migrations**: Run `npx prisma generate` and `npx prisma migrate dev` / `prisma migrate deploy` directly (`ADR-031`).
+
+---
+
+## 5. Next Steps
+
+- [Database Integration](./DATABASE_INTEGRATION.md) — Explore multi-connection health checkers and secret redaction.
+- [Production Deployment](../operations/DEPLOYMENT.md) — Configure shutdown deadlines and graceful `$disconnect()`.

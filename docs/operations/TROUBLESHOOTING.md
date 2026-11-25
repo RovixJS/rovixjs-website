@@ -1,114 +1,68 @@
-# RovixJS Troubleshooting & Diagnostic Guide
+# Troubleshooting Guide
 
-**Audience:** All developers encountering errors or debugging issues in RovixJS  
-**Framework Version:** `0.0.0` Monorepo Baseline  
-
----
-
-## 1. Quick Diagnostic Checklist
-
-When encountering unexpected behavior, run the automated diagnostic tool:
-
-```bash
-npx rovix doctor
-```
-
-`rovix doctor` audits your Node.js runtime, TypeScript settings, package installations, configuration schemas, and database health with 100% credential redaction.
+**Audience:** Backend Developers  
+**Level:** Beginner to Intermediate  
+**Related Guides:** [Core Concepts](../core-concepts/DEPENDENCY_INJECTION.md), [Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md), [CLI & Generators](../cli/CLI_AND_GENERATORS.md)
 
 ---
 
-## 2. Common Errors & Verified Solutions
+## 1. Dependency Injection & Feature Graph Errors (`@rovixjs/core`)
 
-### 2.1. `DI_CIRCULAR_DEPENDENCY`
-- **Error Message:** `RovixError [DI_CIRCULAR_DEPENDENCY]: Circular dependency detected: [TOKEN_A -> TOKEN_B -> TOKEN_A]`
-- **Root Cause:** Provider A injects Provider B, which directly or indirectly injects Provider A.
-- **Remediation:**
-  1. Inspect the printed token cycle path.
-  2. Extract the shared logic or helper methods into a new Provider C that both Provider A and B can inject.
-  3. If dealing with event notifications, use an asynchronous event bus or factory provider.
+### `ProviderCycleError` (`ROVIX_CORE_PROVIDER_CYCLE`)
+- **Symptom:** Startup aborts inside `app.initialize()` with `ProviderCycleError` listing a cycle path (`TokenA -> TokenB -> TokenA`).
+- **Fix:** Break circular constructor dependencies by extracting shared logic into a third service or introducing a lazy/event abstraction.
 
----
+### `ProviderMetadataError` (`ROVIX_DI_METADATA_MISSING`)
+- **Symptom:** Class takes constructor arguments without `static readonly inject` or explicit `inject: [...]` in `defineProvider`.
+- **Fix:** Add `static readonly inject = [DEP_TOKEN] as const;` to the class or register it via `defineProvider({ provide, useClass, inject: [DEP_TOKEN] })`.
 
-### 2.2. `DI_SCOPE_VIOLATION`
-- **Error Message:** `RovixError [DI_SCOPE_VIOLATION]: Cannot inject request-scoped token into singleton provider`
-- **Root Cause:** A long-lived singleton service attempted to declare a constructor dependency on a short-lived request-scoped provider (e.g. current user context).
-- **Remediation:**
-  - A singleton cannot hold a request-scoped reference without leaking state across requests.
-  - Pass the request-scoped context (such as `user` or `requestId`) as a method argument rather than a constructor dependency:
-    ```typescript
-    // ❌ WRONG: constructor injection
-    constructor(private readonly userCtx: RequestUserContext) {}
+### `ProviderScopeError` (`ROVIX_DI_SCOPE_VIOLATION`)
+- **Symptom:** A `"singleton"` provider depends on a `"request"`-scoped provider.
+- **Fix:** Either mark the consumer provider `scope: "request"`, or resolve request-scoped dependencies inside request handlers via `RequestScopeContainer`.
 
-    // ✅ CORRECT: method parameter
-    async processOrder(userCtx: RequestUserContext, orderId: string) { ... }
-    ```
+### `FeatureVisibilityError` (`ROVIX_FEATURE_VISIBILITY_ERROR`)
+- **Symptom:** One feature injects a token owned by another feature without permission.
+- **Fix:** Add the token to the owning feature's `exports: [...]` array AND list the owning feature inside the consumer feature's `dependencies: [...]` (or mark the owning feature `global: true`).
+
+### `ProviderOverrideError` (`ROVIX_DI_OVERRIDE_FORBIDDEN`)
+- **Symptom:** Attempted to replace or disable a provider marked `final: true`.
+- **Fix:** Remove `final: true` from non-protected providers or avoid overriding final framework guards.
 
 ---
 
-### 2.3. `MiddlewareContinuationError`
-- **Error Message:** `MiddlewareContinuationError: Middleware called next() multiple times`
-- **Root Cause:** A middleware invoked `await next()` more than once during the same request lifecycle.
-- **Remediation:**
-  - Ensure `next()` is called exactly once in code branches:
-    ```typescript
-    // ❌ WRONG
-    await next();
-    if (condition) await next();
+## 2. Lifecycle & HTTP Server Errors (`@rovixjs/core`, `@rovixjs/node`)
 
-    // ✅ CORRECT
-    if (condition) {
-      return next();
-    }
-    return next();
-    ```
+### `LifecycleStateError` (`ROVIX_CORE_INVALID_LIFECYCLE_STATE`)
+- **Cause 1:** Calling `app.get()`, `app.post()`, or `app.use()` after `app.initialize()` / `app.listen()`.
+- **Cause 2:** Calling `app.initialize()` or `app.listen()` after the app has reached `"stopped"`.
+- **Fix:** Register all routes, middleware, and features before calling `app.listen()` / `app.initialize()`, and create a new app instance between isolated test suites instead of restarting a stopped instance.
+
+### `HttpServerStartupError` / `EADDRINUSE`
+- **Symptom:** `await app.listen(port)` fails because another process already occupies the port.
+- **Fix:** Stop the conflicting process, configure a distinct `PORT`, or pass `port: 0` in tests so the OS allocates a free ephemeral port.
+
+### Confused About Missing `app.start()` or `"running"` State
+- RovixJS Core has **no** `app.start()` method and **no** `"running"` state. Call `await app.listen(port, host)` (or `await app.initialize()`) and check `app.state === "ready" && app.server.state === "listening"`.
 
 ---
 
-### 2.4. `ROVIX_BODY_TOO_LARGE` (HTTP 413)
-- **Error Message:** `PayloadTooLargeError: Request body exceeds maximum allowed size`
-- **Root Cause:** Client submitted a JSON, form, or multipart payload exceeding `maxBytes` (default: 1 MB for JSON, 10 MB for multipart).
-- **Remediation:**
-  - If the endpoint genuinely expects larger payloads, increase `maxBytes` explicitly:
-    ```typescript
-    const body = await parseJsonBody(req, { maxBytes: 5 * 1024 * 1024 }); // 5 MB
-    ```
+## 3. Routing, Body Parsing & Validation Errors
+
+### `RouteDefinitionError`: Catch-All Parameter Error
+- **Symptom:** Registering `/static/*` throws `RouteDefinitionError`.
+- **Fix:** Catch-all routes must name their parameter, e.g. `/static/*filepath`.
+
+### Handler `(req, ctx)` Parameter Type Error
+- **Symptom:** `req.json is not a function` or `ctx` is `undefined`.
+- **Fix:** Route handlers receive **one** argument `(ctx) => HttpResponse`. Access the incoming request via `ctx.request` and parse JSON via `await ctx.readJson()`.
+
+### `PayloadTooLargeError` (`413`) or `ValidationError` (`400`)
+- Increase per-route or global limits carefully (`bodyParser: { limit: ... }` or `ctx.readJson({ maxBytes })`).
+- Read validated input with `getValidatedData(ctx)` after attaching `createValidationMiddleware({ body, query, params, headers })` (there is no `validateBody` or `ctx.validatedBody`).
 
 ---
 
-### 2.5. `RouteConflictError`
-- **Error Message:** `RouteConflictError: Route conflict detected: GET /api/users is already registered`
-- **Root Cause:** Two features or route declarations registered identical literal routes or conflicting parameter segments.
-- **Remediation:**
-  - Check `features` array in `createApplication`. Ensure route prefixes or paths are distinct.
+## 4. CLI & Local Package Installation
 
----
-
-### 2.6. `ERR_MODULE_NOT_FOUND` (Missing `.js` Extensions)
-- **Error Message:** `Error [ERR_MODULE_NOT_FOUND]: Cannot find module './service' imported from ...`
-- **Root Cause:** Under `NodeNext` ESM module resolution, relative TypeScript imports must specify the `.js` extension even when importing a `.ts` file.
-- **Remediation:**
-  - Update imports:
-    ```typescript
-    // ❌ WRONG
-    import { UserService } from "./service";
-
-    // ✅ CORRECT
-    import { UserService } from "./service.js";
-    ```
-
----
-
-### 2.7. `LifecycleStateError`
-- **Error Message:** `LifecycleStateError: Cannot transition from 'running' to 'initializing'`
-- **Root Cause:** Application methods were invoked out of sequence (e.g. calling `app.initialize()` while the server is already active).
-- **Remediation:**
-  - Respect the unidirectional state machine:
-    `initialize()` → `start()` → `shutdown()`.
-
----
-
-## 3. Getting Help
-
-If you encounter an issue not covered in this guide:
-1. Search the [Complete API Reference](../api-reference/API_REFERENCE.md).
-2. Check the [Documentation Contribution Guidelines](./CONTRIBUTING.md).
+- **`create-rovixjs` rejects `--template`, `--db`, `--pm`**: Use `--starter`, `--database`, `--dialect`, and `--package-manager`. See [Installation & Setup](../getting-started/INSTALLATION.md).
+- **`npm install @rovixjs/core` returns 404**: Packages are currently private at `0.0.0` (`@rovixjs-internal/*`). See [Package Identity & Status](../getting-started/PACKAGE_IDENTITY.md).

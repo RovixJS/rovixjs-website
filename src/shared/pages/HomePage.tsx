@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLoaderData } from "react-router";
 import type { HomeLoaderData } from "../types.js";
+import { ALL_DOCS_SUMMARY } from "../docs-index.js";
 import { CopyButton } from "../components/CopyButton.js";
 import { CodeBlock } from "../components/CodeBlock.js";
 import { CliAnimation } from "../components/CliAnimation.js";
@@ -90,7 +91,7 @@ export function HomePage() {
             <div className="mt-5 flex flex-wrap items-center gap-2 font-mono text-xs text-[#646A73] dark:text-[#A6A8B0]">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F6F2] dark:bg-[#20232B] border border-[#EAE7E1] dark:border-[#3B3F49]">
                 <ZapIcon className="w-3.5 h-3.5 text-[#D95D39] dark:text-[#E47755]" />
-                <span>2.0 µs Dual Radix</span>
+                <span>Compiled Radix Trie</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F6F2] dark:bg-[#20232B] border border-[#EAE7E1] dark:border-[#3B3F49]">
                 <LayersIcon className="w-3.5 h-3.5 text-[#D95D39] dark:text-[#E47755]" />
@@ -138,7 +139,7 @@ export function HomePage() {
               </Link>
 
               <a
-                href="https://github.com/rovixjs/rovix"
+                href="https://github.com/RovixJS/rovixjs"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub Repository"
@@ -196,16 +197,15 @@ export function HomePage() {
             <div>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-black text-[#F5F2ED] font-mono">
-                  2.0 µs
+                  4.81 ms
                 </span>
                 <span className="text-xs font-mono uppercase tracking-wider text-[#C59B6D]">
-                  Radix Dispatch
+                  HTTP Mean Latency
                 </span>
               </div>
               <p className="text-sm text-[#A6A8B0] mt-1 leading-relaxed">
-                Dual radix trees resolve static paths through hash lookups and
-                parameterized subtrees in microseconds without regex
-                backtracking.
+                4,141 req/s full local HTTP GET roundtrips and 2.0 µs isolated
+                static trie matching without regex backtracking.
               </p>
             </div>
           </div>
@@ -286,7 +286,7 @@ export function HomePage() {
                       <ZapIcon className="w-6 h-6 text-[#D95D39] dark:text-[#E47755]" />
                     </div>
                     <span className="font-mono text-xs px-3 py-1 rounded-lg bg-[#FDF1ED] dark:bg-[#3A2724] text-[#D95D39] dark:text-[#E47755] border border-[#D95D39]/30 font-semibold">
-                      2.0 µs Resolution
+                      Compiled Radix Dispatch
                     </span>
                   </div>
                   <h3 className="text-2xl font-bold text-[#181A1F] dark:text-[#F5F2ED] mb-2">
@@ -333,8 +333,7 @@ export function HomePage() {
                   </p>
                 </div>
                 <div className="p-4 rounded-xl bg-[#181A1F] border border-[#262A33] font-mono text-sm text-[#C59B6D]">
-                  defineProvider(&#123; token, dependencies: [...], factory
-                  &#125;)
+                  defineProvider(&#123; provide, inject: [...], factory &#125;)
                 </div>
               </div>
             </div>
@@ -651,7 +650,7 @@ export function HomePage() {
               </span>
             </h2>
             <p className="text-base sm:text-lg text-[#A6A8B0] leading-relaxed">
-              Explore the 19 comprehensive documentation chapters covering
+              Explore the {ALL_DOCS_SUMMARY?.length ?? 30} comprehensive documentation chapters covering
               constructor DI, dual radix routing, security hardening, CLI scaffolding,
               complete Users CRUD, Drizzle, Prisma, and Mongoose ORM guides.
             </p>

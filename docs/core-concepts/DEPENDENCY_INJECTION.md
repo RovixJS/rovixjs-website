@@ -1,301 +1,168 @@
-# RovixJS Core Concepts: Dependency Injection
+# Core Concepts: Dependency Injection & Feature System
 
-**Framework:** RovixJS (`@rovixjs/core`)  
-**Audience:** Backend engineers, software architects, and TypeScript developers  
-**Prerequisites:** Familiarity with TypeScript classes, interfaces, and Object-Oriented Programming (OOP)  
-**Verification:** Verified against runtime test fixture (`project:core-concepts-providers`, 6/6 assertions) and `tests/core-features-di.test.ts` (35 tests)  
+**Framework Package:** `@rovixjs/core` (`packages/core/src/tokens.ts`, `providers.ts`, `features.ts`, `graph.ts`, `errors.ts`)  
+**Audience:** Backend Developers, Architects  
+**Level:** Beginner to Intermediate  
+**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md)  
+**Related Guides:** [Application Lifecycle](./APPLICATION_LIFECYCLE.md), [Configuration](./CONFIGURATION.md), [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md)
 
 ---
 
-## 1. Overview — What is Zero-Decorator Dependency Injection?
+## 1. What Is This & Why Does It Exist?
 
-**Dependency Injection (DI)** is a software engineering design pattern where a component receives its dependencies from an external assembler (the DI container) rather than instantiating them directly. This decouples business logic from persistence or infrastructure concerns, drastically improving testability and code reuse.
+RovixJS provides a built-in dependency injection (DI) container and modular `defineFeature()` boundary system **without NestJS-style decorators or `reflect-metadata`**.
 
-Unlike traditional Node.js enterprise frameworks that require experimental TypeScript decorators (`@Injectable()`, `@Inject()`) and runtime metadata reflection (`reflect-metadata`), RovixJS implements **Zero-Decorator Constructor Dependency Injection**:
+Why?
+
+- **Zero compiler transforms or global reflection polyfills**: Classes remain plain TypeScript.
+- **Deterministic startup verification**: Missing providers, circular dependencies, unexported cross-feature dependencies, and scope leaks fail during `app.initialize()` before the HTTP socket binds.
+- **True instance isolation**: Each application owns an isolated `ApplicationContainer` (`app.container`), allowing multiple independent apps in parallel tests with zero shared global state.
+- **Dual programming parity**: Functional features (`context: (container) => ...`) and class services (`static readonly inject = [...] as const`) run on the exact same precompiled dependency graph.
+
+---
+
+## 2. Tokens (`createToken` & Class Constructors)
+
+Every provider is keyed by a `ProviderToken<T>`:
+
+1. **Branded `Token<T>`**: `const DB_TOKEN = createToken<Database>("app.database")` (unique by object reference even with identical descriptions; check with `isToken()` and `tokenName()`).
+2. **Class constructor**: Any plain class `UserService` acts directly as its own `ProviderToken<UserService>`.
+3. **Strings or Symbols**: Supported by `ProviderToken`, though `createToken<T>()` or class references provide stronger TypeScript safety.
+
+---
+
+## 3. Registering Providers with `defineProvider`
+
+`@rovixjs/core` exports **one** unified factory function, `defineProvider(options)` (never `defineClassProvider`, `defineValueProvider`, `defineFactoryProvider`, or `defineAliasProvider`):
+
+| Provider Strategy | `defineProvider` Shape | Use Case |
+| :--- | :--- | :--- |
+| **Class** | `defineProvider({ provide: TOKEN, useClass: MyClass, inject?: [...], scope?, final?, initialize?, dispose? })` | Plain classes or classes lacking `static readonly inject` (or pass `MyClass` directly to `providers: [MyClass]` if it declares `static readonly inject`). |
+| **Value** | `defineProvider({ provide: TOKEN, useValue: instance, scope?, final? })` | Prebuilt constants, config snapshots, external objects. |
+| **Factory** | `defineProvider({ provide: TOKEN, factory: (depA, depB) => ..., inject?: [TOKEN_A, TOKEN_B], scope?, final?, initialize?, dispose? })` | Async initialization (DB connections, pools, dynamic wiring). |
+| **Alias** | `defineProvider({ provide: ALIAS_TOKEN, useExisting: TARGET_TOKEN, scope?, final? })` | Expose an existing provider under another token interface. |
+
+### Class Constructor Metadata (`static readonly inject`)
+
+Classes with zero constructor parameters need no metadata. Classes with constructor parameters either:
+
+- Declare `static readonly inject = [DEP_1, DEP_2] as const;` directly on the class, **or**
+- Specify `inject: [DEP_1, DEP_2]` inside `defineProvider({ provide, useClass, inject })`.
+
+Missing dependency metadata on a class taking constructor arguments throws `ProviderMetadataError` (`ROVIX_DI_METADATA_MISSING`) at startup.
+
+---
+
+## 4. Provider Scopes (`singleton`, `request`, `transient`)
+
+| Scope | Lifetime | Container Caching | Disposal |
+| :--- | :--- | :--- | :--- |
+| **`"singleton"`** *(default)* | One instance per `ApplicationContainer` | Pre-instantiated in topological order during `app.initialize()` | Disposed on shutdown in reverse order via `dispose(instance, signal)` |
+| **`"request"`** | One instance per `RequestScopeContainer` (`container.createRequestScope()`) | Created lazily once per request scope | Disposed when `requestScope.dispose(signal)` completes |
+| **`"transient"`** | Fresh instance on every `container.get()` resolution | Never cached | N/A |
+
+### Scope Safety Invariant (`ProviderScopeError`)
+
+A `"singleton"` provider **cannot** depend on a `"request"`-scoped provider (that would leak request state across unrelated users). Core detects this during graph compilation and throws `ProviderScopeError` (`ROVIX_DI_SCOPE_VIOLATION`).
+
+---
+
+## 5. Modular Boundaries with `defineFeature`
+
+Group cohesive providers and routes into features using `defineFeature(...)`. Features use **`name: string`** (not `id`).
+
+- **Encapsulation**: Providers are **private** to their feature unless listed in `exports: [...]`.
+- **Explicit Imports**: A consumer feature accesses another feature's exported token only when listing the target feature in `dependencies: [...]` (or when the target sets `global: true`).
+- **Lifecycle & Routes**: Features support `initialize`, `dispose`, `middleware`, `context`, and declarative `routes`.
 
 ```typescript
-import { createToken } from "@rovixjs/core";
+import {
+  createApplication,
+  createToken,
+  defineFeature,
+  defineProvider,
+} from "@rovixjs/core";
 
-// 1. Define a branded compile-time token
-export interface IEmailService {
-  sendWelcomeEmail(to: string): Promise<void>;
+export interface GreetingConfig {
+  readonly prefix: string;
 }
-export const EMAIL_SERVICE_TOKEN = createToken<IEmailService>("EMAIL_SERVICE");
 
-// 2. Class declares dependencies via static constructor metadata
-export class UserService {
-  static readonly inject = [EMAIL_SERVICE_TOKEN] as const;
+export const GREETING_CONFIG = createToken<GreetingConfig>("greeting.config");
+export const GREETER_SERVICE = createToken<GreeterService>("greeter.service");
 
-  constructor(private readonly emailService: IEmailService) {}
+export class GreeterService {
+  static readonly inject = [GREETING_CONFIG] as const;
+  constructor(private readonly config: GreetingConfig) {}
 
-  async registerUser(email: string) {
-    await this.emailService.sendWelcomeEmail(email);
+  greet(name: string): string {
+    return `${this.config.prefix}, ${name}!`;
   }
 }
-```
 
----
-
-## 2. Why Zero-Decorator DI? The Architectural Rationale
-
-| Dimension | Legacy Reflection Frameworks (e.g. NestJS) | RovixJS Zero-Decorator Architecture |
-|---|---|---|
-| **TypeScript Compiler Flags** | Requires `experimentalDecorators: true` and `emitDecoratorMetadata: true`. | Uses standard TypeScript settings (`experimentalDecorators: false`). |
-| **Runtime Dependency** | Depends on `reflect-metadata` shim mutating global prototypes. | **Zero external dependencies** (0 bytes reflection runtime). |
-| **Cold-Start Performance** | Significant evaluation delay parsing class metadata at boot. | **Sub-microsecond resolution** (< 1.0 µs precompiled graph). |
-| **TC39 Standards Alignment** | Diverges from official TC39 Stage 3 Decorator standards. | 100% compliant with standard JavaScript and modern ECMAScript. |
-| **Interface Injection** | Cannot inject pure TypeScript interfaces directly (requires abstract class workaround). | **Branded Tokens (`createToken<T>`)** natively support interface contracts. |
-| **Compile-Time Type Safety** | Runtime string/symbol lookups prone to typos and silent `undefined` injections. | Strict compile-time type verification between token and constructor parameter. |
-
----
-
-## 3. How It Works Internally — The Provider Graph
-
-```mermaid
-flowchart TD
-    subgraph ContainerCompile[Container Graph Compilation]
-        P1[Provider Definitions] --> GBuilder[ProviderGraphBuilder]
-        GBuilder --> CycleCheck{Cycle Detection}
-        CycleCheck -->|Cycle Found| ErrCycle[Throw DI_CIRCULAR_DEPENDENCY]
-        CycleCheck -->|Valid DAG| ScopeCheck{Scope Verification}
-        ScopeCheck -->|Singleton -> Request Scope| ErrScope[Throw DI_SCOPE_VIOLATION]
-        ScopeCheck -->|Valid Scopes| CompiledG[CompiledProviderGraph]
-    end
-
-    subgraph RuntimeResolve[Runtime Resolution]
-        Req([Resolve Token]) --> CompiledG
-        CompiledG --> ScopeType{Scope Strategy}
-        ScopeType -->|Singleton| Cache[(Singleton Instance Cache)]
-        ScopeType -->|Transient| Fresh[Instantiate New Instance]
-        ScopeType -->|Request| ReqScope[(Request Container Scope)]
-    end
-```
-
-1. **Topological Graph Sorting**: At application initialization (`app.initialize()`), RovixJS compiles all registered providers into a Directed Acyclic Graph (DAG).
-2. **Deterministic Cycle Detection**: If Provider A depends on Provider B, and Provider B depends on Provider A, the container halts immediately at startup, printing the exact dependency cycle path.
-3. **Strict Scope Validation**: The graph compiler verifies that a longer-lived provider (such as a `singleton`) never injects a shorter-lived provider (such as a `request`-scoped provider), preventing critical memory leaks.
-
----
-
-## 4. Branded Injection Tokens (`createToken<T>`)
-
-TypeScript interfaces are completely erased during compilation to JavaScript. To inject interface-based abstractions, RovixJS uses **Branded Tokens**:
-
-```typescript
-import { createToken, type Token } from "@rovixjs/core";
-
-export interface DatabaseConnection {
-  query(sql: string): Promise<any>;
-}
-
-// createToken<T> binds the compile-time type T to a unique runtime Symbol
-export const DB_CONNECTION_TOKEN: Token<DatabaseConnection> = 
-  createToken<DatabaseConnection>("DATABASE_CONNECTION");
-```
-
-### Key Guarantees:
-- **Symbol Uniqueness**: Even if two tokens share the description `"DATABASE_CONNECTION"`, each call to `createToken` returns a unique symbol brand, preventing collisions between libraries.
-- **Type Checking**: When used in `defineProvider` or `static readonly inject`, the compiler ensures that the assigned implementation matches `DatabaseConnection`.
-
----
-
-## 5. Provider Types & Registration
-
-RovixJS supports four distinct provider strategies:
-
-### 5.1. Class Providers (`defineClassProvider`)
-Instantiates a class via its constructor:
-
-```typescript
-import { defineClassProvider } from "@rovixjs/core";
-import { USER_SERVICE_TOKEN, DB_CONNECTION_TOKEN } from "./tokens.js";
-
-export class UserService {
-  // Ordered tuple matching constructor parameters
-  static readonly inject = [DB_CONNECTION_TOKEN] as const;
-
-  constructor(private readonly db: DatabaseConnection) {}
-}
-
-export const userServiceProvider = defineClassProvider(
-  USER_SERVICE_TOKEN,
-  UserService,
-  { scope: "singleton" }
-);
-```
-
-> [!TIP]
-> If you are integrating third-party classes whose source code you cannot modify to add `static readonly inject`, you can provide dependencies explicitly via the `inject` option:
-> ```typescript
-> defineClassProvider(USER_SERVICE_TOKEN, ThirdPartyService, {
->   inject: [DB_CONNECTION_TOKEN],
->   scope: "singleton",
-> });
-> ```
-
-### 5.2. Value Providers (`defineValueProvider`)
-Registers static constants, configuration objects, or external clients:
-
-```typescript
-import { defineValueProvider } from "@rovixjs/core";
-import { API_KEY_TOKEN } from "./tokens.js";
-
-export const apiKeyProvider = defineValueProvider(
-  API_KEY_TOKEN,
-  process.env.API_KEY || "development-secret-key"
-);
-```
-
-### 5.3. Factory Providers (`defineFactoryProvider`)
-Asynchronously or dynamically constructs an instance using injected dependencies:
-
-```typescript
-import { defineFactoryProvider } from "@rovixjs/core";
-import { CLIENT_TOKEN, CONFIG_TOKEN } from "./tokens.js";
-
-export const clientProvider = defineFactoryProvider(
-  CLIENT_TOKEN,
-  async (config) => {
-    const client = new ExternalServiceClient({ apiKey: config.apiKey });
-    await client.connect();
-    return client;
-  },
-  {
-    inject: [CONFIG_TOKEN],
-    scope: "singleton",
-    dispose: async (client) => {
-      await client.disconnect();
-    },
-  }
-);
-```
-
-### 5.4. Alias Providers (`defineAliasProvider`)
-Maps an existing token to an alternative token without re-instantiation:
-
-```typescript
-import { defineAliasProvider } from "@rovixjs/core";
-import { PRIMARY_DB_TOKEN, READ_REPLICA_TOKEN } from "./tokens.js";
-
-// Queries for READ_REPLICA_TOKEN will resolve the instance at PRIMARY_DB_TOKEN
-export const replicaAliasProvider = defineAliasProvider(
-  READ_REPLICA_TOKEN,
-  PRIMARY_DB_TOKEN
-);
-```
-
----
-
-## 6. Provider Scopes Explained
-
-RovixJS provides three lifecycle scopes:
-
-| Scope | Lifetime | Memory Overhead | Typical Use Cases |
-|---|---|---|---|
-| `"singleton"` *(Default)* | Created once during application boot; shared across all requests. | Lowest (single instance retained). | Database connection pools, HTTP clients, stateless services, logger instances. |
-| `"transient"` | Created fresh each time the token is resolved by the container. | Moderate (garbage collected when consumer is released). | Stateful utility helpers, crypto nonce generators, request builders. |
-| `"request"` | Created once per incoming HTTP request; destroyed when response finishes. | Scoped to active HTTP request socket. | Current authenticated user context, request correlation IDs, transaction sessions. |
-
-### The Scope Violation Rule:
-```
-❌ Singleton Provider  ──(INJECTS)──>  Request-Scoped Provider  ===> THROW DI_SCOPE_VIOLATION!
-```
-A singleton service cannot inject a request-scoped dependency because doing so would capture the first request's data permanently, leaking state across subsequent requests.
-
----
-
-## 7. Lifecycle Hooks: `initialize` and `dispose`
-
-Providers can participate directly in application startup and shutdown by declaring lifecycle hooks:
-
-```typescript
-export const databaseProvider = defineFactoryProvider(
-  DB_TOKEN,
-  async () => new DatabasePool(),
-  {
-    // Executed during app.initialize()
-    initialize: async (pool) => {
-      await pool.connect();
-      console.log("Database pool connected.");
-    },
-    // Executed during app.shutdown() in reverse registration order
-    dispose: async (pool) => {
-      await pool.close();
-      console.log("Database pool cleanly drained.");
-    },
-  }
-);
-```
-
----
-
-## 8. Modular Feature Encapsulation
-
-Providers are packaged inside features using `defineFeature`. By default, **providers are private to the declaring feature**:
-
-```typescript
-import { defineFeature, defineClassProvider } from "@rovixjs/core";
-import { REPOSITORY_TOKEN, SERVICE_TOKEN } from "./tokens.js";
-
-export const ordersFeature = defineFeature({
-  id: "orders",
+const configFeature = defineFeature({
+  name: "greeting-config",
   providers: [
-    defineClassProvider(REPOSITORY_TOKEN, OrderRepository),
-    defineClassProvider(SERVICE_TOKEN, OrderService),
+    defineProvider<unknown>({
+      provide: GREETING_CONFIG,
+      useValue: { prefix: "Welcome" },
+      final: true, // Protected against ApplicationOverride
+    }),
   ],
-  // Only SERVICE_TOKEN is accessible to other features!
-  // REPOSITORY_TOKEN is completely hidden from external features.
-  exports: [SERVICE_TOKEN],
+  exports: [GREETING_CONFIG],
 });
-```
 
----
-
-## 9. Testing & Overrides
-
-For unit and integration testing, you can override any provider in the container:
-
-```typescript
-import { createApplication } from "@rovixjs/node";
-import { USER_REPOSITORY_TOKEN } from "./tokens.js";
-
-const mockRepository = {
-  findById: async (id: string) => ({ id, name: "Test User", email: "test@example.com" }),
-};
+const greeterFeature = defineFeature({
+  name: "greeter",
+  dependencies: [configFeature],
+  providers: [
+    defineProvider<unknown>({
+      provide: GREETER_SERVICE,
+      useClass: GreeterService,
+    }),
+  ],
+  exports: [GREETER_SERVICE],
+});
 
 const app = createApplication({
-  features: [usersFeature],
-  overrides: [
-    { token: USER_REPOSITORY_TOKEN, useValue: mockRepository },
-  ],
+  configuration: { input: {}, validate: (raw) => raw },
+  features: [configFeature, greeterFeature],
 });
+
+await app.initialize();
+const greeter = app.container?.get(GREETER_SERVICE);
+console.log(greeter?.greet("RovixJS")); // "Welcome, RovixJS!"
+await app.shutdown();
 ```
 
 > [!NOTE]
-> Providers marked with `final: true` cannot be overridden. Attempting to override a final provider throws `OVERRIDE_FINAL_ERROR` at startup.
+> Under TypeScript `strict: true`, `FeatureDefinition.providers` accepts `ProviderDefinition<unknown>`, and `ProviderLifecycle<T>` has contravariant `dispose?: (instance: T) => ...` parameters. Passing `defineProvider<unknown>({ ... })` keeps heterogeneous `providers` arrays strictly type-safe without type casts.
 
 ---
 
-## 10. Common Mistakes & Troubleshooting
+## 6. Testability & `overrides`
 
-### 1. `DI_CIRCULAR_DEPENDENCY`
-- **Error:** `RovixError [DI_CIRCULAR_DEPENDENCY]: Circular dependency detected: [TOKEN_A -> TOKEN_B -> TOKEN_A]`.
-- **Cause:** Service A injects Service B, and Service B injects Service A.
-- **Solution:** Refactor shared logic into a separate Service C, or use an event-driven pattern.
-
-### 2. `DI_SCOPE_VIOLATION`
-- **Error:** `RovixError [DI_SCOPE_VIOLATION]: Cannot inject request-scoped token into singleton provider`.
-- **Cause:** A singleton service attempted to inject a request-scoped provider.
-- **Solution:** Pass the request-scoped context as a method argument rather than a constructor dependency.
-
-### 3. Missing Export in Feature
-- **Error:** `RovixError [TOKEN_NOT_FOUND]: Token USER_SERVICE_TOKEN is not exported by feature 'users'`.
-- **Cause:** Feature B depends on Feature A, but Feature A forgot to add the token to its `exports: [...]` array.
-- **Solution:** Add the required token to the declaring feature's `exports` array.
+Tests can replace or disable features or individual providers using `overrides` on `createApplication` / `createNodeHttpApplication`, unless a provider is marked `final: true` (attempting to override a final provider throws `ProviderOverrideError`, code `ROVIX_DI_OVERRIDE_FORBIDDEN`).
 
 ---
 
-## 11. Next Steps
+## 7. Real Core DI & Feature Error Reference
 
-- Learn how providers integrate into the [Application Lifecycle & State Engine](./APPLICATION_LIFECYCLE.md).
-- See practical usage in the [Complete Users CRUD Master Tutorial](../tutorials/CRUD_TUTORIAL.md).
+Every error class below is exported directly from `@rovixjs/core`:
+
+| Error Class | Code | Trigger |
+| :--- | :--- | :--- |
+| `ProviderCycleError` | `ROVIX_CORE_PROVIDER_CYCLE` | Circular token dependency graph detected at startup. |
+| `ProviderScopeError` | `ROVIX_DI_SCOPE_VIOLATION` | Singleton depends on a request-scoped provider. |
+| `ProviderMissingError` | `ROVIX_CORE_PROVIDER_MISSING` | Required dependency token is not registered or visible. |
+| `ProviderDuplicateError` | `ROVIX_CORE_PROVIDER_DUPLICATE` | Same token registered multiple times in an incompatible scope/feature. |
+| `ProviderMetadataError` | `ROVIX_DI_METADATA_MISSING` | Class with constructor arguments lacks `static readonly inject` or `inject: [...]`. |
+| `ProviderOverrideError` | `ROVIX_DI_OVERRIDE_FORBIDDEN` | Attempted to override a provider marked `final: true`. |
+| `FeatureVisibilityError` | `ROVIX_FEATURE_VISIBILITY_ERROR` | Feature consumes unexported/unimported provider from another feature. |
+| `FeatureCycleError` | `ROVIX_FEATURE_CYCLE` | Circular `dependencies` chain between features. |
+
+---
+
+## 8. Next Steps
+
+- [Application Lifecycle](./APPLICATION_LIFECYCLE.md) — Learn how Core and Node HTTP states interact during startup and shutdown.
+- [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md) — Wire functional features and class controllers to radix routes.

@@ -1,167 +1,113 @@
-# RovixJS Drizzle ORM Guide
+# Drizzle ORM Integration Guide
 
-**Framework:** RovixJS (`@rovixjs/db-drizzle`, `@rovixjs/database`)  
-**Audience:** All developers building SQL-backed applications with Drizzle ORM  
-**Supported Dialects:** PostgreSQL, MySQL, and SQLite  
-**Verification:** Verified against Drizzle SQLite runtime fixture (`project:crud-tutorial-users`, 20/20 assertions) and `tests/db-drizzle-core.test.ts` (20 tests)  
-
----
-
-## 1. Overview — Why Drizzle with RovixJS?
-
-**Drizzle ORM** is a modern, lightweight TypeScript SQL ORM designed for maximum type safety with zero runtime overhead. Unlike traditional ORMs that generate slow, opaque SQL abstractions, Drizzle mirrors raw SQL semantics directly into TypeScript types.
-
-Combined with RovixJS's zero-decorator constructor dependency injection, Drizzle provides:
-- **Maximum Execution Speed**: Direct SQL mapping with zero reflection overhead.
-- **Strict Compile-Time Types**: Schema changes instantly propagate into repository queries.
-- **Clean DI Injection**: The typed database client is injected into repositories via `DRIZZLE_TOKEN`.
-- **Lifecycle Integration**: Database connections are established at application startup and cleanly closed at shutdown.
+**Framework Package:** `@rovixjs/db-drizzle` (`packages/db-drizzle/src/*`)  
+**Audience:** Backend Developers  
+**Level:** Beginner to Intermediate  
+**Prerequisites:** [Database Integration](./DATABASE_INTEGRATION.md), familiarity with Drizzle ORM  
+**Related Guides:** [Complete Users CRUD Tutorial](../tutorials/CRUD_TUTORIAL.md), [Database Error Translation](../tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md)
 
 ---
 
-## 2. Installation
+## 1. What Is This & Why Does It Exist?
 
-Install the Drizzle adapter and driver for your database dialect:
-
-### For PostgreSQL:
-```bash
-npm install @rovixjs/database @rovixjs/db-drizzle drizzle-orm pg
-npm install -D @types/pg drizzle-kit
-```
-
-### For MySQL:
-```bash
-npm install @rovixjs/database @rovixjs/db-drizzle drizzle-orm mysql2
-npm install -D drizzle-kit
-```
-
-### For SQLite:
-```bash
-npm install @rovixjs/database @rovixjs/db-drizzle drizzle-orm better-sqlite3
-npm install -D @types/better-sqlite3 drizzle-kit
-```
+`@rovixjs/db-drizzle` integrates Drizzle ORM (`drizzle-orm/node-postgres`, `drizzle-orm/mysql2`, `drizzle-orm/better-sqlite3`, etc.) cleanly into RovixJS's DI container and reverse-order lifecycle cleanup (`ADR-017`, `ADR-031`) while leaving Drizzle's native query builder 100% untouched.
 
 ---
 
-## 3. Defining Database Schemas
+## 2. Exported API (`@rovixjs/db-drizzle`)
 
-Create your schema in `src/database/schema.ts`:
-
-### PostgreSQL Example:
-```typescript
-import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-
-export const users = pgTable("users", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
-
-export type User = typeof users.$inferSelect;
-export type NewUser = typeof users.$inferInsert;
-```
-
-### SQLite Example:
-```typescript
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
-
-export const users = sqliteTable("users", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
-});
-
-export type User = typeof users.$inferSelect;
-export type NewUser = typeof users.$inferInsert;
-```
+| Export | Purpose |
+| :--- | :--- |
+| `createDrizzleFeature(options)` (`defineDrizzleFeature`) | Builds a Core `FeatureDefinition` providing both the Drizzle client token (`getDrizzleToken(name)`) and connection token (`getDrizzleConnectionToken(name)`). |
+| `createDrizzleAdapter(options)` | Creates a reusable `DatabaseAdapter` for `DatabaseRegistry`. |
+| `getDrizzleToken<T>(name = "default")` | Returns the typed DI `Token<T>` for a named Drizzle instance. *(Note: No static `DRIZZLE_TOKEN` constant is exported; call `getDrizzleToken("...")`.)* |
+| `getDrizzleConnectionToken<T>(name = "default")` | Returns the `DatabaseConnection<T>` token (for health pings). |
+| `getDrizzleClient<T>(container, name = "default")` | Resolves a Drizzle client from a DI `Container` and throws `DatabaseConnectionError` if `optional: true` startup left it unavailable. |
+| `isDrizzleClientAvailable(client)` | Type guard checking whether a resolved client is connected rather than `createUnavailableDrizzleClient`. |
 
 ---
 
-## 4. Configuring the Drizzle Adapter & Feature
-
-In `src/database/index.ts`, instantiate the adapter and create the Drizzle feature:
+## 3. Complete Drizzle Feature & DI Service Example
 
 ```typescript
-import { drizzle } from "drizzle-orm/node-postgres";
-import pg from "pg";
-import { createDrizzleAdapter, createDrizzleFeature, getDrizzleToken } from "@rovixjs/db-drizzle";
-import * as schema from "./schema.js";
+import { defineProvider } from "@rovixjs/core";
+import { createDrizzleFeature, getDrizzleToken } from "@rovixjs/db-drizzle";
+import { createNodeHttpApplication } from "@rovixjs/node";
+import type { DrizzleDatabaseLike } from "@rovixjs/db-drizzle";
+// In a real app with pg + drizzle-orm installed:
+// import { Pool } from "pg";
+// import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 
-const { Pool } = pg;
+// 1. Create a typed DI token for your Drizzle client
+export const PRIMARY_DB_TOKEN = getDrizzleToken<DrizzleDatabaseLike>("primary");
 
-// 1. Create native driver pool
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || "postgresql://user:pass@localhost:5432/mydb",
-});
+// 2. Wire the Drizzle feature (factory form receives connectionOptions)
+export function createPrimaryDatabaseFeature(connectionString: string) {
+  return createDrizzleFeature<DrizzleDatabaseLike>({
+    name: "primary",
+    token: PRIMARY_DB_TOKEN,
+    options: { url: connectionString },
+    // Provide `db` as an instance, { db, client, close }, or async factory:
+    db: async () => {
+      // Example with pg Pool + drizzle-orm:
+      // const pool = new Pool({ connectionString });
+      // const db = drizzle(pool, { schema });
+      // return { db, client: pool, close: async () => { await pool.end(); } };
+      return {
+        db: {
+          execute: async (_query: unknown) => ({ rows: [{ ok: 1 }] }),
+        },
+        close: async () => {
+          // Close underlying driver pool during app.shutdown()
+        },
+      };
+    },
+    ping: async (db) => {
+      await db.execute?.("SELECT 1");
+    },
+  });
+}
 
-// 2. Initialize Drizzle instance
-export const db = drizzle(pool, { schema });
+// 3. Inject natively via static readonly inject
+export class HealthService {
+  static readonly inject = [PRIMARY_DB_TOKEN] as const;
 
-// 3. Create official RovixJS adapter
-export const drizzleAdapter = createDrizzleAdapter({
-  name: "primary",
-  dialect: "postgresql",
-  client: db,
-  schema,
-  onDisconnect: async () => {
-    await pool.end();
-  },
-});
+  constructor(private readonly db: DrizzleDatabaseLike) {}
 
-// 4. Create modular Drizzle feature for the DI container
-export const drizzleFeature = createDrizzleFeature({
-  adapter: drizzleAdapter,
-});
-
-// 5. Export injection token for repositories
-export const DRIZZLE_TOKEN = getDrizzleToken("primary");
-export type DrizzleDatabase = typeof db;
-```
-
----
-
-## 5. Injecting Drizzle into Repositories
-
-Inject the typed Drizzle instance into domain repositories via constructor dependency injection:
-
-```typescript
-import { eq } from "drizzle-orm";
-import { DRIZZLE_TOKEN, type DrizzleDatabase } from "../database/index.js";
-import { users, type User, type NewUser } from "../database/schema.js";
-
-export class UserRepository {
-  // Static inject metadata binds DRIZZLE_TOKEN to constructor parameter
-  static readonly inject = [DRIZZLE_TOKEN] as const;
-
-  constructor(private readonly db: DrizzleDatabase) {}
-
-  async findById(id: string): Promise<User | null> {
-    const result = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
-    return result[0] ?? null;
-  }
-
-  async create(data: NewUser): Promise<User> {
-    const [created] = await this.db.insert(users).values(data).returning();
-    if (!created) throw new Error("Failed to create user record");
-    return created;
-  }
-
-  async update(id: string, name: string): Promise<User | null> {
-    const [updated] = await this.db.update(users).set({ name }).where(eq(users.id, id)).returning();
-    return updated ?? null;
-  }
-
-  async delete(id: string): Promise<void> {
-    await this.db.delete(users).where(eq(users.id, id));
+  async checkSql(): Promise<boolean> {
+    await this.db.execute?.("SELECT 1");
+    return true;
   }
 }
+
+export const app = createNodeHttpApplication({
+  features: [createPrimaryDatabaseFeature("postgresql://user:pass@localhost:5432/app")],
+  providers: [
+    defineProvider<unknown>({
+      provide: HealthService,
+      inject: [PRIMARY_DB_TOKEN],
+      useClass: HealthService,
+    }),
+  ],
+  routes: (r) => {
+    r.get("/api/sql-ping", async (ctx) => {
+      const svc = app.container?.get(HealthService);
+      return ctx.json({ sqlOk: await svc?.checkSql() });
+    });
+  },
+});
 ```
 
 ---
 
-## 6. Next Steps
+## 4. Transactions & Migrations (Native Drizzle)
 
-- Walk through the [Complete Users CRUD Master Tutorial](../tutorials/CRUD_TUTORIAL.md) featuring Drizzle ORM.
-- Learn about [Prisma ORM Guide](./PRISMA_ORM.md) if your team uses Prisma.
+- **Transactions**: Use Drizzle's native `await db.transaction(async (tx) => { ... })`.
+- **Migrations**: Use `drizzle.config.ts` and native `drizzle-kit generate` / `drizzle-kit migrate` scripts (generated automatically by `create-rovixjs --starter database --database drizzle`).
+
+---
+
+## 5. Next Steps
+
+- [Complete Users CRUD Tutorial](../tutorials/CRUD_TUTORIAL.md) — Build a complete CRUD API with Drizzle.
+- [Database Error Translation](../tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md) — Convert PostgreSQL/MySQL constraint errors into clean HTTP 400/409 responses.

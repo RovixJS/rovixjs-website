@@ -65,7 +65,7 @@ const router = createRouter((r) => {
 const server = createNodeHttpServer({ handler: router.handle, port: 3000 });
 await server.listen();`,
     terminalOutput: {
-      command: "node --loader ts-node src/server.ts",
+      command: "npx tsx src/server.ts",
       logs: [
         "✓ ESM NodeNext runtime initialized",
         "✓ Dual Radix hash index loaded (O(1) resolution)",
@@ -75,7 +75,7 @@ await server.listen();`,
         method: "GET",
         route: "/api/users/42",
         status: 200,
-        latency: "2.0 µs router mean",
+        latency: "4.81 ms HTTP mean",
       },
     },
   },
@@ -204,7 +204,7 @@ export const userProvider = defineProvider({
   factory: (db) => new UserService(db as DatabaseService),
 });`,
     terminalOutput: {
-      command: "rovix inspect:di",
+      command: "rovix doctor --json",
       logs: [
         "✓ 0ms reflect-metadata overhead (0 polyfills)",
         "✓ Deterministic constructor dependency graph",
@@ -507,7 +507,7 @@ export function HeroFastTypeAnimation() {
             </span>
           </div>
           <span className="text-[#D95D39] font-medium">
-            Fast Radix Dispatch (2.0 µs)
+            Compiled Radix Dispatch (4.81 ms HTTP)
           </span>
         </div>
       </div>

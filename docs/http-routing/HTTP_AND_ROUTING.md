@@ -1,238 +1,179 @@
-# RovixJS HTTP Engine & Radix Routing
+# HTTP Server & Dual Radix Routing
 
-**Framework:** RovixJS (`@rovixjs/router`, `@rovixjs/http`, `@rovixjs/node`)  
-**Audience:** All backend engineers building web endpoints, APIs, and microservices  
-**Prerequisites:** RESTful API concepts, HTTP request methods, and async JavaScript  
-**Verification:** Verified against HTTP & Router runtime fixture (`project:http-routing-middleware`, 11/11 assertions) and `tests/router.test.ts` (44 tests)  
-
----
-
-## 1. Overview — The Dual Radix-Tree Architecture
-
-At the heart of RovixJS is a custom, high-throughput routing engine. Most Node.js routers rely on compiled regular expressions (such as `path-to-regexp`), which re-evaluate regex expressions linearly for every incoming request. As application routes grow, routing latency degrades.
-
-RovixJS solves this with a **Dual Radix-Tree Routing Engine**:
-
-```
-                                  [Incoming Request]
-                                          │
-                                     (Path Lookup)
-                                          │
-                  ┌───────────────────────┴───────────────────────┐
-                  ▼                                               ▼
-          [Literal Hash Map]                              [Radix Prefix Tree]
-      Static paths (/health, /api)                    Dynamic & Parametric paths
-        Direct O(1) Map dispatch                         (/users/:id, /static/*)
-           Average ~2.0 µs                                  Average ~2.4 µs
-```
-
-1. **Literal Hash Map**: Static paths without parameters are stored directly in a JavaScript `Map`. Lookup is strictly $O(1)$, resolving in sub-microsecond time (~2.0 µs).
-2. **Radix Prefix Tree**: Routes containing parameters (`/users/:userId/orders/:orderId`) or wildcards (`/assets/*`) are compiled into a compact prefix tree, evaluating segments in deterministic order without regex backtracking.
+**Framework Packages:** `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/node`  
+**Audience:** Backend Developers  
+**Level:** Beginner to Intermediate  
+**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md), [Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md)  
+**Related Guides:** [Request Body Parsing](./REQUEST_BODY_PARSING.md), [Validation](../validation/VALIDATION.md), [Security Suite](../security/SECURITY.md)
 
 ---
 
-## 2. Basic Route Registration
+## 1. What Is This & Why Does It Exist?
 
-Create a router using `createRouter()` and register standard HTTP verbs:
+HTTP transport, request routing, and middleware pipelines form the request hot path of every backend service. RovixJS splits them across three focused packages:
+
+- `@rovixjs/http`: Transport-neutral `HttpRequest`, `HttpResponse`, `composeMiddleware()`, response builders (`jsonResponse`, `textResponse`, `htmlResponse`, `emptyResponse`, `redirectResponse`), body parsers, and `createHttpErrorHandler()`.
+- `@rovixjs/router`: Precompiled method-specific radix-tree router (`createRouter`), parameter inference (`ExtractRouteParams`), `defineController` / `registerController`, and `DefaultHandlerContext`.
+- `@rovixjs/node`: Dependency-free `node:http` server adapter (`createNodeHttpServer`) and unified application builder (`createNodeHttpApplication` / `createApplication`).
+
+---
+
+## 2. How Routing Works Internally
+
+When `createRouter(configure, options)` or `createNodeHttpApplication()` initializes, routes are compiled into **method-specific tries** (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS`) with strict deterministic precedence (independent of registration order):
+
+```text
+Incoming Request URL (normalized once, % decoding validated)
+  │
+  ├──▶ 1. Static segment match (/api/health)          [Highest priority]
+  ├──▶ 2. Single dynamic parameter (/api/users/:id)   [Secondary priority]
+  └──▶ 3. Terminal catch-all (/static/*filepath)      [Fallback priority]
+```
+
+### Measured Router Benchmark Evidence (`benchmarks/results/optimized.json`)
+
+In isolated in-memory microbenchmarks (excluding TCP/socket I/O, recorded on Node.js Windows x64), compiled trie lookup measured:
+- Static route lookup (`/api/v1/static/resource-10`): `457,966.18 ops/s` (`0.002 ms` / ~`2.0 µs` mean).
+- Single-parameter lookup (`/api/v1/entities-5/item_999`): `222,266.16 ops/s` (`0.0043 ms` / ~`4.3 µs` mean).
+- Full live TCP HTTP `GET /api/health` roundtrip (20 concurrent connections): `4,141.24 req/s` (`4.81 ms` mean latency).
+
+---
+
+## 3. Handler Signatures & `HandlerContext` (`RouteContext`)
+
+Every route handler in RovixJS takes a **single** `context` argument (`ctx`) and returns an `HttpResponse` (or `Promise<HttpResponse>`). Middleware takes **two** arguments `(ctx, next)`:
 
 ```typescript
-import { createRouter } from "@rovixjs/router";
-import { jsonResponse, textResponse, emptyResponse } from "@rovixjs/http";
+import { createNodeHttpApplication } from "@rovixjs/node";
+import { NotFoundError, type HttpMiddleware } from "@rovixjs/http";
 import type { NodeHttpRequest } from "@rovixjs/node";
+import type { RouteContext } from "@rovixjs/router";
 
-export const router = createRouter<NodeHttpRequest>((r) => {
-  // GET endpoint
-  r.get("/api/v1/ping", async () => {
-    return textResponse("pong");
-  });
-
-  // POST endpoint
-  r.post("/api/v1/items", async (req) => {
-    return jsonResponse({ success: true }, 201);
-  });
-
-  // PUT endpoint
-  r.put("/api/v1/items/:id", async (req, ctx) => {
-    const itemId = ctx?.params?.["id"];
-    return jsonResponse({ updated: itemId });
-  });
-
-  // DELETE endpoint returning 204 No Content
-  r.delete("/api/v1/items/:id", async () => {
-    return emptyResponse(204);
-  });
-});
-```
-
----
-
-## 3. Parametric Routes & Wildcards
-
-### 3.1. Single and Multi-Parameter Routes
-Parameters are prefixed with a colon (`:paramName`):
-
-```typescript
-// Single parameter
-r.get("/api/users/:userId", async (req, ctx) => {
-  const userId = ctx?.params?.["userId"];
-  return jsonResponse({ userId });
-});
-
-// Multiple parameters
-r.get("/api/orgs/:orgId/teams/:teamId", async (req, ctx) => {
-  const orgId = ctx?.params?.["orgId"];
-  const teamId = ctx?.params?.["teamId"];
-  return jsonResponse({ orgId, teamId });
-});
-```
-
-### 3.2. Wildcard (Catch-All) Routes
-Catch-all routes use an asterisk (`*`):
-
-```typescript
-r.get("/static/*", async (req, ctx) => {
-  // Wildcard segment captures the remaining URL path
-  const wildcardPath = ctx?.params?.["*"] || "";
-  return jsonResponse({ assetPath: wildcardPath });
-});
-```
-
----
-
-## 4. Route Groups & Scoped Middleware
-
-Route groups allow prefixing common paths and applying shared middleware stacks across a family of endpoints:
-
-```typescript
-r.group(
-  {
-    prefix: "/api/v1",
-    middleware: [authMiddleware, auditMiddleware],
-  },
-  (api) => {
-    // Endpoints here inherit prefix "/api/v1" and execute auth + audit middleware
-    api.get("/users", async () => jsonResponse([]));
-    api.get("/orders", async () => jsonResponse([]));
-
-    // Nested Route Group: "/api/v1/admin"
-    api.group(
-      {
-        prefix: "/admin",
-        middleware: [requireAdminRole],
-      },
-      (admin) => {
-        admin.get("/metrics", async () => jsonResponse({ cpu: 0.12 }));
-      }
-    );
-  }
-);
-```
-
----
-
-## 5. Onion Middleware Pipeline (`composeMiddleware`)
-
-RovixJS middleware follows the classic **Onion Model**:
-
-```
-[Request Ingress] ──> [Middleware 1 (Pre)] ──> [Middleware 2 (Pre)] ──> [Handler]
-                                                                            │
-[Response Egress] <── [Middleware 1 (Post)] <── [Middleware 2 (Post)] <─────┘
-```
-
-### Example: Timing Header Middleware
-```typescript
-import type { HttpMiddleware, HttpResponse } from "@rovixjs/http";
-
-export const timingMiddleware: HttpMiddleware<any, HttpResponse> = async (ctx, next) => {
+const timingMiddleware: HttpMiddleware<RouteContext<NodeHttpRequest>> = async (ctx, next) => {
   const start = performance.now();
-  
-  // Yield execution to the next middleware or route handler
   const response = await next();
-  
-  const duration = (performance.now() - start).toFixed(2);
-  
-  // Mutate or return augmented response headers
+  const durationMs = (performance.now() - start).toFixed(2);
   return {
     ...response,
     headers: {
-      ...response.headers,
-      "x-response-time": `${duration}ms`,
+      ...(response.headers ?? {}),
+      "x-response-time": `${durationMs}ms`,
     },
   };
 };
+
+export const app = createNodeHttpApplication({
+  routes: (r) => {
+    // App-level middleware wraps matched, 405, and 404 handlers
+    r.use(timingMiddleware);
+
+    // 1. Static route
+    r.get("/api/health", (ctx) => ctx.json({ status: "ok" }));
+
+    // 2. Dynamic route parameter + query accessors
+    r.get("/api/users/:userId", (ctx) => {
+      const userId = ctx.getParam("userId"); // Type-safe inferred key "userId"
+      const includeRoles = ctx.getQuery("include") === "roles";
+      const tags = ctx.getQueryAll("tag");
+      return ctx.json({ userId, includeRoles, tags });
+    });
+
+    // 3. Catch-all parameter (MUST have a parameter name, e.g. *filepath)
+    r.get("/files/*filepath", (ctx) => {
+      const filepath = ctx.getParam("filepath") ?? "";
+      return ctx.text(`Requested path: ${filepath}`);
+    });
+
+    // 4. Nested Route Groups: r.group(prefix, options?, configure)
+    r.group("/api/v1", { middleware: [timingMiddleware] }, (v1) => {
+      v1.post("/items", async (ctx) => {
+        const body = await ctx.readJson<Record<string, unknown>>();
+        return ctx.json({ created: true, body }, 201);
+      });
+
+      v1.get("/items/:id", (ctx) => {
+        const id = ctx.params["id"];
+        if (id === "missing") {
+          throw new NotFoundError("Item not found.");
+        }
+        return ctx.json({ id });
+      });
+    });
+  },
+});
 ```
 
-### The `MiddlewareContinuationError` Guarantee:
-If a middleware accidentally calls `next()` more than once, RovixJS throws `MiddlewareContinuationError`:
-```typescript
-// ❌ Double next() bug:
-const badMiddleware = async (ctx, next) => {
-  await next();
-  await next(); // Throws MiddlewareContinuationError immediately!
-};
-```
+### Important Path & Router Options (`RouterOptions`)
+
+- **Catch-all syntax**: Always name wildcard parameters (`*path`, `*filepath`, `*rest`) matching `/^[A-Za-z_][A-Za-z0-9_]*$/u`. A bare `*` throws `RouteDefinitionError`.
+- **`autoHead`**: `createNodeHttpApplication` sets `autoHead: options.router?.autoHead ?? true` by default (answering `HEAD` requests by invoking matching `GET` routes with response body stripped). Standalone `createRouter()` defaults `autoHead` to `false` unless `{ autoHead: true }` is passed.
+- **`autoOptions`**: Opt-in `{ autoOptions: true }` automatically responds `204 No Content` with a sorted `Allow` header when methods exist on a path. Explicit `OPTIONS` routes always take precedence.
+- **`methodNotAllowed`**: `{ methodNotAllowed: true }` (or a custom handler `(ctx, allowedMethods) => HttpResponse`) returns `405 Method Not Allowed` with `Allow` header instead of `404` when a path matches another HTTP verb.
+- **`trailingSlash`**: `"ignore"` (default, `/users` and `/users/` match equivalently without redirect) or `"strict"`.
 
 ---
 
-## 6. Controller Action Mapping (`defineController`)
+## 4. Context & Response Reference
 
-For large applications using Object-Oriented design, controllers encapsulate route actions cleanly:
+### Context Properties & Helpers (`DefaultHandlerContext`)
+
+- `ctx.request` — Underlying `NodeHttpRequest` (`method`, `url`, `headers`, `body`, `signal`, `raw`).
+- `ctx.params` — Frozen null-prototype parameter dictionary (single percent-decoding).
+- `ctx.query` / `ctx.queryString` — Parsed query dictionary and raw percent-encoded query string.
+- `ctx.getParam(name)`, `ctx.getQuery(name)`, `ctx.getQueryAll(name)`, `ctx.getHeader(name)`.
+- `ctx.state` — Per-request null-prototype mutable dictionary (`Record<string, unknown>`).
+- `ctx.container` / `ctx.logger` — Application DI container and request logger (when configured).
+- `ctx.json(data, init?)`, `ctx.text(text, init?)`, `ctx.html(html, init?)`, `ctx.empty(init?)`, `ctx.redirect(location, init?)`. *(Standalone equivalents `jsonResponse`, `textResponse`, `htmlResponse`, `emptyResponse`, `redirectResponse`, plus short aliases `json`, `text`, `html`, `empty`, `redirect` are exported from `@rovixjs/http` and re-exported by `@rovixjs/node`.)*
+
+---
+
+## 5. Class Controllers (`defineController` & `registerController`)
 
 ```typescript
-import { defineController } from "@rovixjs/router";
-import { jsonResponse } from "@rovixjs/http";
+import { createNodeHttpApplication, defineController } from "@rovixjs/node";
+import type { NodeHttpRequest } from "@rovixjs/node";
+import type { RouteContext } from "@rovixjs/router";
 
-export class ProductsController {
-  async list() {
-    return jsonResponse([{ id: 1, name: "Widget" }]);
+export class OrdersController {
+  static readonly prefix = "/api/orders";
+  static readonly routes = {
+    "GET /": "list",
+    "GET /:orderId": "getOne",
+  } as const;
+
+  async list(ctx: RouteContext<NodeHttpRequest>) {
+    return ctx.json({ orders: [], page: ctx.getQuery("page") ?? "1" });
   }
 
-  async get(req: any, ctx: any) {
-    return jsonResponse({ id: ctx.params.id, name: "Widget" });
+  async getOne(ctx: RouteContext<NodeHttpRequest>) {
+    return ctx.json({ orderId: ctx.params["orderId"] });
   }
 }
 
-// Declarative route binding
-export const productsControllerDef = defineController({
-  prefix: "/api/products",
-  actions: {
-    list: { method: "GET", path: "/", handler: "list" },
-    get: { method: "GET", path: "/:id", handler: "get" },
+export const ordersDef = defineController({
+  prefix: "/api/reports",
+  routes: (r) => {
+    r.get("/daily", (ctx) => ctx.json({ ok: true }));
   },
 });
 
-// Register into router
-router.registerController(productsControllerDef);
+const app = createNodeHttpApplication();
+app.controller(OrdersController);
+app.controller(ordersDef);
 ```
 
 ---
 
-## 7. Standard HTTP Response Builders
+## 6. Common Mistakes to Avoid
 
-RovixJS provides pre-built, type-safe response factories:
-
-| Function | HTTP Status | Content-Type Header | Usage Example |
-|---|---|---|---|
-| `jsonResponse(data, init?)` | 200 (or custom) | `application/json; charset=utf-8` | `jsonResponse({ user }, 201)` |
-| `textResponse(text, init?)` | 200 (or custom) | `text/plain; charset=utf-8` | `textResponse("OK")` |
-| `htmlResponse(html, init?)` | 200 (or custom) | `text/html; charset=utf-8` | `htmlResponse("<h1>Title</h1>")` |
-| `emptyResponse(init?)` | 204 (or custom) | *None* | `emptyResponse(204)` |
-| `redirectResponse(url, init?)`| 302 (or custom) | `Location: <url>` | `redirectResponse("/login", 303)` |
+- **Two-argument handlers `(req, ctx)`**: Handlers receive **only** `(ctx)`.
+- **Bare `*` catch-all**: Write `/static/*filepath`, not `/static/*`.
+- **Passing an object to `r.group`**: `r.group(prefix, optionsOrCallback, callback?)` expects a string `prefix` as its first argument.
+- **Unvalidated URL percent-encoding**: Malformed percent sequences (`%ZZ`), encoded path separators (`%2F`), fragments (`#`), and control characters are rejected with `400 Bad Request` before entering your handlers.
 
 ---
 
-## 8. Route Conflict Detection at Startup
+## 7. Next Steps
 
-To prevent ambiguous routes or accidental overrides, RovixJS validates the entire route graph during registration:
-- Registering duplicate static routes (`/api/users` twice) throws `RouteConflictError`.
-- Registering conflicting parameter names on the same segment path throws `RouteConflictError`.
-
-This ensures routing errors are discovered during testing rather than during client request execution.
-
----
-
-## 9. Next Steps
-
-- Learn how incoming payloads are parsed in [Request Body Parsing & Forms](./REQUEST_BODY_PARSING.md).
-- Validate request inputs with [Validation & Standard Schema v1](../validation/VALIDATION.md).
+- [Request Body Parsing](./REQUEST_BODY_PARSING.md) — Stream, cache, and limit JSON, text, URL-encoded, and multipart payloads.
+- [Validation & Standard Schema](../validation/VALIDATION.md) — Validate bodies, queries, params, and headers safely.

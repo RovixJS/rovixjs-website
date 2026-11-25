@@ -71,7 +71,7 @@ export function DocsLayout() {
 
       <div className="flex gap-8 lg:gap-10 xl:gap-12 items-start">
         {/* Desktop Sticky Sidebar */}
-        <DocsSidebar className="hidden lg:block sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pr-3 scrollbar-thin" />
+        <DocsSidebar className="hidden lg:block w-64 xl:w-72 shrink-0 sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pr-3 scrollbar-thin" />
 
         {/* Mobile Sidebar Modal Drawer */}
         {mobileSidebarOpen && (

@@ -1,29 +1,25 @@
-import React, { useState, useRef, useEffect } from "react";
-import { Link } from "react-router";
-import { SearchIcon, CloseIcon } from "./Icons.js";
-import { searchDocs, type SearchResult } from "../docs-data.js";
+import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router";
+import { ALL_DOCS_SUMMARY, searchDocs, type SearchResult } from "../docs-index.js";
+import { SearchIcon, BookOpenIcon, ChevronRightIcon } from "./Icons.js";
 
 export function DocsSearch() {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResult[]>([]);
   const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const results: SearchResult[] = query.trim().length > 0 ? searchDocs(query) : [];
 
   useEffect(() => {
-    if (query.trim().length > 0) {
-      const hits = searchDocs(query);
-      setResults(hits);
-      setIsOpen(true);
-    } else {
-      setResults([]);
-      setIsOpen(false);
-    }
+    setActiveIndex(-1);
   }, [query]);
 
-  // Click outside listener
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+    function handleClickOutside(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsOpen(false);
       }
     }
@@ -31,71 +27,131 @@ export function DocsSearch() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    function handleGlobalKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setIsOpen(true);
+      }
+    }
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, []);
+
+  const handleSelect = (slug: string) => {
+    setIsOpen(false);
+    setQuery("");
+    setActiveIndex(-1);
+    navigate(`/docs/${slug}`);
+  };
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      setIsOpen(false);
+      inputRef.current?.blur();
+      return;
+    }
+    if (!isOpen && results.length > 0 && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      setIsOpen(true);
+    }
+    if (results.length === 0) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % results.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev <= 0 ? results.length - 1 : prev - 1));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const chosen = results[activeIndex >= 0 ? activeIndex : 0];
+      if (chosen) {
+        handleSelect(chosen.slug);
+      }
+    }
+  };
+
   return (
-    <div ref={containerRef} className="relative w-full max-w-md">
+    <div ref={containerRef} className="relative w-full lg:max-w-md">
       <div className="relative">
-        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#858A93] dark:text-[#777D88]">
-          <SearchIcon className="w-5 h-5 text-[#D95D39] dark:text-[#E47755]" />
-        </div>
+        <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#858A93] dark:text-[#777D88] pointer-events-none">
+          <SearchIcon className="w-4 h-4" />
+        </span>
         <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onFocus={() => {
-            if (results.length > 0) setIsOpen(true);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              setIsOpen(false);
-            }
-          }}
+          ref={inputRef}
+          type="search"
           role="combobox"
-          aria-expanded={isOpen}
-          aria-autocomplete="list"
-          aria-label="Search documentation"
-          placeholder="Search documentation (13 pages)..."
-          className="w-full pl-11 pr-11 py-2.5 text-base bg-white dark:bg-[#1E2128] border border-[#EAE7E1] dark:border-[#3B3F49] rounded-xl text-[#181A1F] dark:text-[#F5F2ED] placeholder-[#858A93] dark:placeholder-[#777D88] focus:outline-none focus:border-[#D95D39] dark:focus:border-[#E47755] focus:ring-1 focus:ring-[#D95D39] dark:focus:ring-[#E47755] shadow-xs transition-colors"
+          aria-label="Search documentation pages"
+          aria-expanded={isOpen && query.trim().length > 0}
+          aria-controls="docs-search-results"
+          aria-activedescendant={activeIndex >= 0 && results[activeIndex] ? `docs-search-opt-${results[activeIndex].slug}` : undefined}
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setIsOpen(true);
+          }}
+          onFocus={() => setIsOpen(true)}
+          onKeyDown={handleInputKeyDown}
+          placeholder={`Search documentation (${ALL_DOCS_SUMMARY.length} pages)...`}
+          className="w-full pl-10 pr-16 py-2.5 text-sm bg-white dark:bg-[#262A33] border border-[#EAE7E1] dark:border-[#3B3F49] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#D95D39]/25 focus:border-[#D95D39] dark:focus:border-[#E47755] text-[#181A1F] dark:text-[#F5F2ED] placeholder-[#858A93] dark:placeholder-[#777D88] transition-all shadow-xs"
         />
-        {query && (
-          <button
-            type="button"
-            onClick={() => setQuery("")}
-            className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#858A93] dark:text-[#777D88] hover:text-[#181A1F] dark:hover:text-[#F5F2ED]"
-          >
-            <CloseIcon className="w-5 h-5" />
-          </button>
-        )}
+        <kbd className="hidden sm:inline-flex items-center gap-0.5 absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[11px] font-mono text-[#646A73] dark:text-[#A6A8B0] bg-[#FAF8F5] dark:bg-[#1E2128] border border-[#EAE7E1] dark:border-[#3B3F49] rounded">
+          Ctrl K
+        </kbd>
       </div>
 
-      {/* Results Dropdown */}
-      {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-[#262A33] border border-[#EAE7E1] dark:border-[#3B3F49] rounded-2xl shadow-card z-50 max-h-96 overflow-y-auto divide-y divide-[#EAE7E1] dark:divide-[#3B3F49]">
+      {isOpen && query.trim().length > 0 && (
+        <div
+          id="docs-search-results"
+          role="listbox"
+          aria-label="Documentation search results"
+          className="absolute z-50 left-0 right-0 mt-2 bg-white dark:bg-[#262A33] border border-[#EAE7E1] dark:border-[#3B3F49] rounded-2xl shadow-card overflow-hidden max-h-96 overflow-y-auto"
+        >
           {results.length === 0 ? (
-            <div className="p-5 text-base text-[#646A73] dark:text-[#777D88] text-center">
-              No matching documentation topics found for "{query}".
+            <div className="p-5 text-sm text-[#646A73] dark:text-[#A6A8B0] text-center space-y-1">
+              <div className="font-semibold text-[#181A1F] dark:text-[#F5F2ED]">
+                No documentation matches &ldquo;{query.trim()}&rdquo;
+              </div>
+              <div className="text-xs">
+                Try searching for a package name (e.g., core, router, validation), CLI flag, or error class.
+              </div>
             </div>
           ) : (
-            results.map((res) => (
-              <Link
-                key={res.slug}
-                to={`/docs/${res.slug}`}
-                onClick={() => {
-                  setIsOpen(false);
-                  setQuery("");
-                }}
-                className="block p-4 hover:bg-[#FDF1ED] dark:hover:bg-[#30343E] transition-colors group"
-              >
-                <div className="flex items-center justify-between text-base mb-1.5">
-                  <span className="font-semibold text-[#181A1F] dark:text-[#F5F2ED] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] transition-colors">
-                    {res.title}
-                  </span>
-                  <span className="text-xs uppercase tracking-wider text-[#D95D39] dark:text-[#E47755] bg-[#FDF1ED] dark:bg-[#3A2724] px-2 py-0.5 rounded border border-[#D95D39]/30 dark:border-[#D95D39]/40 font-semibold font-mono">
-                    {res.section}
-                  </span>
-                </div>
-                <div className="text-sm text-[#646A73] dark:text-[#A6A8B0] line-clamp-1">{res.matchContext}</div>
-              </Link>
-            ))
+            <ul className="divide-y divide-[#EAE7E1]/60 dark:divide-[#3B3F49]/60">
+              {results.map((res, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <li key={res.slug} id={`docs-search-opt-${res.slug}`} role="option" aria-selected={isActive}>
+                    <button
+                      type="button"
+                      onClick={() => handleSelect(res.slug)}
+                      className={`w-full text-left px-4 py-3.5 transition-colors flex items-start gap-3 group cursor-pointer ${
+                        isActive
+                          ? "bg-[#FDF1ED] dark:bg-[#3A2724]"
+                          : "hover:bg-[#FDF1ED]/70 dark:hover:bg-[#3A2724]/60"
+                      }`}
+                    >
+                      <BookOpenIcon className="w-4 h-4 text-[#D95D39] dark:text-[#E47755] shrink-0 mt-0.5" />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-sm text-[#181A1F] dark:text-[#F5F2ED] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] transition-colors">
+                            {res.title}
+                          </span>
+                          <span className="text-xs font-mono text-[#646A73] dark:text-[#A6A8B0] bg-[#FAF8F5] dark:bg-[#1E2128] px-2 py-0.5 rounded border border-[#EAE7E1] dark:border-[#3B3F49]">
+                            {res.section}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#646A73] dark:text-[#A6A8B0] mt-1 line-clamp-2">
+                          {res.matchContext}
+                        </p>
+                      </div>
+                      <ChevronRightIcon className="w-4 h-4 text-[#646A73] dark:text-[#A6A8B0] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] shrink-0 mt-1 transition-colors" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </div>
       )}

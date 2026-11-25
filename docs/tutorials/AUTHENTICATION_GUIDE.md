@@ -1,274 +1,149 @@
-# Authentication & Role-Based Authorization Guard Guide
+# Authentication & Role-Based Authorization Guards
 
-**Framework Package:** `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/node`  
-**Audience:** Backend Developers, API Engineers, Security Engineers  
-**Level:** Intermediate to Advanced  
-**Prerequisites:** Node.js `>=20.18.0`, familiarity with JWT (JSON Web Tokens) or session tokens.  
-**Related Guides:** [Defense-in-Depth Security Suite](../security/SECURITY.md), [HTTP Server & Radix Routing](../http-routing/HTTP_AND_ROUTING.md)  
+**Framework Packages:** `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/security`, `@rovixjs/node`  
+**Audience:** Backend Developers, Security Engineers  
+**Level:** Intermediate  
+**Prerequisites:** [HTTP Server & Dual Radix Routing](../http-routing/HTTP_AND_ROUTING.md), [Security Suite](../security/SECURITY.md)  
+**Related Guides:** [Logging & Error Handling](../observability/LOGGING_AND_ERRORS.md), [Complete Users CRUD Tutorial](./CRUD_TUTORIAL.md)
 
 ---
 
 ## 1. What Is This & Why Does It Exist?
 
-Web APIs must authenticate the identity of incoming callers and authorize access to restricted resources based on caller roles (e.g., `user`, `editor`, `admin`).
-
-### RovixJS Architecture Philosophy: No Proprietary Monoliths
-Unlike full-stack frameworks that bundle heavyweight proprietary identity modules or impose opinionated database user schemas, RovixJS follows **ADR-001 (Zero Decorators)** and **ADR-029 (Standard ECMAScript)**:
-1. RovixJS does not force a magic authentication framework on your application.
-2. Instead, RovixJS provides ultra-fast, transport-neutral **onion middleware composition**, typed request contexts (`ctx.state`), and built-in **RFC 7807 Problem Details** (`UnauthorizedError`, `ForbiddenError`).
-3. You implement authentication as a clean, composable middleware guard that integrates with any identity provider: Supabase, Auth0, Clerk, Firebase, or self-hosted JWTs.
+RovixJS does not ship an opaque authentication package (`@rovixjs/auth` is **Planned / Deferred**). Instead, authentication and RBAC authorization are implemented cleanly as typed `HttpMiddleware` functions (`(ctx, next) => ...`) that verify credentials, attach user claims to per-request `ctx.state`, and throw `UnauthorizedError` (`401`) or `ForbiddenError` (`403`).
 
 ---
 
-## 2. Architecture & Design Principles
+## 2. Implementing Stateless Bearer Auth & Role Guards
 
-```text
-Incoming HTTP Request (Bearer Header)
-  │
-  ▼
-[authGuard Middleware] ─── (Missing / Invalid Token) ──► 401 Unauthorized (RFC 7807)
-  │ Valid Token
-  ▼ (Attaches user identity to ctx.state.user)
-[requireRoles("admin")] ── (Insufficient Role) ───────► 403 Forbidden (RFC 7807)
-  │ Sufficient Role
-  ▼
-[Route Controller Handler]
-```
-
-### Key Responsibilities:
-- **Authentication Guard (`authGuard`)**: Inspects the `Authorization` header, verifies the token signature, and attaches the decoded caller identity to `ctx.state.user`. If the token is missing or invalid, it throws `UnauthorizedError` (`HTTP 401`).
-- **Role Guard Factory (`requireRoles`)**: Inspects `ctx.state.user.role`. If the user lacks the required role, it throws `ForbiddenError` (`HTTP 403`).
-- **RFC 7807 Compliance**: Both errors automatically serialize to standard Problem Details envelopes with client-safe messages and correlation IDs.
-
----
-
-## 3. Recommended Folder Structure
-
-```text
-src/
-├── features/
-│   ├── auth/
-│   │   ├── auth.types.ts       # User identity and token interfaces
-│   │   ├── auth.guard.ts       # Authentication middleware guard
-│   │   ├── roles.guard.ts      # Role-based authorization guard factory
-│   │   └── token.service.ts    # Token verification service
-│   └── billing/
-│       ├── billing.controller.ts
-│       └── billing.feature.ts
-└── server.ts
-```
-
----
-
-## 4. Complete Implementation
-
-### Step 1: Declare Auth Types (`src/features/auth/auth.types.ts`)
+Notice every middleware takes **two** parameters `(ctx, next)`, and every route handler takes **one** parameter `(ctx)`:
 
 ```typescript
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { createNodeHttpApplication } from "@rovixjs/node";
+import { ForbiddenError, UnauthorizedError, type HttpMiddleware } from "@rovixjs/http";
+import type { NodeHttpRequest } from "@rovixjs/node";
+import type { RouteContext } from "@rovixjs/router";
+
 export interface AuthUser {
-  readonly id: string;
-  readonly email: string;
-  readonly role: "user" | "editor" | "admin";
-  readonly permissions: readonly string[];
+  readonly sub: string;
+  readonly role: "admin" | "member" | "guest";
 }
 
-// Extend RouteContext state interface for type safety
-declare module "@rovixjs/http" {
-  interface RequestState {
-    user?: AuthUser;
+function verifySignedToken(token: string, secret: string): AuthUser {
+  const parts = token.split(".");
+  if (parts.length !== 2) {
+    throw new UnauthorizedError("Malformed authorization token.");
   }
+  const [payloadB64, signatureB64] = parts as [string, string];
+  const expectedSig = createHmac("sha256", secret).update(payloadB64).digest();
+  const actualSig = Buffer.from(signatureB64, "base64url");
+  if (actualSig.length !== expectedSig.length || !timingSafeEqual(actualSig, expectedSig)) {
+    throw new UnauthorizedError("Invalid token signature.");
+  }
+  const parsed = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8")) as AuthUser;
+  if (!parsed || typeof parsed.sub !== "string") {
+    throw new UnauthorizedError("Invalid token claims.");
+  }
+  return parsed;
 }
-```
 
-### Step 2: Implement the Authentication Guard (`src/features/auth/auth.guard.ts`)
-
-```typescript
-import { UnauthorizedError } from "@rovixjs/http";
-import type { HttpMiddleware } from "@rovixjs/http";
-import type { AuthUser } from "./auth.types.js";
-
-export interface TokenVerifier {
-  verify(token: string): Promise<AuthUser>;
-}
-
-export function createAuthGuard(verifier: TokenVerifier): HttpMiddleware {
-  return async (req, ctx, next) => {
-    const authHeader = req.headers["authorization"];
-
-    if (!authHeader || typeof authHeader !== "string") {
-      throw new UnauthorizedError("Missing Authorization header in request.");
+export function authGuard(secret: string): HttpMiddleware<RouteContext<NodeHttpRequest>> {
+  return async (ctx, next) => {
+    const authHeader = ctx.getHeader("authorization");
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      throw new UnauthorizedError("Missing Bearer authorization header.");
     }
-
-    const parts = authHeader.split(" ");
-    if (parts.length !== 2 || parts[0]?.toLowerCase() !== "bearer") {
-      throw new UnauthorizedError("Malformed Authorization header. Format: 'Bearer <token>'.");
+    const token = authHeader.slice(7).trim();
+    if (token.length === 0) {
+      throw new UnauthorizedError("Bearer token must not be empty.");
     }
-
-    const token = parts[1];
-    if (!token) {
-      throw new UnauthorizedError("Bearer token is empty.");
-    }
-
-    try {
-      const user = await verifier.verify(token);
-      // Attach verified user identity to request context state
-      ctx.state.user = Object.freeze(user);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Invalid or expired token";
-      throw new UnauthorizedError(`Authentication failed: ${message}`);
-    }
-
+    ctx.state["user"] = verifySignedToken(token, secret);
     return next();
   };
 }
-```
 
-### Step 3: Implement Role-Based Authorization Guard (`src/features/auth/roles.guard.ts`)
-
-```typescript
-import { ForbiddenError, UnauthorizedError } from "@rovixjs/http";
-import type { HttpMiddleware } from "@rovixjs/http";
-import type { AuthUser } from "./auth.types.js";
-
-export function requireRoles(...allowedRoles: readonly AuthUser["role"][]): HttpMiddleware {
-  return async (req, ctx, next) => {
-    const user = ctx.state.user;
-
+export function requireRole(
+  ...allowedRoles: readonly AuthUser["role"][]
+): HttpMiddleware<RouteContext<NodeHttpRequest>> {
+  return async (ctx, next) => {
+    const user = ctx.state["user"] as AuthUser | undefined;
     if (!user) {
-      throw new UnauthorizedError("Authentication required before evaluating roles.");
+      throw new UnauthorizedError("Authentication context is missing.");
     }
-
     if (!allowedRoles.includes(user.role)) {
       throw new ForbiddenError(
-        `Access forbidden. Role '${user.role}' does not have required permissions [${allowedRoles.join(", ")}].`
+        `Role '${user.role}' lacks permission for this endpoint.`,
       );
     }
-
     return next();
   };
 }
-```
 
-### Step 4: Protect Routes and Route Groups (`src/server.ts`)
+export function createProtectedApp(signingSecret: string) {
+  return createNodeHttpApplication({
+    routes: (r) => {
+      r.get("/health", (ctx) => ctx.json({ status: "ok" }));
 
-```typescript
-import { createNodeHttpApplication } from "@rovixjs/node";
-import { createRouter } from "@rovixjs/router";
-import { jsonResponse } from "@rovixjs/http";
-import { createAuthGuard } from "./features/auth/auth.guard.js";
-import { requireRoles } from "./features/auth/roles.guard.js";
+      r.group("/api/account", { middleware: [authGuard(signingSecret)] }, (acc) => {
+        acc.get("/profile", (ctx) => {
+          const user = ctx.state["user"] as AuthUser;
+          return ctx.json({ user });
+        });
 
-// Dummy token verifier (integrate with JWT verify or database session)
-const tokenVerifier = {
-  async verify(token: string) {
-    if (token === "admin-secret-token") {
-      return { id: "usr_admin", email: "admin@rovixjs.org", role: "admin" as const, permissions: ["*"] };
-    }
-    if (token === "user-secret-token") {
-      return { id: "usr_standard", email: "user@rovixjs.org", role: "user" as const, permissions: ["read"] };
-    }
-    throw new Error("Token signature verification failed");
-  },
-};
-
-const authGuard = createAuthGuard(tokenVerifier);
-
-const router = createRouter((r) => {
-  // Public endpoint
-  r.get("/api/public", async () => {
-    return jsonResponse({ message: "Publicly accessible endpoint" });
-  });
-
-  // Protected route group: requires authenticated user
-  r.group("/api/account", { middleware: [authGuard] }, (acc) => {
-    acc.get("/profile", async (req, ctx) => {
-      return jsonResponse({
-        message: "Protected user profile",
-        user: ctx.state.user,
+        acc.delete("/purge", { middleware: [requireRole("admin")] }, (ctx) => {
+          const user = ctx.state["user"] as AuthUser;
+          return ctx.json({ purgedBy: user.sub });
+        });
       });
-    });
+    },
   });
-
-  // Admin route group: requires authenticated admin role
-  r.group("/api/admin", { middleware: [authGuard, requireRoles("admin")] }, (admin) => {
-    admin.get("/metrics", async () => {
-      return jsonResponse({
-        systemStatus: "healthy",
-        activeTenants: 42,
-      });
-    });
-  });
-});
-
-export const app = createNodeHttpApplication({ router });
-```
-
----
-
-## 5. Testing with cURL
-
-### 1. Anonymous Access to Protected Route (HTTP 401)
-```bash
-curl -i http://localhost:3000/api/account/profile
-```
-**Response (HTTP 401 Unauthorized):**
-```json
-{
-  "type": "https://rovixjs.org/errors/unauthorized",
-  "title": "Unauthorized",
-  "status": 401,
-  "code": "ROVIX_UNAUTHORIZED",
-  "detail": "Missing Authorization header in request.",
-  "instance": "/api/account/profile"
-}
-```
-
-### 2. Standard User Access to Admin Route (HTTP 403)
-```bash
-curl -i -H "Authorization: Bearer user-secret-token" http://localhost:3000/api/admin/metrics
-```
-**Response (HTTP 403 Forbidden):**
-```json
-{
-  "type": "https://rovixjs.org/errors/forbidden",
-  "title": "Forbidden",
-  "status": 403,
-  "code": "ROVIX_FORBIDDEN",
-  "detail": "Access forbidden. Role 'user' does not have required permissions [admin].",
-  "instance": "/api/admin/metrics"
-}
-```
-
-### 3. Authorized Admin Access (HTTP 200)
-```bash
-curl -i -H "Authorization: Bearer admin-secret-token" http://localhost:3000/api/admin/metrics
-```
-**Response (HTTP 200 OK):**
-```json
-{
-  "systemStatus": "healthy",
-  "activeTenants": 42
 }
 ```
 
 ---
 
-## 6. Common Mistakes to Avoid
+## 3. RFC 7807 Responses for Auth Failures
 
-1. **Mutating `ctx.state` with Unchecked Properties**:
-   - ❌ *Mistake*: Attaching unvalidated user input directly to `ctx.state`.
-   - ✅ *Fix*: Always validate and deeply freeze decoded token claims using `Object.freeze()`.
-2. **Timing Attacks on Static Tokens**:
-   - ❌ *Mistake*: Comparing tokens with standard string equality (`token === secret`), which leaks length and character timing.
-   - ✅ *Fix*: Use `crypto.timingSafeEqual()` from Node.js `node:crypto` for API key or constant comparison.
-3. **Swallowing Verification Errors**:
-   - ❌ *Mistake*: Catching token verification errors and silently returning `next()`.
-   - ✅ *Fix*: Always throw `UnauthorizedError` so the pipeline terminates immediately.
+When `authGuard` or `requireRole` throws `UnauthorizedError` or `ForbiddenError`, `createHttpErrorHandler` returns:
+
+- **401 Unauthorized**:
+  ```json
+  {
+    "type": "https://rovixjs.dev/errors/401",
+    "title": "Unauthorized",
+    "status": 401,
+    "detail": "Missing Bearer authorization header.",
+    "instance": "/api/account/profile",
+    "code": "ROVIX_HTTP_UNAUTHORIZED",
+    "correlationId": "f19d74c2-..."
+  }
+  ```
+- **403 Forbidden**:
+  ```json
+  {
+    "type": "https://rovixjs.dev/errors/403",
+    "title": "Forbidden",
+    "status": 403,
+    "detail": "Role 'member' lacks permission for this endpoint.",
+    "instance": "/api/account/purge",
+    "code": "ROVIX_HTTP_FORBIDDEN",
+    "correlationId": "a72c83f1-..."
+  }
+  ```
+
+*(Notice `ctx.state` is a fresh `Object.create(null)` dictionary per request, preventing cross-request contamination and prototype pollution.)*
 
 ---
 
-## 7. Next Steps
+## 4. Common Mistakes to Avoid
 
-- Explore the [Defense-in-Depth Security Suite](../security/SECURITY.md) for CSRF, CSP nonces, and rate limiting.
-- Review [HTTP Server & Radix Routing](../http-routing/HTTP_AND_ROUTING.md) for route grouping options.
-- Follow the [Complete Users CRUD Master Tutorial](../tutorials/CRUD_TUTORIAL.md).
+- **Writing `(req, ctx, next)` in middleware**: RovixJS middleware signatures take `(ctx, next)`.
+- **Adding `csrf()` to stateless Bearer APIs**: Double Submit Cookie CSRF (`@rovixjs/security`) protects cookie-authenticated browser sessions, not `Authorization: Bearer` headers.
+
+---
+
+## 5. Next Steps
+
+- [Security Suite](../security/SECURITY.md) — Configure `csrf()`, `cors()`, and `rateLimit()`.
+- [Testing Guide](../operations/TESTING.md) — Test guarded endpoints using `app.handle()`.

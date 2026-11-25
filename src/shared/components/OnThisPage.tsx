@@ -167,7 +167,7 @@ export function OnThisPage({ headings = [], className = "" }: OnThisPageProps) {
           </button>
 
           <a
-            href="https://github.com/rovixjs/rovix"
+            href="https://github.com/RovixJS/rovixjs"
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-2 text-[#646A73] dark:text-[#A6A8B0] hover:text-[#181A1F] dark:hover:text-[#F5F2ED] transition-colors"

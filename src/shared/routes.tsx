@@ -6,7 +6,8 @@ import { DocsLayout } from "./pages/DocsLayout.js";
 import { DocsPage } from "./pages/DocsPage.js";
 import { NotFoundPage } from "./pages/NotFoundPage.js";
 import { ErrorBoundary } from "./pages/ErrorBoundary.js";
-import { DOCS_DATA, ALL_DOCS_SUMMARY } from "./docs-data.js";
+import { ALL_DOCS_SUMMARY } from "./docs-index.js";
+import { loadDocBySlug } from "./docs-loaders.js";
 import type { HomeLoaderData, DocsLoaderData } from "./types.js";
 
 export const routes: RouteObject[] = [
@@ -35,7 +36,7 @@ export const routes: RouteObject[] = [
               {
                 id: "radix-router",
                 title: "Dual Radix-Tree Router",
-                tagline: "Sub-microsecond route resolution",
+                tagline: "Compiled dual radix routing",
                 description:
                   "Separate hash tables for static literal paths and radix trees for parametric & wildcard routes, eliminating router bottleneck.",
                 metrics: "2.9 µs min",
@@ -320,7 +321,7 @@ pnpm exec rovix doctor
                 phase: "Dispatch",
                 title: "Dual Radix Router",
                 description: "Direct hash lookup for static paths, radix walk for parameters.",
-                subtext: "Average 2.0 µs latency",
+                subtext: "Static HTTP 4.81 ms mean / trie 2.0 µs",
                 icon: "terminal",
               },
               {
@@ -358,7 +359,7 @@ pnpm exec rovix doctor
                 throw new TypeError("Simulated server loader crash");
               }
 
-              const doc = DOCS_DATA.find((d) => d.slug === topic);
+              const doc = await loadDocBySlug(topic);
               if (!doc) {
                 throw new Response(`Documentation topic "${topic}" was not found.`, {
                   status: 404,
@@ -366,10 +367,13 @@ pnpm exec rovix doctor
                 });
               }
 
-              // Compute prev and next doc
-              const currentIndex = DOCS_DATA.findIndex((d) => d.slug === topic);
-              const prevDoc = currentIndex > 0 ? DOCS_DATA[currentIndex - 1] : null;
-              const nextDoc = currentIndex < DOCS_DATA.length - 1 ? DOCS_DATA[currentIndex + 1] : null;
+              // Compute prev and next doc from lightweight summary index
+              const currentIndex = ALL_DOCS_SUMMARY.findIndex((d) => d.slug === topic);
+              const prevDoc = currentIndex > 0 ? ALL_DOCS_SUMMARY[currentIndex - 1] : null;
+              const nextDoc =
+                currentIndex < ALL_DOCS_SUMMARY.length - 1
+                  ? ALL_DOCS_SUMMARY[currentIndex + 1]
+                  : null;
 
               return {
                 currentDoc: doc,

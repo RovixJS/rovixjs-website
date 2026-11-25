@@ -60,26 +60,26 @@ const benchmarks: Record<BenchmarkView, BenchmarkGroup> = {
         name: "Static route match",
         label: "457,966 ops/s",
         widthClass: "w-full",
-        badge: "2.0 Âµs mean",
+        badge: "2.0 µs mean",
         highlight: true,
       },
       {
         name: "Multi-parameter match",
         label: "309,178 ops/s",
         widthClass: "w-[68%]",
-        badge: "3.1 Âµs mean",
+        badge: "3.1 µs mean",
       },
       {
-        name: "Catch-all route match",
+        name: "Catch-all route match (*filepath)",
         label: "293,129 ops/s",
         widthClass: "w-[64%]",
-        badge: "3.2 Âµs mean",
+        badge: "3.2 µs mean",
       },
       {
         name: "Single-parameter match",
         label: "222,266 ops/s",
         widthClass: "w-[49%]",
-        badge: "4.3 Âµs mean",
+        badge: "4.3 µs mean",
       },
     ],
   },
@@ -92,26 +92,26 @@ const benchmarks: Record<BenchmarkView, BenchmarkGroup> = {
         name: "Class controller + DI",
         label: "1,468,361 ops/s",
         widthClass: "w-full",
-        badge: "0.5 Âµs mean",
+        badge: "0.5 µs mean",
         highlight: true,
       },
       {
         name: "Functional controller",
         label: "1,440,079 ops/s",
         widthClass: "w-[98%]",
-        badge: "0.5 Âµs mean",
+        badge: "0.5 µs mean",
       },
       {
         name: "Single middleware layer",
         label: "1,139,900 ops/s",
         widthClass: "w-[78%]",
-        badge: "0.7 Âµs mean",
+        badge: "0.7 µs mean",
       },
       {
         name: "Validation middleware",
         label: "847,409 ops/s",
         widthClass: "w-[58%]",
-        badge: "1.0 Âµs mean",
+        badge: "1.0 µs mean",
       },
     ],
   },
@@ -139,7 +139,7 @@ export function FrameworkBenchmarkArena() {
             {current.description}
           </p>
           <p className="text-xs font-mono text-[#777D88]">
-            Windows 11 x64 Â· Node.js 24.20.0 Â· committed raw JSON telemetry
+            Windows 11 x64 · Node.js v24 · committed raw JSON telemetry
           </p>
         </div>
 

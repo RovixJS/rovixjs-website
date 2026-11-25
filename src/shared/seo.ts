@@ -37,5 +37,5 @@ export const websiteJsonLd = createWebsiteSchema({
 export const organizationJsonLd = createOrganizationSchema({
   name: "RovixJS Core Team",
   url: "https://rovixjs.dev",
-  logo: "https://rovixjs.dev/assets/logo.png",
+  logo: "https://rovixjs.dev/assets/rovixjs-logo.svg",
 });

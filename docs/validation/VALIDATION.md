@@ -1,161 +1,170 @@
-# RovixJS Validation & Standard Schema v1
+# Validation & Standard Schema v1
 
-**Framework:** RovixJS (`@rovixjs/validation`, `@rovixjs/http`)  
-**Audience:** All developers building validated APIs and forms  
-**Prerequisites:** Schema library basics (Zod, Valibot, or ArkType)  
-**Verification:** Verified against validation runtime fixture (`project:crud-tutorial-users`, 7/7 assertions) and `tests/validation.test.ts` (10 tests)  
-
----
-
-## 1. Overview — What is Standard Schema v1?
-
-In traditional Node.js backend frameworks, validation is tightly bound to a specific schema library (e.g., `class-validator`, `joi`, or `yup`). If your team prefers Zod or Valibot, you are forced to write custom pipes, decorators, or glue code.
-
-RovixJS embraces the **Standard Schema v1** specification (`~standard`). Standard Schema is an open, vendor-neutral interface adopted by the modern TypeScript ecosystem:
-
-```
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│                         STANDARD SCHEMA V1 ADAPTER                               │
-├─────────────────────┬────────────────────────────┬───────────────────────────────┤
-│ Universal Interop   │ Zero Framework Lock-In     │ Standard RFC 7807 Errors      │
-│ • Works with Zod    │ • @rovixjs/validation has  │ • Automatic HTTP 400 Problem  │
-│ • Works with Valibot│   zero hard dependency on  │   Details formatting          │
-│ • Works with ArkType│   any schema library       │ • Formatted issues: path/msg  │
-└─────────────────────┴────────────────────────────┴───────────────────────────────┘
-```
+**Framework Package:** `@rovixjs/validation` (`packages/validation/src/contracts.ts`, `validate.ts`, `errors.ts`)  
+**Audience:** Backend Developers  
+**Level:** Beginner  
+**Prerequisites:** [HTTP Server & Dual Radix Routing](../http-routing/HTTP_AND_ROUTING.md), [Request Body Parsing](../http-routing/REQUEST_BODY_PARSING.md)  
+**Related Guides:** [Complete Users CRUD Tutorial](../tutorials/CRUD_TUTORIAL.md), [Logging & Error Handling](../observability/LOGGING_AND_ERRORS.md)
 
 ---
 
-## 2. Installing Your Preferred Schema Library
+## 1. What Is This & Why Does It Exist?
 
-Choose and install whichever schema validator your team prefers:
+Validating untrusted input (`body`, `query`, `params`, `headers`) in every handler manually creates inconsistent error responses and brittle runtime type casts. `@rovixjs/validation` provides a dependency-free validation layer supporting:
 
-```bash
-# Using Zod:
-npm install zod
+1. **Standard Schema v1** (`~standard` interface implemented by Zod v3.24+/v4, Valibot, ArkType, etc.).
+2. **Native `ValidationSchema<TInput, TOutput>`** objects implementing `{ validate(value) }`.
+3. **Custom `ValidatorFunction<TOutput>`** functions `(value) => output | Promise<output>`.
 
-# Or using Valibot (ultra-lightweight):
-npm install valibot
-
-# Or using ArkType (fastest syntax):
-npm install arktype
-```
-
-RovixJS automatically detects the Standard Schema contract on any schema object!
+When validation fails, `@rovixjs/validation` throws a typed `ValidationError` (HTTP `400 Bad Request`, error code `ROVIX_VALIDATION_ERROR`) formatted cleanly into RFC 7807 Problem Details with structured `invalidParams` paths (`packages/http/src/errors.ts`).
 
 ---
 
-## 3. How to Validate Request Data
+## 2. Actual Exported API (`@rovixjs/validation`)
 
-RovixJS provides three specialized validation middlewares:
-- `validateBody(schema)`: Validates parsed JSON or form request body.
-- `validateQuery(schema)`: Validates URL search/query parameters.
-- `validateParams(schema)`: Validates path parameters (`:id`).
+> [!IMPORTANT]
+> **Exact Verified Symbols**: Use `createValidationMiddleware`, `getValidatedData`, `validateRequest`, `compileValidator`, `isStandardSchema`, and `ValidationError`. Helpers named `validateBody`, `validateQuery`, `validateParams`, `validateStandardSchema`, and `ctx.validatedBody` **do not exist** in `@rovixjs/validation`.
 
-### 3.1. Validating Request Bodies with Zod
+| Symbol | Signature | Purpose |
+| :--- | :--- | :--- |
+| `createValidationMiddleware(options)` | `({ body?, query?, params?, headers?, getBody? }) => HttpMiddleware` | Validates any combination of request parts (`body`, `query`, `params`, `headers`), throws `ValidationError` on failure, and stores typed `ValidatedRequestData` on `context.validated` / WeakMap. |
+| `getValidatedData<T>(context)` | `(context: object) => T` | Safely retrieves `{ body, query, params, headers }` from `context` (works even if the context object is frozen!). |
+| `validateRequest<T>(value, schema)` | `(value: unknown, validator: SchemaValidator<unknown, T>) => Promise<T>` | Imperative helper to validate any value against a `SchemaValidator` outside middleware. |
+| `compileValidator<T>(schema)` | `(validator: SchemaValidator<unknown, T>) => (val: unknown) => Promise<ValidationResult<T>>` | Compiles any Standard Schema, `ValidationSchema`, or function once into a reusable async validator returning `{ success, data | issues }`. |
+| `isStandardSchema(value)` | `(value: unknown) => value is StandardSchemaV1` | Type guard checking whether an object implements `~standard.validate`. |
+| `ValidationError` | `extends BadRequestError` | Carries `statusCode = 400`, `code = "ROVIX_VALIDATION_ERROR"`, and `issues: readonly ValidationIssue[]`. |
+
+---
+
+## 3. Route Validation Middleware Example
+
+`createValidationMiddleware` automatically calls `ctx.parseBody()` if `options.body` is configured and `ctx.body` has not been parsed yet (`packages/validation/src/validate.ts` lines 111-129):
+
 ```typescript
-import { z } from "zod";
-import { validateBody } from "@rovixjs/validation";
-import { jsonResponse } from "@rovixjs/http";
+import { createNodeHttpApplication } from "@rovixjs/node";
+import {
+  createValidationMiddleware,
+  getValidatedData,
+  type StandardSchemaV1,
+} from "@rovixjs/validation";
 
-// 1. Define your Zod schema
-export const CreateUserSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Invalid email format"),
-  age: z.number().int().min(18, "Must be at least 18 years old").optional(),
-});
+export interface CreateProductBody {
+  readonly name: string;
+  readonly priceCents: number;
+}
 
-// Extract TypeScript type automatically
-export type CreateUserInput = z.infer<typeof CreateUserSchema>;
+export interface SearchQuery {
+  readonly category?: string | undefined;
+}
 
-// 2. Attach validateBody to your route
-r.post(
-  "/api/users",
-  {
-    middleware: [validateBody(CreateUserSchema)],
+// Example native Standard Schema v1 object (compatible identically with Zod/Valibot schemas)
+const CreateProductSchema: StandardSchemaV1<unknown, CreateProductBody> = {
+  "~standard": {
+    version: 1,
+    vendor: "example",
+    validate(value) {
+      if (typeof value !== "object" || value === null) {
+        return { issues: [{ message: "Body must be a JSON object" }] };
+      }
+      const record = value as Record<string, unknown>;
+      const issues: { message: string; path: (string | number)[] }[] = [];
+      if (typeof record["name"] !== "string" || record["name"].trim().length < 2) {
+        issues.push({ message: "Product name must be at least 2 characters", path: ["name"] });
+      }
+      if (typeof record["priceCents"] !== "number" || !Number.isInteger(record["priceCents"]) || record["priceCents"] <= 0) {
+        issues.push({ message: "priceCents must be a positive integer", path: ["priceCents"] });
+      }
+      if (issues.length > 0) return { issues };
+      return {
+        value: {
+          name: (record["name"] as string).trim(),
+          priceCents: record["priceCents"] as number,
+        },
+      };
+    },
   },
-  async (req, ctx) => {
-    // Validated, sanitized data is available on ctx.validatedBody
-    const body = ctx.validatedBody as CreateUserInput;
-    
-    console.log(`Creating user: ${body.name} (${body.email})`);
-    return jsonResponse({ success: true, user: body }, 201);
-  }
-);
-```
+};
 
-### 3.2. Validating Request Bodies with Valibot
-```typescript
-import * as v from "valibot";
-import { validateBody } from "@rovixjs/validation";
+export const app = createNodeHttpApplication({
+  routes: (r) => {
+    r.post(
+      "/api/products",
+      {
+        middleware: [
+          createValidationMiddleware({
+            body: CreateProductSchema,
+            query: (raw) => {
+              const q = raw as Record<string, unknown>;
+              return {
+                category: typeof q["category"] === "string" ? q["category"] : undefined,
+              } satisfies SearchQuery;
+            },
+          }),
+        ],
+      },
+      (ctx) => {
+        const { body, query } = getValidatedData<{
+          body: CreateProductBody;
+          query: SearchQuery;
+        }>(ctx);
 
-// Valibot schema implements ~standard natively
-export const ProductSchema = v.object({
-  sku: v.pipe(v.string(), v.minLength(4)),
-  price: v.pipe(v.number(), v.minValue(0)),
-});
-
-r.post("/api/products", { middleware: [validateBody(ProductSchema)] }, async (req, ctx) => {
-  const product = ctx.validatedBody;
-  return jsonResponse({ created: product });
+        return ctx.json({ created: body, categoryFilter: query.category ?? null }, 201);
+      },
+    );
+  },
 });
 ```
 
 ---
 
-## 4. RFC 7807 Problem Details Error Formatting
+## 4. RFC 7807 Problem Details Error Response
 
-When validation fails, RovixJS automatically intercepts the error and returns a standardized **RFC 7807 Problem Details** response with HTTP status `400 Bad Request`:
+When `createValidationMiddleware` rejects invalid input, `createHttpErrorHandler` (configured automatically in `createNodeHttpApplication`) returns HTTP `400` (`Content-Type: application/problem+json; charset=utf-8`):
 
-### Example Request:
-```bash
-curl -X POST http://localhost:3000/api/users \
-  -H "Content-Type: application/json" \
-  -d '{"name": "A", "email": "invalid-email"}'
-```
-
-### Formatted Response (`Content-Type: application/problem+json`):
 ```json
 {
-  "type": "https://rovixjs.org/errors/validation-failed",
-  "title": "Validation Failed",
+  "type": "https://rovixjs.dev/errors/400",
+  "title": "Bad Request",
   "status": 400,
+  "detail": "Validation failed at 'body.name': Product name must be at least 2 characters",
+  "instance": "/api/products",
   "code": "ROVIX_VALIDATION_ERROR",
-  "detail": "Request validation failed with 2 issues",
-  "issues": [
+  "correlationId": "9fa81c3b-4191-4e78-9580-b7470f1a9a83",
+  "invalidParams": [
     {
-      "path": "name",
-      "message": "Name must be at least 2 characters"
-    },
-    {
-      "path": "email",
-      "message": "Invalid email format"
+      "name": "body.name",
+      "reason": "Product name must be at least 2 characters"
     }
   ]
 }
 ```
 
+Notice that `createValidationMiddleware` prefixes each issue's path with its request segment (`"body"`, `"query"`, `"params"`, or `"headers"`).
+
 ---
 
-## 5. Direct Manual Validation (`validateStandardSchema`)
+## 5. Direct Imperative Validation (`validateRequest`)
 
-You can also validate data programmatically inside services or utilities without using middleware:
+Outside HTTP middleware (such as background workers or CLI inputs), use `validateRequest(input, schema)`:
 
 ```typescript
-import { validateStandardSchema } from "@rovixjs/validation";
-import { CreateUserSchema } from "./schemas.js";
+import { validateRequest } from "@rovixjs/validation";
 
-async function processIncomingJob(rawJobData: unknown) {
-  // Throws ValidationError if data fails schema validation
-  const validatedJob = await validateStandardSchema(CreateUserSchema, rawJobData);
-  console.log("Job is valid:", validatedJob.email);
-}
+const rawJobPayload: unknown = { id: "job-123" };
+
+const payload = await validateRequest(rawJobPayload, (input) => {
+  if (typeof input !== "object" || input === null || typeof (input as { id?: unknown }).id !== "string") {
+    throw new Error("Job payload requires string 'id'");
+  }
+  return input as { id: string };
+});
 ```
+
+*(If a `ValidatorFunction` throws a standard `Error`, `compileValidator` converts it into a `ValidationResult` failure issue, and `validateRequest` throws `ValidationError`.)*
 
 ---
 
 ## 6. Next Steps
 
-- Explore the complete [Defense-in-Depth Security Suite](../security/SECURITY.md).
-- Connect to databases in the [Database Core & Registry Guide](../database/DATABASE_INTEGRATION.md).
-- See full end-to-end usage in the [Complete Users CRUD Master Tutorial](../tutorials/CRUD_TUTORIAL.md).
+- [Security Suite](../security/SECURITY.md) — Combine schema validation with request timeouts, headers, CORS, and rate limiting.
+- [Complete Users CRUD Tutorial](../tutorials/CRUD_TUTORIAL.md) — See full request validation wired with Drizzle and DI.

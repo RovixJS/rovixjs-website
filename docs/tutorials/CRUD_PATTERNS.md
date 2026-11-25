@@ -1,193 +1,125 @@
-# RovixJS CRUD Architecture & Clean Patterns
+# CRUD Architecture & Design Patterns
 
-**Audience:** Software engineers, system architects, and technical leads  
-**Prerequisites:** [Complete Users CRUD Master Tutorial](./CRUD_TUTORIAL.md), [Core Concepts & DI](../core-concepts/DEPENDENCY_INJECTION.md)  
-**Topics Covered:** Layered architecture, pagination, transaction handling, domain boundaries, error mapping  
-
----
-
-## 1. Overview — Clean Architecture in RovixJS
-
-Building enterprise-grade backends requires more than just making endpoints return 200 OK. As systems grow to dozens of domain models and hundreds of endpoints, applications must maintain **separation of concerns**, **strict encapsulation**, and **deterministic error boundaries**.
-
-RovixJS enforces a clean, three-tier architecture:
-
-```
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│                             THE 3-TIER ARCHITECTURE                              │
-├─────────────────────┬────────────────────────────┬───────────────────────────────┤
-│ 1. Controller Layer │ 2. Service Layer           │ 3. Repository Layer           │
-│ • Transport concern │ • Domain business logic    │ • Data persistence concern   │
-│ • HTTP verbs & URLs │ • Transaction orchestration│ • SQL / MongoDB queries       │
-│ • Header/Status code│ • Validation enforcement   │ • Drizzle / Prisma / Mongoose │
-│ • Standard Schema   │ • Throws domain/HTTP errors│ • Returns entity types        │
-└─────────────────────┴────────────────────────────┴───────────────────────────────┘
-```
+**Framework Packages:** `@rovixjs/core`, `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/db-drizzle`  
+**Audience:** Backend Developers, Architects  
+**Level:** Intermediate  
+**Prerequisites:** [Core Concepts](../core-concepts/DEPENDENCY_INJECTION.md), [Complete Users CRUD Tutorial](./CRUD_TUTORIAL.md)  
+**Related Guides:** [Pagination & Sorting](./PAGINATION_GUIDE.md), [Database Error Translation](./DATABASE_ERROR_TRANSLATION_GUIDE.md)
 
 ---
 
-## 2. Layer Responsibilities & Anti-Patterns
+## 1. Functional Context Slices vs Class Constructor DI
 
-| Layer | Strict Responsibilities | Anti-Patterns (What to Avoid) |
-|---|---|---|
-| **Controller** | 1. Parse route params and query params.<br>2. Delegate to service.<br>3. Return `jsonResponse()`, `emptyResponse()`, or `redirectResponse()`. | ❌ Writing SQL queries in controllers.<br>❌ Calling external third-party HTTP APIs directly.<br>❌ Catching database errors manually in every action. |
-| **Service** | 1. Implement business rules.<br>2. Coordinate multiple repositories.<br>3. Manage database transactions.<br>4. Throw typed errors (`NotFoundError`, `ConflictError`). | ❌ Accessing `req` or `res` objects (keeps services transport-neutral).<br>❌ Emitting raw HTTP status codes. |
-| **Repository** | 1. Execute SQL queries via Drizzle/Prisma.<br>2. Map database rows to domain entity types.<br>3. Handle low-level connection pooling. | ❌ Validating HTTP payloads.<br>❌ Generating HTTP response envelopes. |
+RovixJS gives first-class support to both architectural styles on the same DI container (`ADR-029`, `ADR-033`):
+
+| Pattern | When to Use | Token & DI Wiring |
+| :--- | :--- | :--- |
+| **Functional Feature (`context` + functions)** | Lightweight microservices, stateless handlers, minimal class boilerplate | Define `context: (container) => ({ db: container.get(DB_TOKEN) })` inside `defineFeature`, then read `ctx.context` inside handlers (`FeatureHandlerContext`). |
+| **Class Repository + Service + Controller** | Complex business logic, clear interface/test mocking, multi-dependency injection | Declare `static readonly inject = [...] as const` or `defineProvider({ provide, useClass, inject })`. |
 
 ---
 
-## 3. Standardized Pagination Patterns
+## 2. Functional Pattern Example
 
-API endpoints returning lists of items should never return unbounded datasets. RovixJS pairs Standard Schema v1 validation with repository limit/offset or cursor queries:
-
-### 3.1. Offset-Based Pagination Schema
 ```typescript
-import { z } from "zod";
+import { defineFeature, type FeatureHandlerContext } from "@rovixjs/core";
+import { getDrizzleToken, type DrizzleDatabaseLike } from "@rovixjs/db-drizzle";
+import type { NodeHttpRequest } from "@rovixjs/node";
+import type { RouteContext } from "@rovixjs/router";
 
-export const PaginationQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
-  sort: z.enum(["asc", "desc"]).default("desc"),
-});
+export const DB_TOKEN = getDrizzleToken<DrizzleDatabaseLike>("primary");
 
-export type PaginationQuery = z.infer<typeof PaginationQuerySchema>;
-
-export interface PaginatedResult<T> {
-  items: T[];
-  meta: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-    hasNextPage: boolean;
-    hasPrevPage: boolean;
-  };
-}
-```
-
-### 3.2. Repository Implementation (Drizzle ORM)
-```typescript
-import { sql, desc, asc } from "drizzle-orm";
-import { usersTable, type User } from "../../database/schema.js";
-import type { PaginatedResult, PaginationQuery } from "./schemas.js";
-
-export class UserRepository {
-  constructor(private readonly db: any) {}
-
-  async findPaginated(query: PaginationQuery): Promise<PaginatedResult<User>> {
-    const offset = (query.page - 1) * query.limit;
-
-    // 1. Fetch total count
-    const [countResult] = await this.db
-      .select({ count: sql<number>`count(*)` })
-      .from(usersTable);
-    const total = Number(countResult?.count || 0);
-
-    // 2. Fetch paginated records
-    const orderClause = query.sort === "asc" 
-      ? asc(usersTable.createdAt) 
-      : desc(usersTable.createdAt);
-
-    const items = await this.db
-      .select()
-      .from(usersTable)
-      .orderBy(orderClause)
-      .limit(query.limit)
-      .offset(offset);
-
-    const totalPages = Math.ceil(total / query.limit);
-
-    return {
-      items,
-      meta: {
-        page: query.page,
-        limit: query.limit,
-        total,
-        totalPages,
-        hasNextPage: query.page < totalPages,
-        hasPrevPage: query.page > 1,
+export const reportsFeature = defineFeature({
+  name: "reports",
+  context: (container) => ({
+    db: container.get(DB_TOKEN),
+  }),
+  routes: {
+    prefix: "/api/reports",
+    routes: {
+      "GET /health": async (
+        ctx: RouteContext<NodeHttpRequest> & FeatureHandlerContext<{ readonly db: DrizzleDatabaseLike }>,
+      ) => {
+        const { db } = ctx.context;
+        await db.execute?.("SELECT 1");
+        return ctx.json({ ok: true });
       },
-    };
-  }
-}
-```
-
----
-
-## 4. Database Transaction Management
-
-When an operation requires mutating multiple tables (e.g. creating a user profile and an initial account balance), execute the operations inside a single atomic transaction:
-
-```typescript
-import { USER_REPOSITORY_TOKEN } from "./tokens.js";
-import { DRIZZLE_TOKEN } from "../../database/index.js";
-import type { DrizzleDatabase } from "../../database/index.js";
-import type { IUserRepository } from "./repository.js";
-
-export class UserRegistrationService {
-  static readonly inject = [DRIZZLE_TOKEN, USER_REPOSITORY_TOKEN] as const;
-
-  constructor(
-    private readonly db: DrizzleDatabase,
-    private readonly userRepo: IUserRepository
-  ) {}
-
-  async registerUserWithAccount(name: string, email: string) {
-    // Execute atomic transaction across multiple tables
-    return this.db.transaction(async (tx) => {
-      // 1. Insert User
-      const [user] = await tx
-        .insert(usersTable)
-        .values({ id: crypto.randomUUID(), name, email, createdAt: new Date() })
-        .returning();
-
-      // 2. Insert Initial Wallet/Account Balance
-      await tx.insert(accountsTable).values({
-        id: crypto.randomUUID(),
-        userId: user.id,
-        balance: 0,
-      });
-
-      return user;
-    });
-  }
-}
-```
-
-If any query inside `tx.transaction()` fails or throws an exception, the entire transaction rolls back automatically, preventing orphaned or corrupt records.
-
----
-
-## 5. Domain Boundary Encapsulation
-
-When designing modular features (`defineFeature`), observe the **Principle of Least Privilege**:
-
-```typescript
-export const usersFeature = defineFeature({
-  id: "users",
-  providers: [
-    // Database Repository: PRIVATE to users feature
-    defineClassProvider(USER_REPOSITORY_TOKEN, UserRepository),
-    // Domain Service: PUBLIC to external features
-    defineClassProvider(USER_SERVICE_TOKEN, UserService),
-    // HTTP Controller: PRIVATE (only mounted to router)
-    defineClassProvider(UserController, UserController),
-  ],
-  // ⭐️ ONLY export UserService! 
-  // External features should never touch UserRepository directly.
-  exports: [USER_SERVICE_TOKEN],
-  routes: (r) => {
-    r.registerController(userControllerDef);
+    },
   },
 });
 ```
 
-### Why Hide Repositories?
-If the `orders` feature directly accessed `UserRepository`, any schema change in the `users` table could break the `orders` feature. By enforcing that `orders` communicates exclusively with `UserService`, business rules (such as user active checks, permission gates, or caching) cannot be bypassed.
+---
+
+## 3. Class Layered Pattern Example (`Repository -> Service -> Controller`)
+
+Use `getDrizzleToken()` and unified `defineProvider(...)` (`@rovixjs/core`):
+
+```typescript
+import { createToken, defineFeature, defineProvider } from "@rovixjs/core";
+import { getDrizzleToken, type DrizzleDatabaseLike } from "@rovixjs/db-drizzle";
+import { NotFoundError } from "@rovixjs/http";
+import type { NodeHttpRequest } from "@rovixjs/node";
+import type { RouteContext } from "@rovixjs/router";
+
+const DB_TOKEN = getDrizzleToken<DrizzleDatabaseLike>("primary");
+export const USER_REPOSITORY_TOKEN = createToken<UserRepository>("users.repository");
+export const USER_SERVICE_TOKEN = createToken<UserService>("users.service");
+
+export class UserRepository {
+  static readonly inject = [DB_TOKEN] as const;
+  constructor(private readonly db: DrizzleDatabaseLike) {}
+
+  async findAll() {
+    await this.db.execute?.("SELECT 1");
+    return [];
+  }
+}
+
+export class UserService {
+  static readonly inject = [USER_REPOSITORY_TOKEN] as const;
+  constructor(private readonly repo: UserRepository) {}
+
+  async listUsers() {
+    return this.repo.findAll();
+  }
+}
+
+export class UserController {
+  static readonly inject = [USER_SERVICE_TOKEN] as const;
+  constructor(private readonly service: UserService) {}
+
+  async list(ctx: RouteContext<NodeHttpRequest>) {
+    const users = await this.service.listUsers();
+    return ctx.json({ users });
+  }
+
+  async missing(ctx: RouteContext<NodeHttpRequest>) {
+    throw new NotFoundError(`No record for '${ctx.params["id"] ?? ""}'`);
+  }
+}
+
+export const usersFeature = defineFeature({
+  name: "users",
+  providers: [
+    defineProvider<unknown>({ provide: USER_REPOSITORY_TOKEN, useClass: UserRepository }),
+    defineProvider<unknown>({ provide: USER_SERVICE_TOKEN, useClass: UserService }),
+    UserController,
+  ],
+  exports: [USER_SERVICE_TOKEN],
+  routes: {
+    prefix: "/api/users",
+    controller: UserController,
+    routes: {
+      "GET /": "list",
+    },
+  },
+});
+```
 
 ---
 
-## 6. Next Steps
+## 4. Next Steps
 
-- Master automated testing in the [Testing Guide & Best Practices](../operations/TESTING.md).
-- Review [Production Deployment & Containerization](../operations/DEPLOYMENT.md).
+- [Complete Users CRUD Tutorial](./CRUD_TUTORIAL.md)
+- [Testing Guide](../operations/TESTING.md)

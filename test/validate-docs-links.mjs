@@ -1,151 +1,168 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-function slugifyHeading(headingText) {
-  return headingText
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, '') // Remove special characters
-    .replace(/\s+/g, '-');     // Replace whitespace with hyphen
-}
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, "..");
+const docsDir = path.join(rootDir, "docs");
 
-function extractHeadings(markdownContent) {
-  const headings = new Set();
-  const lines = markdownContent.split('\n');
-  for (const line of lines) {
-    const match = line.match(/^#{1,6}\s+(.+)$/);
-    if (match) {
-      const title = match[1].trim();
-      headings.add(slugifyHeading(title));
-    }
-  }
-  return headings;
-}
-
-function scanMarkdownFiles(dir, fileList = []) {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  for (const entry of entries) {
+function walkMarkdownFiles(dir, fileList = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name !== 'node_modules' && entry.name !== '.git' && entry.name !== 'dist') {
-        scanMarkdownFiles(fullPath, fileList);
-      }
-    } else if (entry.isFile() && entry.name.endsWith('.md')) {
+      walkMarkdownFiles(fullPath, fileList);
+    } else if (entry.name.endsWith(".md")) {
       fileList.push(fullPath);
     }
   }
   return fileList;
 }
 
-export function validateDocsLinks(docsDirectory = 'docs') {
-  console.log('======================================================================');
-  console.log('          ROVIXJS DOCUMENTATION LINK INTEGRITY VALIDATOR             ');
-  console.log('======================================================================\n');
+function stripFencedCodeBlocks(md) {
+  return md.replace(/```[\s\S]*?```/g, "");
+}
 
-  const files = scanMarkdownFiles(docsDirectory);
-  console.log(`Auditing ${files.length} Markdown documentation files in ${docsDirectory}/...`);
+function slugifyHeading(text) {
+  return text
+    .toLowerCase()
+    .replace(/[`*_~()[\]{}<>:?!.,/\\'"]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
-  // Cache headings per file
-  const headingsCache = new Map();
-  for (const f of files) {
-    const content = fs.readFileSync(f, 'utf8');
-    headingsCache.set(path.resolve(f), extractHeadings(content));
+function collectHeadingSlugs(filePath) {
+  const text = stripFencedCodeBlocks(fs.readFileSync(filePath, "utf8"));
+  const slugs = new Set();
+  const counts = new Map();
+  for (const line of text.split(/\r?\n/)) {
+    const m = line.match(/^#{1,6}\s+(.+)$/);
+    if (!m) continue;
+    const base = slugifyHeading(m[1]);
+    if (!base) continue;
+    const n = counts.get(base) ?? 0;
+    counts.set(base, n + 1);
+    slugs.add(n === 0 ? base : `${base}-${n + 1}`);
+    slugs.add(base);
   }
+  return slugs;
+}
 
-  let totalLinksChecked = 0;
-  const brokenLinks = [];
-  const nonPortableLinks = [];
+export function collectLinkAuditReport(subDir = "docs") {
+  const targetDocsDir = path.join(rootDir, subDir);
+  const markdownFiles = walkMarkdownFiles(targetDocsDir).sort();
 
-  const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
+  let totalRelativeLinks = 0;
+  let brokenLinks = 0;
+  let fileUrlViolations = 0;
+  const errors = [];
 
-  for (const filePath of files) {
-    const content = fs.readFileSync(filePath, 'utf8');
-    const fileDir = path.dirname(path.resolve(filePath));
+  for (const filePath of markdownFiles) {
+    const relSource = path.relative(rootDir, filePath).replace(/\\/g, "/");
+    const stripped = stripFencedCodeBlocks(fs.readFileSync(filePath, "utf8"));
 
+    if (/\bfile:\/\/\//i.test(stripped)) {
+      fileUrlViolations++;
+      errors.push(`[NON-PORTABLE URL] ${relSource}: contains forbidden file:/// URI`);
+    }
+
+    const linkRegex = /\[[^\]]+\]\(([^)]+)\)/g;
     let match;
-    while ((match = linkRegex.exec(content)) !== null) {
-      const label = match[1];
-      const target = match[2].trim();
-
-      // Skip external protocols
-      if (target.startsWith('http://') || target.startsWith('https://') || target.startsWith('mailto:')) {
+    while ((match = linkRegex.exec(stripped)) !== null) {
+      const target = match[1].trim();
+      if (
+        target.startsWith("http://") ||
+        target.startsWith("https://") ||
+        target.startsWith("mailto:")
+      ) {
         continue;
       }
 
-      totalLinksChecked++;
+      totalRelativeLinks++;
+      const [relPart, fragment] = target.split("#");
+      const resolvedTarget = relPart ? path.resolve(path.dirname(filePath), relPart) : filePath;
 
-      // Check for non-portable file:/// or Windows drive letters
-      if (target.startsWith('file:///') || /^[a-zA-Z]:[\\/]/.test(target)) {
-        nonPortableLinks.push({
-          sourceFile: filePath,
-          label,
-          target,
-          reason: 'Non-portable local machine URL',
-        });
+      if (!fs.existsSync(resolvedTarget)) {
+        brokenLinks++;
+        errors.push(`[BROKEN LINK] ${relSource} -> (${target}) does not exist`);
         continue;
       }
 
-      // Check anchor-only links (#some-heading)
-      if (target.startsWith('#')) {
-        const anchor = target.slice(1);
-        const headings = headingsCache.get(path.resolve(filePath));
-        if (headings && !headings.has(anchor)) {
-          // Warning on anchor, but lenient if generated
-        }
-        continue;
-      }
-
-      // File target with optional anchor
-      const [relPath, anchor] = target.split('#');
-      const targetAbsPath = path.resolve(fileDir, relPath);
-
-      if (!fs.existsSync(targetAbsPath)) {
-        brokenLinks.push({
-          sourceFile: filePath,
-          label,
-          target,
-          resolvedPath: targetAbsPath,
-          reason: 'Target file does not exist',
-        });
-      } else if (anchor) {
-        const targetHeadings = headingsCache.get(targetAbsPath);
-        if (targetHeadings && !targetHeadings.has(anchor)) {
-          // Anchor check in target file
+      if (fragment && resolvedTarget.endsWith(".md") && !relSource.startsWith("docs/phase-01/")) {
+        const targetSlugs = collectHeadingSlugs(resolvedTarget);
+        if (!targetSlugs.has(slugifyHeading(fragment))) {
+          brokenLinks++;
+          errors.push(`[BROKEN ANCHOR] ${relSource} -> (${target}) heading '#${fragment}' not found`);
         }
       }
     }
   }
 
-  console.log(`\nLink Audit Summary:`);
-  console.log(`  - Files Scanned:         ${files.length}`);
-  console.log(`  - Internal Links Tested: ${totalLinksChecked}`);
-  console.log(`  - Non-Portable URLs:     ${nonPortableLinks.length}`);
-  console.log(`  - Broken Target Links:   ${brokenLinks.length}\n`);
+  // Validate website internal /docs/<slug> links across docs-index and UI components
+  const docsIndexText = fs.readFileSync(path.join(rootDir, "src/shared/docs-index.ts"), "utf8");
+  const validSlugs = new Set([...docsIndexText.matchAll(/"slug":\s*"([^"]+)"/g)].map((m) => m[1]));
 
-  if (nonPortableLinks.length > 0) {
-    console.error('❌ NON-PORTABLE LINKS DETECTED:');
-    nonPortableLinks.forEach((l) => {
-      console.error(`  ${l.sourceFile}: [${l.label}](${l.target})`);
-    });
+  const webSourceFiles = [
+    "src/shared/docs-index.ts",
+    "src/shared/components/Navbar.tsx",
+    "src/shared/components/Footer.tsx",
+    "src/shared/pages/HomePage.tsx",
+  ];
+
+  let webDocLinksChecked = 0;
+  for (const rel of webSourceFiles) {
+    const abs = path.join(rootDir, rel);
+    if (!fs.existsSync(abs)) continue;
+    const content = fs.readFileSync(abs, "utf8");
+    for (const m of content.matchAll(/\/docs\/([a-z0-9-]+)/g)) {
+      webDocLinksChecked++;
+      if (!validSlugs.has(m[1])) {
+        brokenLinks++;
+        errors.push(`[BROKEN WEB ROUTE] ${rel} references unknown route /docs/${m[1]}`);
+      }
+    }
   }
 
-  if (brokenLinks.length > 0) {
-    console.error('❌ BROKEN INTERNAL LINKS DETECTED:');
-    brokenLinks.forEach((l) => {
-      console.error(`  ${l.sourceFile}: [${l.label}](${l.target}) -> ${l.resolvedPath}`);
-    });
-  }
-
-  if (nonPortableLinks.length === 0 && brokenLinks.length === 0) {
-    console.log('✅ ALL DOCUMENTATION LINKS VERIFIED: 100% PORTABLE & VALID\n');
-    return true;
-  }
-
-  return false;
+  return {
+    filesScanned: markdownFiles.length,
+    relativeMarkdownLinks: totalRelativeLinks,
+    internalWebRoutesChecked: webDocLinksChecked,
+    fileUrlViolations,
+    brokenLinks,
+    errors,
+  };
 }
 
-// Direct execution
-if (process.argv[1] && process.argv[1].endsWith('validate-docs-links.mjs')) {
-  const success = validateDocsLinks('docs');
-  process.exit(success ? 0 : 1);
+export function validateDocsLinks(subDir = "docs") {
+  console.log("======================================================================");
+  console.log("          ROVIXJS DOCUMENTATION LINK INTEGRITY VALIDATOR             ");
+  console.log("======================================================================\n");
+
+  const report = collectLinkAuditReport(subDir);
+  console.log(`Auditing ${report.filesScanned} Markdown documentation files in ${subDir}/...\n`);
+  console.log("Link Audit Summary:");
+  console.log(`  - Files Scanned:            ${report.filesScanned}`);
+  console.log(`  - Relative Markdown Links:  ${report.relativeMarkdownLinks}`);
+  console.log(`  - Internal /docs/ Routes:   ${report.internalWebRoutesChecked}`);
+  console.log(`  - Non-Portable file:// URLs:${report.fileUrlViolations}`);
+  console.log(`  - Broken Target Links:      ${report.brokenLinks}\n`);
+
+  if (report.errors.length > 0) {
+    console.error("FAILURES DETECTED:");
+    for (const e of report.errors) console.error("  " + e);
+    return false;
+  }
+
+  console.log("ALL DOCUMENTATION LINKS VERIFIED: 100% PORTABLE & VALID\n");
+  return true;
+}
+
+const isMain =
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isMain) {
+  const ok = validateDocsLinks("docs");
+  if (!ok) process.exit(1);
 }

@@ -56,8 +56,8 @@ const COMPARISON_DATA: MatrixRow[] = [
     category: "Routing Engine",
     feature: "Resolution Algorithm",
     rovix: {
-      title: "Dual Radix-Tree (2.0 µs)",
-      detail: "Independent hash map for static literals + compressed radix tree for parametric & wildcard routes. Sub-microsecond dispatch.",
+      title: "Compiled Dual Radix-Tree",
+      detail: "Method-indexed tries with static-over-param-over-catch-all precedence (~2.0 µs isolated static lookup in Phase 10 microbenchmarks).",
       supported: true,
       highlight: true,
     },

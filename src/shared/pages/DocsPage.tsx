@@ -49,15 +49,31 @@ export function FormattedText({ text }: { text: string }) {
     } else if (token.startsWith("[")) {
       const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (linkMatch) {
-        parts.push(
-          <a
-            key={match.index}
-            href={linkMatch[2]}
-            className="text-[#D95D39] dark:text-[#E47755] underline hover:text-[#B84625] dark:hover:text-[#FDF1ED] transition-colors font-medium"
-          >
-            {linkMatch[1]}
-          </a>
-        );
+        const href = linkMatch[2];
+        const label = linkMatch[1];
+        if (href.startsWith("/")) {
+          parts.push(
+            <Link
+              key={match.index}
+              to={href}
+              className="text-[#D95D39] dark:text-[#E47755] underline hover:text-[#B84625] dark:hover:text-[#FDF1ED] transition-colors font-medium"
+            >
+              {label}
+            </Link>
+          );
+        } else {
+          parts.push(
+            <a
+              key={match.index}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#D95D39] dark:text-[#E47755] underline hover:text-[#B84625] dark:hover:text-[#FDF1ED] transition-colors font-medium"
+            >
+              {label}
+            </a>
+          );
+        }
       } else {
         parts.push(token);
       }
@@ -217,9 +233,12 @@ export function DocsPage() {
         {/* Main Chapter Content Sections */}
         <div className="space-y-12">
           {currentDoc.sections.map((sec, idx) => {
-            // Determine primary and secondary IDs for 100% anchor link compatibility
-            const headingMatch = currentDoc.headings?.[idx];
+            // Match heading reliably by title text rather than fragile section index
+            const headingMatch = sec.title
+              ? currentDoc.headings?.find((h) => h.text === sec.title)
+              : undefined;
             const headingId = headingMatch?.id;
+            const isSubHeading = headingMatch?.level === 3;
             const genId = sec.title
               ? sec.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
               : `section-${idx}`;
@@ -238,32 +257,54 @@ export function DocsPage() {
                 )}
 
                 {sec.title && (
-                  <div className="pt-8 border-t border-[#EAE7E1] dark:border-[#3B3F49]">
+                  <div className={isSubHeading ? "pt-4" : "pt-8 border-t border-[#EAE7E1] dark:border-[#3B3F49]"}>
                     {stepBadge && (
                       <span className="inline-block text-xs font-mono font-bold uppercase tracking-wider text-[#D95D39] dark:text-[#E47755] bg-[#FDF1ED] dark:bg-[#3A2724] px-2.5 py-0.5 rounded-md mb-2 border border-[#D95D39]/30">
                         {stepBadge}
                       </span>
                     )}
 
-                    <h2
-                      id={primaryId}
-                      className="group flex items-center gap-2 text-2xl sm:text-3xl font-bold text-[#181A1F] dark:text-[#F5F2ED] tracking-tight scroll-mt-28"
-                    >
-                      <span>{cleanTitle || sec.title}</span>
-                      <button
-                        type="button"
-                        onClick={(e) => copyAnchorLink(primaryId, e)}
-                        className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1 text-[#858A93] dark:text-[#777D88] hover:text-[#D95D39] dark:hover:text-[#E47755] cursor-pointer"
-                        aria-label={`Copy link to ${sec.title}`}
-                        title="Copy direct anchor link"
+                    {isSubHeading ? (
+                      <h3
+                        id={primaryId}
+                        className="group flex items-center gap-2 text-lg sm:text-xl font-bold text-[#181A1F] dark:text-[#F5F2ED] tracking-tight scroll-mt-28"
                       >
-                        {copiedAnchor === primaryId ? (
-                          <CheckIcon className="w-4 h-4 text-emerald-500" />
-                        ) : (
-                          <HashIcon className="w-4 h-4" />
-                        )}
-                      </button>
-                    </h2>
+                        <span>{cleanTitle || sec.title}</span>
+                        <button
+                          type="button"
+                          onClick={(e) => copyAnchorLink(primaryId, e)}
+                          className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1 text-[#858A93] dark:text-[#777D88] hover:text-[#D95D39] dark:hover:text-[#E47755] cursor-pointer"
+                          aria-label={`Copy link to ${sec.title}`}
+                          title="Copy direct anchor link"
+                        >
+                          {copiedAnchor === primaryId ? (
+                            <CheckIcon className="w-4 h-4 text-emerald-500" />
+                          ) : (
+                            <HashIcon className="w-4 h-4" />
+                          )}
+                        </button>
+                      </h3>
+                    ) : (
+                      <h2
+                        id={primaryId}
+                        className="group flex items-center gap-2 text-2xl sm:text-3xl font-bold text-[#181A1F] dark:text-[#F5F2ED] tracking-tight scroll-mt-28"
+                      >
+                        <span>{cleanTitle || sec.title}</span>
+                        <button
+                          type="button"
+                          onClick={(e) => copyAnchorLink(primaryId, e)}
+                          className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1 text-[#858A93] dark:text-[#777D88] hover:text-[#D95D39] dark:hover:text-[#E47755] cursor-pointer"
+                          aria-label={`Copy link to ${sec.title}`}
+                          title="Copy direct anchor link"
+                        >
+                          {copiedAnchor === primaryId ? (
+                            <CheckIcon className="w-4 h-4 text-emerald-500" />
+                          ) : (
+                            <HashIcon className="w-4 h-4" />
+                          )}
+                        </button>
+                      </h2>
+                    )}
                   </div>
                 )}
 

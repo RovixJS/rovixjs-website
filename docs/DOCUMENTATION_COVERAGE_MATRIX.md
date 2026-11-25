@@ -1,130 +1,51 @@
 # RovixJS Documentation Coverage Matrix
 
-**Date:** November 2026  
-**Auditor:** Senior Technical Writer & Documentation Information Architect  
-**Objective:** Map 100% of verified RovixJS features and public APIs to documentation articles, code locations, test suites, and verification status.
+**Last Reconciled:** Verified against [`./verification-metrics.json`](./verification-metrics.json)  
+**Scope:** 14 monorepo packages (**677** AST-extracted exports) mapped to **30** published documentation pages across **10** sidebar sections.
 
 ---
 
-## 1. Documentation Coverage Overview
+## 1. Subsystem & Package Coverage
 
-| Category | Features in Codebase | Target Documentation Status | Verification Method |
-|---|---|---|---|
-| **Core Architecture & Lifecycle** | 9 | Fully Documented (`core-concepts`, `application-lifecycle`) | 12 tests (`core-lifecycle.test.ts`), live runtime execution |
-| **Configuration System** | 4 | Fully Documented (`configuration`) | 6 tests (`core-configuration.test.ts`), live snapshot fixture |
-| **Dependency Injection (DI)** | 7 | Fully Documented (`core-concepts`, `crud-tutorial`) | 35 tests (`core-features-di.test.ts`), constructor fixture |
-| **Feature & Module System** | 6 | Fully Documented (`project-structure`, `crud-patterns`) | 35 tests (`core-features-di.test.ts`), route compilation test |
-| **HTTP Transport & Server** | 7 | Fully Documented (`http-and-routing`, `getting-started`) | 13 tests (`http-integration.test.ts`), live socket drain test |
-| **Routing & Middleware** | 8 | Fully Documented (`http-and-routing`) | 44 tests (`router.test.ts`), 2.0 µs radix benchmark |
-| **Request Body & Form Parsing** | 6 | Fully Documented (`http-and-routing`) | 29 tests (`body-parser.test.ts`), RFC 2046 multipart test |
-| **Validation & Schemas** | 4 | Fully Documented (`crud-tutorial`, `crud-patterns`) | 10 tests (`validation.test.ts`), Standard Schema v1 fixture |
-| **Security Suite** | 6 | Fully Documented (`security`) | 47 tests (integration, cors, csrf, headers, limits, rate-limit) |
-| **Database Core & Registry** | 5 | Fully Documented (`database-integration`) | 38 tests (`database-core.test.ts`, `database-integration.test.ts`) |
-| **Drizzle ORM Adapter** | 3 | Fully Documented (`drizzle-orm`, `crud-tutorial`) | 28 tests (`db-drizzle-core.test.ts`, `db-drizzle-integration.test.ts`) |
-| **Prisma ORM Adapter** | 3 | Fully Documented (`prisma-orm`) | 21 tests (`db-prisma-core.test.ts`, `db-prisma-integration.test.ts`) |
-| **Mongoose ODM Adapter** | 3 | Fully Documented (`mongoose-odm`) | 24 tests (`db-mongoose-core.test.ts`, `db-mongoose-integration.test.ts`) |
-| **Logging & Pino** | 4 | Fully Documented (`logging-and-error-handling`) | 38 tests (`logger-pino.test.ts`), secret redaction test |
-| **Observability & Tracing** | 5 | Fully Documented (`logging-and-error-handling`, `deployment`) | 36 tests (`observability.test.ts`), W3C tracecontext test |
-| **CLI & Generators** | 6 | Fully Documented (`cli`, `installation`) | 49 tests (e2e-matrix, generators, doctor, rendering, staging) |
-| **Testing Infrastructure** | 4 | Fully Documented (`testing`) | Full monorepo Vitest suite & doc verification suite |
-| **Production & Deployment** | 4 | Fully Documented (`deployment`) | Docker, Kubernetes, Nginx, PM2 verified deployment guides |
-| **Total Coverage** | **94** | **100% Target Documentation Coverage** | **537 Framework Tests + 116 Doc Verification Examples** |
-
----
-
-## 2. Detailed Subsystem Coverage Matrix
-
-### 2.1. Core Engine, Lifecycle & Configuration
-
-| Feature / API | Implementation Status | Source File | Supporting Test File | Target Documentation Page | Documentation Status | Technical Verification |
-|---|---|---|---|---|---|---|
-| `createApplication` | Implemented | `packages/core/src/application.ts` | `tests/core-lifecycle.test.ts` | `application-lifecycle.md` | Documented | Verified (Runtime Fixture) |
-| Six-state state machine | Implemented | `packages/core/src/lifecycle.ts` | `tests/core-lifecycle.test.ts` | `application-lifecycle.md` | Documented | Verified (12/12 tests) |
-| Reverse-order cleanup | Implemented | `packages/core/src/resource-manager.ts` | `tests/core-resource-manager.test.ts` | `application-lifecycle.md` | Documented | Verified (5/5 tests) |
-| Signal / Process handling | Partially Implemented | `packages/node/src/index.ts` | `tests/http-integration.test.ts` | `application-lifecycle.md`, `deployment.md` | Documented (Explicit limitations) | Verified (Manual wiring guide) |
-| `ConfigurationSnapshot` | Implemented | `packages/core/src/configuration.ts` | `tests/core-configuration.test.ts` | `configuration.md` | Documented | Verified (Deep freeze tested) |
-| Secret path redaction | Implemented | `packages/core/src/configuration.ts` | `tests/core-configuration.test.ts` | `configuration.md` | Documented | Verified (Redaction test) |
-
-### 2.2. Dependency Injection & Features
-
-| Feature / API | Implementation Status | Source File | Supporting Test File | Target Documentation Page | Documentation Status | Technical Verification |
-|---|---|---|---|---|---|---|
-| `createToken<T>` | Implemented | `packages/core/src/tokens.ts` | `tests/core-providers.test.ts` | `core-concepts.md` | Documented | Verified (Type check & fixture) |
-| Constructor DI (`static readonly inject`) | Implemented | `packages/core/src/providers.ts` | `tests/core-features-di.test.ts` | `core-concepts.md` | Documented | Verified (35/35 tests) |
-| Scopes (`singleton`, `transient`, `request`) | Implemented | `packages/core/src/providers.ts` | `tests/core-features-di.test.ts` | `core-concepts.md` | Documented | Verified (Container resolution) |
-| Scope violation defense | Implemented | `packages/core/src/graph.ts` | `tests/core-features-di.test.ts` | `core-concepts.md` | Documented | Verified (Exception throw) |
-| Circular dependency check | Implemented | `packages/core/src/graph.ts` | `tests/core-features-di.test.ts` | `core-concepts.md` | Documented | Verified (Cycle detection) |
-| `defineFeature` modularity | Implemented | `packages/core/src/features.ts` | `tests/core-features-di.test.ts` | `project-structure.md`, `crud-patterns.md` | Documented | Verified (Module boundary tests) |
-| Private provider encapsulation | Implemented | `packages/core/src/features.ts` | `tests/core-features-di.test.ts` | `core-concepts.md` | Documented | Verified (Export boundary check) |
-
-### 2.3. HTTP Transport, Routing & Body Parsing
-
-| Feature / API | Implementation Status | Source File | Supporting Test File | Target Documentation Page | Documentation Status | Technical Verification |
-|---|---|---|---|---|---|---|
-| Dual radix-tree router | Implemented | `packages/router/src/index.ts` | `tests/router.test.ts` | `http-and-routing.md` | Documented | Verified (44/44 tests, 2.0 µs) |
-| Parametric & wildcard routes | Implemented | `packages/router/src/index.ts` | `tests/router.test.ts` | `http-and-routing.md` | Documented | Verified (Radix match assertions) |
-| Route groups & scoped middleware | Implemented | `packages/router/src/index.ts` | `tests/router.test.ts` | `http-and-routing.md` | Documented | Verified (Prefix & middleware tests) |
-| `defineController` | Implemented | `packages/router/src/index.ts` | `tests/application-controller.test.ts` | `http-and-routing.md`, `crud-patterns.md` | Documented | Verified (28/28 tests) |
-| Single-consumption body parser | Implemented | `packages/http/src/body.ts` | `tests/body-parser.test.ts` | `http-and-routing.md` | Documented | Verified (WeakMap stream lock) |
-| Streaming size limit (413) | Implemented | `packages/http/src/body.ts` | `tests/body-parser.test.ts` | `http-and-routing.md` | Documented | Verified (Chunk limit abort) |
-| Prototype pollution defense | Implemented | `packages/http/src/body.ts` | `tests/body-parser.test.ts` | `http-and-routing.md`, `security.md` | Documented | Verified (Safe parse test) |
-| Multipart file parsing (RFC 2046) | Implemented | `packages/http/src/multipart.ts` | `tests/body-parser.test.ts` | `http-and-routing.md` | Documented | Verified (File upload test) |
-| File-based routing | Planned | *Deferred* | *None* | `http-and-routing.md` | Documented as Planned (ADR-010) | Verified (Excluded from APIs) |
-
-### 2.4. Validation & Error Handling
-
-| Feature / API | Implementation Status | Source File | Supporting Test File | Target Documentation Page | Documentation Status | Technical Verification |
-|---|---|---|---|---|---|---|
-| Standard Schema v1 interop | Implemented | `packages/validation/src/validate.ts` | `tests/validation.test.ts` | `crud-tutorial.md`, `crud-patterns.md` | Documented | Verified (Zod & Valibot fixtures) |
-| `validateBody`, `validateQuery` | Implemented | `packages/validation/src/validate.ts` | `tests/validation.test.ts` | `crud-tutorial.md`, `http-and-routing.md` | Documented | Verified (Middleware integration) |
-| RFC 7807 Problem Details | Implemented | `packages/http/src/errors.ts` | `tests/http-errors.test.ts` | `logging-and-error-handling.md` | Documented | Verified (10/10 tests) |
-| Centralized error translation | Implemented | `packages/node/src/index.ts` | `tests/http-errors.test.ts` | `logging-and-error-handling.md` | Documented | Verified (500 masking in prod) |
-
-### 2.5. Security Suite
-
-| Feature / API | Implementation Status | Source File | Supporting Test File | Target Documentation Page | Documentation Status | Technical Verification |
-|---|---|---|---|---|---|---|
-| `securityPreset` | Implemented | `packages/security/src/preset.ts` | `tests/security-integration.test.ts` | `security.md` | Documented | Verified (13/13 tests) |
-| CSP cryptographic nonces | Implemented | `packages/security/src/headers.ts` | `tests/security-headers.test.ts` | `security.md` | Documented | Verified (16-byte random bytes) |
-| CORS with preflight | Implemented | `packages/security/src/cors.ts` | `tests/security-cors.test.ts` | `security.md` | Documented | Verified (8/8 tests) |
-| CSRF double-submit cookie | Implemented | `packages/security/src/csrf.ts` | `tests/security-csrf.test.ts` | `security.md` | Documented | Verified (Timing-safe comparison) |
-| CIDR proxy trust matching | Implemented | `packages/security/src/proxy.ts` | `tests/security-limits-proxy.test.ts` | `security.md` | Documented | Verified (IPv4/IPv6 CIDR tests) |
-| Sliding-window rate limiter | Implemented | `packages/security/src/rate-limit.ts` | `tests/security-rate-limit.test.ts` | `security.md` | Documented | Verified (429 header emissions) |
-
-### 2.6. Database Infrastructure & Adapters
-
-| Feature / API | Implementation Status | Source File | Supporting Test File | Target Documentation Page | Documentation Status | Technical Verification |
-|---|---|---|---|---|---|---|
-| `DatabaseRegistry` | Implemented | `packages/database/src/registry.ts` | `tests/database-core.test.ts` | `database-integration.md` | Documented | Verified (Multi-DB tracking) |
-| Credential & URL redaction | Implemented | `packages/database/src/redact.ts` | `tests/database-core.test.ts` | `database-integration.md` | Documented | Verified (Password masking) |
-| Standardized health protocol | Implemented | `packages/database/src/health.ts` | `tests/database-core.test.ts` | `database-integration.md` | Documented | Verified (Ping latency checks) |
-| Drizzle ORM adapter | Implemented | `packages/db-drizzle/src/adapter.ts` | `tests/db-drizzle-core.test.ts` | `drizzle-orm.md`, `crud-tutorial.md` | Documented | Verified (PG, MySQL, SQLite) |
-| Prisma ORM adapter | Implemented | `packages/db-prisma/src/adapter.ts` | `tests/db-prisma-core.test.ts` | `prisma-orm.md` | Documented | Verified (PrismaClient integration) |
-| Mongoose ODM adapter | Implemented | `packages/db-mongoose/src/adapter.ts` | `tests/db-mongoose-core.test.ts` | `mongoose-odm.md` | Documented | Verified (Model overwrite defense) |
-
-### 2.7. Observability, Logging & Metrics
-
-| Feature / API | Implementation Status | Source File | Supporting Test File | Target Documentation Page | Documentation Status | Technical Verification |
-|---|---|---|---|---|---|---|
-| Pino structured logger | Implemented | `packages/logger-pino/src/logger.ts` | `tests/logger-pino.test.ts` | `logging-and-error-handling.md` | Documented | Verified (38/38 tests) |
-| Correlation ID propagation | Implemented | `packages/logger-pino/src/middleware.ts` | `tests/logger-pino.test.ts` | `logging-and-error-handling.md` | Documented | Verified (x-request-id tagging) |
-| W3C TraceContext | Implemented | `packages/observability/src/w3c.ts` | `tests/observability.test.ts` | `logging-and-error-handling.md` | Documented | Verified (traceparent parsing) |
-| OpenTelemetry tracer/spans | Implemented | `packages/observability/src/tracer.ts` | `tests/observability.test.ts` | `logging-and-error-handling.md` | Documented | Verified (Span context hierarchy) |
-| Prometheus metrics registry | Implemented | `packages/observability/src/metrics.ts` | `tests/observability.test.ts` | `deployment.md` | Documented | Verified (Counter/Gauge/Histogram) |
-| `/metrics` Prometheus handler | Implemented | `packages/observability/src/prometheus.ts` | `tests/observability.test.ts` | `deployment.md` | Documented | Verified (Exposition format test) |
-
-### 2.8. CLI & Developer Tooling
-
-| Feature / API | Implementation Status | Source File | Supporting Test File | Target Documentation Page | Documentation Status | Technical Verification |
-|---|---|---|---|---|---|---|
-| `npm create rovixjs@latest` | Implemented | `packages/create-rovixjs/src/wizard.ts` | `tests/cli-e2e-matrix.test.ts` | `installation.md`, `cli.md` | Documented | Verified (All 4 starter templates) |
-| Transactional staging | Implemented | `packages/create-rovixjs/src/staging.ts` | `tests/cli-staging.test.ts` | `cli.md` | Documented | Verified (Atomic rename tests) |
-| `rovix generate` | Implemented | `packages/cli/src/commands/generate.ts` | `tests/cli-generators.test.ts` | `cli.md` | Documented | Verified (All 7 generators) |
-| `rovix doctor` | Implemented | `packages/cli/src/commands/doctor.ts` | `tests/cli-doctor.test.ts` | `cli.md` | Documented | Verified (Environment diagnostics) |
-| Path safety & reserved device | Implemented | `packages/cli/src/utils/path-safety.ts` | `tests/cli-generators.test.ts` | `cli.md` | Documented | Verified (Path traversal defense) |
+| Subsystem / Package | AST Exports | Canonical Markdown Guide | Website Route | Verification Coverage |
+| :--- | :--- | :--- | :--- | :--- |
+| Package Scope & Status (`@rovixjs-internal/*` & `@rovixjs/*`) | All 14 | [`PACKAGE_IDENTITY.md`](./getting-started/PACKAGE_IDENTITY.md) | `/docs/package-identity` | Gate 3 (`677` exports) + Browser `[8B]` |
+| Monorepo Overview & Benchmarks | All 14 | [`OVERVIEW.md`](./getting-started/OVERVIEW.md) | `/docs/overview` | Gate 1, Gate 2, Gate 5 |
+| Project Initializer (`create-rovixjs`) | `37` | [`INSTALLATION.md`](./getting-started/INSTALLATION.md) | `/docs/installation` | Gate 4 live `--help` + CLI E2E smoke test |
+| Bootstrap & First Routes (`@rovixjs-internal/node`) | `104` | [`QUICKSTART.md`](./getting-started/QUICKSTART.md) | `/docs/getting-started` | TS Compile + Fixture 1 (`13/13`) |
+| Feature Directory Architecture | `74` | [`PROJECT_STRUCTURE.md`](./getting-started/PROJECT_STRUCTURE.md) | `/docs/project-structure` | TS Multi-File Compile (`3` files) |
+| Framework Positioning | — | [`FRAMEWORK_COMPARISON.md`](./getting-started/FRAMEWORK_COMPARISON.md) | `/docs/framework-comparison` | Gate 1, Gate 2 |
+| DI Container, Tokens, Providers & Features (`@rovixjs-internal/core`) | `74` | [`DEPENDENCY_INJECTION.md`](./core-concepts/DEPENDENCY_INJECTION.md) | `/docs/core-concepts` | TS Compile + Fixture 2 (`6/6`) |
+| Core & Node HTTP Server Lifecycles (`core` + `node`) | `74` + `104` | [`APPLICATION_LIFECYCLE.md`](./core-concepts/APPLICATION_LIFECYCLE.md) | `/docs/application-lifecycle` | TS Compile + Fixture 10 (`18/18`) |
+| Async Config Snapshot & Redaction (`@rovixjs-internal/core`) | `74` | [`CONFIGURATION.md`](./core-concepts/CONFIGURATION.md) | `/docs/configuration` | TS Compile + Fixture 10 |
+| HTTP Server & Dual Radix Router (`http`, `router`, `node`) | `92` + `69` + `104` | [`HTTP_AND_ROUTING.md`](./http-routing/HTTP_AND_ROUTING.md) | `/docs/http-and-routing` | TS Compile (`2` blocks) + Fixture 3 (`11/11`) |
+| Streaming Body Parsing & Multipart (`http`) | `92` | [`REQUEST_BODY_PARSING.md`](./http-routing/REQUEST_BODY_PARSING.md) | `/docs/request-body-parsing` | TS Compile (`3` blocks) + Fixture 4 |
+| Standard Schema Validation (`@rovixjs-internal/validation`) | `17` | [`VALIDATION.md`](./validation/VALIDATION.md) | `/docs/validation` | TS Compile (`2` blocks) + Fixtures 4 & 10 |
+| Security Preset, Headers, CORS, CSRF, Rate Limit (`@rovixjs-internal/security`) | `31` | [`SECURITY.md`](./security/SECURITY.md) | `/docs/security` | TS Compile + Fixture 5 (`9/9`) |
+| Database Registry & Health Checker (`@rovixjs-internal/database`) | `47` | [`DATABASE_INTEGRATION.md`](./database/DATABASE_INTEGRATION.md) | `/docs/database-integration` | TS Compile + Fixture 7 (`5/5`) |
+| Drizzle ORM Integration (`@rovixjs-internal/db-drizzle`) | `15` | [`DRIZZLE_ORM.md`](./database/DRIZZLE_ORM.md) | `/docs/drizzle-orm` | TS Compile + Fixture 7 |
+| Prisma ORM Integration (`@rovixjs-internal/db-prisma`) | `15` | [`PRISMA_ORM.md`](./database/PRISMA_ORM.md) | `/docs/prisma-orm` | TS Compile |
+| Mongoose ODM Integration (`@rovixjs-internal/db-mongoose`) | `25` | [`MONGOOSE_ODM.md`](./database/MONGOOSE_ODM.md) | `/docs/mongoose-odm` | TS Compile |
+| Problem Details & Pino Logger (`http` + `@rovixjs-internal/logger-pino`) | `29` | [`LOGGING_AND_ERRORS.md`](./observability/LOGGING_AND_ERRORS.md) | `/docs/logging-and-error-handling` | TS Compile + Fixtures 6 & 11 |
+| OpenTelemetry Tracing, W3C & Prometheus (`@rovixjs-internal/observability`) | `90` | [`OBSERVABILITY_METRICS.md`](./observability/OBSERVABILITY_METRICS.md) | `/docs/observability` | TS Compile + Fixture 11 (`9/9`) |
+| Project Initializer & Dev CLI (`create-rovixjs` + `@rovixjs-internal/cli`) | `37` + `32` | [`CLI_AND_GENERATORS.md`](./cli/CLI_AND_GENERATORS.md) | `/docs/cli` | Gate 4 + Fixtures 8 & 12 + E2E Smoke |
+| Complete Users CRUD Tutorial | Cross-package | [`CRUD_TUTORIAL.md`](./tutorials/CRUD_TUTORIAL.md) | `/docs/crud-tutorial` | TS Multi-File Compile (`5` files) + Fixture 9 (`20/20`) |
+| Functional vs Class Feature Patterns | `core` + `db-drizzle` | [`CRUD_PATTERNS.md`](./tutorials/CRUD_PATTERNS.md) | `/docs/crud-patterns` | TS Compile (`2` blocks) |
+| Authentication & RBAC Middleware | `http` + `router` | [`AUTHENTICATION_GUIDE.md`](./tutorials/AUTHENTICATION_GUIDE.md) | `/docs/authentication-guide` | TS Compile |
+| Pagination, Sorting & Filtering | `validation` + `http` | [`PAGINATION_GUIDE.md`](./tutorials/PAGINATION_GUIDE.md) | `/docs/pagination-guide` | TS Compile |
+| Database Error Translation | `http` + `database` | [`DATABASE_ERROR_TRANSLATION_GUIDE.md`](./tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md) | `/docs/database-error-translation-guide` | TS Compile |
+| Unit, `app.handle()`, Socket & DI Override Testing | Cross-package | [`TESTING.md`](./operations/TESTING.md) | `/docs/testing` | TS Compile (`2` blocks) |
+| Production Deployment, Probes & Signals | `node` + `security` + `observability` | [`DEPLOYMENT.md`](./operations/DEPLOYMENT.md) | `/docs/deployment` | TS Compile + Fixture 10 |
+| Troubleshooting Real Errors & Common Traps | Cross-package | [`TROUBLESHOOTING.md`](./operations/TROUBLESHOOTING.md) | `/docs/troubleshooting` | Gate 1, Gate 2, Gate 5 |
+| Contributor Governance & Open Gates | Workspace | [`CONTRIBUTING.md`](./operations/CONTRIBUTING.md) | `/docs/contributing` | Gate 1, Gate 2 |
+| Complete AST-Synchronized Symbol Index | All **677** exports | [`API_REFERENCE.md`](./api-reference/API_REFERENCE.md) | `/docs/api-reference` | Gate 3 + Gate 5 |
 
 ---
 
-## 3. Coverage Certification
+## 2. Coverage Gate Verification Metrics
 
-Every single feature implemented across the 14 monorepo packages has been inventoried and assigned a dedicated, verified documentation home. No undocumented public features remain, and no planned features are falsely documented as operational code.
+- **Published Guide Coverage:** `30 / 30` pages (`100%` synced into `src/shared/docs-pages/*.ts`, `docs-index.ts`, `docs-loaders.ts`, `docs-data.ts`).
+- **Package Coverage:** `14 / 14` packages (`100%` documented and AST-exported).
+- **TypeScript Code Example Compilation Coverage:** `34` compile-verified TypeScript blocks grouped across `28` strict compilation units (`28 / 28` passing under TypeScript `strict: true` + `NodeNext`).
+- **Runtime Behavioral Fixtures:** `12 / 12` suites passing (`118 / 118` assertions).
+- **Non-Executable & CLI Code Catalog:** `5` CLI command blocks + `21` non-executable JSON/Bash/YAML/Nginx/Mermaid/text blocks explicitly classified (`60` total blocks across `30` guide pages).

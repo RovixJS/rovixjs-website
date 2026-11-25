@@ -1,199 +1,129 @@
-# RovixJS Configuration Management & Secret Redaction
+# Configuration Management
 
-**Framework:** RovixJS (`@rovixjs/core`)  
-**Audience:** All backend developers and security engineers  
-**Prerequisites:** JavaScript Objects, Environment Variables  
-**Verification:** Verified against `tests/core-configuration.test.ts` (6 tests)  
-
----
-
-## 1. Overview — Why Immutable Configuration?
-
-In many Node.js applications, configuration values are accessed directly from `process.env` throughout the codebase, leading to:
-1. **Silent Fallbacks & Missing Values**: Missing environment variables are discovered late at runtime when an endpoint crashes.
-2. **Accidental Mutation**: Code accidentally mutates global config objects, introducing subtle cross-request bugs.
-3. **Accidental Credential Leakage**: Printing `process.env` or config objects to logs exposes API keys, database passwords, and JWT secrets to centralized log aggregation systems.
-
-RovixJS resolves these security and stability challenges with **Immutable Configuration Snapshots** (`ConfigurationSnapshot<T>`).
+**Framework Package:** `@rovixjs/core` (`packages/core/src/configuration.ts`)  
+**Audience:** Backend Developers  
+**Level:** Beginner  
+**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md)  
+**Related Guides:** [Application Lifecycle](./APPLICATION_LIFECYCLE.md), [Core Concepts](./DEPENDENCY_INJECTION.md), [Production Deployment](../operations/DEPLOYMENT.md)
 
 ---
 
-## 2. Core Capabilities
+## 1. What Is This & Why Does It Exist?
 
-```
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│                   CONFIGURATION SNAPSHOT CAPABILITIES                            │
-├─────────────────────┬────────────────────────────┬───────────────────────────────┤
-│ Deep Immutability   │ Schema Validation          │ Automatic Secret Redaction    │
-│ • Object.freeze     │ • Synchronous or async     │ • Explicit secretPaths        │
-│ • Throws on mutate  │ • Throws Configuration-    │ • toRedactedJSON() replaces   │
-│ • Safe cloning      │   ValidationError on bad   │   sensitive values with       │
-│                     │   inputs                   │   "[REDACTED]"                │
-└─────────────────────┴────────────────────────────┴───────────────────────────────┘
-```
+Reading raw `process.env["PORT"]` strings scattered across route handlers causes silent type bugs, missing-variable crashes late in production, and accidental secret leaks in error logs.
+
+`@rovixjs/core` validates application configuration **once during initialization** and freezes the result inside an immutable `ConfigurationSnapshot<T>` with built-in secret path redaction.
 
 ---
 
-## 3. How to Define and Load Configuration
+## 2. Actual API Contract (`packages/core/src/configuration.ts`)
 
-### 3.1. Defining the Configuration Contract
+| Exported Symbol | Signature | Behavior |
+| :--- | :--- | :--- |
+| `ConfigurationDefinition<T>` | `{ defaults?: unknown; input?: unknown; secretPaths?: readonly ConfigurationPath[]; validate: (input: unknown) => Promise<T> \| T }` | Merges `defaults` and `input`, runs `validate(merged)`, deep-freezes result, and tracks `secretPaths`. |
+| `createConfigurationSnapshot<T>(definition)` | `(definition: ConfigurationDefinition<T>) => Promise<ConfigurationSnapshot<T>>` | **Single-argument** async factory returning an immutable `ConfigurationSnapshot<T>`. |
+| `snapshot.get()` | `() => DeepReadonly<T>` | **Zero-argument** accessor returning the deeply frozen configuration object. |
+| `snapshot.redacted()` | `() => unknown` | Returns a sanitized copy with configured `secretPaths` replaced by `"[REDACTED]"`. |
+| `snapshot.toJSON()` | `() => unknown` | Automatically delegates to `snapshot.redacted()`, making `JSON.stringify(snapshot)` safe by default. |
 
-Create `src/config/index.ts`:
+> [!WARNING]
+> **Verified Contract Corrections**:
+> - `createConfigurationSnapshot` takes **one** argument `{ defaults?, input?, secretPaths?, validate }` (never two arguments and never a `schema` key).
+> - Read values via `snapshot.get().server.port` (zero args on `.get()`), **not** `snapshot.get(["server", "port"])`.
+> - Redact via `snapshot.redacted()` or `JSON.stringify(snapshot)` (there is **no** `.toRedactedJSON()` method).
+
+---
+
+## 3. Complete Configuration Example
 
 ```typescript
-import { 
-  createConfigurationSnapshot, 
-  type ConfigurationDefinition, 
-  type ConfigurationSnapshot 
+import {
+  createConfigurationSnapshot,
+  createToken,
+  defineProvider,
+  ConfigurationValidationError,
+  type ConfigurationSnapshot,
 } from "@rovixjs/core";
+import { createNodeHttpApplication } from "@rovixjs/node";
 
-// 1. Declare the strongly-typed configuration interface
 export interface AppConfig {
-  server: {
-    host: string;
-    port: number;
-    environment: "development" | "production" | "test";
+  readonly server: {
+    readonly port: number;
+    readonly host: string;
+    readonly environment: "development" | "production" | "test";
   };
-  database: {
-    url: string;
-    maxConnections: number;
-  };
-  security: {
-    jwtSecret: string;
-    rateLimitMax: number;
+  readonly database: {
+    readonly url: string;
   };
 }
 
-// 2. Define schema parser and sensitive secret paths
-export const configDefinition: ConfigurationDefinition<AppConfig> = {
-  // Schema validator converts raw environment variables into typed values
-  schema: (raw: any) => {
-    const port = Number(raw.PORT || 3000);
-    if (isNaN(port) || port < 1 || port > 65535) {
-      throw new Error(`Invalid port: ${raw.PORT}`);
-    }
+export const CONFIG_TOKEN = createToken<ConfigurationSnapshot<AppConfig>>("app.config");
 
-    if (!raw.DATABASE_URL) {
-      throw new Error("DATABASE_URL is required but was not provided");
+const configDefinition = {
+  defaults: {
+    HOST: "127.0.0.1",
+    PORT: "3000",
+    NODE_ENV: "development",
+  },
+  input: process.env,
+  secretPaths: [["database", "url"]] as const,
+  validate: (rawInput: unknown): AppConfig => {
+    const raw = rawInput as Record<string, string | undefined>;
+    const port = Number(raw["PORT"]);
+    if (!Number.isInteger(port) || port < 0 || port > 65535) {
+      throw new Error("PORT must be an integer between 0 and 65535");
     }
-
+    const dbUrl = raw["DATABASE_URL"];
+    if (typeof dbUrl !== "string" || dbUrl.length === 0) {
+      throw new Error("DATABASE_URL is required");
+    }
+    const env = raw["NODE_ENV"] === "production" ? "production" : "development";
     return {
       server: {
-        host: raw.HOST || "127.0.0.1",
         port,
-        environment: (raw.NODE_ENV as any) || "development",
+        host: String(raw["HOST"] ?? "127.0.0.1"),
+        environment: env,
       },
-      database: {
-        url: raw.DATABASE_URL,
-        maxConnections: Number(raw.DB_MAX_CONNECTIONS || 20),
-      },
-      security: {
-        jwtSecret: raw.JWT_SECRET || "insecure-dev-secret-do-not-use-in-prod",
-        rateLimitMax: Number(raw.RATE_LIMIT_MAX || 100),
-      },
+      database: { url: dbUrl },
     };
   },
-
-  // Declare paths containing credentials, passwords, or keys
-  secretPaths: [
-    ["database", "url"],
-    ["security", "jwtSecret"],
-  ],
 };
 
-// 3. Export loader function
-export async function loadConfig(): Promise<ConfigurationSnapshot<AppConfig>> {
-  return createConfigurationSnapshot(configDefinition, process.env);
-}
-```
+// 1. Standalone snapshot usage
+const snapshot = await createConfigurationSnapshot(configDefinition);
+const cfg = snapshot.get(); // DeepReadonly<AppConfig>
+console.log("Server port:", cfg.server.port);
+console.log("Safe redacted log:", JSON.stringify(snapshot.redacted()));
+// => { "server": { "port": 3000, ... }, "database": { "url": "[REDACTED]" } }
 
----
-
-## 4. Path-Safe Navigation & Immutability
-
-Once loaded, access nested properties using `config.get(path)`:
-
-```typescript
-const config = await loadConfig();
-
-// Retrieve values via typed path arrays
-const port = config.get(["server", "port"]); // Type: number
-const dbUrl = config.get(["database", "url"]); // Type: string
-
-// Immutability Defense:
-const rawConfig = config.snapshot;
-// Attempting to mutate throws a runtime TypeError!
-// @ts-expect-error
-rawConfig.server.port = 8080; // Throws: TypeError: Cannot assign to read-only property 'port'
-```
-
----
-
-## 5. Secret Redaction in Logs
-
-When debugging or writing application telemetry, you can serialize the configuration without risking credential leaks:
-
-```typescript
-const config = await loadConfig();
-
-// Safe logging
-console.log("Active Application Configuration:");
-console.log(JSON.stringify(config.toRedactedJSON(), null, 2));
-```
-
-Output:
-```json
-{
-  "server": {
-    "host": "127.0.0.1",
-    "port": 3000,
-    "environment": "production"
+// 2. Application integration (Core calls createConfigurationSnapshot automatically)
+export const app = createNodeHttpApplication({
+  configuration: configDefinition,
+  providers: [
+    defineProvider<unknown>({
+      provide: CONFIG_TOKEN,
+      useValue: snapshot,
+    }),
+  ],
+  routes: (r) => {
+    r.get("/info", (ctx) => {
+      const current = app.configuration?.get() ?? cfg;
+      return ctx.json({ environment: current.server.environment });
+    });
   },
-  "database": {
-    "url": "[REDACTED]",
-    "maxConnections": 20
-  },
-  "security": {
-    "jwtSecret": "[REDACTED]",
-    "rateLimitMax": 100
-  }
-}
-```
-
-Notice that `database.url` and `security.jwtSecret` were automatically replaced with `"[REDACTED]"`.
-
----
-
-## 6. Injecting Configuration into Services
-
-To inject configuration into services using constructor DI, register the snapshot as a Value Provider:
-
-```typescript
-import { createToken, defineValueProvider } from "@rovixjs/core";
-import type { ConfigurationSnapshot } from "@rovixjs/core";
-import type { AppConfig } from "./config/index.js";
-
-export const CONFIG_TOKEN = createToken<ConfigurationSnapshot<AppConfig>>("CONFIG");
-
-// In your application bootstrap:
-export const configProvider = defineValueProvider(CONFIG_TOKEN, configSnapshot);
-
-// In your service:
-export class EmailDeliveryService {
-  static readonly inject = [CONFIG_TOKEN] as const;
-
-  constructor(private readonly config: ConfigurationSnapshot<AppConfig>) {}
-
-  async sendMail() {
-    const isProd = this.config.get(["server", "environment"]) === "production";
-    // ...
-  }
-}
+});
 ```
 
 ---
 
-## 7. Next Steps
+## 4. Error Diagnostics & Validation Guarantees
 
-- Explore the [HTTP Engine & Radix Routing](../http-routing/HTTP_AND_ROUTING.md).
-- Learn about [Request Body Parsing & Multipart Forms](../http-routing/REQUEST_BODY_PARSING.md).
+- **Validation Failures**: If `validate()` throws or returns an invalid/cyclic/function/symbol value (`ConfigurationValueError`, code `ROVIX_CORE_CONFIGURATION_VALUE_INVALID`), Core converts validation failures into `ConfigurationValidationError` (`ROVIX_CORE_CONFIGURATION_INVALID`) and aborts startup before listening.
+- **Immutability**: `snapshot.get()` is recursively frozen in strict mode; attempting `(snapshot.get() as { server: { port: number } }).server.port = 8080` throws a runtime `TypeError`.
+
+---
+
+## 5. Next Steps
+
+- [Application Lifecycle](./APPLICATION_LIFECYCLE.md) — See when configuration initializes during startup.
+- [Core Concepts (DI & Features)](./DEPENDENCY_INJECTION.md) — Inject configuration into services via `defineProvider`.

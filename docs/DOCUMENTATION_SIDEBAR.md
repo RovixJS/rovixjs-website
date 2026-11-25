@@ -1,253 +1,36 @@
-# RovixJS Documentation Sidebar Configuration
+# RovixJS Documentation Sidebar Structure
 
-**Navigation Configuration Proposal**  
-**Audience:** Website Frontend, Documentation Navigators, and CLI Documentation Browsers  
+**Source Binding:** Matches [`src/shared/components/DocsSidebar.tsx`](../src/shared/components/DocsSidebar.tsx) (`SECTION_ORDER`) and [`src/shared/docs-index.ts`](../src/shared/docs-index.ts) (`ALL_DOCS_SUMMARY`) **1:1** (automatically checked by `test/verify-docs-audit.mjs` Gate 1).
 
----
-
-## Sidebar Tree Configuration
-
-```json
-[
-  {
-    "category": "Overview",
-    "collapsible": false,
-    "items": [
-      {
-        "title": "Documentation Overview",
-        "slug": "overview",
-        "path": "/docs/overview",
-        "badge": "Start Here",
-        "icon": "book-open"
-      },
-      {
-        "title": "Architecture & Philosophy",
-        "slug": "framework-comparison",
-        "path": "/docs/framework-comparison",
-        "badge": "Concepts",
-        "icon": "cpu"
-      }
-    ]
-  },
-  {
-    "category": "Getting Started",
-    "collapsible": false,
-    "items": [
-      {
-        "title": "Quickstart Guide",
-        "slug": "getting-started",
-        "path": "/docs/getting-started",
-        "badge": "5 Min",
-        "icon": "zap"
-      },
-      {
-        "title": "Installation & Scaffolding",
-        "slug": "installation",
-        "path": "/docs/installation",
-        "icon": "download"
-      },
-      {
-        "title": "Project Structure & Anatomy",
-        "slug": "project-structure",
-        "path": "/docs/project-structure",
-        "icon": "folder-tree"
-      }
-    ]
-  },
-  {
-    "category": "Core Architecture",
-    "collapsible": true,
-    "items": [
-      {
-        "title": "Core Concepts & DI",
-        "slug": "core-concepts",
-        "path": "/docs/core-concepts",
-        "badge": "Zero-Decorator",
-        "icon": "layers"
-      },
-      {
-        "title": "Application Lifecycle",
-        "slug": "application-lifecycle",
-        "path": "/docs/application-lifecycle",
-        "icon": "activity"
-      },
-      {
-        "title": "Configuration & Secrets",
-        "slug": "configuration",
-        "path": "/docs/configuration",
-        "icon": "sliders"
-      }
-    ]
-  },
-  {
-    "category": "HTTP & Request Handling",
-    "collapsible": true,
-    "items": [
-      {
-        "title": "HTTP Server & Radix Routing",
-        "slug": "http-and-routing",
-        "path": "/docs/http-and-routing",
-        "badge": "< 5 µs",
-        "icon": "git-branch"
-      },
-      {
-        "title": "Body Parsing & Forms",
-        "slug": "request-body-parsing",
-        "path": "/docs/request-body-parsing",
-        "icon": "file-text"
-      },
-      {
-        "title": "Validation & Standard Schema",
-        "slug": "validation",
-        "path": "/docs/validation",
-        "icon": "check-circle"
-      }
-    ]
-  },
-  {
-    "category": "Security Suite",
-    "collapsible": true,
-    "items": [
-      {
-        "title": "Defense-in-Depth Security",
-        "slug": "security",
-        "path": "/docs/security",
-        "badge": "OWASP",
-        "icon": "shield"
-      }
-    ]
-  },
-  {
-    "category": "Database Integrations",
-    "collapsible": true,
-    "items": [
-      {
-        "title": "Database Core & Registry",
-        "slug": "database-integration",
-        "path": "/docs/database-integration",
-        "icon": "database"
-      },
-      {
-        "title": "Drizzle ORM Guide",
-        "slug": "drizzle-orm",
-        "path": "/docs/drizzle-orm",
-        "badge": "SQL",
-        "icon": "code"
-      },
-      {
-        "title": "Prisma ORM Guide",
-        "slug": "prisma-orm",
-        "path": "/docs/prisma-orm",
-        "badge": "Schema",
-        "icon": "triangle"
-      },
-      {
-        "title": "Mongoose ODM Guide",
-        "slug": "mongoose-odm",
-        "path": "/docs/mongoose-odm",
-        "badge": "MongoDB",
-        "icon": "leaf"
-      }
-    ]
-  },
-  {
-    "category": "Observability & Errors",
-    "collapsible": true,
-    "items": [
-      {
-        "title": "Logging & Error Handling",
-        "slug": "logging-and-error-handling",
-        "path": "/docs/logging-and-error-handling",
-        "badge": "RFC 7807",
-        "icon": "alert-triangle"
-      },
-      {
-        "title": "Tracing & Prometheus Metrics",
-        "slug": "observability",
-        "path": "/docs/observability",
-        "badge": "OpenTelemetry",
-        "icon": "bar-chart-2"
-      }
-    ]
-  },
-  {
-    "category": "Developer Tooling",
-    "collapsible": true,
-    "items": [
-      {
-        "title": "CLI & Generators",
-        "slug": "cli",
-        "path": "/docs/cli",
-        "badge": "Tooling",
-        "icon": "terminal"
-      }
-    ]
-  },
-  {
-    "category": "Tutorials & Recipes",
-    "collapsible": true,
-    "items": [
-      {
-        "title": "Complete CRUD Tutorial",
-        "slug": "crud-tutorial",
-        "path": "/docs/crud-tutorial",
-        "badge": "End-to-End",
-        "icon": "compass"
-      },
-      {
-        "title": "CRUD Architecture Patterns",
-        "slug": "crud-patterns",
-        "path": "/docs/crud-patterns",
-        "icon": "box"
-      }
-    ]
-  },
-  {
-    "category": "Operations & Reference",
-    "collapsible": true,
-    "items": [
-      {
-        "title": "Testing Guide",
-        "slug": "testing",
-        "path": "/docs/testing",
-        "badge": "Vitest",
-        "icon": "check-square"
-      },
-      {
-        "title": "Production Deployment",
-        "slug": "deployment",
-        "path": "/docs/deployment",
-        "badge": "Docker/PM2",
-        "icon": "server"
-      },
-      {
-        "title": "API Reference Index",
-        "slug": "api-reference",
-        "path": "/docs/api-reference",
-        "badge": "Reference",
-        "icon": "code"
-      },
-      {
-        "title": "Troubleshooting & FAQs",
-        "slug": "troubleshooting",
-        "path": "/docs/troubleshooting",
-        "icon": "help-circle"
-      },
-      {
-        "title": "Contributing Guidelines",
-        "slug": "contributing",
-        "path": "/docs/contributing",
-        "icon": "git-pull-request"
-      }
-    ]
-  }
-]
-```
-
----
-
-## Sequential Reading Navigation Path
-
-For optimal sequential onboarding, the documentation follows this linear reading order:
-
-1. `overview` → 2. `getting-started` → 3. `installation` → 4. `cli` → 5. `project-structure` → 6. `core-concepts` → 7. `application-lifecycle` → 8. `http-and-routing` → 9. `request-body-parsing` → 10. `validation` → 11. `configuration` → 12. `security` → 13. `database-integration` → 14. `drizzle-orm` → 15. `prisma-orm` → 16. `mongoose-odm` → 17. `crud-tutorial` → 18. `crud-patterns` → 19. `logging-and-error-handling` → 20. `observability` → 21. `testing` → 22. `deployment` → 23. `api-reference` → 24. `troubleshooting` → 25. `contributing`.
+| Order | Sidebar Section | Route (`/docs/:slug`) | Page Title | Source Markdown |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Getting Started | `/docs/overview` | Documentation Overview | [`getting-started/OVERVIEW.md`](./getting-started/OVERVIEW.md) |
+| 2 | Getting Started | `/docs/package-identity` | Package Identity & Status | [`getting-started/PACKAGE_IDENTITY.md`](./getting-started/PACKAGE_IDENTITY.md) |
+| 3 | Getting Started | `/docs/installation` | Installation & Setup | [`getting-started/INSTALLATION.md`](./getting-started/INSTALLATION.md) |
+| 4 | Getting Started | `/docs/getting-started` | Getting Started | [`getting-started/QUICKSTART.md`](./getting-started/QUICKSTART.md) |
+| 5 | Getting Started | `/docs/project-structure` | Project Structure | [`getting-started/PROJECT_STRUCTURE.md`](./getting-started/PROJECT_STRUCTURE.md) |
+| 6 | Getting Started | `/docs/framework-comparison` | Framework Comparison | [`getting-started/FRAMEWORK_COMPARISON.md`](./getting-started/FRAMEWORK_COMPARISON.md) |
+| 7 | Core Concepts | `/docs/core-concepts` | Core Concepts | [`core-concepts/DEPENDENCY_INJECTION.md`](./core-concepts/DEPENDENCY_INJECTION.md) |
+| 8 | Core Concepts | `/docs/application-lifecycle` | Application Lifecycle | [`core-concepts/APPLICATION_LIFECYCLE.md`](./core-concepts/APPLICATION_LIFECYCLE.md) |
+| 9 | Core Concepts | `/docs/configuration` | Configuration | [`core-concepts/CONFIGURATION.md`](./core-concepts/CONFIGURATION.md) |
+| 10 | HTTP & Routing | `/docs/http-and-routing` | HTTP and Routing | [`http-routing/HTTP_AND_ROUTING.md`](./http-routing/HTTP_AND_ROUTING.md) |
+| 11 | HTTP & Routing | `/docs/request-body-parsing` | Request Body Parsing | [`http-routing/REQUEST_BODY_PARSING.md`](./http-routing/REQUEST_BODY_PARSING.md) |
+| 12 | Validation & Security | `/docs/validation` | Validation & Standard Schema | [`validation/VALIDATION.md`](./validation/VALIDATION.md) |
+| 13 | Validation & Security | `/docs/security` | Security Suite | [`security/SECURITY.md`](./security/SECURITY.md) |
+| 14 | Database | `/docs/database-integration` | Database Integration | [`database/DATABASE_INTEGRATION.md`](./database/DATABASE_INTEGRATION.md) |
+| 15 | Database | `/docs/drizzle-orm` | Drizzle ORM Guide | [`database/DRIZZLE_ORM.md`](./database/DRIZZLE_ORM.md) |
+| 16 | Database | `/docs/prisma-orm` | Prisma ORM Guide | [`database/PRISMA_ORM.md`](./database/PRISMA_ORM.md) |
+| 17 | Database | `/docs/mongoose-odm` | Mongoose ODM Guide | [`database/MONGOOSE_ODM.md`](./database/MONGOOSE_ODM.md) |
+| 18 | Observability | `/docs/logging-and-error-handling` | Logging and Error Handling | [`observability/LOGGING_AND_ERRORS.md`](./observability/LOGGING_AND_ERRORS.md) |
+| 19 | Observability | `/docs/observability` | Observability, Tracing & Metrics | [`observability/OBSERVABILITY_METRICS.md`](./observability/OBSERVABILITY_METRICS.md) |
+| 20 | CLI & Tooling | `/docs/cli` | CLI & Developer Tooling | [`cli/CLI_AND_GENERATORS.md`](./cli/CLI_AND_GENERATORS.md) |
+| 21 | Tutorials | `/docs/crud-tutorial` | Complete Users CRUD Tutorial | [`tutorials/CRUD_TUTORIAL.md`](./tutorials/CRUD_TUTORIAL.md) |
+| 22 | Tutorials | `/docs/crud-patterns` | CRUD Architecture & Patterns | [`tutorials/CRUD_PATTERNS.md`](./tutorials/CRUD_PATTERNS.md) |
+| 23 | Tutorials | `/docs/authentication-guide` | Authentication & Auth Guards | [`tutorials/AUTHENTICATION_GUIDE.md`](./tutorials/AUTHENTICATION_GUIDE.md) |
+| 24 | Tutorials | `/docs/pagination-guide` | Pagination, Sorting & Filtering | [`tutorials/PAGINATION_GUIDE.md`](./tutorials/PAGINATION_GUIDE.md) |
+| 25 | Tutorials | `/docs/database-error-translation-guide` | Database Error Translation | [`tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md`](./tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md) |
+| 26 | Operations | `/docs/testing` | Testing Guide | [`operations/TESTING.md`](./operations/TESTING.md) |
+| 27 | Operations | `/docs/deployment` | Production Deployment | [`operations/DEPLOYMENT.md`](./operations/DEPLOYMENT.md) |
+| 28 | Operations | `/docs/troubleshooting` | Troubleshooting Guide | [`operations/TROUBLESHOOTING.md`](./operations/TROUBLESHOOTING.md) |
+| 29 | Operations | `/docs/contributing` | Contributing & Architecture | [`operations/CONTRIBUTING.md`](./operations/CONTRIBUTING.md) |
+| 30 | API Reference | `/docs/api-reference` | API Reference | [`api-reference/API_REFERENCE.md`](./api-reference/API_REFERENCE.md) |

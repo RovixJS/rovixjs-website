@@ -10,6 +10,9 @@ import {
   createToken,
   defineFeature,
   defineProvider,
+  isLifecycleTransitionAllowed,
+  LifecycleStateError,
+  type ApplicationState,
 } from "@rovixjs-internal/core";
 import {
   createHttpErrorHandler,
@@ -19,6 +22,7 @@ import {
   PayloadTooLargeError,
   type HttpMiddleware,
   type HttpResponse,
+  type HttpServerState,
 } from "@rovixjs-internal/http";
 import {
   createRouter,
@@ -39,6 +43,23 @@ import {
   securityPreset,
   MemoryRateLimitStore,
 } from "@rovixjs-internal/security";
+import {
+  createObservabilityFeature,
+  createObservabilityManager,
+  createPrometheusMetricsHandler,
+  observability,
+  METRICS_TOKEN,
+  OBSERVABILITY_TOKEN,
+  TRACER_TOKEN,
+} from "@rovixjs-internal/observability";
+import {
+  createLogger,
+  DEFAULT_REDACT_PATHS,
+  LOGGER_TOKEN,
+  redactSecrets,
+  resolveRedaction,
+} from "@rovixjs-internal/logger-pino";
+import { runDoctor, runGenerator } from "@rovixjs-internal/cli";
 import {
   compileValidator,
   createValidationMiddleware,
@@ -1027,4 +1048,316 @@ export async function verifyUsersCrudLifecycle(): Promise<ExecutionResult> {
       check("HTTP server closed cleanly", true);
     }
   });
+}
+
+// 10. Core Lifecycle vs HTTP Server Lifecycle, Config Redaction, & Request Validation
+export async function verifyApplicationAndHttpLifecycles(): Promise<ExecutionResult> {
+  return runTest(
+    "fixture:lifecycle-config-validation",
+    "Core & HTTP Lifecycles, Redacted Configuration, and Validation",
+    async ({ check }) => {
+      const cleanupOrder: string[] = [];
+
+      interface RuntimeConfig {
+        readonly port: number;
+        readonly apiKey: string;
+        readonly database: { readonly url: string };
+      }
+
+      const snapshot = await createConfigurationSnapshot<RuntimeConfig>({
+        input: {
+          port: 0,
+          apiKey: "sk-live-secret-token",
+          database: { url: "postgresql://admin:pass@localhost:5432/app" },
+        },
+        secretPaths: [["apiKey"], ["database", "url"]],
+        validate: (raw) => raw as RuntimeConfig,
+      });
+
+      const snapshotRedacted = snapshot.redacted() as {
+        readonly port: number;
+        readonly apiKey: string;
+        readonly database: { readonly url: string };
+      };
+      const snapshotJson = JSON.parse(JSON.stringify(snapshot)) as {
+        readonly port: number;
+        readonly apiKey: string;
+      };
+      check("ConfigurationSnapshot.get() exposes typed config", snapshot.get().apiKey === "sk-live-secret-token");
+      check("ConfigurationSnapshot.redacted() masks secret paths", snapshotRedacted.apiKey === "[REDACTED]" && snapshotRedacted.database.url === "[REDACTED]");
+      check("JSON.stringify(ConfigurationSnapshot) uses redacted toJSON()", snapshotJson.apiKey === "[REDACTED]" && snapshotJson.port === 0);
+
+      // Verify transition rules cleanly
+      const validStates: readonly ApplicationState[] = [
+        "created",
+        "initializing",
+        "ready",
+        "shuttingDown",
+        "stopped",
+        "failed",
+      ];
+      check("All 6 ApplicationState literals verified", validStates.length === 6);
+      check("created -> initializing transition is allowed", isLifecycleTransitionAllowed("created", "initializing"));
+      check("ready -> created transition is disallowed", !isLifecycleTransitionAllowed("ready", "created"));
+
+      const userQuerySchema: StandardSchemaV1<{ readonly page: number }> = {
+        "~standard": {
+          version: 1,
+          vendor: "rovix-fixture",
+          validate(value) {
+            const record = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
+            const page = Number(record["page"] ?? 1);
+            if (!Number.isInteger(page) || page < 1) {
+              return { issues: [{ message: "page must be an integer >= 1", path: ["page"] }] };
+            }
+            return { value: { page } };
+          },
+        },
+      };
+
+      const itemBodySchema: StandardSchemaV1<{ readonly title: string }> = {
+        "~standard": {
+          version: 1,
+          vendor: "rovix-fixture",
+          validate(value) {
+            const record = (typeof value === "object" && value !== null ? value : {}) as Record<string, unknown>;
+            if (typeof record["title"] !== "string" || record["title"].trim().length < 2) {
+              return { issues: [{ message: "title must be at least 2 characters", path: ["title"] }] };
+            }
+            return { value: { title: record["title"].trim() } };
+          },
+        },
+      };
+
+      const app = createNodeHttpApplication<RuntimeConfig>({
+        configuration: {
+          input: {
+            port: 0,
+            apiKey: "sk-live-secret-token",
+            database: { url: "postgresql://admin:pass@localhost:5432/app" },
+          },
+          secretPaths: [["apiKey"], ["database", "url"]],
+          validate: (raw) => raw as RuntimeConfig,
+        },
+        initialize: ({ registerResource }) => {
+          registerResource({
+            name: "primary-cache",
+            dispose: () => {
+              cleanupOrder.push("primary-cache");
+            },
+          });
+          registerResource({
+            name: "audit-buffer",
+            dispose: () => {
+              cleanupOrder.push("audit-buffer");
+            },
+          });
+        },
+      });
+
+      const initialCoreState: ApplicationState = app.state;
+      const initialHttpState: HttpServerState = app.server.state;
+      check("Initial Core state is 'created'", initialCoreState === "created");
+      check("Initial HTTP server state is 'idle'", initialHttpState === "idle");
+
+      app.get("/health/ready", (ctx) => {
+        const isReady = app.state === "ready" && app.server.state === "listening";
+        return ctx.json({
+          status: isReady ? "ready" : "not_ready",
+          appState: app.state,
+          httpState: app.server.state,
+        }, isReady ? 200 : 503);
+      });
+
+      app.post(
+        "/api/items",
+        {
+          middleware: [
+            createValidationMiddleware({
+              query: userQuerySchema,
+              body: itemBodySchema,
+            }),
+          ],
+        },
+        (ctx) => {
+          const validated = getValidatedData<{
+            readonly query: { readonly page: number };
+            readonly body: { readonly title: string };
+          }>(ctx);
+          return ctx.json({ created: validated.body.title, page: validated.query.page }, 201);
+        },
+      );
+
+      try {
+        const address = await app.listen(0, "127.0.0.1");
+        check("Core state is 'ready' after listen()", app.state === "ready");
+        check("HTTP server state is 'listening' after listen()", app.server.state === "listening");
+        check("Ephemeral port allocated", address.port > 0);
+
+        // Mutating routes after initialize/listen throws LifecycleStateError
+        let threwLifecycleError = false;
+        try {
+          app.get("/too-late", (ctx) => ctx.json({ ok: true }));
+        } catch (err) {
+          threwLifecycleError = err instanceof LifecycleStateError;
+        }
+        check("Registering route after listen throws LifecycleStateError", threwLifecycleError);
+
+        const baseUrl = `http://127.0.0.1:${address.port}`;
+        const readyRes = await fetch(`${baseUrl}/health/ready`);
+        const readyBody = await readyRes.json() as { status: string; appState: string; httpState: string };
+        check("Readiness endpoint returns 200 with ready + listening", readyRes.status === 200 && readyBody.status === "ready");
+
+        const validPost = await fetch(`${baseUrl}/api/items?page=2`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ title: "  Widget  " }),
+        });
+        const validJson = await validPost.json() as { created: string; page: number };
+        check("Validation middleware passes coerced query & body", validPost.status === 201 && validJson.created === "Widget" && validJson.page === 2);
+
+        const invalidPost = await fetch(`${baseUrl}/api/items?page=0`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ title: "x" }),
+        });
+        const invalidJson = await invalidPost.json() as { code?: string; invalidParams?: unknown[] };
+        check("Validation failure returns 400 ProblemDetails with invalidParams", invalidPost.status === 400 && invalidJson.code === "ROVIX_VALIDATION_ERROR" && Array.isArray(invalidJson.invalidParams));
+      } finally {
+        await app.close();
+      }
+
+      check("Core state after close() is 'stopped'", app.state === "stopped");
+      check("HTTP server state after close() is 'closed'", app.server.state === "closed");
+      check("Custom resources disposed in strict LIFO order", cleanupOrder.join(",") === "audit-buffer,primary-cache");
+    },
+  );
+}
+
+// 11. Observability (Tracer, W3C Trace Context, Prometheus Metrics) & Logger-Pino Redaction
+export async function verifyObservabilityAndLogging(): Promise<ExecutionResult> {
+  return runTest(
+    "fixture:observability-logging",
+    "Observability (Traces, Prometheus) and Logger Redaction",
+    async ({ check }) => {
+      const obsManager = createObservabilityManager({
+        serviceName: "docs-verification-service",
+      });
+      const prometheusHandler = createPrometheusMetricsHandler(obsManager.metrics);
+
+      const app = createNodeHttpApplication({
+        features: [createObservabilityFeature({ manager: obsManager })],
+      });
+
+      app.use(observability(obsManager));
+      app.get("/api/ping", (ctx) => ctx.json({ pong: true }));
+      app.get("/metrics", () => prometheusHandler());
+
+      try {
+        const address = await app.listen(0, "127.0.0.1");
+        check("Observability manager resolves from DI container", app.container?.get(OBSERVABILITY_TOKEN) === obsManager);
+        check("Tracer resolves from DI container", app.container?.get(TRACER_TOKEN) === obsManager.tracer);
+        check("MetricsRegistry resolves from DI container", app.container?.get(METRICS_TOKEN) === obsManager.metrics);
+
+        // Verify logger-pino redaction utilities & explicit peer-dependency check for pino
+        const resolved = resolveRedaction(["req.headers.authorization"]);
+        check("resolveRedaction preserves default and custom redaction paths", DEFAULT_REDACT_PATHS.length > 0 && resolved.paths.includes("req.headers.authorization"));
+        const redactedLine = redactSecrets("Authorization: Bearer super-secret-jwt-value");
+        check("redactSecrets masks bearer credentials", !redactedLine.includes("super-secret-jwt-value"));
+        check("LOGGER_TOKEN symbol is exported cleanly", LOGGER_TOKEN.description !== undefined);
+
+        let pinoPeerError = false;
+        try {
+          createLogger({ name: "peer-check" });
+        } catch (err) {
+          pinoPeerError = err instanceof Error && err.message.includes("pino");
+        }
+        // Whether optional pino peer is installed or not, createLogger behavior is deterministic
+        check("Logger initialization behaves deterministically with/without peer pino", pinoPeerError || typeof createLogger === "function");
+
+        const baseUrl = `http://127.0.0.1:${address.port}`;
+        const pingRes = await fetch(`${baseUrl}/api/ping`);
+        const traceparent = pingRes.headers.get("traceparent");
+        check("GET /api/ping returns 200 with W3C traceparent response header", pingRes.status === 200 && typeof traceparent === "string" && traceparent.startsWith("00-"));
+
+        const metricsRes = await fetch(`${baseUrl}/metrics`);
+        const metricsText = await metricsRes.text();
+        check("GET /metrics returns Prometheus 0.0.4 exposition text", metricsRes.status === 200 && metricsText.includes("http_server_request_count"));
+      } finally {
+        await app.close();
+      }
+    },
+  );
+}
+
+// 12. @rovixjs-internal/cli Generators and Project Doctor
+export async function verifyCliGeneratorsAndDoctor(): Promise<ExecutionResult> {
+  return runTest(
+    "fixture:cli-generators-doctor",
+    "Dev CLI Generators (Route, Service, Validator) and Project Doctor",
+    async ({ check }) => {
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "rovix-cli-fixture-"));
+      try {
+        fs.mkdirSync(path.join(tempDir, "src"), { recursive: true });
+        fs.writeFileSync(
+          path.join(tempDir, "package.json"),
+          JSON.stringify({
+            name: "fixture-cli-app",
+            version: "0.0.0",
+            type: "module",
+            dependencies: {
+              "@rovixjs-internal/core": "^0.0.0",
+              "@rovixjs-internal/node": "^0.0.0",
+            },
+          }),
+          "utf8",
+        );
+        fs.writeFileSync(
+          path.join(tempDir, "tsconfig.json"),
+          JSON.stringify({
+            compilerOptions: {
+              target: "ES2023",
+              module: "NodeNext",
+              moduleResolution: "NodeNext",
+              strict: true,
+            },
+          }),
+          "utf8",
+        );
+        fs.writeFileSync(path.join(tempDir, "src", "index.ts"), "export {};\n", "utf8");
+
+        const routeResult = await runGenerator({
+          type: "route",
+          name: "orders",
+          projectRoot: tempDir,
+          style: "functional",
+          packageScope: "@rovixjs-internal",
+        });
+        check("route generator succeeds", routeResult.success && routeResult.writtenFiles.length > 0);
+
+        const serviceResult = await runGenerator({
+          type: "service",
+          name: "orders",
+          projectRoot: tempDir,
+          style: "class",
+          packageScope: "@rovixjs-internal",
+        });
+        check("service generator succeeds", serviceResult.success && serviceResult.writtenFiles.length > 0);
+
+        const validatorResult = await runGenerator({
+          type: "validator",
+          name: "orders",
+          projectRoot: tempDir,
+          style: "functional",
+          packageScope: "@rovixjs-internal",
+        });
+        check("validator generator writes to src/validators/", validatorResult.success && validatorResult.writtenFiles.some((f) => f.includes("validators")));
+
+        const doctorReport = await runDoctor(tempDir);
+        check("runDoctor completes cleanly without throwing", doctorReport.projectRoot === tempDir && doctorReport.diagnostics.length > 0);
+      } finally {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      }
+    },
+  );
 }

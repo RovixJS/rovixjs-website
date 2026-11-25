@@ -1,227 +1,131 @@
-# RovixJS Quickstart Guide
+# Getting Started
 
-**Target Audience:** Beginners and developers building their first RovixJS application  
-**Reading Time:** ~5 minutes  
-**Prerequisites:** Node.js `>=20.18.0` installed on your development machine  
-**Verification:** 100% verified against executable runtime fixture (`project:getting-started-canonical`)  
-
----
-
-## 1. Overview — What You Will Build
-
-In this quickstart tutorial, you will create a complete, high-performance HTTP service with RovixJS in less than five minutes. You will learn:
-1. How to initialize a RovixJS project.
-2. How to create an HTTP application with `@rovixjs/node` and `@rovixjs/router`.
-3. How to register static routes and parametric routes (`:name`).
-4. How to return JSON responses with standard response builders (`jsonResponse`).
-5. How to start the server and gracefully shut it down on termination signals.
+**Framework Packages:** `@rovixjs/node`, `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/core`, `@rovixjs/observability`  
+**Audience:** Backend Developers  
+**Level:** Beginner  
+**Prerequisites:** Node.js (verified on `v24.20.0`), ESM (`"type": "module"`), local monorepo or packed `.packages/*.tgz` tarballs ([Package Identity](./PACKAGE_IDENTITY.md))  
+**Related Guides:** [Installation & Setup](./INSTALLATION.md), [Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md), [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md)
 
 ---
 
-## 2. Step 1: Initialize Your Project
+## 1. Quick Start via CLI
 
-Create a new directory for your project and initialize a standard Node.js `package.json`:
+Scaffold a minimal project from a local RovixJS monorepo checkout (using `--skip-install` while packages are private at `0.0.0`, then linking local tarballs or workspace deps):
 
 ```bash
-mkdir my-rovix-api
-cd my-rovix-api
-npm init -y
+node /path/to/rovixjs/packages/create-rovixjs/bin/create-rovixjs.js hello-rovix \
+  --starter minimal \
+  --skip-install \
+  --package-scope @rovixjs-internal \
+  --yes
 ```
 
-Configure your project as pure ECMAScript Modules (`"type": "module"`) by adding the property to `package.json`:
-
-```json
-{
-  "name": "my-rovix-api",
-  "version": "1.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "node --watch src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js"
-  }
-}
-```
-
-Create a `tsconfig.json` enforcing modern `NodeNext` module resolution:
-
-```json
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "strict": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true
-  },
-  "include": ["src/**/*"]
-}
-```
+A minimal starter generates a clean feature-oriented application with configuration validation, `createNodeHttpApplication`, health probes (`/health/live`, `/health/ready`), `bodyParser: true`, and `observability: observability()`.
 
 ---
 
-## 3. Step 2: Install RovixJS Packages
+## 2. Minimal Server Example (Verified Contracts)
 
-Install the core framework packages:
-
-```bash
-npm install @rovixjs/core @rovixjs/http @rovixjs/router @rovixjs/node
-npm install -D typescript @types/node
-```
+Every handler in RovixJS takes a **single** `context` argument (`HandlerContext` / `RouteContext`) and returns an `HttpResponse` (either via `ctx.json(...)` or `jsonResponse(...)` from `@rovixjs/http`).
 
 > [!NOTE]
-> Alternatively, you can use the official scaffolding initializer `npm create rovixjs@latest my-rovix-api` to set up this entire configuration automatically.
-
----
-
-## 4. Step 3: Write Your Server (`src/server.ts`)
-
-Create `src/server.ts` with the following canonical implementation:
+> The snippet below uses the public `@rovixjs/*` import names. Inside the local monorepo or against local `.tgz` tarballs, replace `@rovixjs/` with `@rovixjs-internal/`.
 
 ```typescript
-import { createApplication, type NodeHttpRequest } from "@rovixjs/node";
-import { createRouter } from "@rovixjs/router";
-import { jsonResponse } from "@rovixjs/http";
+import { createNodeHttpApplication } from "@rovixjs/node";
+import { BadRequestError } from "@rovixjs/http";
 
-// 1. Initialize the dual radix router
-const router = createRouter<NodeHttpRequest>((r) => {
-  // Static Health Liveness Probe
-  r.get("/health/live", async () => {
-    return jsonResponse({
-      status: "ok",
-      timestamp: new Date().toISOString(),
-    });
-  });
-
-  // Static Health Readiness Probe
-  r.get("/health/ready", async () => {
-    return jsonResponse({
-      status: "ready",
-      uptime: process.uptime(),
-    });
-  });
-
-  // Base API endpoint
-  r.get("/api/greeting", async () => {
-    return jsonResponse({
-      message: "Hello from RovixJS!",
-      framework: "RovixJS",
-      version: "1.0.0",
-    });
-  });
-
-  // Parametric route extracting :name
-  r.get("/api/greeting/:name", async (req, ctx) => {
-    const name = ctx?.params?.["name"] ?? "World";
-    return jsonResponse({
-      message: `Hello, ${name}!`,
-      params: ctx?.params,
-    });
-  });
-});
-
-// 2. Create the Node HTTP Application
-const app = createApplication({
-  server: {
-    host: "127.0.0.1",
-    port: Number(process.env.PORT) || 3000,
+export const app = createNodeHttpApplication({
+  bodyParser: true,
+  configuration: {
+    input: process.env,
+    validate: (raw) => {
+      const env = raw as Record<string, string | undefined>;
+      return {
+        port: Number(env["PORT"] ?? 3000),
+        host: env["HOST"] ?? "127.0.0.1",
+      };
+    },
   },
-  router,
+  routes: (r) => {
+    // 1. Liveness probe (event-loop responsiveness; does not ping DB)
+    r.get("/health/live", (ctx) => ctx.json({ status: "ok" }));
+
+    // 2. Readiness probe (checks real Core and HTTP server states)
+    r.get("/health/ready", (ctx) => {
+      const isReady = app.state === "ready" && app.server.state === "listening";
+      return ctx.json(
+        { status: isReady ? "ready" : "not-ready", coreState: app.state, httpState: app.server.state },
+        isReady ? 200 : 503,
+      );
+    });
+
+    // 3. Parametric route (single ctx argument)
+    r.get("/api/greeting/:name", (ctx) => {
+      const name = ctx.getParam("name");
+      return ctx.json({ message: `Hello, ${name}!` });
+    });
+
+    // 4. POST route with parsed body & typed HttpError
+    r.post("/api/echo", async (ctx) => {
+      const payload = await ctx.readJson<Record<string, unknown>>();
+      if (!payload || typeof payload["text"] !== "string") {
+        throw new BadRequestError("Field 'text' must be a string.");
+      }
+      return ctx.json({ received: payload["text"] }, 201);
+    });
+  },
 });
 
-// 3. Start the application
-async function bootstrap() {
-  await app.initialize();
-  const address = await app.start();
-  console.log(`🚀 RovixJS server listening at http://${address.host}:${address.port}`);
+// Listen starts Core initialization ("created" -> "initializing" -> "ready")
+// and binds the Node HTTP server ("idle" -> "starting" -> "listening").
+const port = Number(process.env["PORT"] ?? 3000);
+const host = process.env["HOST"] ?? "127.0.0.1";
+const address = await app.listen(port, host);
+console.log(`RovixJS listening on http://${address.host}:${address.port}`);
 
-  // 4. Handle graceful termination
-  const shutdown = async () => {
-    console.log("\nReceived termination signal. Shutting down gracefully...");
-    await app.shutdown();
-    console.log("Server closed cleanly.");
-    process.exit(0);
-  };
-
-  process.on("SIGINT", shutdown);
-  process.on("SIGTERM", shutdown);
-}
-
-bootstrap().catch((err) => {
-  console.error("Failed to start RovixJS server:", err);
-  process.exit(1);
-});
+// Wire process shutdown signals explicitly (ADR-027)
+const shutdown = async (): Promise<void> => {
+  await app.shutdown();
+};
+process.once("SIGINT", () => void shutdown());
+process.once("SIGTERM", () => void shutdown());
 ```
 
 ---
 
-## 5. Step 4: Run and Test Your Application
+## 3. How It Works Internally
 
-Run the server with Node.js:
+1. **Before `listen()` or `initialize()`**: `createNodeHttpApplication(...)` constructs the `CoreApplication`, `RouteRegistry`, and `NodeHttpServerAdapter` **without opening a socket**. `app.state` is `"created"`, and `app.server.state` is `"idle"`.
+2. **`await app.listen(port, host)`**: Because `app.state === "created"`, `listen()` invokes `app.initialize()`. Inside `initialize()`, Core validates configuration, builds the DI provider graph, compiles routes into method-indexed radix tries, runs custom `initialize` hooks, registers the HTTP server in Core's `ResourceManager`, binds the TCP socket, and only then transitions `app.state` to `"ready"`.
+3. **Request Dispatch**: Incoming Node `IncomingMessage` requests are wrapped into a read-only `NodeHttpRequest` with a client disconnect `AbortSignal` and dispatched through global middleware and precompiled route handlers. Uncaught `HttpError` instances are serialized as `application/problem+json` (RFC 7807).
+4. **Graceful Shutdown**: Calling `await app.shutdown()` (or `await app.close()`) transitions Core to `"shuttingDown"`, stops accepting new TCP connections, drains active responses, disposes registered resources in reverse registration order, and transitions Core to `"stopped"` and `app.server.state` to `"closed"`.
+
+---
+
+## 4. Verifying With `curl`
 
 ```bash
-node --experimental-strip-types src/server.ts
-```
-
-Output:
-```
-🚀 RovixJS server listening at http://127.0.0.1:3000
-```
-
-### Test the Endpoints
-
-Open a new terminal tab and send requests using `curl`:
-
-#### 1. Liveness Probe
-```bash
-curl http://127.0.0.1:3000/health/live
-```
-```json
-{
-  "status": "ok",
-  "timestamp": "2026-11-24T14:30:00.000Z"
-}
-```
-
-#### 2. Static Greeting Endpoint
-```bash
-curl http://127.0.0.1:3000/api/greeting
-```
-```json
-{
-  "message": "Hello from RovixJS!",
-  "framework": "RovixJS",
-  "version": "1.0.0"
-}
-```
-
-#### 3. Parametric Route (`:name`)
-```bash
-curl http://127.0.0.1:3000/api/greeting/Developer
-```
-```json
-{
-  "message": "Hello, Developer!",
-  "params": {
-    "name": "Developer"
-  }
-}
+curl -i http://127.0.0.1:3000/health/live
+curl -i http://127.0.0.1:3000/health/ready
+curl -i http://127.0.0.1:3000/api/greeting/Ada
+curl -i -X POST http://127.0.0.1:3000/api/echo \
+  -H "content-type: application/json" \
+  -d '{"text":"Hello RovixJS"}'
 ```
 
 ---
 
-## 6. Behind the Scenes: What Just Happened?
+## 5. Common Mistakes to Avoid
 
-1. **Dual Radix Registration**: When `/health/live` and `/api/greeting` were registered, RovixJS stored them in an internal literal Map for sub-microsecond $O(1)$ dispatch. When `/api/greeting/:name` was registered, it compiled into the radix prefix tree.
-2. **Context Injection**: During request dispatch, RovixJS allocated a lightweight `RouteContext` containing parsed parameters (`ctx.params.name`) without allocating unnecessary intermediate wrapper objects.
-3. **Response Building**: `jsonResponse` automatically set the `Content-Type: application/json; charset=utf-8` header and serialized the payload cleanly.
-4. **Lifecycle Management**: Calling `app.start()` transitioned the internal state machine to `running`. When `SIGINT` (Ctrl+C) was intercepted, `app.shutdown()` stopped accepting incoming requests, drained in-flight connections, and safely released the network socket.
+- **Calling `app.start()`**: Does not exist. Use `await app.listen(port, host)` or `await app.initialize()`.
+- **Writing `(req, ctx) => ...`**: Route handlers receive **one** argument `(ctx) => ...`. The raw Node/HTTP request lives at `ctx.request` (and raw Node `IncomingMessage` at `ctx.request.raw`).
+- **Checking `app.state === "running"`**: `"running"` is not a Core `ApplicationState`. Check `app.state === "ready" && app.server.state === "listening"`.
 
 ---
 
-## 7. Next Steps
+## 6. Next Steps
 
-- Learn about [Installation & Scaffolding](../getting-started/INSTALLATION.md) using the interactive CLI wizard.
-- Understand the [Project Structure & Anatomy](../getting-started/PROJECT_STRUCTURE.md) generated by RovixJS.
-- Explore [Core Concepts & Dependency Injection](../core-concepts/DEPENDENCY_INJECTION.md) to structure services without decorators.
+- [Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md) — Understand Core states vs Node HTTP server states in detail.
+- [Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md) — Organize larger applications into features with constructor DI.
+- [Complete Users CRUD Tutorial](../tutorials/CRUD_TUTORIAL.md) — Build a typed database-backed feature end to end.

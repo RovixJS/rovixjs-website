@@ -141,8 +141,8 @@ try {
     assert.notStrictEqual(cspNonce, nonceMatch2[1]);
   });
 
-  // 3. All 19 Documentation Pages Direct SSR Navigation
-  console.log("\n[3] All 19 Documentation Pages Direct SSR Navigation");
+  // 3. All Documentation Pages Direct SSR Navigation
+  console.log(`\n[3] All ${DOCS_DATA.length} Documentation Pages Direct SSR Navigation`);
   for (const doc of DOCS_DATA) {
     const docRes = await rawRequest({
       path: `/docs/${doc.slug}`,
@@ -165,6 +165,25 @@ try {
       );
     });
   }
+
+  // 3B. SEO Discovery Endpoints (/robots.txt & /sitemap.xml)
+  console.log("\n[3B] SEO Discovery Endpoints (/robots.txt & /sitemap.xml)");
+  const robotsRes = await rawRequest({ path: "/robots.txt", method: "GET" });
+  it("GET /robots.txt returns 200 text/plain with Sitemap directive", () => {
+    assert.strictEqual(robotsRes.statusCode, 200);
+    assert(String(robotsRes.headers["content-type"] || "").includes("text/plain"));
+    assert(robotsRes.text.includes("Sitemap:"));
+  });
+
+  const sitemapRes = await rawRequest({ path: "/sitemap.xml", method: "GET" });
+  it(`GET /sitemap.xml returns 200 application/xml covering all ${DOCS_DATA.length} doc pages`, () => {
+    assert.strictEqual(sitemapRes.statusCode, 200);
+    assert(String(sitemapRes.headers["content-type"] || "").includes("application/xml"));
+    assert(sitemapRes.text.includes("<urlset"));
+    for (const doc of DOCS_DATA) {
+      assert(sitemapRes.text.includes(`/docs/${doc.slug}`), `Missing /docs/${doc.slug} in sitemap.xml`);
+    }
+  });
 
   // 4. Nested Routes & Error Boundaries
   console.log("\n[4] Error Boundaries & 404 Handling");

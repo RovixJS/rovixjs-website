@@ -1,243 +1,157 @@
-# RovixJS Production Deployment Guide
+# Production Deployment
 
-**Target Audience:** DevOps, site reliability engineers (SREs), and backend architects  
-**Platforms Covered:** Linux containers (Docker), Kubernetes, Reverse Proxies (Nginx), Process Managers (PM2)  
-**Prerequisites:** Docker, container orchestration, Linux systems administration  
-
----
-
-## 1. Overview — Production Readiness Principles
-
-Deploying RovixJS in production requires adherence to four core operational standards:
-1. **Immutable Configuration**: Environment variables must be validated on startup and frozen.
-2. **Graceful Connection Draining**: Pod termination signals (`SIGTERM`) must cleanly drain active sockets without dropping in-flight client requests.
-3. **Non-Root Execution**: Containerized applications must execute under an unprivileged user (e.g. `node`).
-4. **Hardened Ingress**: Reverse proxies must terminate TLS and forward verified client IP addresses via trusted CIDR subnets.
+**Framework Packages:** `@rovixjs/node`, `@rovixjs/core`, `@rovixjs/security`, `@rovixjs/observability`  
+**Audience:** Platform Engineers, SREs, Backend Developers  
+**Level:** Intermediate to Advanced  
+**Prerequisites:** [Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md), [Security Suite](../security/SECURITY.md), [Observability, Tracing & Metrics](../observability/OBSERVABILITY_METRICS.md)
 
 ---
 
-## 2. Multi-Stage Dockerfile (`Dockerfile`)
+## 1. Deployment Checklist & Infrastructure Boundaries (`ADR-019`)
 
-Use a hardened, multi-stage Docker build to keep the production image tiny and free of build-time dependencies:
+RovixJS handles application lifecycle, RFC 7807 error sanitization (`NODE_ENV=production`), security headers, single-process rate limiting, and graceful HTTP/DB draining.
 
-```dockerfile
-# ====================================================================
-# Stage 1: Build & Compile
-# ====================================================================
-FROM node:22-alpine AS builder
+In production, always deploy RovixJS behind an edge reverse proxy / load balancer (Nginx, Caddy, Cloudflare, AWS ALB) responsible for:
+- **TLS 1.2/1.3 termination** (`HTTPS`).
+- **L3/L4 DDoS scrubbing & edge WAF** (`ADR-019`).
+- **Shared distributed rate-limit storage** (Redis/Valkey via `RateLimitStore` if running multiple replicas).
 
-WORKDIR /app
+---
 
-# Install pnpm or npm
-RUN corepack enable && corepack prepare pnpm@latest --activate
+## 2. Production Entry Point (`src/server.ts`)
 
-# Copy package manifests first for optimal Docker layer caching
-COPY package.json pnpm-lock.yaml* ./
-RUN pnpm install --frozen-lockfile
+```typescript
+import { createNodeHttpApplication } from "@rovixjs/node";
+import { securityPreset, requestTimeout } from "@rovixjs/security";
+import { observability } from "@rovixjs/observability";
 
-# Copy source code and configuration
-COPY tsconfig.json ./
-COPY src/ ./src/
+export const app = createNodeHttpApplication({
+  bodyParser: { limit: 1_048_576 },
+  observability: observability(),
+  rollbackTimeoutMs: 5_000,
+  shutdownTimeoutMs: 15_000,
+  configuration: {
+    input: process.env,
+    secretPaths: [["authSecret"]] as const,
+    validate: (raw) => {
+      const env = raw as Record<string, string | undefined>;
+      return {
+        port: Number(env["PORT"] ?? 3000),
+        host: env["HOST"] ?? "0.0.0.0",
+        nodeEnv: env["NODE_ENV"] ?? "production",
+        authSecret: env["AUTH_SECRET"] ?? "replace-in-prod",
+      };
+    },
+  },
+  routes: (r) => {
+    r.use(requestTimeout(15_000));
+    r.use(
+      securityPreset({
+        headers: {
+          strictTransportSecurity: { maxAge: 31_536_000, includeSubDomains: true },
+        },
+        rateLimit: {
+          windowMs: 60_000,
+          maxRequests: 200,
+          // Only trust forwarded headers from verified internal proxy CIDRs
+          trustProxy: ["127.0.0.1", "10.0.0.0/8", "172.16.0.0/12"],
+        },
+      }),
+    );
 
-# Compile TypeScript to dist/
-RUN pnpm run build
+    // Liveness probe: event-loop responsive; never blocks on DB queries
+    r.get("/health/live", (ctx) => ctx.json({ status: "ok" }));
 
-# Prune development dependencies
-RUN pnpm prune --prod
+    // Readiness probe: checks BOTH Core state ("ready") and HTTP server ("listening")
+    r.get("/health/ready", (ctx) => {
+      const ready = app.state === "ready" && app.server.state === "listening";
+      return ctx.json(
+        { ready, coreState: app.state, serverState: app.server.state },
+        ready ? 200 : 503,
+      );
+    });
+  },
+});
 
-# ====================================================================
-# Stage 2: Hardened Production Runtime
-# ====================================================================
-FROM node:22-alpine AS runner
+const port = Number(process.env["PORT"] ?? 3000);
+const host = process.env["HOST"] ?? "0.0.0.0";
+await app.listen(port, host);
 
-WORKDIR /app
+let shuttingDown = false;
+const gracefulShutdown = async (signal: string) => {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`Received ${signal}; shutting down gracefully...`);
+  try {
+    await app.shutdown();
+    process.exitCode = 0;
+  } catch (err) {
+    console.error("Error during graceful shutdown:", err);
+    process.exitCode = 1;
+  }
+};
 
-# Run as unprivileged non-root user
-USER node
-
-# Copy production dependencies and compiled artifacts
-COPY --chown=node:node --from=builder /app/node_modules ./node_modules
-COPY --chown=node:node --from=builder /app/package.json ./package.json
-COPY --chown=node:node --from=builder /app/dist ./dist
-
-# Production environment variables
-ENV NODE_ENV=production \
-    PORT=3000 \
-    HOST=0.0.0.0
-
-# Expose internal application port
-EXPOSE 3000
-
-# Start server with source-map support
-CMD ["node", "--enable-source-maps", "dist/server.js"]
+process.once("SIGINT", () => void gracefulShutdown("SIGINT"));
+process.once("SIGTERM", () => void gracefulShutdown("SIGTERM"));
 ```
 
 ---
 
-## 3. Kubernetes Deployment & Health Probes
+## 3. Reverse Proxy (`nginx`) & Kubernetes Health Probes
 
-In Kubernetes, configure liveness and readiness probes to monitor application availability:
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: rovix-api
-  labels:
-    app: rovix-api
-spec:
-  replicas: 3
-  selector:
-    matchLabels:
-      app: rovix-api
-  template:
-    metadata:
-      labels:
-        app: rovix-api
-    spec:
-      containers:
-        - name: api
-          image: myregistry.com/rovix-api:v1.0.0
-          imagePullPolicy: IfNotPresent
-          ports:
-            - containerPort: 3000
-          env:
-            - name: NODE_ENV
-              value: "production"
-            - name: DATABASE_URL
-              valueFrom:
-                secretKeyRef:
-                  name: api-secrets
-                  key: database-url
-          resources:
-            requests:
-              cpu: "250m"
-              memory: "256Mi"
-            limits:
-              cpu: "1000m"
-              memory: "512Mi"
-          
-          # Liveness Probe: Restarts container if event loop hangs
-          livenessProbe:
-            httpGet:
-              path: /health/live
-              port: 3000
-            initialDelaySeconds: 5
-            periodSeconds: 10
-            timeoutSeconds: 2
-            failureThreshold: 3
-
-          # Readiness Probe: Removes container from load balancer if database drops
-          readinessProbe:
-            httpGet:
-              path: /health/ready
-              port: 3000
-            initialDelaySeconds: 10
-            periodSeconds: 5
-            timeoutSeconds: 2
-            failureThreshold: 2
-
-          # Allow sufficient time for in-flight requests and database pools to drain
-          lifecycle:
-            preStop:
-              exec:
-                command: ["/bin/sleep", "5"]
-      terminationGracePeriodSeconds: 30
-```
-
----
-
-## 4. Hardened Reverse Proxy (Nginx Configuration)
-
-Always terminate TLS at your reverse proxy (or cloud load balancer) and forward headers safely:
+Configure Nginx to forward protocol and client IP cleanly (`trustProxy` matches the Nginx proxy IP/CIDR):
 
 ```nginx
 upstream rovix_backend {
-    server 127.0.0.1:3000;
-    keepalive 32;
+  server 127.0.0.1:3000;
+  keepalive 64;
 }
 
 server {
-    listen 443 ssl http2;
-    server_name api.example.com;
+  listen 443 ssl http2;
+  server_name api.example.com;
 
-    ssl_certificate /etc/letsencrypt/live/api.example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/api.example.com/privkey.pem;
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers HIGH:!aNULL:!MD5;
-
-    # Maximum client upload size (aligned with RovixJS multipart limits)
-    client_max_body_size 10M;
-
-    location / {
-        proxy_pass http://rovix_backend;
-        proxy_http_version 1.1;
-
-        # WebSocket & connection upgrade support
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-
-        # Standard proxy headers
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-
-        # Timeouts matching RovixJS shutdown deadlines
-        proxy_connect_timeout 5s;
-        proxy_send_timeout 30s;
-        proxy_read_timeout 30s;
-    }
+  location / {
+    proxy_pass http://rovix_backend;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
 }
 ```
 
----
+Kubernetes probes (`terminationGracePeriodSeconds` should exceed RovixJS `shutdownTimeoutMs`):
 
-## 5. Process Management with PM2 (`ecosystem.config.cjs`)
-
-For bare-metal servers or standalone Virtual Machines, use PM2 in cluster mode to utilize all CPU cores:
-
-```javascript
-module.exports = {
-  apps: [
-    {
-      name: "rovix-api",
-      script: "dist/server.js",
-      instances: "max",       // Spawn one worker process per CPU core
-      exec_mode: "cluster",
-      autorestart: true,
-      max_memory_restart: "500M",
-      env: {
-        NODE_ENV: "production",
-        PORT: 3000,
-      },
-      // Give worker processes 15 seconds to drain before sending SIGKILL
-      kill_timeout: 15000,
-      listen_timeout: 8000,
-    },
-  ],
-};
-```
-
-Run with PM2:
-```bash
-pm2 start ecosystem.config.cjs
+```yaml
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: 3000
+  initialDelaySeconds: 5
+  periodSeconds: 10
+readinessProbe:
+  httpGet:
+    path: /health/ready
+    port: 3000
+  initialDelaySeconds: 5
+  periodSeconds: 5
+terminationGracePeriodSeconds: 30
 ```
 
 ---
 
-## 6. Pre-Production Launch Checklist
+## 4. Production Build & Execution Checklist
 
-1. **Strict TypeScript Compilation**: Run `tsc --noEmit` in CI/CD pipeline to guarantee type soundness.
-2. **Zero Decorator Reflection**: Confirm `experimentalDecorators: false` in `tsconfig.json`.
-3. **Secret Redaction**: Ensure all database URLs and API keys are indexed under `secretPaths` in `src/config/index.ts`.
-4. **Proxy Trust**: Configure `createCidrMatcher` with your internal VPC subnet so client IP detection is accurate.
-5. **Database Connection Limits**: Set max database pool size according to total instances (`max_connections / instances`).
-6. **Graceful Shutdown**: Intercept `SIGINT` and `SIGTERM` in `server.ts` to execute `await app.shutdown()`.
+1. Build TypeScript via `tsc -b` (`npm run build`) with `NODE_ENV=production`.
+2. Ensure no unredacted secrets exist in logs (`ConfigurationSnapshot` `secretPaths`, Pino `redact`).
+3. Verify `app.shutdown()` executes on `SIGTERM` so active requests drain and DB connection pools close cleanly (`server.state === "closed"`, `app.state === "stopped"`).
 
 ---
 
-## 7. Next Steps
+## 5. Next Steps
 
-- Review [Security Suite & Protection](../security/SECURITY.md).
-- Learn how to test your services in the [Testing Guide](./TESTING.md).
+- [Troubleshooting Guide](./TROUBLESHOOTING.md)
+- [Observability, Tracing & Metrics](../observability/OBSERVABILITY_METRICS.md)

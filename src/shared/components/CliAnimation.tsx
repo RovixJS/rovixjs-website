@@ -47,72 +47,40 @@ const WIZARD_QUESTIONS: WizardQuestionDef[] = [
     options: [
       {
         label: "Database Starter",
-        desc: "Integrated ORM, migrations & health probes",
+        desc: "Integrated ORM, migrations & readiness probes",
       },
       { label: "Minimal API", desc: "Stateless lightweight HTTP service" },
     ],
     initialIdx: 0,
     finalIdx: 0,
-    answerText: "Database Starter (Integrated ORM & health probes)",
+    answerText: "database (Database Starter)",
   },
   {
     id: "database",
-    question: "Select database engine:",
-    options: [
-      { label: "MySQL", desc: "Relational database adapter" },
-      { label: "PostgreSQL", desc: "Connection pooling & health probes" },
-      { label: "SQLite", desc: "Embedded file-based database" },
-      {
-        label: "MongoDB",
-        desc: "Document ODM engine via @rovixjs/db-mongoose",
-      },
-    ],
-    initialIdx: 0,
-    finalIdx: 1,
-    answerText: "PostgreSQL (Connection pooling & health probes)",
-  },
-  {
-    id: "orm",
-    question: "Select ORM / Query Builder:",
+    question: "Select database ORM / ODM:",
     options: [
       {
         label: "Drizzle ORM",
-        desc: "@rovixjs/db-drizzle — type-safe & zero overhead",
+        desc: "@rovixjs/db-drizzle — SQL schema & native client DI",
       },
       { label: "Prisma ORM", desc: "@rovixjs/db-prisma adapter" },
-      { label: "Mongoose", desc: "@rovixjs/db-mongoose ODM" },
-      { label: "None", desc: "Raw SQL connections" },
+      { label: "Mongoose ODM", desc: "@rovixjs/db-mongoose for MongoDB" },
     ],
     initialIdx: 0,
     finalIdx: 0,
-    answerText: "Drizzle ORM (@rovixjs/db-drizzle — type-safe & zero overhead)",
+    answerText: "drizzle (Drizzle ORM)",
   },
   {
-    id: "validation",
-    question: "Select validation library:",
+    id: "dialect",
+    question: "Select SQL dialect:",
     options: [
-      { label: "Zod", desc: "Standard Schema V1 via @rovixjs/validation" },
-      { label: "TypeBox", desc: "JSON Schema compiler validation" },
-      { label: "Valibot", desc: "Modular lightweight schema library" },
+      { label: "PostgreSQL", desc: "pg connection pooling & health probes" },
+      { label: "MySQL", desc: "mysql2 connection pooling" },
+      { label: "SQLite", desc: "better-sqlite3 embedded SQL file" },
     ],
     initialIdx: 0,
     finalIdx: 0,
-    answerText: "Zod (Standard Schema V1 via @rovixjs/validation)",
-  },
-  {
-    id: "security",
-    question: "Configure security & defense:",
-    options: [
-      {
-        label: "Defense-in-Depth",
-        desc: "@rovixjs/security — CSP Nonces & Rate Limiting",
-      },
-      { label: "Basic", desc: "Standard security headers only" },
-    ],
-    initialIdx: 0,
-    finalIdx: 0,
-    answerText:
-      "Defense-in-Depth (@rovixjs/security — CSP Nonces & Rate Limiting)",
+    answerText: "postgresql (PostgreSQL)",
   },
   {
     id: "pm",
@@ -120,14 +88,28 @@ const WIZARD_QUESTIONS: WizardQuestionDef[] = [
     options: [
       {
         label: "pnpm",
-        desc: "Fast, disk-efficient symlinked store (auto-detected)",
+        desc: "Fast workspace-compatible package manager",
       },
       { label: "npm", desc: "Default Node.js package manager" },
-      { label: "bun", desc: "Fast all-in-one JavaScript runtime" },
+      { label: "yarn", desc: "Classic & Berry Yarn support" },
     ],
     initialIdx: 0,
     finalIdx: 0,
-    answerText: "pnpm (Fast, disk-efficient symlinked store)",
+    answerText: "pnpm",
+  },
+  {
+    id: "install",
+    question: "Install dependencies & initialize Git repository?",
+    options: [
+      {
+        label: "Yes (install + git init)",
+        desc: "Transactional parent-volume staging before install",
+      },
+      { label: "Skip install (--skip-install)", desc: "Scaffold files only" },
+    ],
+    initialIdx: 0,
+    finalIdx: 0,
+    answerText: "Install dependencies & initialize Git",
   },
 ];
 
@@ -459,7 +441,7 @@ export function CliAnimation() {
 
   const masterTimelineRef = useRef<gsap.core.Timeline | null>(null);
 
-  const commandText = "npx rovix my-app";
+  const commandText = "npx create-rovixjs my-app";
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -1325,9 +1307,9 @@ export function CliAnimation() {
               {/* Right Face */}
               <div className="box-face-3d box-right-3d">
                 <span className="text-xs text-[#D95D39] font-mono font-bold tracking-wider">
-                  DISPATCH
+                  ROUTER
                 </span>
-                <span className="text-sm text-[#A6A8B0] font-mono">2.0 µs</span>
+                <span className="text-sm text-[#A6A8B0] font-mono">Radix Trie</span>
               </div>
 
               {/* Left Face */}

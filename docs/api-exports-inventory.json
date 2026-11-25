@@ -1,0 +1,2854 @@
+{
+  "packageCount": 14,
+  "totalExports": 677,
+  "packages": [
+    {
+      "name": "@rovixjs-internal/core",
+      "version": "0.0.0",
+      "private": true,
+      "exportCount": 74,
+      "valueCount": 31,
+      "typeCount": 43,
+      "exports": [
+        {
+          "name": "AliasProvider",
+          "kind": "type"
+        },
+        {
+          "name": "ApplicationContainer",
+          "kind": "type"
+        },
+        {
+          "name": "ApplicationInitializationContext",
+          "kind": "type"
+        },
+        {
+          "name": "ApplicationInitializationError",
+          "kind": "value"
+        },
+        {
+          "name": "ApplicationOptions",
+          "kind": "type"
+        },
+        {
+          "name": "ApplicationOverride",
+          "kind": "type"
+        },
+        {
+          "name": "ApplicationShutdownError",
+          "kind": "value"
+        },
+        {
+          "name": "ApplicationState",
+          "kind": "type"
+        },
+        {
+          "name": "ClassConstructor",
+          "kind": "type"
+        },
+        {
+          "name": "ClassProvider",
+          "kind": "type"
+        },
+        {
+          "name": "CleanupFailure",
+          "kind": "type"
+        },
+        {
+          "name": "CompiledFeatureRoute",
+          "kind": "type"
+        },
+        {
+          "name": "CompiledProviderGraph",
+          "kind": "value"
+        },
+        {
+          "name": "compileFeatureRoutes",
+          "kind": "value"
+        },
+        {
+          "name": "ConfigurationDefinition",
+          "kind": "type"
+        },
+        {
+          "name": "ConfigurationPath",
+          "kind": "type"
+        },
+        {
+          "name": "ConfigurationPathSegment",
+          "kind": "type"
+        },
+        {
+          "name": "ConfigurationSnapshot",
+          "kind": "value"
+        },
+        {
+          "name": "ConfigurationValidationError",
+          "kind": "value"
+        },
+        {
+          "name": "ConfigurationValueError",
+          "kind": "value"
+        },
+        {
+          "name": "Container",
+          "kind": "type"
+        },
+        {
+          "name": "CoreApplication",
+          "kind": "type"
+        },
+        {
+          "name": "CoreLogEvent",
+          "kind": "type"
+        },
+        {
+          "name": "CoreLogger",
+          "kind": "type"
+        },
+        {
+          "name": "createApplication",
+          "kind": "value"
+        },
+        {
+          "name": "createConfigurationSnapshot",
+          "kind": "value"
+        },
+        {
+          "name": "createToken",
+          "kind": "value"
+        },
+        {
+          "name": "DeepReadonly",
+          "kind": "type"
+        },
+        {
+          "name": "DefineAliasProviderOptions",
+          "kind": "type"
+        },
+        {
+          "name": "DefineClassProviderOptions",
+          "kind": "type"
+        },
+        {
+          "name": "DefineFactoryProviderOptions",
+          "kind": "type"
+        },
+        {
+          "name": "defineFeature",
+          "kind": "value"
+        },
+        {
+          "name": "defineProvider",
+          "kind": "value"
+        },
+        {
+          "name": "DefineProviderOptions",
+          "kind": "type"
+        },
+        {
+          "name": "DefineValueProviderOptions",
+          "kind": "type"
+        },
+        {
+          "name": "DiagnosticContextValue",
+          "kind": "type"
+        },
+        {
+          "name": "DisposableResource",
+          "kind": "type"
+        },
+        {
+          "name": "FactoryProvider",
+          "kind": "type"
+        },
+        {
+          "name": "FeatureActionError",
+          "kind": "value"
+        },
+        {
+          "name": "FeatureCycleError",
+          "kind": "value"
+        },
+        {
+          "name": "FeatureDefinition",
+          "kind": "type"
+        },
+        {
+          "name": "FeatureDuplicateError",
+          "kind": "value"
+        },
+        {
+          "name": "FeatureHandlerContext",
+          "kind": "type"
+        },
+        {
+          "name": "FeatureOverride",
+          "kind": "type"
+        },
+        {
+          "name": "FeatureOverrideError",
+          "kind": "value"
+        },
+        {
+          "name": "FeatureRoutesDefinition",
+          "kind": "type"
+        },
+        {
+          "name": "FeatureRoutesMap",
+          "kind": "type"
+        },
+        {
+          "name": "FeatureVisibilityError",
+          "kind": "value"
+        },
+        {
+          "name": "GraphBuilderOptions",
+          "kind": "type"
+        },
+        {
+          "name": "isLifecycleTransitionAllowed",
+          "kind": "value"
+        },
+        {
+          "name": "isToken",
+          "kind": "value"
+        },
+        {
+          "name": "LifecycleStateError",
+          "kind": "value"
+        },
+        {
+          "name": "ProviderBase",
+          "kind": "type"
+        },
+        {
+          "name": "ProviderCycleError",
+          "kind": "value"
+        },
+        {
+          "name": "ProviderDefinition",
+          "kind": "type"
+        },
+        {
+          "name": "ProviderDuplicateError",
+          "kind": "value"
+        },
+        {
+          "name": "ProviderGraphBuilder",
+          "kind": "value"
+        },
+        {
+          "name": "ProviderLifecycle",
+          "kind": "type"
+        },
+        {
+          "name": "ProviderMetadataError",
+          "kind": "value"
+        },
+        {
+          "name": "ProviderMissingError",
+          "kind": "value"
+        },
+        {
+          "name": "ProviderOverride",
+          "kind": "type"
+        },
+        {
+          "name": "ProviderOverrideError",
+          "kind": "value"
+        },
+        {
+          "name": "ProviderScope",
+          "kind": "type"
+        },
+        {
+          "name": "ProviderScopeError",
+          "kind": "value"
+        },
+        {
+          "name": "ProviderToken",
+          "kind": "type"
+        },
+        {
+          "name": "RequestScopeContainer",
+          "kind": "type"
+        },
+        {
+          "name": "ResourceCleanupTimeoutError",
+          "kind": "value"
+        },
+        {
+          "name": "ResourceRegistrationError",
+          "kind": "value"
+        },
+        {
+          "name": "RovixDiagnostic",
+          "kind": "type"
+        },
+        {
+          "name": "RovixError",
+          "kind": "value"
+        },
+        {
+          "name": "RovixErrorCategory",
+          "kind": "type"
+        },
+        {
+          "name": "Token",
+          "kind": "type"
+        },
+        {
+          "name": "tokenName",
+          "kind": "value"
+        },
+        {
+          "name": "ValueProvider",
+          "kind": "type"
+        }
+      ]
+    },
+    {
+      "name": "@rovixjs-internal/http",
+      "version": "0.0.0",
+      "private": true,
+      "exportCount": 92,
+      "valueCount": 62,
+      "typeCount": 30,
+      "exports": [
+        {
+          "name": "BadRequestError",
+          "kind": "value"
+        },
+        {
+          "name": "bodyParser",
+          "kind": "value"
+        },
+        {
+          "name": "BodyParserOptions",
+          "kind": "type"
+        },
+        {
+          "name": "BodyReaderOptions",
+          "kind": "type"
+        },
+        {
+          "name": "ComposedMiddleware",
+          "kind": "type"
+        },
+        {
+          "name": "composeMiddleware",
+          "kind": "value"
+        },
+        {
+          "name": "ConflictError",
+          "kind": "value"
+        },
+        {
+          "name": "createBodyParserMiddleware",
+          "kind": "value"
+        },
+        {
+          "name": "createHttpErrorHandler",
+          "kind": "value"
+        },
+        {
+          "name": "CreateHttpErrorHandlerOptions",
+          "kind": "type"
+        },
+        {
+          "name": "DEFAULT_MAX_BODY_BYTES",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_FIELDS",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_FIELDS_SIZE",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_FILE_SIZE",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_FILES",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_MULTIPART_BYTES",
+          "kind": "value"
+        },
+        {
+          "name": "defaultHttpServerConfiguration",
+          "kind": "value"
+        },
+        {
+          "name": "empty",
+          "kind": "value"
+        },
+        {
+          "name": "emptyResponse",
+          "kind": "value"
+        },
+        {
+          "name": "ErrorLogEvent",
+          "kind": "type"
+        },
+        {
+          "name": "ForbiddenError",
+          "kind": "value"
+        },
+        {
+          "name": "getCachedBody",
+          "kind": "value"
+        },
+        {
+          "name": "getStatusTitle",
+          "kind": "value"
+        },
+        {
+          "name": "html",
+          "kind": "value"
+        },
+        {
+          "name": "htmlResponse",
+          "kind": "value"
+        },
+        {
+          "name": "HttpAdapterError",
+          "kind": "value"
+        },
+        {
+          "name": "HttpError",
+          "kind": "value"
+        },
+        {
+          "name": "HttpErrorHandler",
+          "kind": "type"
+        },
+        {
+          "name": "HttpErrorOptions",
+          "kind": "type"
+        },
+        {
+          "name": "HttpHandler",
+          "kind": "type"
+        },
+        {
+          "name": "HttpMiddleware",
+          "kind": "type"
+        },
+        {
+          "name": "HttpRequest",
+          "kind": "type"
+        },
+        {
+          "name": "HttpRequestHeaderValue",
+          "kind": "type"
+        },
+        {
+          "name": "HttpResponse",
+          "kind": "value"
+        },
+        {
+          "name": "HttpResponseError",
+          "kind": "value"
+        },
+        {
+          "name": "HttpResponseHeaderValue",
+          "kind": "type"
+        },
+        {
+          "name": "HttpResponseInit",
+          "kind": "type"
+        },
+        {
+          "name": "HttpServerAdapter",
+          "kind": "type"
+        },
+        {
+          "name": "HttpServerAddress",
+          "kind": "type"
+        },
+        {
+          "name": "HttpServerConfiguration",
+          "kind": "type"
+        },
+        {
+          "name": "HttpServerConfigurationError",
+          "kind": "value"
+        },
+        {
+          "name": "HttpServerConfigurationInput",
+          "kind": "type"
+        },
+        {
+          "name": "HttpServerShutdownError",
+          "kind": "value"
+        },
+        {
+          "name": "HttpServerStartupError",
+          "kind": "value"
+        },
+        {
+          "name": "HttpServerState",
+          "kind": "type"
+        },
+        {
+          "name": "HttpServerStateError",
+          "kind": "value"
+        },
+        {
+          "name": "InternalServerError",
+          "kind": "value"
+        },
+        {
+          "name": "isJsonMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "isMultipartMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "isTextMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "isUrlEncodedMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "json",
+          "kind": "value"
+        },
+        {
+          "name": "JsonBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "jsonResponse",
+          "kind": "value"
+        },
+        {
+          "name": "MethodNotAllowedError",
+          "kind": "value"
+        },
+        {
+          "name": "MiddlewareContinuationError",
+          "kind": "value"
+        },
+        {
+          "name": "MiddlewareContinuationFailure",
+          "kind": "type"
+        },
+        {
+          "name": "MiddlewareNext",
+          "kind": "type"
+        },
+        {
+          "name": "MultipartBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "MultipartData",
+          "kind": "type"
+        },
+        {
+          "name": "MultipartFile",
+          "kind": "type"
+        },
+        {
+          "name": "MultipartOptions",
+          "kind": "type"
+        },
+        {
+          "name": "NotFoundError",
+          "kind": "value"
+        },
+        {
+          "name": "ParseBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "ParsedMediaType",
+          "kind": "type"
+        },
+        {
+          "name": "parseMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "parseMultipartBuffer",
+          "kind": "value"
+        },
+        {
+          "name": "parseQueryString",
+          "kind": "value"
+        },
+        {
+          "name": "parseRequestBody",
+          "kind": "value"
+        },
+        {
+          "name": "PayloadTooLargeError",
+          "kind": "value"
+        },
+        {
+          "name": "ProblemDetails",
+          "kind": "type"
+        },
+        {
+          "name": "readBodyBuffer",
+          "kind": "value"
+        },
+        {
+          "name": "readJsonBody",
+          "kind": "value"
+        },
+        {
+          "name": "readMultipartBody",
+          "kind": "value"
+        },
+        {
+          "name": "readTextBody",
+          "kind": "value"
+        },
+        {
+          "name": "readUrlEncodedBody",
+          "kind": "value"
+        },
+        {
+          "name": "redirect",
+          "kind": "value"
+        },
+        {
+          "name": "redirectResponse",
+          "kind": "value"
+        },
+        {
+          "name": "RequestTimeoutError",
+          "kind": "value"
+        },
+        {
+          "name": "resolveHttpServerConfiguration",
+          "kind": "value"
+        },
+        {
+          "name": "sanitizeFilename",
+          "kind": "value"
+        },
+        {
+          "name": "ServiceUnavailableError",
+          "kind": "value"
+        },
+        {
+          "name": "setCachedBody",
+          "kind": "value"
+        },
+        {
+          "name": "text",
+          "kind": "value"
+        },
+        {
+          "name": "TextBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "textResponse",
+          "kind": "value"
+        },
+        {
+          "name": "TooManyRequestsError",
+          "kind": "value"
+        },
+        {
+          "name": "UnauthorizedError",
+          "kind": "value"
+        },
+        {
+          "name": "UnprocessableEntityError",
+          "kind": "value"
+        },
+        {
+          "name": "UnsupportedMediaTypeError",
+          "kind": "value"
+        },
+        {
+          "name": "UrlEncodedBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "validateMultipartBoundary",
+          "kind": "value"
+        }
+      ]
+    },
+    {
+      "name": "@rovixjs-internal/router",
+      "version": "0.0.0",
+      "private": true,
+      "exportCount": 69,
+      "valueCount": 34,
+      "typeCount": 35,
+      "exports": [
+        {
+          "name": "bodyParser",
+          "kind": "value"
+        },
+        {
+          "name": "BodyParserOptions",
+          "kind": "type"
+        },
+        {
+          "name": "BodyReaderOptions",
+          "kind": "type"
+        },
+        {
+          "name": "ClassConstructor",
+          "kind": "type"
+        },
+        {
+          "name": "CONTROLLER_DEFINITION_BRAND",
+          "kind": "value"
+        },
+        {
+          "name": "ControllerActionDefinition",
+          "kind": "type"
+        },
+        {
+          "name": "ControllerActionMap",
+          "kind": "type"
+        },
+        {
+          "name": "ControllerActionOptions",
+          "kind": "type"
+        },
+        {
+          "name": "ControllerDefinition",
+          "kind": "type"
+        },
+        {
+          "name": "ControllerOptions",
+          "kind": "type"
+        },
+        {
+          "name": "createBodyParserMiddleware",
+          "kind": "value"
+        },
+        {
+          "name": "createRouter",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_BODY_BYTES",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_FIELDS",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_FIELDS_SIZE",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_FILE_SIZE",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_FILES",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_MULTIPART_BYTES",
+          "kind": "value"
+        },
+        {
+          "name": "DefaultHandlerContext",
+          "kind": "value"
+        },
+        {
+          "name": "defineController",
+          "kind": "value"
+        },
+        {
+          "name": "ExtractParamNames",
+          "kind": "type"
+        },
+        {
+          "name": "ExtractRouteParams",
+          "kind": "type"
+        },
+        {
+          "name": "getCachedBody",
+          "kind": "value"
+        },
+        {
+          "name": "HandlerContext",
+          "kind": "type"
+        },
+        {
+          "name": "HttpRouter",
+          "kind": "type"
+        },
+        {
+          "name": "isJsonMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "isMultipartMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "isTextMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "isUrlEncodedMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "JsonBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "MultipartBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "MultipartData",
+          "kind": "type"
+        },
+        {
+          "name": "MultipartFile",
+          "kind": "type"
+        },
+        {
+          "name": "MultipartOptions",
+          "kind": "type"
+        },
+        {
+          "name": "ParseBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "ParsedMediaType",
+          "kind": "type"
+        },
+        {
+          "name": "parseMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "parseMultipartBuffer",
+          "kind": "value"
+        },
+        {
+          "name": "parseRequestBody",
+          "kind": "value"
+        },
+        {
+          "name": "readBodyBuffer",
+          "kind": "value"
+        },
+        {
+          "name": "readJsonBody",
+          "kind": "value"
+        },
+        {
+          "name": "readMultipartBody",
+          "kind": "value"
+        },
+        {
+          "name": "readTextBody",
+          "kind": "value"
+        },
+        {
+          "name": "readUrlEncodedBody",
+          "kind": "value"
+        },
+        {
+          "name": "registerController",
+          "kind": "value"
+        },
+        {
+          "name": "RouteConflictError",
+          "kind": "value"
+        },
+        {
+          "name": "RouteContext",
+          "kind": "type"
+        },
+        {
+          "name": "RouteDefinitionError",
+          "kind": "value"
+        },
+        {
+          "name": "RouteGroupOptions",
+          "kind": "type"
+        },
+        {
+          "name": "RouteHandler",
+          "kind": "type"
+        },
+        {
+          "name": "RouteInfo",
+          "kind": "type"
+        },
+        {
+          "name": "RouteMatch",
+          "kind": "type"
+        },
+        {
+          "name": "RouteMetadata",
+          "kind": "type"
+        },
+        {
+          "name": "RouteMethodNotAllowedHandler",
+          "kind": "type"
+        },
+        {
+          "name": "RouteMiddleware",
+          "kind": "type"
+        },
+        {
+          "name": "RouteParameters",
+          "kind": "type"
+        },
+        {
+          "name": "RouteParameterValue",
+          "kind": "type"
+        },
+        {
+          "name": "RouteRegistrationOptions",
+          "kind": "type"
+        },
+        {
+          "name": "RouteRegistry",
+          "kind": "type"
+        },
+        {
+          "name": "RouteRequestTargetError",
+          "kind": "value"
+        },
+        {
+          "name": "RouterError",
+          "kind": "value"
+        },
+        {
+          "name": "RouterOptions",
+          "kind": "type"
+        },
+        {
+          "name": "sanitizeFilename",
+          "kind": "value"
+        },
+        {
+          "name": "setCachedBody",
+          "kind": "value"
+        },
+        {
+          "name": "STANDARD_HTTP_METHODS",
+          "kind": "value"
+        },
+        {
+          "name": "StandardHttpMethod",
+          "kind": "type"
+        },
+        {
+          "name": "TextBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "UrlEncodedBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "validateMultipartBoundary",
+          "kind": "value"
+        }
+      ]
+    },
+    {
+      "name": "@rovixjs-internal/node",
+      "version": "0.0.0",
+      "private": true,
+      "exportCount": 104,
+      "valueCount": 58,
+      "typeCount": 46,
+      "exports": [
+        {
+          "name": "BadRequestError",
+          "kind": "value"
+        },
+        {
+          "name": "bodyParser",
+          "kind": "value"
+        },
+        {
+          "name": "BodyParserOptions",
+          "kind": "type"
+        },
+        {
+          "name": "BodyReaderOptions",
+          "kind": "type"
+        },
+        {
+          "name": "ClassConstructor",
+          "kind": "type"
+        },
+        {
+          "name": "ConflictError",
+          "kind": "value"
+        },
+        {
+          "name": "ControllerActionDefinition",
+          "kind": "type"
+        },
+        {
+          "name": "ControllerActionMap",
+          "kind": "type"
+        },
+        {
+          "name": "ControllerActionOptions",
+          "kind": "type"
+        },
+        {
+          "name": "ControllerDefinition",
+          "kind": "type"
+        },
+        {
+          "name": "ControllerOptions",
+          "kind": "type"
+        },
+        {
+          "name": "createApplication",
+          "kind": "value"
+        },
+        {
+          "name": "createBodyParserMiddleware",
+          "kind": "value"
+        },
+        {
+          "name": "createHttpErrorHandler",
+          "kind": "value"
+        },
+        {
+          "name": "CreateHttpErrorHandlerOptions",
+          "kind": "type"
+        },
+        {
+          "name": "createNodeHttpApplication",
+          "kind": "value"
+        },
+        {
+          "name": "createNodeHttpServer",
+          "kind": "value"
+        },
+        {
+          "name": "createRouter",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_BODY_BYTES",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_FIELDS",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_FIELDS_SIZE",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_FILE_SIZE",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_FILES",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_MAX_MULTIPART_BYTES",
+          "kind": "value"
+        },
+        {
+          "name": "defineController",
+          "kind": "value"
+        },
+        {
+          "name": "empty",
+          "kind": "value"
+        },
+        {
+          "name": "emptyResponse",
+          "kind": "value"
+        },
+        {
+          "name": "ErrorLogEvent",
+          "kind": "type"
+        },
+        {
+          "name": "ExtractParamNames",
+          "kind": "type"
+        },
+        {
+          "name": "ExtractRouteParams",
+          "kind": "type"
+        },
+        {
+          "name": "ForbiddenError",
+          "kind": "value"
+        },
+        {
+          "name": "getCachedBody",
+          "kind": "value"
+        },
+        {
+          "name": "getStatusTitle",
+          "kind": "value"
+        },
+        {
+          "name": "HandlerContext",
+          "kind": "type"
+        },
+        {
+          "name": "html",
+          "kind": "value"
+        },
+        {
+          "name": "htmlResponse",
+          "kind": "value"
+        },
+        {
+          "name": "HttpError",
+          "kind": "value"
+        },
+        {
+          "name": "HttpErrorOptions",
+          "kind": "type"
+        },
+        {
+          "name": "HttpResponse",
+          "kind": "value"
+        },
+        {
+          "name": "HttpResponseInit",
+          "kind": "type"
+        },
+        {
+          "name": "HttpRouter",
+          "kind": "type"
+        },
+        {
+          "name": "InternalServerError",
+          "kind": "value"
+        },
+        {
+          "name": "isJsonMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "isMultipartMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "isTextMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "isUrlEncodedMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "json",
+          "kind": "value"
+        },
+        {
+          "name": "JsonBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "jsonResponse",
+          "kind": "value"
+        },
+        {
+          "name": "MethodNotAllowedError",
+          "kind": "value"
+        },
+        {
+          "name": "MultipartBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "MultipartData",
+          "kind": "type"
+        },
+        {
+          "name": "MultipartFile",
+          "kind": "type"
+        },
+        {
+          "name": "MultipartOptions",
+          "kind": "type"
+        },
+        {
+          "name": "NodeHttpApplication",
+          "kind": "type"
+        },
+        {
+          "name": "NodeHttpApplicationHttpOptions",
+          "kind": "type"
+        },
+        {
+          "name": "NodeHttpApplicationOptions",
+          "kind": "type"
+        },
+        {
+          "name": "NodeHttpErrorHandler",
+          "kind": "type"
+        },
+        {
+          "name": "NodeHttpHandler",
+          "kind": "type"
+        },
+        {
+          "name": "NodeHttpRequest",
+          "kind": "type"
+        },
+        {
+          "name": "NodeHttpServerAdapter",
+          "kind": "type"
+        },
+        {
+          "name": "NodeHttpServerOptions",
+          "kind": "type"
+        },
+        {
+          "name": "NotFoundError",
+          "kind": "value"
+        },
+        {
+          "name": "ParseBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "ParsedMediaType",
+          "kind": "type"
+        },
+        {
+          "name": "parseMediaType",
+          "kind": "value"
+        },
+        {
+          "name": "parseMultipartBuffer",
+          "kind": "value"
+        },
+        {
+          "name": "parseQueryString",
+          "kind": "value"
+        },
+        {
+          "name": "parseRequestBody",
+          "kind": "value"
+        },
+        {
+          "name": "PayloadTooLargeError",
+          "kind": "value"
+        },
+        {
+          "name": "ProblemDetails",
+          "kind": "type"
+        },
+        {
+          "name": "readBodyBuffer",
+          "kind": "value"
+        },
+        {
+          "name": "readJsonBody",
+          "kind": "value"
+        },
+        {
+          "name": "readMultipartBody",
+          "kind": "value"
+        },
+        {
+          "name": "readTextBody",
+          "kind": "value"
+        },
+        {
+          "name": "readUrlEncodedBody",
+          "kind": "value"
+        },
+        {
+          "name": "redirect",
+          "kind": "value"
+        },
+        {
+          "name": "redirectResponse",
+          "kind": "value"
+        },
+        {
+          "name": "registerController",
+          "kind": "value"
+        },
+        {
+          "name": "RequestTimeoutError",
+          "kind": "value"
+        },
+        {
+          "name": "RouteContext",
+          "kind": "type"
+        },
+        {
+          "name": "RouteGroupOptions",
+          "kind": "type"
+        },
+        {
+          "name": "RouteHandler",
+          "kind": "type"
+        },
+        {
+          "name": "RouteInfo",
+          "kind": "type"
+        },
+        {
+          "name": "RouteMatch",
+          "kind": "type"
+        },
+        {
+          "name": "RouteMetadata",
+          "kind": "type"
+        },
+        {
+          "name": "RouteMiddleware",
+          "kind": "type"
+        },
+        {
+          "name": "RouteParameters",
+          "kind": "type"
+        },
+        {
+          "name": "RouteParameterValue",
+          "kind": "type"
+        },
+        {
+          "name": "RouteRegistrationOptions",
+          "kind": "type"
+        },
+        {
+          "name": "RouteRegistry",
+          "kind": "type"
+        },
+        {
+          "name": "RouterOptions",
+          "kind": "type"
+        },
+        {
+          "name": "sanitizeFilename",
+          "kind": "value"
+        },
+        {
+          "name": "ServiceUnavailableError",
+          "kind": "value"
+        },
+        {
+          "name": "setCachedBody",
+          "kind": "value"
+        },
+        {
+          "name": "text",
+          "kind": "value"
+        },
+        {
+          "name": "TextBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "textResponse",
+          "kind": "value"
+        },
+        {
+          "name": "TooManyRequestsError",
+          "kind": "value"
+        },
+        {
+          "name": "UnauthorizedError",
+          "kind": "value"
+        },
+        {
+          "name": "UnprocessableEntityError",
+          "kind": "value"
+        },
+        {
+          "name": "UnsupportedMediaTypeError",
+          "kind": "value"
+        },
+        {
+          "name": "UrlEncodedBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "validateMultipartBoundary",
+          "kind": "value"
+        }
+      ]
+    },
+    {
+      "name": "@rovixjs-internal/validation",
+      "version": "0.0.0",
+      "private": true,
+      "exportCount": 17,
+      "valueCount": 6,
+      "typeCount": 11,
+      "exports": [
+        {
+          "name": "compileValidator",
+          "kind": "value"
+        },
+        {
+          "name": "createValidationMiddleware",
+          "kind": "value"
+        },
+        {
+          "name": "getValidatedData",
+          "kind": "value"
+        },
+        {
+          "name": "isStandardSchema",
+          "kind": "value"
+        },
+        {
+          "name": "RequestValidationOptions",
+          "kind": "type"
+        },
+        {
+          "name": "SchemaValidator",
+          "kind": "type"
+        },
+        {
+          "name": "StandardSchemaV1",
+          "kind": "type"
+        },
+        {
+          "name": "StandardSchemaV1Issue",
+          "kind": "type"
+        },
+        {
+          "name": "StandardSchemaV1Result",
+          "kind": "type"
+        },
+        {
+          "name": "ValidatedContext",
+          "kind": "type"
+        },
+        {
+          "name": "ValidatedRequestData",
+          "kind": "type"
+        },
+        {
+          "name": "validateRequest",
+          "kind": "value"
+        },
+        {
+          "name": "ValidationError",
+          "kind": "value"
+        },
+        {
+          "name": "ValidationIssue",
+          "kind": "type"
+        },
+        {
+          "name": "ValidationResult",
+          "kind": "type"
+        },
+        {
+          "name": "ValidationSchema",
+          "kind": "type"
+        },
+        {
+          "name": "ValidatorFunction",
+          "kind": "type"
+        }
+      ]
+    },
+    {
+      "name": "@rovixjs-internal/security",
+      "version": "0.0.0",
+      "private": true,
+      "exportCount": 31,
+      "valueCount": 17,
+      "typeCount": 14,
+      "exports": [
+        {
+          "name": "compileProxyTrust",
+          "kind": "value"
+        },
+        {
+          "name": "compileSecurityHeaders",
+          "kind": "value"
+        },
+        {
+          "name": "ContentSecurityPolicyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "cors",
+          "kind": "value"
+        },
+        {
+          "name": "CorsOptions",
+          "kind": "type"
+        },
+        {
+          "name": "CorsOrigin",
+          "kind": "type"
+        },
+        {
+          "name": "csrf",
+          "kind": "value"
+        },
+        {
+          "name": "CsrfCookieOptions",
+          "kind": "type"
+        },
+        {
+          "name": "CsrfOptions",
+          "kind": "type"
+        },
+        {
+          "name": "defaultMaxBodyBytes",
+          "kind": "value"
+        },
+        {
+          "name": "defaultSecurityHeaders",
+          "kind": "value"
+        },
+        {
+          "name": "generateCsrfToken",
+          "kind": "value"
+        },
+        {
+          "name": "MemoryRateLimitStore",
+          "kind": "value"
+        },
+        {
+          "name": "ProxyTrustConfig",
+          "kind": "type"
+        },
+        {
+          "name": "ProxyTrustOptions",
+          "kind": "type"
+        },
+        {
+          "name": "rateLimit",
+          "kind": "value"
+        },
+        {
+          "name": "RateLimitOptions",
+          "kind": "type"
+        },
+        {
+          "name": "RateLimitResult",
+          "kind": "type"
+        },
+        {
+          "name": "RateLimitStore",
+          "kind": "type"
+        },
+        {
+          "name": "readBody",
+          "kind": "value"
+        },
+        {
+          "name": "ReadBodyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "readJsonBody",
+          "kind": "value"
+        },
+        {
+          "name": "readTextBody",
+          "kind": "value"
+        },
+        {
+          "name": "requestTimeout",
+          "kind": "value"
+        },
+        {
+          "name": "resolveClientIp",
+          "kind": "value"
+        },
+        {
+          "name": "resolveClientProtocol",
+          "kind": "value"
+        },
+        {
+          "name": "securityHeaders",
+          "kind": "value"
+        },
+        {
+          "name": "SecurityHeadersOptions",
+          "kind": "type"
+        },
+        {
+          "name": "securityPreset",
+          "kind": "value"
+        },
+        {
+          "name": "SecurityPresetOptions",
+          "kind": "type"
+        },
+        {
+          "name": "StrictTransportSecurityOptions",
+          "kind": "type"
+        }
+      ]
+    },
+    {
+      "name": "@rovixjs-internal/database",
+      "version": "0.0.0",
+      "private": true,
+      "exportCount": 47,
+      "valueCount": 24,
+      "typeCount": 23,
+      "exports": [
+        {
+          "name": "AggregateDatabaseHealth",
+          "kind": "type"
+        },
+        {
+          "name": "clearDatabaseTokenCache",
+          "kind": "value"
+        },
+        {
+          "name": "createDatabaseConnection",
+          "kind": "value"
+        },
+        {
+          "name": "CreateDatabaseConnectionOptions",
+          "kind": "type"
+        },
+        {
+          "name": "createDatabaseFeature",
+          "kind": "value"
+        },
+        {
+          "name": "createDatabaseHealthCheck",
+          "kind": "value"
+        },
+        {
+          "name": "createDatabaseHealthChecker",
+          "kind": "value"
+        },
+        {
+          "name": "createDatabaseRegistry",
+          "kind": "value"
+        },
+        {
+          "name": "createDatabaseToken",
+          "kind": "value"
+        },
+        {
+          "name": "createMockDatabaseAdapter",
+          "kind": "value"
+        },
+        {
+          "name": "createUnavailableConnection",
+          "kind": "value"
+        },
+        {
+          "name": "CreateUnavailableConnectionOptions",
+          "kind": "type"
+        },
+        {
+          "name": "DatabaseAdapter",
+          "kind": "type"
+        },
+        {
+          "name": "DatabaseConnection",
+          "kind": "type"
+        },
+        {
+          "name": "DatabaseConnectionError",
+          "kind": "value"
+        },
+        {
+          "name": "DatabaseConnectionOptions",
+          "kind": "type"
+        },
+        {
+          "name": "DatabaseDisposalError",
+          "kind": "value"
+        },
+        {
+          "name": "DatabaseDuplicateConnectionError",
+          "kind": "value"
+        },
+        {
+          "name": "DatabaseError",
+          "kind": "value"
+        },
+        {
+          "name": "DatabaseErrorOptions",
+          "kind": "type"
+        },
+        {
+          "name": "DatabaseFeatureOptions",
+          "kind": "type"
+        },
+        {
+          "name": "DatabaseHealthCheck",
+          "kind": "type"
+        },
+        {
+          "name": "DatabaseHealthChecker",
+          "kind": "type"
+        },
+        {
+          "name": "DatabaseHealthStatus",
+          "kind": "type"
+        },
+        {
+          "name": "DatabaseHealthStatusType",
+          "kind": "type"
+        },
+        {
+          "name": "DatabaseInitializationError",
+          "kind": "value"
+        },
+        {
+          "name": "DatabaseKind",
+          "kind": "type"
+        },
+        {
+          "name": "DatabaseLifecycleState",
+          "kind": "type"
+        },
+        {
+          "name": "DatabaseNotFoundError",
+          "kind": "value"
+        },
+        {
+          "name": "DatabaseRegistration",
+          "kind": "type"
+        },
+        {
+          "name": "DatabaseRegistry",
+          "kind": "value"
+        },
+        {
+          "name": "DatabaseTransactional",
+          "kind": "type"
+        },
+        {
+          "name": "DatabaseTransactionContext",
+          "kind": "type"
+        },
+        {
+          "name": "defineDatabaseFeature",
+          "kind": "value"
+        },
+        {
+          "name": "getDatabaseConnectionToken",
+          "kind": "value"
+        },
+        {
+          "name": "getDatabaseToken",
+          "kind": "value"
+        },
+        {
+          "name": "IsolationLevel",
+          "kind": "type"
+        },
+        {
+          "name": "MockDatabaseAdapter",
+          "kind": "type"
+        },
+        {
+          "name": "MockDatabaseAdapterOptions",
+          "kind": "type"
+        },
+        {
+          "name": "MockDatabaseClient",
+          "kind": "type"
+        },
+        {
+          "name": "normalizeConnectionName",
+          "kind": "value"
+        },
+        {
+          "name": "redactDatabaseError",
+          "kind": "value"
+        },
+        {
+          "name": "redactDatabaseSecrets",
+          "kind": "value"
+        },
+        {
+          "name": "redactDatabaseUrl",
+          "kind": "value"
+        },
+        {
+          "name": "registerDatabaseConnection",
+          "kind": "value"
+        },
+        {
+          "name": "RegisterDatabaseConnectionOptions",
+          "kind": "type"
+        },
+        {
+          "name": "TransactionOptions",
+          "kind": "type"
+        }
+      ]
+    },
+    {
+      "name": "@rovixjs-internal/db-drizzle",
+      "version": "0.0.0",
+      "private": true,
+      "exportCount": 15,
+      "valueCount": 8,
+      "typeCount": 7,
+      "exports": [
+        {
+          "name": "createDrizzleAdapter",
+          "kind": "value"
+        },
+        {
+          "name": "createDrizzleFeature",
+          "kind": "value"
+        },
+        {
+          "name": "createUnavailableDrizzleClient",
+          "kind": "value"
+        },
+        {
+          "name": "defineDrizzleFeature",
+          "kind": "value"
+        },
+        {
+          "name": "DrizzleAdapterOptions",
+          "kind": "type"
+        },
+        {
+          "name": "DrizzleConnectionOptions",
+          "kind": "type"
+        },
+        {
+          "name": "DrizzleDatabaseFactory",
+          "kind": "type"
+        },
+        {
+          "name": "DrizzleDatabaseLike",
+          "kind": "type"
+        },
+        {
+          "name": "DrizzleFeatureOptions",
+          "kind": "type"
+        },
+        {
+          "name": "DrizzleInstanceDescriptor",
+          "kind": "type"
+        },
+        {
+          "name": "DrizzleSource",
+          "kind": "type"
+        },
+        {
+          "name": "getDrizzleClient",
+          "kind": "value"
+        },
+        {
+          "name": "getDrizzleConnectionToken",
+          "kind": "value"
+        },
+        {
+          "name": "getDrizzleToken",
+          "kind": "value"
+        },
+        {
+          "name": "isDrizzleClientAvailable",
+          "kind": "value"
+        }
+      ]
+    },
+    {
+      "name": "@rovixjs-internal/db-prisma",
+      "version": "0.0.0",
+      "private": true,
+      "exportCount": 15,
+      "valueCount": 8,
+      "typeCount": 7,
+      "exports": [
+        {
+          "name": "createPrismaAdapter",
+          "kind": "value"
+        },
+        {
+          "name": "createPrismaFeature",
+          "kind": "value"
+        },
+        {
+          "name": "createUnavailablePrismaClient",
+          "kind": "value"
+        },
+        {
+          "name": "definePrismaFeature",
+          "kind": "value"
+        },
+        {
+          "name": "getPrismaClient",
+          "kind": "value"
+        },
+        {
+          "name": "getPrismaConnectionToken",
+          "kind": "value"
+        },
+        {
+          "name": "getPrismaToken",
+          "kind": "value"
+        },
+        {
+          "name": "isPrismaClientAvailable",
+          "kind": "value"
+        },
+        {
+          "name": "PrismaAdapterOptions",
+          "kind": "type"
+        },
+        {
+          "name": "PrismaClientConstructor",
+          "kind": "type"
+        },
+        {
+          "name": "PrismaClientFactory",
+          "kind": "type"
+        },
+        {
+          "name": "PrismaClientLike",
+          "kind": "type"
+        },
+        {
+          "name": "PrismaClientSource",
+          "kind": "type"
+        },
+        {
+          "name": "PrismaConnectionOptions",
+          "kind": "type"
+        },
+        {
+          "name": "PrismaFeatureOptions",
+          "kind": "type"
+        }
+      ]
+    },
+    {
+      "name": "@rovixjs-internal/db-mongoose",
+      "version": "0.0.0",
+      "private": true,
+      "exportCount": 25,
+      "valueCount": 14,
+      "typeCount": 11,
+      "exports": [
+        {
+          "name": "createMongooseAdapter",
+          "kind": "value"
+        },
+        {
+          "name": "createMongooseFeature",
+          "kind": "value"
+        },
+        {
+          "name": "createUnavailableMongooseClient",
+          "kind": "value"
+        },
+        {
+          "name": "createUnavailableMongooseModel",
+          "kind": "value"
+        },
+        {
+          "name": "defineMongooseFeature",
+          "kind": "value"
+        },
+        {
+          "name": "getMongooseClient",
+          "kind": "value"
+        },
+        {
+          "name": "getMongooseConnectionToken",
+          "kind": "value"
+        },
+        {
+          "name": "getMongooseModel",
+          "kind": "value"
+        },
+        {
+          "name": "getMongooseModelToken",
+          "kind": "value"
+        },
+        {
+          "name": "getMongooseToken",
+          "kind": "value"
+        },
+        {
+          "name": "isMongooseClientAvailable",
+          "kind": "value"
+        },
+        {
+          "name": "isMongooseModelAvailable",
+          "kind": "value"
+        },
+        {
+          "name": "MongooseAdapterOptions",
+          "kind": "type"
+        },
+        {
+          "name": "MongooseClientSessionLike",
+          "kind": "type"
+        },
+        {
+          "name": "MongooseConnectionFactory",
+          "kind": "type"
+        },
+        {
+          "name": "MongooseConnectionLike",
+          "kind": "type"
+        },
+        {
+          "name": "MongooseConnectionOptions",
+          "kind": "type"
+        },
+        {
+          "name": "MongooseFeatureOptions",
+          "kind": "type"
+        },
+        {
+          "name": "MongooseInstanceDescriptor",
+          "kind": "type"
+        },
+        {
+          "name": "MongooseModelDefinition",
+          "kind": "type"
+        },
+        {
+          "name": "MongooseModelLike",
+          "kind": "type"
+        },
+        {
+          "name": "MongooseSchemaLike",
+          "kind": "type"
+        },
+        {
+          "name": "MongooseSource",
+          "kind": "type"
+        },
+        {
+          "name": "registerMongooseModel",
+          "kind": "value"
+        },
+        {
+          "name": "registerMongooseModels",
+          "kind": "value"
+        }
+      ]
+    },
+    {
+      "name": "@rovixjs-internal/logger-pino",
+      "version": "0.0.0",
+      "private": true,
+      "exportCount": 29,
+      "valueCount": 17,
+      "typeCount": 12,
+      "exports": [
+        {
+          "name": "ChildLoggerOptions",
+          "kind": "type"
+        },
+        {
+          "name": "createErrorSerializer",
+          "kind": "value"
+        },
+        {
+          "name": "createLogger",
+          "kind": "value"
+        },
+        {
+          "name": "createLoggingFeature",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_CENSOR",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_REDACT_PATHS",
+          "kind": "value"
+        },
+        {
+          "name": "frameworkErrorSerializer",
+          "kind": "value"
+        },
+        {
+          "name": "getLoggerToken",
+          "kind": "value"
+        },
+        {
+          "name": "getRequestLogger",
+          "kind": "value"
+        },
+        {
+          "name": "hasRequestLogger",
+          "kind": "value"
+        },
+        {
+          "name": "LogBindings",
+          "kind": "type"
+        },
+        {
+          "name": "LogFn",
+          "kind": "type"
+        },
+        {
+          "name": "Logger",
+          "kind": "type"
+        },
+        {
+          "name": "LOGGER_TOKEN",
+          "kind": "value"
+        },
+        {
+          "name": "LoggerOptions",
+          "kind": "type"
+        },
+        {
+          "name": "LoggingFeatureOptions",
+          "kind": "type"
+        },
+        {
+          "name": "LogLevel",
+          "kind": "type"
+        },
+        {
+          "name": "LogSerializer",
+          "kind": "type"
+        },
+        {
+          "name": "PrettyOptions",
+          "kind": "type"
+        },
+        {
+          "name": "RedactionOptions",
+          "kind": "type"
+        },
+        {
+          "name": "redactSecrets",
+          "kind": "value"
+        },
+        {
+          "name": "REQUEST_LOGGER_TOKEN",
+          "kind": "value"
+        },
+        {
+          "name": "requestLogger",
+          "kind": "value"
+        },
+        {
+          "name": "RequestLoggerOptions",
+          "kind": "type"
+        },
+        {
+          "name": "requestSerializer",
+          "kind": "value"
+        },
+        {
+          "name": "ResolvedRedaction",
+          "kind": "type"
+        },
+        {
+          "name": "resolveRedaction",
+          "kind": "value"
+        },
+        {
+          "name": "responseSerializer",
+          "kind": "value"
+        },
+        {
+          "name": "setRequestLogger",
+          "kind": "value"
+        }
+      ]
+    },
+    {
+      "name": "@rovixjs-internal/observability",
+      "version": "0.0.0",
+      "private": true,
+      "exportCount": 90,
+      "valueCount": 57,
+      "typeCount": 33,
+      "exports": [
+        {
+          "name": "ALWAYS_OFF",
+          "kind": "value"
+        },
+        {
+          "name": "ALWAYS_ON",
+          "kind": "value"
+        },
+        {
+          "name": "AlwaysOffSampler",
+          "kind": "value"
+        },
+        {
+          "name": "AlwaysOnSampler",
+          "kind": "value"
+        },
+        {
+          "name": "ApplicationWithUse",
+          "kind": "type"
+        },
+        {
+          "name": "attachObservability",
+          "kind": "value"
+        },
+        {
+          "name": "BatchSpanProcessor",
+          "kind": "value"
+        },
+        {
+          "name": "BatchSpanProcessorOptions",
+          "kind": "type"
+        },
+        {
+          "name": "ConsoleMetricExporter",
+          "kind": "value"
+        },
+        {
+          "name": "ConsoleSpanExporter",
+          "kind": "value"
+        },
+        {
+          "name": "Counter",
+          "kind": "type"
+        },
+        {
+          "name": "CounterValueSnapshot",
+          "kind": "type"
+        },
+        {
+          "name": "createObservabilityFeature",
+          "kind": "value"
+        },
+        {
+          "name": "createObservabilityManager",
+          "kind": "value"
+        },
+        {
+          "name": "createPrometheusMetricsHandler",
+          "kind": "value"
+        },
+        {
+          "name": "createRootTraceContext",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_REDACT_HEADERS",
+          "kind": "value"
+        },
+        {
+          "name": "DEFAULT_REDACT_QUERY_KEYS",
+          "kind": "value"
+        },
+        {
+          "name": "disableAsyncLocalStorage",
+          "kind": "value"
+        },
+        {
+          "name": "enableAsyncLocalStorage",
+          "kind": "value"
+        },
+        {
+          "name": "formatPrometheus",
+          "kind": "value"
+        },
+        {
+          "name": "Gauge",
+          "kind": "type"
+        },
+        {
+          "name": "generateSpanId",
+          "kind": "value"
+        },
+        {
+          "name": "generateTraceId",
+          "kind": "value"
+        },
+        {
+          "name": "getActiveSpan",
+          "kind": "value"
+        },
+        {
+          "name": "getCurrentSpan",
+          "kind": "value"
+        },
+        {
+          "name": "getCurrentTraceContext",
+          "kind": "value"
+        },
+        {
+          "name": "getMetricsRegistry",
+          "kind": "value"
+        },
+        {
+          "name": "getTraceContext",
+          "kind": "value"
+        },
+        {
+          "name": "hasActiveSpan",
+          "kind": "value"
+        },
+        {
+          "name": "Histogram",
+          "kind": "type"
+        },
+        {
+          "name": "HistogramBucketSnapshot",
+          "kind": "type"
+        },
+        {
+          "name": "HistogramOptions",
+          "kind": "type"
+        },
+        {
+          "name": "HistogramValueSnapshot",
+          "kind": "type"
+        },
+        {
+          "name": "InMemoryMetricExporter",
+          "kind": "value"
+        },
+        {
+          "name": "InMemorySpanExporter",
+          "kind": "value"
+        },
+        {
+          "name": "isAsyncLocalStorageEnabled",
+          "kind": "value"
+        },
+        {
+          "name": "isValidSpanId",
+          "kind": "value"
+        },
+        {
+          "name": "isValidTraceId",
+          "kind": "value"
+        },
+        {
+          "name": "MetricAttributes",
+          "kind": "type"
+        },
+        {
+          "name": "MetricAttributeValue",
+          "kind": "type"
+        },
+        {
+          "name": "MetricExporter",
+          "kind": "type"
+        },
+        {
+          "name": "MetricOptions",
+          "kind": "type"
+        },
+        {
+          "name": "METRICS_TOKEN",
+          "kind": "value"
+        },
+        {
+          "name": "MetricSnapshot",
+          "kind": "type"
+        },
+        {
+          "name": "MetricsRegistry",
+          "kind": "value"
+        },
+        {
+          "name": "MetricsRegistryOptions",
+          "kind": "type"
+        },
+        {
+          "name": "MetricType",
+          "kind": "type"
+        },
+        {
+          "name": "observability",
+          "kind": "value"
+        },
+        {
+          "name": "OBSERVABILITY_TOKEN",
+          "kind": "value"
+        },
+        {
+          "name": "ObservabilityFeatureOptions",
+          "kind": "type"
+        },
+        {
+          "name": "ObservabilityManager",
+          "kind": "type"
+        },
+        {
+          "name": "ObservabilityOptions",
+          "kind": "type"
+        },
+        {
+          "name": "PARENT_BASED",
+          "kind": "value"
+        },
+        {
+          "name": "ParentBasedSampler",
+          "kind": "value"
+        },
+        {
+          "name": "parseTraceParent",
+          "kind": "value"
+        },
+        {
+          "name": "parseTraceState",
+          "kind": "value"
+        },
+        {
+          "name": "ReadableSpan",
+          "kind": "type"
+        },
+        {
+          "name": "redactSecretsInString",
+          "kind": "value"
+        },
+        {
+          "name": "runWithSpan",
+          "kind": "value"
+        },
+        {
+          "name": "Sampler",
+          "kind": "type"
+        },
+        {
+          "name": "SamplingDecision",
+          "kind": "value"
+        },
+        {
+          "name": "SamplingResult",
+          "kind": "type"
+        },
+        {
+          "name": "sanitizeHeaders",
+          "kind": "value"
+        },
+        {
+          "name": "sanitizeQueryString",
+          "kind": "value"
+        },
+        {
+          "name": "sanitizeUrl",
+          "kind": "value"
+        },
+        {
+          "name": "serializeTraceParent",
+          "kind": "value"
+        },
+        {
+          "name": "setActiveSpan",
+          "kind": "value"
+        },
+        {
+          "name": "setMetricsRegistry",
+          "kind": "value"
+        },
+        {
+          "name": "setTraceContext",
+          "kind": "value"
+        },
+        {
+          "name": "SimpleSpanProcessor",
+          "kind": "value"
+        },
+        {
+          "name": "Span",
+          "kind": "type"
+        },
+        {
+          "name": "SpanAttributes",
+          "kind": "type"
+        },
+        {
+          "name": "SpanAttributeValue",
+          "kind": "type"
+        },
+        {
+          "name": "SpanEvent",
+          "kind": "type"
+        },
+        {
+          "name": "SpanExporter",
+          "kind": "type"
+        },
+        {
+          "name": "SpanImpl",
+          "kind": "value"
+        },
+        {
+          "name": "SpanKind",
+          "kind": "value"
+        },
+        {
+          "name": "SpanOptions",
+          "kind": "type"
+        },
+        {
+          "name": "SpanProcessor",
+          "kind": "type"
+        },
+        {
+          "name": "SpanStatus",
+          "kind": "type"
+        },
+        {
+          "name": "SpanStatusCode",
+          "kind": "value"
+        },
+        {
+          "name": "TRACE_FLAGS_NONE",
+          "kind": "value"
+        },
+        {
+          "name": "TRACE_FLAGS_SAMPLED",
+          "kind": "value"
+        },
+        {
+          "name": "TraceContext",
+          "kind": "type"
+        },
+        {
+          "name": "TraceIdRatioBasedSampler",
+          "kind": "value"
+        },
+        {
+          "name": "Tracer",
+          "kind": "value"
+        },
+        {
+          "name": "TRACER_TOKEN",
+          "kind": "value"
+        },
+        {
+          "name": "TracerOptions",
+          "kind": "type"
+        },
+        {
+          "name": "UpDownCounter",
+          "kind": "type"
+        }
+      ]
+    },
+    {
+      "name": "@rovixjs-internal/cli",
+      "version": "0.0.0",
+      "private": true,
+      "exportCount": 32,
+      "valueCount": 21,
+      "typeCount": 11,
+      "exports": [
+        {
+          "name": "CliCommand",
+          "kind": "type"
+        },
+        {
+          "name": "DoctorCategory",
+          "kind": "type"
+        },
+        {
+          "name": "DoctorDiagnostic",
+          "kind": "type"
+        },
+        {
+          "name": "DoctorDiagnosticStatus",
+          "kind": "type"
+        },
+        {
+          "name": "DoctorReport",
+          "kind": "type"
+        },
+        {
+          "name": "findProjectRoot",
+          "kind": "value"
+        },
+        {
+          "name": "generateController",
+          "kind": "value"
+        },
+        {
+          "name": "GeneratedFile",
+          "kind": "type"
+        },
+        {
+          "name": "generateFeature",
+          "kind": "value"
+        },
+        {
+          "name": "generateGuard",
+          "kind": "value"
+        },
+        {
+          "name": "generateMiddleware",
+          "kind": "value"
+        },
+        {
+          "name": "GenerateOptions",
+          "kind": "type"
+        },
+        {
+          "name": "generateRepository",
+          "kind": "value"
+        },
+        {
+          "name": "GenerateResult",
+          "kind": "type"
+        },
+        {
+          "name": "generateRoute",
+          "kind": "value"
+        },
+        {
+          "name": "generateService",
+          "kind": "value"
+        },
+        {
+          "name": "generateValidator",
+          "kind": "value"
+        },
+        {
+          "name": "generatorMap",
+          "kind": "value"
+        },
+        {
+          "name": "GeneratorType",
+          "kind": "type"
+        },
+        {
+          "name": "getCliVersion",
+          "kind": "value"
+        },
+        {
+          "name": "handleDoctorCommand",
+          "kind": "value"
+        },
+        {
+          "name": "handleGenerateCommand",
+          "kind": "value"
+        },
+        {
+          "name": "printCliVersion",
+          "kind": "value"
+        },
+        {
+          "name": "printDoctorHelp",
+          "kind": "value"
+        },
+        {
+          "name": "printGenerateHelp",
+          "kind": "value"
+        },
+        {
+          "name": "printMainHelp",
+          "kind": "value"
+        },
+        {
+          "name": "ProgrammingStyle",
+          "kind": "type"
+        },
+        {
+          "name": "ProjectContext",
+          "kind": "type"
+        },
+        {
+          "name": "resolveProjectContext",
+          "kind": "value"
+        },
+        {
+          "name": "runCli",
+          "kind": "value"
+        },
+        {
+          "name": "runDoctor",
+          "kind": "value"
+        },
+        {
+          "name": "runGenerator",
+          "kind": "value"
+        }
+      ]
+    },
+    {
+      "name": "create-rovixjs",
+      "version": "0.0.0",
+      "private": true,
+      "exportCount": 37,
+      "valueCount": 23,
+      "typeCount": 14,
+      "exports": [
+        {
+          "name": "CliOptions",
+          "kind": "type"
+        },
+        {
+          "name": "colors",
+          "kind": "value"
+        },
+        {
+          "name": "compileProjectPlan",
+          "kind": "value"
+        },
+        {
+          "name": "composePackageJson",
+          "kind": "value"
+        },
+        {
+          "name": "composeTemplateFiles",
+          "kind": "value"
+        },
+        {
+          "name": "createStagingSession",
+          "kind": "value"
+        },
+        {
+          "name": "DatabaseType",
+          "kind": "type"
+        },
+        {
+          "name": "detectPackageManager",
+          "kind": "value"
+        },
+        {
+          "name": "DirectoryEvaluation",
+          "kind": "type"
+        },
+        {
+          "name": "evaluateDestinationDirectory",
+          "kind": "value"
+        },
+        {
+          "name": "generateProject",
+          "kind": "value"
+        },
+        {
+          "name": "getPackageScope",
+          "kind": "value"
+        },
+        {
+          "name": "GitResult",
+          "kind": "type"
+        },
+        {
+          "name": "initializeGitRepository",
+          "kind": "value"
+        },
+        {
+          "name": "InstallResult",
+          "kind": "type"
+        },
+        {
+          "name": "PackageManager",
+          "kind": "type"
+        },
+        {
+          "name": "parseCliArguments",
+          "kind": "value"
+        },
+        {
+          "name": "printHelp",
+          "kind": "value"
+        },
+        {
+          "name": "printPlanSummary",
+          "kind": "value"
+        },
+        {
+          "name": "printSuccessSummary",
+          "kind": "value"
+        },
+        {
+          "name": "printWelcomeBanner",
+          "kind": "value"
+        },
+        {
+          "name": "ProjectPlan",
+          "kind": "type"
+        },
+        {
+          "name": "ProjectScaffoldResult",
+          "kind": "type"
+        },
+        {
+          "name": "renderTemplatesToDirectory",
+          "kind": "value"
+        },
+        {
+          "name": "resolveProjectPath",
+          "kind": "value"
+        },
+        {
+          "name": "runCli",
+          "kind": "value"
+        },
+        {
+          "name": "runInteractiveWizard",
+          "kind": "value"
+        },
+        {
+          "name": "runPackageManagerInstall",
+          "kind": "value"
+        },
+        {
+          "name": "SqlDialect",
+          "kind": "type"
+        },
+        {
+          "name": "StagingSession",
+          "kind": "type"
+        },
+        {
+          "name": "StarterType",
+          "kind": "type"
+        },
+        {
+          "name": "TemplateFile",
+          "kind": "type"
+        },
+        {
+          "name": "TemplateGenerator",
+          "kind": "type"
+        },
+        {
+          "name": "validateProjectName",
+          "kind": "value"
+        },
+        {
+          "name": "validateSymlinkBoundary",
+          "kind": "value"
+        },
+        {
+          "name": "ValidationResult",
+          "kind": "type"
+        },
+        {
+          "name": "verifyStagingIntegrity",
+          "kind": "value"
+        }
+      ]
+    }
+  ]
+}

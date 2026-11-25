@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import puppeteer from "puppeteer-core";
-import { mkdtempSync, mkdirSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildServerApp } from "../dist/server/main.js";
@@ -12,7 +12,7 @@ console.log("===================================================================
 const BROWSER_PATH = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const PORT = 4377;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
-const SCREENSHOT_DIR = "C:/Users/TONMOY/.gemini/antigravity/brain/6d503f27-1703-4c2f-aa53-622ddcc65679/screenshots";
+const SCREENSHOT_DIR = mkdtempSync(join(tmpdir(), "rovix-theme-screenshots-"));
 
 mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
@@ -246,4 +246,5 @@ try {
 } finally {
   if (browser) await browser.close();
   await app.server.close();
+  rmSync(SCREENSHOT_DIR, { recursive: true, force: true });
 }

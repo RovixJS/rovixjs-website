@@ -1,215 +1,117 @@
-# RovixJS CLI & Code Generators
+# CLI & Developer Tooling
 
-**Tooling Covered:** `create-rovixjs` and `@rovixjs/cli`  
-**Audience:** All developers creating projects and generating feature code  
-**Prerequisites:** Terminal access and Node.js `>=20.18.0`  
-**Verification:** Verified against `tests/cli-generators.test.ts` (12 tests), `tests/cli-doctor.test.ts` (6 tests), and `tests/cli-e2e-matrix.test.ts` (9 tests)  
-
----
-
-## 1. Overview — Two-Tier CLI Architecture
-
-RovixJS provides two specialized command-line tools designed for different stages of the development lifecycle:
-
-```
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│                             ROVIXJS CLI TOOLING                                  │
-├────────────────────────────────────────┬─────────────────────────────────────────┤
-│ 1. Project Initializer: create-rovixjs │ 2. Developer Tool: @rovixjs/cli         │
-│ • Initial scaffolding tool             │ • Daily development binary (rovix)      │
-│ • Interactive terminal wizard          │ • Dual-style code generators (generate) │
-│ • Transactional sibling staging        │ • Deep environment diagnostics (doctor) │
-│ • Zero runtime external dependencies   │ • Path safety & Windows device defense  │
-└────────────────────────────────────────┴─────────────────────────────────────────┘
-```
+**Framework Packages:** `create-rovixjs` (`0.0.0`, `private: true`), `@rovixjs-internal/cli` (`0.0.0`, `private: true`, binary `rovix`)  
+**Audience:** Backend Developers  
+**Level:** Beginner  
+**Prerequisites:** [Installation & Setup](../getting-started/INSTALLATION.md), [Package Identity & Status](../getting-started/PACKAGE_IDENTITY.md)  
+**Related Guides:** [Project Structure](../getting-started/PROJECT_STRUCTURE.md), [Testing Guide](../operations/TESTING.md)
 
 ---
 
-## 2. Project Initializer (`create-rovixjs`)
+## 1. Two-Tier CLI Architecture (`ADR-032`, `ADR-036`)
 
-### 2.1. Operational Workflows & Publication Status
-The `create-rovixjs` scaffolding engine is verified and fully functional. It operates in two environments:
+RovixJS splits scaffolding and in-project developer tooling cleanly into two packages:
 
-1. **Local Monorepo Development**: Within the checked-out repository, invoke the built script directly:
-   ```bash
-   node packages/create-rovixjs/bin/create-rovixjs.js my-app
-   ```
-2. **Preview / Planned Public NPM Distribution** (scheduled for public v0.1.0 release):
-   ```bash
-   # [Preview / Planned Public NPM Command]
-   npm create rovixjs@latest my-app
-   # or
-   pnpm create rovixjs my-app
-   ```
+1. **`create-rovixjs` (`packages/create-rovixjs`)**: Scaffolds brand-new projects safely using transactional parent-volume staging, flag/plan parsing, and package-manager invocation.
+2. **`@rovixjs-internal/cli` / `rovix` binary (`packages/cli`)**: Installed as a project `devDependency` (`"generate": "rovix"` in generated `package.json`) providing 8 code generators and offline `rovix doctor` diagnostics.
 
-### 2.2. Available Starter Templates
-
-| Template | Database / ORM | Key Features Included | Best For |
-|---|---|---|---|
-| `minimal` | None | Pure HTTP routing, zero-decorator DI container, health probes | Microservices, webhook receivers, lightweight APIs |
-| `drizzle` | Drizzle ORM | PostgreSQL, MySQL, or SQLite schema, migrations, `DRIZZLE_TOKEN` | High-performance SQL APIs, type-safe SQL queries |
-| `prisma` | Prisma ORM | `schema.prisma`, PrismaClient lifecycle, `getPrismaToken()` | Teams familiar with Prisma schema & migrations |
-| `mongoose` | Mongoose ODM | Native Mongoose connection, model definitions, ping health checks | Document-oriented applications, MongoDB backends |
-
-### 2.2. Transactional Sibling Staging (Zero Corruption Guarantee)
-
-When creating a new project, `create-rovixjs` never writes directly to an active directory where an error or crash could leave corrupted, half-written files.
-
-Instead, it executes a **Transactional Staging Session**:
-1. Creates a temporary sibling directory: `.staging-my-app-w9z4a/`.
-2. Generates all template files, `package.json`, and `tsconfig.json`.
-3. Verifies file integrity and file counts.
-4. Executes an atomic OS directory rename from `.staging-my-app-w9z4a/` to `my-app/`.
-5. If any error occurs or the process is aborted (Ctrl+C), the temporary staging folder is cleaned up immediately.
+Neither CLI duplicates package-manager lifecycle commands — generated apps run `dev`, `build`, `start`, `typecheck`, `test`, and ORM commands (`db:generate`, `db:migrate`, etc.) via normal scripts.
 
 ---
 
-## 3. Developer CLI (`@rovixjs/cli`)
+## 2. Project Initializer: `create-rovixjs`
 
-Inside a RovixJS project, the official developer CLI is available as `rovix` (or `pnpm exec rovix` / `npx rovix`):
+### Supported Options (`packages/create-rovixjs/src/args.ts`)
+
+| Option | Short | Allowed Values | Notes |
+| :--- | :--- | :--- | :--- |
+| `--starter <type>` | `-s` | `minimal`, `database` | Base project architecture |
+| `--database <orm>` | `-d` | `prisma`, `drizzle`, `mongoose` | ORM/ODM when `--starter database` |
+| `--dialect <dialect>` | — | `postgresql`, `mysql`, `sqlite` | SQL dialect for `drizzle` and `prisma` |
+| `--package-manager <pm>` | `-p` | `pnpm`, `npm`, `yarn` | Dependency installer & scripts |
+| `--install` / `--skip-install` | `--no-install` | boolean | Run or skip install (`--skip-install` skips network install) |
+| `--git` / `--skip-git` | `--no-git` | boolean | Initialize Git or skip |
+| `--plan <file.json>` | — | file path | Non-interactive declarative JSON scaffold plan |
+| `--yes` | `-y` | boolean | Skip wizard prompts using defaults |
+| `--dry-run` | — | boolean | Print files and plan without writing to disk |
+| `--package-scope <scope>` | — | `@rovixjs`, `@rovixjs-internal` | Generated import scope (defaults to `@rovixjs-internal` unless `ROVIXJS_PUBLIC_PACKAGES=true`) |
+| `--help` / `--version` | `-h`, `-v` | boolean | Print help text or version (`0.0.0`) |
+
+### Database Starter File Layouts (`packages/create-rovixjs/src/templates/*`)
+
+| ORM (`--database`) | Generated Integration & Scripts | Token Access Helper |
+| :--- | :--- | :--- |
+| **`minimal`** | Stateless app with `bodyParser: true`, `observability()`, `/health/live`, `/health/ready`, `/api/greeting` | N/A |
+| **`drizzle`** | `drizzle.config.ts`, `src/database/schema.ts`, `src/database/connection.ts`, `db:generate`, `db:migrate`, `db:studio` | `getDrizzleToken()` from `@rovixjs-internal/db-drizzle` |
+| **`prisma`** | `prisma/schema.prisma`, `src/database/prisma.ts`, `db:generate`, `db:migrate`, `db:studio` | `getPrismaToken()` from `@rovixjs-internal/db-prisma` |
+| **`mongoose`** | `src/database/connection.ts`, `src/database/models/user.model.ts`, `db:seed` | `getMongooseToken()` / `getMongooseModelToken()` from `@rovixjs-internal/db-mongoose` |
+
+*(Unsupported flags such as `--template`, `--db`, or `--pm` do not exist and are rejected by the argument parser.)*
+
+---
+
+## 3. Developer CLI: `rovix` (`@rovixjs-internal/cli`)
+
+Run via package manager exec (`pnpm exec rovix`, `npm exec -- rovix`, `yarn rovix`) or `npm run generate -- ...`:
+
+### Top-Level Commands
+
+| Command | Alias | Purpose |
+| :--- | :--- | :--- |
+| `rovix generate <type> <name>` | `rovix g <type> <name>` | Scaffold typed feature, route, controller, service, repository, middleware, guard, or validator files |
+| `rovix doctor` | — | Inspect dependencies, `tsconfig.json`, folder layout, `.env`, and Node version (read-only, offline) |
+| `rovix help` | `--help`, `-h` | Display CLI help |
+| `rovix version` | `--version`, `-v` | Print CLI version (`0.0.0`) |
+
+*(Commands like `rovix generate module`, `rovix inspect:di`, `rovix dev`, or `rovix migrate` do **not** exist.)*
+
+### Exact Supported Generator Types (`8` Types)
+
+| Type | Aliases | Default Style | Output Path Pattern |
+| :--- | :--- | :--- | :--- |
+| `controller` | `c` | `class` | `src/features/<kebab-name>/<kebab-name>.controller.ts` |
+| `route` | `rt` | `functional` | `src/features/<kebab-name>/<kebab-name>.route.ts` |
+| `service` | `s` | `class` | `src/features/<kebab-name>/<kebab-name>.service.ts` |
+| `repository` | `r`, `repo` | `class` | `src/features/<kebab-name>/<kebab-name>.repository.ts` |
+| `middleware` | `m` | `functional` | `src/middleware/<kebab-name>.middleware.ts` |
+| `guard` | *(no alias)* | `functional` | `src/guards/<kebab-name>.guard.ts` |
+| `validator` | `v` | `functional` | `src/validators/<kebab-name>.validator.ts` |
+| `feature` | `f` | `functional` | `src/features/<kebab-name>/<kebab-name>.feature.ts` |
+
+*(Verify exact `validators` path in generated output using `--dry-run` before writing.)*
+
+### Generator Flags (`packages/cli/src/commands/generate.ts`)
+
+- `--style, -s <functional|class>`: Override generated style.
+- `--directory, -d <path>`: Override default destination directory.
+- `--cwd <path>`: Run against another project root directory.
+- `--overwrite`: Allow overwriting existing files (without `--overwrite`, conflicts fail safely).
+- `--dry-run`: Preview generated files without modifying disk.
+- `--package-scope <scope>`: Force `@rovixjs` or `@rovixjs-internal` imports.
+- `--help, -h`: Print generator help.
+
+### Examples
 
 ```bash
-# Display help and available commands
-npx rovix --help
-```
-
-Output:
-```
-RovixJS Developer CLI (rovix)
-Usage: rovix <command> [options]
-
-Commands:
-  generate <type> <name>  Generate framework components (controller, service, etc.)
-  doctor                  Run environment, dependency, and configuration diagnostics
-  version                 Display active CLI and framework versions
-  help                    Show help information
+rovix generate route orders
+rovix g service billing --style functional
+rovix g repository orders --style class --dry-run
+rovix doctor --json
 ```
 
 ---
 
-## 4. Code Generation (`rovix generate`)
+## 4. `rovix doctor` Diagnostics (`packages/cli/src/commands/doctor.ts`)
 
-The `rovix generate` command (alias `rovix g`) scaffolds domain components adhering to framework architectural conventions.
-
-### 4.1. Supported Generators
-
-```bash
-# Generate a complete domain feature (tokens, service, repo, controller, feature)
-npx rovix generate feature orders
-
-# Generate a Controller
-npx rovix generate controller users --style class
-
-# Generate a Service with constructor injection metadata
-npx rovix generate service users --style class
-
-# Generate a Repository for database access
-npx rovix generate repository users --style class
-
-# Generate a Middleware handler
-npx rovix generate middleware auth
-
-# Generate a Guard for authentication/authorization
-npx rovix generate guard role
-
-# Generate a Standard Schema Validator
-npx rovix generate validator product
-
-# Generate an HTTP Route handler
-npx rovix generate route health
-```
-
-### 4.2. Dual-Style Code Generation (`--style`)
-
-Generators support both **class-based** (Object-Oriented) and **functional** coding styles:
-
-#### Class-Based Style (`--style class`, Default):
-```typescript
-// Generated by: rovix generate service users --style class
-import { createToken } from "@rovixjs/core";
-import { USER_REPOSITORY_TOKEN } from "./tokens.js";
-import type { UserRepository } from "./repository.js";
-
-export class UserService {
-  static readonly inject = [USER_REPOSITORY_TOKEN] as const;
-
-  constructor(private readonly userRepository: UserRepository) {}
-
-  async execute(): Promise<void> {
-    // TODO: implement business logic
-  }
-}
-```
-
-#### Functional Style (`--style functional`):
-```typescript
-// Generated by: rovix generate service users --style functional
-import type { FeatureHandlerContext } from "@rovixjs/core";
-
-export async function userService(ctx: FeatureHandlerContext<any>): Promise<void> {
-  // Access resolved dependencies directly from feature context
-  const repo = ctx.userRepository;
-  // TODO: implement business logic
-}
-```
+`rovix doctor` never edits files or hits the network. It validates:
+- Core dependencies (`core`, `node`, `router`) and scope consistency (`@rovixjs/*` vs `@rovixjs-internal/*`).
+- Paired ORM adapters (`db-prisma`, `db-drizzle`, `db-mongoose`).
+- Observability (`observability`), logging (`logger-pino`), `security`, and `validation` declarations.
+- ESM `"type": "module"`, `tsconfig.json` strictness/NodeNext settings, environment template presence, and Node runtime compatibility.
 
 ---
 
-## 5. Project Health Diagnostics (`rovix doctor`)
+## 5. Next Steps
 
-The `rovix doctor` command performs a 100% manifest-driven diagnostic audit of your project environment without modifying any source files:
-
-```bash
-npx rovix doctor
-```
-
-Sample Terminal Output:
-```
-======================================================================
-               ROVIXJS ENVIRONMENT & HEALTH DIAGNOSTICS               
-======================================================================
-
->>> [1/5] Checking Node.js Runtime...
-  [PASS] Node.js version v22.11.0 satisfies engine requirement (>=20.18.0)
-  [PASS] Pure ECMAScript Modules (ESM) runtime enabled
-
->>> [2/5] Inspecting Project Structure & TypeScript Manifests...
-  [PASS] Valid package.json found at project root
-  [PASS] Valid tsconfig.json found with moduleResolution: "NodeNext"
-  [PASS] Strict mode enabled in tsconfig.json
-
->>> [3/5] Verifying Framework Package Dependencies...
-  [PASS] @rovixjs/core v0.0.0 installed
-  [PASS] @rovixjs/http v0.0.0 installed
-  [PASS] @rovixjs/router v0.0.0 installed
-  [PASS] @rovixjs/node v0.0.0 installed
-
->>> [4/5] Auditing Configuration & Secret Redaction...
-  [PASS] Configuration definition valid
-  [PASS] Secret masking verified: DATABASE_URL=postgresql://user:[REDACTED]@localhost/db
-
->>> [5/5] Auditing Database & ORM Integration...
-  [PASS] Database adapter: @rovixjs/db-drizzle (PostgreSQL)
-  [PASS] Connection pool health check: OK (2.1ms)
-
-======================================================================
-DIAGNOSTIC STATUS: ALL 14 CHECKS PASSED (Project is healthy!)
-======================================================================
-```
-
----
-
-## 6. Path Safety & Security Enforcement
-
-Both `create-rovixjs` and `rovix generate` enforce strict path safety:
-- **Path Traversal Defense**: Attempting to generate a file outside the project boundary (e.g., `rovix generate service ../../system/bad`) throws a security error immediately.
-- **Windows Reserved Device Defense**: Names like `CON`, `PRN`, `AUX`, `NUL`, `COM1-9`, `LPT1-9` are strictly blocked to prevent operating system file system locks.
-- **Overwrite Protection**: The CLI refuses to silently overwrite existing files without explicit user confirmation.
-
----
-
-## 7. Next Steps
-
-- Explore the [Defense-in-Depth Security Suite](../security/SECURITY.md).
-- Learn about [Drizzle ORM Database Integration](../database/DRIZZLE_ORM.md).
-- Follow the [Complete Users CRUD Master Tutorial](../tutorials/CRUD_TUTORIAL.md).
+- [Installation & Setup](../getting-started/INSTALLATION.md) — Practice creating your first starter with exact CLI flags.
+- [Testing Guide](../operations/TESTING.md) — Test generated routes and services cleanly with Vitest.

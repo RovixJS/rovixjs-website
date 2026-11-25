@@ -66,7 +66,7 @@ const PACKAGES: EcosystemPackage[] = [
     install: "pnpm add @rovixjs/router",
     docSlug: "http-and-routing",
     icon: ZapIcon,
-    tags: ["2.0 µs Resolution", "Zero-Regex", "Wildcards"],
+    tags: ["Compiled Trie", "Zero-Regex", "*filepath Wildcards"],
   },
   {
     name: "@rovixjs/security",
