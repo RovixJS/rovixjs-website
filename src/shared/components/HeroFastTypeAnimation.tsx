@@ -1,17 +1,21 @@
 import React, { useState, useEffect, useRef } from "react";
 import { CopyButton } from "./CopyButton.js";
-import { highlightCode } from "../syntax-highlighter.js";
+import { highlightCode, type SupportedLanguage } from "../syntax-highlighter.js";
 import {
   TypeScriptLogo,
   ZodLogo,
   LayersIcon,
   ZapIcon,
   RotateCcwIcon,
+  DrizzleLogo,
+  TerminalIcon,
+  DatabaseIcon,
 } from "./Icons.js";
 
 interface SnippetDef {
-  id: "server" | "schema" | "di";
+  id: "server" | "schema" | "di" | "crud" | "cli";
   filename: string;
+  language?: SupportedLanguage;
   icon: React.ComponentType<{ className?: string }>;
   tag: string;
   code: string;
@@ -31,6 +35,7 @@ const SNIPPETS: SnippetDef[] = [
   {
     id: "server",
     filename: "server.ts",
+    language: "typescript",
     icon: TypeScriptLogo,
     tag: "Dual Radix Router",
     code: `import { createNodeHttpServer } from "@rovixjs/node";
@@ -60,7 +65,7 @@ const router = createRouter((r) => {
 const server = createNodeHttpServer({ handler: router.handle, port: 3000 });
 await server.listen();`,
     terminalOutput: {
-      command: "node --loader ts-node src/server.ts",
+      command: "npx tsx src/server.ts",
       logs: [
         "✓ ESM NodeNext runtime initialized",
         "✓ Dual Radix hash index loaded (O(1) resolution)",
@@ -70,13 +75,68 @@ await server.listen();`,
         method: "GET",
         route: "/api/users/42",
         status: 200,
-        latency: "2.0 µs router mean",
+        latency: "4.81 ms HTTP mean",
+      },
+    },
+  },
+  {
+    id: "crud",
+    filename: "users.service.ts",
+    language: "typescript",
+    icon: DrizzleLogo,
+    tag: "Drizzle ORM CRUD",
+    code: `import { getDrizzleToken } from "@rovixjs/db-drizzle";
+import { users } from "./schema.js";
+import { eq } from "drizzle-orm";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+
+export class UserService {
+  // Pure constructor DI: zero decorators, zero reflection
+  static readonly inject = [getDrizzleToken()] as const;
+
+  constructor(private readonly db: NodePgDatabase) {}
+
+  // 1. Create User
+  async create(name: string, email: string) {
+    const [user] = await this.db.insert(users).values({ name, email }).returning();
+    return user;
+  }
+
+  // 2. Read User by ID
+  async findById(id: string) {
+    const [user] = await this.db.select().from(users).where(eq(users.id, id));
+    return user ?? null;
+  }
+
+  // 3. Update User
+  async update(id: string, name: string) {
+    const [user] = await this.db.update(users).set({ name }).where(eq(users.id, id)).returning();
+    return user ?? null;
+  }
+
+  // 4. Delete User
+  async delete(id: string) {
+    await this.db.delete(users).where(eq(users.id, id));
+  }
+}`,
+    terminalOutput: {
+      command: "curl -X POST http://127.0.0.1:3000/api/users",
+      logs: [
+        "✓ Drizzle PostgreSQL pool connection active",
+        "✓ Insert transaction committed (UUID generated)",
+      ],
+      benchmarkResult: {
+        method: "POST",
+        route: "/api/users [201]",
+        status: 201,
+        latency: "1.8 ms end-to-end",
       },
     },
   },
   {
     id: "schema",
     filename: "routes.ts",
+    language: "typescript",
     icon: ZodLogo,
     tag: "Zod Schema V1",
     code: `import { z } from "zod";
@@ -118,6 +178,7 @@ router.post(
   {
     id: "di",
     filename: "di.ts",
+    language: "typescript",
     icon: LayersIcon,
     tag: "Zero-Decorator DI",
     code: `import { createToken, defineProvider } from "@rovixjs/core";
@@ -143,7 +204,7 @@ export const userProvider = defineProvider({
   factory: (db) => new UserService(db as DatabaseService),
 });`,
     terminalOutput: {
-      command: "rovix inspect:di",
+      command: "rovix doctor --json",
       logs: [
         "✓ 0ms reflect-metadata overhead (0 polyfills)",
         "✓ Deterministic constructor dependency graph",
@@ -153,6 +214,37 @@ export const userProvider = defineProvider({
         route: "Token<UserService>",
         status: 200,
         latency: "0.0 µs",
+      },
+    },
+  },
+  {
+    id: "cli",
+    filename: "rovix.sh",
+    language: "bash",
+    icon: TerminalIcon,
+    tag: "CLI & Diagnostics",
+    code: `# 1. Scaffold full production database application in seconds
+pnpm create rovixjs billing-service --starter database --database drizzle --yes
+
+# 2. Dual-style code generators (Class & Functional)
+pnpm exec rovix generate controller users --style class
+pnpm exec rovix generate service users --style class
+pnpm exec rovix generate repository users --style class
+
+# 3. Environment & package diagnostics with credential masking
+pnpm exec rovix doctor`,
+    terminalOutput: {
+      command: "pnpm exec rovix doctor",
+      logs: [
+        "✓ 14/14 monorepo packages verified",
+        "✓ Database adapter: @rovixjs/db-drizzle (PostgreSQL pool)",
+        "✓ Credentials masked: [REDACTED_SECRET]",
+      ],
+      benchmarkResult: {
+        method: "DOCTOR",
+        route: "Health: PASS",
+        status: 200,
+        latency: "14.2 ms execution",
       },
     },
   },
@@ -239,7 +331,7 @@ export function HeroFastTypeAnimation() {
   };
 
   const displayedCode = snippet.code.slice(0, typedCharsCount);
-  const highlightedLines = highlightCode(displayedCode, "typescript");
+  const highlightedLines = highlightCode(displayedCode, snippet.language || "typescript");
 
   return (
     <div className="relative group w-full">
@@ -415,7 +507,7 @@ export function HeroFastTypeAnimation() {
             </span>
           </div>
           <span className="text-[#D95D39] font-medium">
-            Fast Radix Dispatch (2.0 µs)
+            Compiled Radix Dispatch (4.81 ms HTTP)
           </span>
         </div>
       </div>

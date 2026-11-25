@@ -144,7 +144,7 @@ export function Footer() {
           <ul className="space-y-2.5 text-base">
             <li>
               <a
-                href="https://github.com/rovixjs/rovix"
+                href="https://github.com/RovixJS/rovixjs"
                 target="_blank"
                 rel="noreferrer"
                 className="text-[#A6A8B0] hover:text-[#D95D39] transition-colors flex items-center gap-2"
@@ -186,8 +186,7 @@ export function Footer() {
 
       <div className="max-w-[1440px] mx-auto pt-8 border-t border-[#262A33] flex flex-col sm:flex-row items-center justify-between text-sm text-[#777D88] gap-4">
         <div>
-          &copy; {new Date().getFullYear()} RovixJS Project. Released under the
-          MIT License.
+          &copy; {new Date().getFullYear()} RovixJS Project. License pending (Private Preview 0.0.0).
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <span>NodeNext ESM Compliant</span>

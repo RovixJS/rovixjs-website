@@ -6,7 +6,8 @@ import { DocsLayout } from "./pages/DocsLayout.js";
 import { DocsPage } from "./pages/DocsPage.js";
 import { NotFoundPage } from "./pages/NotFoundPage.js";
 import { ErrorBoundary } from "./pages/ErrorBoundary.js";
-import { DOCS_DATA, ALL_DOCS_SUMMARY } from "./docs-data.js";
+import { ALL_DOCS_SUMMARY } from "./docs-index.js";
+import { loadDocBySlug } from "./docs-loaders.js";
 import type { HomeLoaderData, DocsLoaderData } from "./types.js";
 
 export const routes: RouteObject[] = [
@@ -26,7 +27,7 @@ export const routes: RouteObject[] = [
               "A modern, uncompromised backend framework designed for speed, type safety, and production resilience.",
             installCommand: "npm create rovixjs@latest my-app",
             stats: [
-              { label: "Radix Routing", value: "2.0 µs", detail: "Sub-microsecond route dispatch" },
+              { label: "Radix Routing", value: "< 5 µs", detail: "Sub-5 µs route dispatch (2.9 µs min)" },
               { label: "Median SSR", value: "6.5 ms", detail: "React 19 server rendering" },
               { label: "Decorators", value: "0", detail: "Pure constructor injection tokens" },
               { label: "ESM Standards", value: "100%", detail: "Native NodeNext web compliance" },
@@ -35,10 +36,10 @@ export const routes: RouteObject[] = [
               {
                 id: "radix-router",
                 title: "Dual Radix-Tree Router",
-                tagline: "Sub-microsecond route resolution",
+                tagline: "Compiled dual radix routing",
                 description:
                   "Separate hash tables for static literal paths and radix trees for parametric & wildcard routes, eliminating router bottleneck.",
-                metrics: "2.0 µs",
+                metrics: "2.9 µs min",
                 icon: "zap",
               },
               {
@@ -208,6 +209,95 @@ export const DatabaseFeature = defineDrizzleFeature({
   name: "primary",
 });`,
               },
+              {
+                id: "observability-tracing",
+                title: "Distributed Tracing & Metrics",
+                description: "Zero-dependency W3C trace context, OpenTelemetry conventions, and Prometheus /metrics.",
+                language: "typescript",
+                filename: "src/telemetry.ts",
+                executable: true,
+                verificationType: "compile",
+                code: `import { observability } from "@rovixjs/observability";
+import { createNodeHttpApplication } from "@rovixjs/node";
+
+export const app = createNodeHttpApplication({
+  // Enables W3C traceparent headers and Prometheus metrics
+  observability: observability(),
+  routes: (r) => {
+    r.get("/api/users", () => ({
+      statusCode: 200,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify([{ id: 1, name: "Ada Lovelace" }]),
+    }));
+  },
+});`,
+              },
+              {
+                id: "crud-service-example",
+                title: "Drizzle ORM CRUD",
+                description: "Complete CRUD domain service with Drizzle ORM and constructor dependency injection.",
+                language: "typescript",
+                filename: "src/features/users/users.service.ts",
+                executable: true,
+                verificationType: "compile",
+                code: `import { getDrizzleToken } from "@rovixjs/db-drizzle";
+import { users } from "./schema.js";
+import { eq, desc } from "drizzle-orm";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import { NotFoundError } from "@rovixjs/http";
+
+export class UserService {
+  static readonly inject = [getDrizzleToken()] as const;
+
+  constructor(private readonly db: NodePgDatabase) {}
+
+  async create(name: string, email: string) {
+    const [user] = await this.db.insert(users).values({ name, email }).returning();
+    return user;
+  }
+
+  async findById(id: string) {
+    const [user] = await this.db.select().from(users).where(eq(users.id, id));
+    if (!user) throw new NotFoundError("User not found");
+    return user;
+  }
+
+  async list(limit = 20, offset = 0) {
+    return this.db.select().from(users).limit(limit).offset(offset).orderBy(desc(users.createdAt));
+  }
+
+  async update(id: string, name: string) {
+    const [user] = await this.db.update(users).set({ name }).where(eq(users.id, id)).returning();
+    if (!user) throw new NotFoundError("User not found");
+    return user;
+  }
+
+  async delete(id: string) {
+    await this.db.delete(users).where(eq(users.id, id));
+  }
+}`,
+              },
+              {
+                id: "cli-tooling-example",
+                title: "Developer CLI",
+                description: "Dual-style feature code generation and instant project health diagnostics with @rovixjs/cli.",
+                language: "bash",
+                filename: "terminal",
+                executable: false,
+                verificationType: "cli",
+                code: `# Generate complete domain CRUD feature with constructor injection
+pnpm exec rovix generate feature users
+pnpm exec rovix generate controller users --style class
+pnpm exec rovix generate service users --style class
+pnpm exec rovix generate repository users --style class
+
+# Run comprehensive environment and database pairing diagnostics
+pnpm exec rovix doctor
+# Output:
+# [PASS] 14/14 monorepo packages verified
+# [PASS] Database adapter: @rovixjs/db-drizzle (PostgreSQL)
+# [PASS] Secrets Masking: DATABASE_URL=postgresql://[REDACTED_SECRET]@localhost/db`,
+              },
             ],
             architectureSteps: [
               {
@@ -231,7 +321,7 @@ export const DatabaseFeature = defineDrizzleFeature({
                 phase: "Dispatch",
                 title: "Dual Radix Router",
                 description: "Direct hash lookup for static paths, radix walk for parameters.",
-                subtext: "Average 2.0 µs latency",
+                subtext: "Static HTTP 4.81 ms mean / trie 2.0 µs",
                 icon: "terminal",
               },
               {
@@ -269,7 +359,7 @@ export const DatabaseFeature = defineDrizzleFeature({
                 throw new TypeError("Simulated server loader crash");
               }
 
-              const doc = DOCS_DATA.find((d) => d.slug === topic);
+              const doc = await loadDocBySlug(topic);
               if (!doc) {
                 throw new Response(`Documentation topic "${topic}" was not found.`, {
                   status: 404,
@@ -277,10 +367,13 @@ export const DatabaseFeature = defineDrizzleFeature({
                 });
               }
 
-              // Compute prev and next doc
-              const currentIndex = DOCS_DATA.findIndex((d) => d.slug === topic);
-              const prevDoc = currentIndex > 0 ? DOCS_DATA[currentIndex - 1] : null;
-              const nextDoc = currentIndex < DOCS_DATA.length - 1 ? DOCS_DATA[currentIndex + 1] : null;
+              // Compute prev and next doc from lightweight summary index
+              const currentIndex = ALL_DOCS_SUMMARY.findIndex((d) => d.slug === topic);
+              const prevDoc = currentIndex > 0 ? ALL_DOCS_SUMMARY[currentIndex - 1] : null;
+              const nextDoc =
+                currentIndex < ALL_DOCS_SUMMARY.length - 1
+                  ? ALL_DOCS_SUMMARY[currentIndex + 1]
+                  : null;
 
               return {
                 currentDoc: doc,

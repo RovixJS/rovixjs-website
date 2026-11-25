@@ -52,6 +52,11 @@ try {
   const browserVersion = await browser.version();
   console.log(`[PASS] Chromium browser connected: ${browserVersion}\n`);
 
+  await browser.defaultBrowserContext().overridePermissions(BASE_URL, [
+    "clipboard-read",
+    "clipboard-write",
+  ]);
+
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
 
@@ -166,16 +171,51 @@ try {
 
   // 7. Interactive Documentation Search
   console.log("\n[7] Interactive Documentation Search");
-  await page.type('input[placeholder*="Search documentation"]', "drizzle");
-  await page.waitForSelector('a[href="/docs/database-integration"]', { timeout: 4000 });
-
-  await it("Search dropdown displayed matching topic", async () => {
-    const searchResult = await page.$('a[href="/docs/database-integration"]');
-    assert(searchResult, "Found Database Integration search link");
+  await page.keyboard.down("Control");
+  await page.keyboard.press("k");
+  await page.keyboard.up("Control");
+  await it("Ctrl+K focuses documentation search input", async () => {
+    const focused = await page.evaluate(
+      () => document.activeElement?.getAttribute("placeholder")?.includes("Search documentation") ?? false,
+    );
+    assert(focused, "Search input focused after Ctrl+K");
   });
 
+  await page.type('input[placeholder*="Search documentation"]', "drizzle");
+  await page.waitForSelector('#docs-search-opt-database-integration button', { timeout: 4000 });
+
+  await it("Search dropdown displayed matching topic", async () => {
+    const searchResult = await page.$('#docs-search-opt-database-integration button');
+    assert(searchResult, "Found Database Integration search result option");
+  });
+
+  // Check search empty state
+  await page.click('input[placeholder*="Search documentation"]');
+  await page.keyboard.down("Control");
+  await page.keyboard.press("a");
+  await page.keyboard.up("Control");
+  await page.keyboard.press("Backspace");
+  await page.type('input[placeholder*="Search documentation"]', "zzznomatch999");
+  await page.waitForFunction(
+    () => document.body.innerText.includes("No documentation matches"),
+    { timeout: 4000 },
+  );
+  await it("Search shows clear empty state on unmatched query", async () => {
+    const emptyText = await page.evaluate(() => document.body.innerText);
+    assert(emptyText.includes("No documentation matches"));
+  });
+
+  // Restore query and navigate
+  await page.click('input[placeholder*="Search documentation"]');
+  await page.keyboard.down("Control");
+  await page.keyboard.press("a");
+  await page.keyboard.up("Control");
+  await page.keyboard.press("Backspace");
+  await page.type('input[placeholder*="Search documentation"]', "drizzle");
+  await page.waitForSelector('#docs-search-opt-database-integration button', { timeout: 4000 });
+
   // Click search result
-  await page.click('a[href="/docs/database-integration"]');
+  await page.click('#docs-search-opt-database-integration button');
   await page.waitForFunction(() => window.location.pathname === "/docs/database-integration", { timeout: 4000 });
   await page.waitForSelector("h1", { timeout: 4000 });
 
@@ -187,8 +227,9 @@ try {
 
   // 8. Copy-Code Button Interaction
   console.log("\n[8] Copy-Code Button Interaction");
-  const copyButton = await page.$('button[aria-label="Copy code to clipboard"]');
+  const copyButton = await page.waitForSelector('button[aria-label="Copy code to clipboard"]', { timeout: 4000 });
   assert(copyButton, "Copy button exists");
+  await copyButton.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await copyButton.click();
 
   await it("Copy button displays 'Copied!' confirmation feedback", async () => {
@@ -199,6 +240,26 @@ try {
     const btnText = await page.evaluate((btn) => btn.textContent, copyButton);
     assert(btnText.includes("Copied!"));
   });
+
+  // 8B. Newly Added Documentation Pages Render Cleanly
+  console.log("\n[8B] New Documentation Pages Navigation");
+  for (const checkPage of [
+    { slug: "package-identity", title: "Package Identity & Status" },
+    { slug: "validation", title: "Validation & Standard Schema" },
+    { slug: "observability", title: "Observability, Tracing & Metrics" },
+    { slug: "api-reference", title: "API Reference" },
+  ]) {
+    const navRes = await page.goto(`${BASE_URL}/docs/${checkPage.slug}`, { waitUntil: "networkidle0" });
+    await it(`Doc route /docs/${checkPage.slug} renders ${checkPage.title} with zero horizontal overflow`, async () => {
+      assert.strictEqual(navRes.status(), 200);
+      const result = await page.evaluate(() => ({
+        heading: document.querySelector("h1")?.textContent,
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      }));
+      assert.strictEqual(result.heading, checkPage.title);
+      assert.strictEqual(result.overflow, false);
+    });
+  }
 
   // 9. Mobile Responsive Layout & Menu Navigation (375x667)
   console.log("\n[9] Mobile Responsive Layout & Navigation (375x667)");
@@ -211,26 +272,34 @@ try {
   });
 
   await menuButton.click();
-  await page.waitForSelector('div.md\\:hidden a[href="/docs/getting-started"]', { timeout: 3000 });
+  await page.waitForSelector('div.lg\\:hidden a[href="/docs/getting-started"]', { timeout: 3000 });
 
   await it("Mobile navigation drawer opened with documentation links", async () => {
-    const mobileLink = await page.$('div.md\\:hidden a[href="/docs/getting-started"]');
+    const mobileLink = await page.$('div.lg\\:hidden a[href="/docs/getting-started"]');
     assert(mobileLink, "Mobile link exists in drawer");
     await mobileLink.click();
   });
 
-  await it("Mobile navigation routed successfully", async () => {
+  await it("Mobile navigation routed successfully without horizontal overflow", async () => {
     await page.waitForFunction(() => window.location.pathname === "/docs/getting-started", { timeout: 4000 });
     assert(page.url().includes("/docs/getting-started"));
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    assert.strictEqual(overflow, false, "No horizontal overflow on mobile viewport");
   });
 
   // 10. Tablet Viewport Check (768x1024)
   console.log("\n[10] Tablet Viewport Check (768x1024)");
   await page.setViewport({ width: 768, height: 1024 });
   await page.goto(`${BASE_URL}/docs/core-concepts`, { waitUntil: "networkidle0" });
-  await it("Tablet layout renders cleanly without overflow", async () => {
-    const heading = await page.evaluate(() => document.querySelector("h1")?.textContent);
-    assert.strictEqual(heading, "Core Concepts");
+  await it("Tablet layout renders cleanly without horizontal overflow", async () => {
+    const result = await page.evaluate(() => ({
+      heading: document.querySelector("h1")?.textContent,
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    }));
+    assert.strictEqual(result.heading, "Core Concepts");
+    assert.strictEqual(result.overflow, false, "No horizontal overflow on tablet viewport");
   });
 
   // 11. 404 Error Page & Recovery Navigation

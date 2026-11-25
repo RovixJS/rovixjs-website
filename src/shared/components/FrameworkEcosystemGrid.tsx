@@ -15,7 +15,7 @@ import {
 interface EcosystemPackage {
   name: string;
   version: string;
-  category: "core" | "routing" | "security" | "database" | "validation";
+  category: "core" | "routing" | "security" | "database" | "validation" | "cli";
   description: string;
   install: string;
   docSlug: string;
@@ -36,28 +36,6 @@ const PACKAGES: EcosystemPackage[] = [
     tags: ["Constructor DI", "Token<T>", "Zero Reflection"],
   },
   {
-    name: "@rovixjs/router",
-    version: "v0.0.0",
-    category: "routing",
-    description:
-      "Precompiled route tries with measured microsecond static, parameterized, and catch-all matching.",
-    install: "pnpm add @rovixjs/router",
-    docSlug: "http-and-routing",
-    icon: ZapIcon,
-    tags: ["2.0 µs Resolution", "Zero-Regex", "Wildcards"],
-  },
-  {
-    name: "@rovixjs/security",
-    version: "v0.0.0",
-    category: "security",
-    description:
-      "Defense-in-depth security layer featuring per-request cryptographic CSP nonces, sliding-window rate limiters, and CIDR proxy validation.",
-    install: "pnpm add @rovixjs/security",
-    docSlug: "security",
-    icon: ShieldIcon,
-    tags: ["OWASP Hardened", "CSP Nonces", "Rate Limiter"],
-  },
-  {
     name: "@rovixjs/node",
     version: "v0.0.0",
     category: "core",
@@ -73,11 +51,66 @@ const PACKAGES: EcosystemPackage[] = [
     version: "v0.0.0",
     category: "core",
     description:
-      "Strict RFC 9110 HTTP primitives, contextual request/response bridge, status code hierarchy, and zero-body HEAD optimizations.",
+      "Strict RFC 9110 HTTP primitives, body parser foundation, multipart uploads, typed errors, and response helpers.",
     install: "pnpm add @rovixjs/http",
     docSlug: "http-and-routing",
     icon: NetworkIcon,
-    tags: ["RFC 9110", "Web Fetch Bridge", "Typed Errors"],
+    tags: ["RFC 9110", "Body Parser", "Typed Errors"],
+  },
+  {
+    name: "@rovixjs/router",
+    version: "v0.0.0",
+    category: "routing",
+    description:
+      "Precompiled route tries with measured microsecond static, parameterized, and catch-all matching.",
+    install: "pnpm add @rovixjs/router",
+    docSlug: "http-and-routing",
+    icon: ZapIcon,
+    tags: ["Compiled Trie", "Zero-Regex", "*filepath Wildcards"],
+  },
+  {
+    name: "@rovixjs/security",
+    version: "v0.0.0",
+    category: "security",
+    description:
+      "Defense-in-depth security layer featuring per-request cryptographic CSP nonces, sliding-window rate limiters, and CIDR proxy validation.",
+    install: "pnpm add @rovixjs/security",
+    docSlug: "security",
+    icon: ShieldIcon,
+    tags: ["OWASP Hardened", "CSP Nonces", "Rate Limiter"],
+  },
+  {
+    name: "@rovixjs/validation",
+    version: "v0.0.0",
+    category: "validation",
+    description:
+      "Standard Schema v1 compliant validation middleware with first-class Zod, TypeBox, and Valibot support for typed request validation.",
+    install: "pnpm add @rovixjs/validation",
+    docSlug: "logging-and-error-handling",
+    icon: ShieldIcon,
+    tags: ["Standard Schema V1", "Zod", "Compile-Time Types"],
+  },
+  {
+    name: "@rovixjs/logger-pino",
+    version: "v0.0.0",
+    category: "validation",
+    description:
+      "High-throughput structured JSON logging with Pino, request correlation IDs, child loggers, and automatic secret credential redaction.",
+    install: "pnpm add @rovixjs/logger-pino",
+    docSlug: "logging-and-error-handling",
+    icon: TerminalIcon,
+    tags: ["Pino Logger", "Correlation IDs", "Secret Redaction"],
+  },
+  {
+    name: "@rovixjs/observability",
+    version: "v0.0.0",
+    category: "validation",
+    description:
+      "Zero-dependency W3C distributed tracing, OpenTelemetry semantic conventions, and Prometheus /metrics text exposition.",
+    install: "pnpm add @rovixjs/observability",
+    docSlug: "logging-and-error-handling",
+    icon: ZapIcon,
+    tags: ["W3C Trace Context", "Prometheus", "OpenTelemetry"],
   },
   {
     name: "@rovixjs/database",
@@ -95,22 +128,55 @@ const PACKAGES: EcosystemPackage[] = [
     version: "v0.0.0",
     category: "database",
     description:
-      "First-class Drizzle ORM adapter providing type-safe relational schemas, query profiling, and automated migration management.",
+      "First-class Drizzle ORM adapter providing type-safe relational schemas, query profiling, and automated pool teardown.",
     install: "pnpm add @rovixjs/db-drizzle",
-    docSlug: "database-integration",
+    docSlug: "drizzle-orm",
     icon: DatabaseIcon,
     tags: ["Drizzle ORM", "Type-Safe SQL", "Zero Overhead"],
   },
   {
-    name: "@rovixjs/validation",
+    name: "@rovixjs/db-prisma",
     version: "v0.0.0",
-    category: "validation",
+    category: "database",
     description:
-      "Standard Schema compliant validation middleware with first-class Zod, TypeBox, and Valibot support for typed request validation.",
-    install: "pnpm add @rovixjs/validation",
-    docSlug: "http-and-routing",
-    icon: ShieldIcon,
-    tags: ["Standard Schema V1", "Zod", "Compile-Time Types"],
+      "Official Prisma database adapter exposing native PrismaClient directly into DI container with transaction support.",
+    install: "pnpm add @rovixjs/db-prisma",
+    docSlug: "prisma-orm",
+    icon: DatabaseIcon,
+    tags: ["PrismaClient", "Transactions", "Automated Teardown"],
+  },
+  {
+    name: "@rovixjs/db-mongoose",
+    version: "v0.0.0",
+    category: "database",
+    description:
+      "Official Mongoose adapter providing isolated connections, model compile-cache safety, and session transactions.",
+    install: "pnpm add @rovixjs/db-mongoose",
+    docSlug: "mongoose-odm",
+    icon: DatabaseIcon,
+    tags: ["MongoDB", "Mongoose Models", "Isolated Pools"],
+  },
+  {
+    name: "create-rovixjs",
+    version: "v0.0.0",
+    category: "cli",
+    description:
+      "Standalone interactive and non-interactive project initializer with transactional staging and 4 ready starter templates.",
+    install: "npm create rovixjs@latest",
+    docSlug: "cli",
+    icon: TerminalIcon,
+    tags: ["Project Initializer", "Interactive Wizard", "Transactional Staging"],
+  },
+  {
+    name: "@rovixjs/cli",
+    version: "v0.0.0",
+    category: "cli",
+    description:
+      "Official developer CLI with 8 dual-style code generators (controllers, services, guards, etc.) and deep doctor diagnostics.",
+    install: "pnpm add -D @rovixjs/cli",
+    docSlug: "cli",
+    icon: TerminalIcon,
+    tags: ["Code Generator", "Doctor Diagnostics", "Sub-20ms CLI"],
   },
 ];
 
@@ -125,12 +191,13 @@ export function FrameworkEcosystemGrid() {
       {/* Category Filter Pills */}
       <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-xs">
         {[
-          { id: "all", label: "All Packages (8)" },
-          { id: "core", label: "Core & Engine" },
-          { id: "routing", label: "Routing" },
-          { id: "security", label: "Security & OWASP" },
-          { id: "database", label: "Database Adapters" },
-          { id: "validation", label: "Validation" },
+          { id: "all", label: "All Packages (14)" },
+          { id: "core", label: "Core & Engine (3)" },
+          { id: "routing", label: "Routing (1)" },
+          { id: "security", label: "Security & OWASP (1)" },
+          { id: "database", label: "Database Adapters (4)" },
+          { id: "validation", label: "Validation & Observability (3)" },
+          { id: "cli", label: "CLI & Tooling (2)" },
         ].map((tab) => (
           <button
             key={tab.id}

@@ -10,9 +10,10 @@
     "build": "npm run build:client && npm run build:server",
     "start": "node dist/server/main.js",
     "typecheck": "tsc --noEmit",
+    "sync:docs": "node scripts/sync-docs.mjs",
     "test": "node test/run-all-tests.mjs",
     "test:examples": "node test/test-docs-examples.mjs",
-    "verify:docs": "node test/test-docs-examples.mjs"
+    "verify:docs": "node scripts/sync-docs.mjs && node test/validate-docs-links.mjs && node test/test-docs-examples.mjs && node test/verify-docs-audit.mjs"
   },
   "dependencies": {
     "@rovixjs-internal/core": "file:./.packages/rovixjs-internal-core-0.0.0.tgz",
@@ -32,15 +33,30 @@
     "react-ssr-seo-toolkit": "^1.2.0"
   },
   "devDependencies": {
+    "@rovixjs-internal/cli": "file:./.packages/rovixjs-internal-cli-0.0.0.tgz",
+    "@rovixjs-internal/db-mongoose": "file:./.packages/rovixjs-internal-db-mongoose-0.0.0.tgz",
+    "@rovixjs-internal/db-prisma": "file:./.packages/rovixjs-internal-db-prisma-0.0.0.tgz",
+    "@rovixjs-internal/logger-pino": "file:./.packages/rovixjs-internal-logger-pino-0.0.0.tgz",
+    "@rovixjs-internal/observability": "file:./.packages/rovixjs-internal-observability-0.0.0.tgz",
     "@tailwindcss/vite": "^4.0.0",
     "@types/node": "^22.10.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "create-rovixjs": "file:./.packages/create-rovixjs-0.0.0.tgz",
     "jsdom": "^26.0.0",
     "puppeteer-core": "^25.17.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.3",
     "vite": "^6.2.0"
+  },
+  "overrides": {
+    "@rovixjs-internal/core": "file:./.packages/rovixjs-internal-core-0.0.0.tgz",
+    "@rovixjs-internal/http": "file:./.packages/rovixjs-internal-http-0.0.0.tgz",
+    "@rovixjs-internal/database": "file:./.packages/rovixjs-internal-database-0.0.0.tgz",
+    "@rovixjs-internal/router": "file:./.packages/rovixjs-internal-router-0.0.0.tgz",
+    "@rovixjs-internal/node": "file:./.packages/rovixjs-internal-node-0.0.0.tgz",
+    "@rovixjs-internal/security": "file:./.packages/rovixjs-internal-security-0.0.0.tgz",
+    "@rovixjs-internal/validation": "file:./.packages/rovixjs-internal-validation-0.0.0.tgz"
   }
 }

@@ -1,8 +1,18 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLoaderData } from "react-router";
 import type { DocsLoaderData } from "../types.js";
 import { CodeBlock } from "../components/CodeBlock.js";
-import { ChevronLeftIcon, ChevronRightIcon } from "./../components/Icons.js";
+import { OnThisPage } from "../components/OnThisPage.js";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  HashIcon,
+  ListIcon,
+  SparklesIcon,
+  ShieldIcon,
+  BookOpenIcon,
+  CheckIcon,
+} from "./../components/Icons.js";
 
 export function FormattedText({ text }: { text: string }) {
   if (!text) return null;
@@ -39,15 +49,31 @@ export function FormattedText({ text }: { text: string }) {
     } else if (token.startsWith("[")) {
       const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (linkMatch) {
-        parts.push(
-          <a
-            key={match.index}
-            href={linkMatch[2]}
-            className="text-[#D95D39] dark:text-[#E47755] underline hover:text-[#B84625] dark:hover:text-[#FDF1ED] transition-colors font-medium"
-          >
-            {linkMatch[1]}
-          </a>
-        );
+        const href = linkMatch[2];
+        const label = linkMatch[1];
+        if (href.startsWith("/")) {
+          parts.push(
+            <Link
+              key={match.index}
+              to={href}
+              className="text-[#D95D39] dark:text-[#E47755] underline hover:text-[#B84625] dark:hover:text-[#FDF1ED] transition-colors font-medium"
+            >
+              {label}
+            </Link>
+          );
+        } else {
+          parts.push(
+            <a
+              key={match.index}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#D95D39] dark:text-[#E47755] underline hover:text-[#B84625] dark:hover:text-[#FDF1ED] transition-colors font-medium"
+            >
+              {label}
+            </a>
+          );
+        }
       } else {
         parts.push(token);
       }
@@ -66,6 +92,7 @@ export function FormattedText({ text }: { text: string }) {
 export function DocsPage() {
   const data = useLoaderData() as DocsLoaderData;
   const { currentDoc, prevDoc, nextDoc } = data;
+  const [copiedAnchor, setCopiedAnchor] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof document !== "undefined" && currentDoc) {
@@ -76,207 +103,344 @@ export function DocsPage() {
   const hasDistinctSection =
     currentDoc.section.toLowerCase().trim() !== currentDoc.title.toLowerCase().trim();
 
-  return (
-    <div className="space-y-10 animate-fadeIn max-w-4xl">
-      {/* Chapter Breadcrumb Navigation - Deduplicated when section === title */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2.5 text-sm text-[#858A93] dark:text-[#777D88]">
-        <Link to="/" className="hover:text-[#D95D39] dark:hover:text-[#E47755] transition-colors">
-          Home
-        </Link>
-        <span className="text-[#D5D1C7] dark:text-[#3B3F49]">/</span>
-        <Link to="/docs/overview" className="hover:text-[#D95D39] dark:hover:text-[#E47755] transition-colors">
-          Docs
-        </Link>
-        {hasDistinctSection && (
-          <>
-            <span className="text-[#D5D1C7] dark:text-[#3B3F49]">/</span>
-            <span className="text-[#646A73] dark:text-[#A6A8B0]">{currentDoc.section}</span>
-          </>
-        )}
-        <span className="text-[#D5D1C7] dark:text-[#3B3F49]">/</span>
-        <span className="text-[#D95D39] dark:text-[#E47755] font-medium truncate">{currentDoc.title}</span>
-      </nav>
+  // Calculate estimated reading time
+  const totalWords =
+    (currentDoc.description?.split(/\s+/).length || 0) +
+    currentDoc.sections.reduce((acc, s) => {
+      const textWords = s.text ? s.text.split(/\s+/).length : 0;
+      const listWords = s.list ? s.list.join(" ").split(/\s+/).length : 0;
+      return acc + textWords + listWords;
+    }, 0);
+  const estimatedReadMinutes = Math.max(2, Math.ceil(totalWords / 170));
 
-      {/* Chapter Header Info */}
-      <div className="border-b border-[#EAE7E1] dark:border-[#3B3F49] pb-8 space-y-4">
-        <div className="flex items-center gap-3">
-          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#D95D39] dark:text-[#E47755] bg-[#FDF1ED] dark:bg-[#3A2724] px-3 py-1 rounded-lg border border-[#D95D39]/30 dark:border-[#D95D39]/40">
-            {currentDoc.section}
-          </span>
-          {currentDoc.status && (
-            <span className="text-xs font-mono uppercase px-3 py-1 rounded-lg bg-[#F8F6F2] dark:bg-[#1E2128] text-[#646A73] dark:text-[#A6A8B0] border border-[#EAE7E1] dark:border-[#3B3F49]">
-              {currentDoc.status}
+  // Build resolved headings for TOC: prefer explicit headings, or derive from sections
+  const resolvedHeadings =
+    currentDoc.headings && currentDoc.headings.length > 0
+      ? currentDoc.headings
+      : currentDoc.sections
+          .filter((s) => !!s.title)
+          .map((s) => ({
+            id: s.title!.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+            text: s.title!,
+            level: 2,
+          }));
+
+  const copyAnchorLink = (id: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    if (typeof window === "undefined") return;
+
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      try {
+        window.history.pushState(null, "", `#${id}`);
+      } catch {
+        // Safe fallback
+      }
+      if (typeof navigator !== "undefined" && navigator.clipboard) {
+        navigator.clipboard
+          .writeText(`${window.location.origin}${window.location.pathname}#${id}`)
+          .then(() => {
+            setCopiedAnchor(id);
+            setTimeout(() => setCopiedAnchor(null), 2000);
+          })
+          .catch(() => {});
+      }
+    }
+  };
+
+  return (
+    <div className="w-full flex gap-8 lg:gap-12 xl:gap-14 items-start justify-between">
+      {/* Center Documentation Content Column — EXPANDED CONTAINER */}
+      <div className="flex-1 min-w-0 space-y-10 animate-fadeIn">
+        {/* Chapter Breadcrumb Navigation - Deduplicated when section === title */}
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2.5 text-sm text-[#858A93] dark:text-[#777D88]">
+          <Link to="/" className="hover:text-[#D95D39] dark:hover:text-[#E47755] transition-colors">
+            Home
+          </Link>
+          <span className="text-[#D5D1C7] dark:text-[#3B3F49]">/</span>
+          <Link to="/docs/overview" className="hover:text-[#D95D39] dark:hover:text-[#E47755] transition-colors">
+            Docs
+          </Link>
+          {hasDistinctSection && (
+            <>
+              <span className="text-[#D5D1C7] dark:text-[#3B3F49]">/</span>
+              <span className="text-[#646A73] dark:text-[#A6A8B0]">{currentDoc.section}</span>
+            </>
+          )}
+          <span className="text-[#D5D1C7] dark:text-[#3B3F49]">/</span>
+          <span className="text-[#D95D39] dark:text-[#E47755] font-medium truncate">{currentDoc.title}</span>
+        </nav>
+
+        {/* Chapter Header Info */}
+        <div className="border-b border-[#EAE7E1] dark:border-[#3B3F49] pb-8 space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#D95D39] dark:text-[#E47755] bg-[#FDF1ED] dark:bg-[#3A2724] px-3 py-1 rounded-lg border border-[#D95D39]/30 dark:border-[#D95D39]/40">
+              {currentDoc.section}
             </span>
+            {currentDoc.status && (
+              <span className="text-xs font-mono uppercase px-3 py-1 rounded-lg bg-[#F8F6F2] dark:bg-[#1E2128] text-[#646A73] dark:text-[#A6A8B0] border border-[#EAE7E1] dark:border-[#3B3F49]">
+                {currentDoc.status}
+              </span>
+            )}
+            <span className="text-xs font-mono text-[#858A93] dark:text-[#777D88]">
+              {estimatedReadMinutes} min read
+            </span>
+          </div>
+
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#181A1F] dark:text-[#F5F2ED] tracking-tight leading-tight">
+            {currentDoc.title}
+          </h1>
+
+          <p className="text-lg sm:text-xl text-[#646A73] dark:text-[#A6A8B0] leading-relaxed font-normal">
+            <FormattedText text={currentDoc.description} />
+          </p>
+        </div>
+
+        {/* Mobile & Tablet "On This Page" Quick Jump Bar (Visible below xl) */}
+        {resolvedHeadings && resolvedHeadings.length > 0 && (
+          <div className="xl:hidden p-5 rounded-2xl bg-[#F8F6F2] dark:bg-[#1E2128] border border-[#EAE7E1] dark:border-[#3B3F49] shadow-soft">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#858A93] dark:text-[#777D88] mb-3">
+              <ListIcon className="w-3.5 h-3.5 text-[#D95D39] dark:text-[#E47755]" />
+              <span>On this page</span>
+            </div>
+            <div className="flex flex-wrap gap-2 text-sm sm:text-base">
+              {resolvedHeadings.map((h) => (
+                <a
+                  key={h.id}
+                  href={`#${h.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    const target = document.getElementById(h.id);
+                    if (target) {
+                      target.scrollIntoView({ behavior: "smooth", block: "start" });
+                      try {
+                        window.history.pushState(null, "", `#${h.id}`);
+                      } catch {
+                        // Safe fallback
+                      }
+                    }
+                  }}
+                  className="px-3 py-1 rounded-xl bg-white dark:bg-[#262A33] text-[#181A1F] dark:text-[#F5F2ED] hover:text-[#D95D39] dark:hover:text-[#E47755] hover:bg-[#FDF1ED] dark:hover:bg-[#30343E] border border-[#EAE7E1] dark:border-[#3B3F49] transition-colors font-medium text-sm shadow-2xs"
+                >
+                  {h.text}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Main Chapter Content Sections */}
+        <div className="space-y-12">
+          {currentDoc.sections.map((sec, idx) => {
+            // Match heading reliably by title text rather than fragile section index
+            const headingMatch = sec.title
+              ? currentDoc.headings?.find((h) => h.text === sec.title)
+              : undefined;
+            const headingId = headingMatch?.id;
+            const isSubHeading = headingMatch?.level === 3;
+            const genId = sec.title
+              ? sec.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+              : `section-${idx}`;
+            const primaryId = headingId || genId;
+            const secondaryId = genId !== primaryId ? genId : null;
+
+            // Check if section title represents a Step or Part in a tutorial
+            const stepMatch = sec.title?.match(/^(Step\s+\d+|Part\s+\d+):?\s*(.*)$/i);
+            const stepBadge = stepMatch ? stepMatch[1] : null;
+            const cleanTitle = stepMatch ? stepMatch[2] : sec.title;
+
+            return (
+              <section key={idx} className="space-y-5">
+                {secondaryId && (
+                  <span id={secondaryId} className="block -mt-28 pt-28 pointer-events-none invisible" />
+                )}
+
+                {sec.title && (
+                  <div className={isSubHeading ? "pt-4" : "pt-8 border-t border-[#EAE7E1] dark:border-[#3B3F49]"}>
+                    {stepBadge && (
+                      <span className="inline-block text-xs font-mono font-bold uppercase tracking-wider text-[#D95D39] dark:text-[#E47755] bg-[#FDF1ED] dark:bg-[#3A2724] px-2.5 py-0.5 rounded-md mb-2 border border-[#D95D39]/30">
+                        {stepBadge}
+                      </span>
+                    )}
+
+                    {isSubHeading ? (
+                      <h3
+                        id={primaryId}
+                        className="group flex items-center gap-2 text-lg sm:text-xl font-bold text-[#181A1F] dark:text-[#F5F2ED] tracking-tight scroll-mt-28"
+                      >
+                        <span>{cleanTitle || sec.title}</span>
+                        <button
+                          type="button"
+                          onClick={(e) => copyAnchorLink(primaryId, e)}
+                          className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1 text-[#858A93] dark:text-[#777D88] hover:text-[#D95D39] dark:hover:text-[#E47755] cursor-pointer"
+                          aria-label={`Copy link to ${sec.title}`}
+                          title="Copy direct anchor link"
+                        >
+                          {copiedAnchor === primaryId ? (
+                            <CheckIcon className="w-4 h-4 text-emerald-500" />
+                          ) : (
+                            <HashIcon className="w-4 h-4" />
+                          )}
+                        </button>
+                      </h3>
+                    ) : (
+                      <h2
+                        id={primaryId}
+                        className="group flex items-center gap-2 text-2xl sm:text-3xl font-bold text-[#181A1F] dark:text-[#F5F2ED] tracking-tight scroll-mt-28"
+                      >
+                        <span>{cleanTitle || sec.title}</span>
+                        <button
+                          type="button"
+                          onClick={(e) => copyAnchorLink(primaryId, e)}
+                          className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1 text-[#858A93] dark:text-[#777D88] hover:text-[#D95D39] dark:hover:text-[#E47755] cursor-pointer"
+                          aria-label={`Copy link to ${sec.title}`}
+                          title="Copy direct anchor link"
+                        >
+                          {copiedAnchor === primaryId ? (
+                            <CheckIcon className="w-4 h-4 text-emerald-500" />
+                          ) : (
+                            <HashIcon className="w-4 h-4" />
+                          )}
+                        </button>
+                      </h2>
+                    )}
+                  </div>
+                )}
+
+                {sec.text && (
+                  <p className="text-base sm:text-lg text-[#646A73] dark:text-[#A6A8B0] leading-relaxed font-normal">
+                    <FormattedText text={sec.text} />
+                  </p>
+                )}
+
+                {sec.callout && (
+                  <div
+                    className={`p-5 rounded-2xl border-l-4 text-base leading-relaxed ${
+                      sec.callout.type === "warning"
+                        ? "bg-[#FFFBEB] dark:bg-[#2A2018] border-[#C59B6D] text-[#181A1F] dark:text-[#F5F2ED]"
+                        : sec.callout.type === "tip"
+                        ? "bg-[#FDF1ED] dark:bg-[#3A2724] border-[#D95D39] text-[#181A1F] dark:text-[#F5F2ED]"
+                        : "bg-[#F8F6F2] dark:bg-[#1E2128] border-[#646A73] dark:border-[#777D88] text-[#181A1F] dark:text-[#F5F2ED]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 font-bold uppercase tracking-wider text-xs mb-1.5">
+                      {sec.callout.type === "warning" ? (
+                        <>
+                          <ShieldIcon className="w-4 h-4 text-[#C59B6D]" />
+                          <span className="text-[#C59B6D]">WARNING</span>
+                        </>
+                      ) : sec.callout.type === "tip" ? (
+                        <>
+                          <SparklesIcon className="w-4 h-4 text-[#D95D39] dark:text-[#E47755]" />
+                          <span className="text-[#D95D39] dark:text-[#E47755]">PRO TIP</span>
+                        </>
+                      ) : (
+                        <>
+                          <BookOpenIcon className="w-4 h-4 text-[#646A73] dark:text-[#A6A8B0]" />
+                          <span className="text-[#646A73] dark:text-[#A6A8B0]">NOTE</span>
+                        </>
+                      )}
+                    </div>
+                    <div className="text-base text-[#181A1F] dark:text-[#F5F2ED]">
+                      <FormattedText text={sec.callout.text} />
+                    </div>
+                  </div>
+                )}
+
+                {sec.list && (
+                  <ul className="space-y-3 text-base text-[#646A73] dark:text-[#A6A8B0] list-disc list-inside leading-relaxed pl-1">
+                    {sec.list.map((item, i) => (
+                      <li key={i} className="leading-relaxed">
+                        <FormattedText text={item} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {sec.code && (
+                  <CodeBlock
+                    code={sec.code.content}
+                    language={sec.code.language}
+                    filename={sec.code.filename}
+                  />
+                )}
+
+                {sec.table && (
+                  <div className="overflow-x-auto my-6 rounded-2xl border border-[#EAE7E1] dark:border-[#3B3F49] bg-white dark:bg-[#262A33] shadow-soft">
+                    <table className="w-full text-left text-base">
+                      <thead className="bg-[#F8F6F2] dark:bg-[#1E2128] text-[#181A1F] dark:text-[#F5F2ED] font-semibold border-b border-[#EAE7E1] dark:border-[#3B3F49]">
+                        <tr>
+                          {sec.table.headers.map((h, i) => (
+                            <th key={i} className="px-5 py-4 font-semibold text-base">
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#EAE7E1] dark:divide-[#3B3F49] text-[#646A73] dark:text-[#A6A8B0]">
+                        {sec.table.rows.map((row, rIdx) => (
+                          <tr key={rIdx} className="hover:bg-[#FDF1ED]/40 dark:hover:bg-[#30343E]/50 transition-colors">
+                            {row.map((cell, cIdx) => (
+                              <td key={cIdx} className="px-5 py-4 font-mono text-sm sm:text-base">
+                                <FormattedText text={cell} />
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            );
+          })}
+        </div>
+
+        {/* Previous & Next Chapter Navigation Cards */}
+        <div className="pt-10 border-t border-[#EAE7E1] dark:border-[#3B3F49] grid grid-cols-1 sm:grid-cols-2 gap-6">
+          {prevDoc ? (
+            <Link
+              to={`/docs/${prevDoc.slug}`}
+              className="p-6 rounded-2xl border border-[#EAE7E1] dark:border-[#3B3F49] hover:border-[#D95D39]/40 dark:hover:border-[#D95D39]/40 hover:shadow-card bg-white dark:bg-[#262A33] hover:bg-[#FDF1ED]/30 dark:hover:bg-[#30343E] transition-all group flex flex-col justify-between shadow-soft"
+            >
+              <div className="flex items-center gap-2 text-sm text-[#858A93] dark:text-[#777D88] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] mb-2 font-medium">
+                <ChevronLeftIcon className="w-5 h-5" />
+                <span>Previous Chapter</span>
+              </div>
+              <span className="text-lg font-bold text-[#181A1F] dark:text-[#F5F2ED] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] transition-colors">
+                {prevDoc.title}
+              </span>
+            </Link>
+          ) : (
+            <div />
+          )}
+
+          {nextDoc ? (
+            <Link
+              to={`/docs/${nextDoc.slug}`}
+              className="p-6 rounded-2xl border border-[#EAE7E1] dark:border-[#3B3F49] hover:border-[#D95D39]/40 dark:hover:border-[#D95D39]/40 hover:shadow-card bg-white dark:bg-[#262A33] hover:bg-[#FDF1ED]/30 dark:hover:bg-[#30343E] transition-all group flex flex-col justify-between sm:text-right shadow-soft"
+            >
+              <div className="flex items-center justify-end gap-2 text-sm text-[#858A93] dark:text-[#777D88] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] mb-2 font-medium">
+                <span>Next Chapter</span>
+                <ChevronRightIcon className="w-5 h-5" />
+              </div>
+              <span className="text-lg font-bold text-[#181A1F] dark:text-[#F5F2ED] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] transition-colors">
+                {nextDoc.title}
+              </span>
+            </Link>
+          ) : (
+            <div />
           )}
         </div>
-
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-[#181A1F] dark:text-[#F5F2ED] tracking-tight leading-tight">
-          {currentDoc.title}
-        </h1>
-
-        <p className="text-lg sm:text-xl text-[#646A73] dark:text-[#A6A8B0] leading-relaxed font-normal">
-          <FormattedText text={currentDoc.description} />
-        </p>
       </div>
 
-      {/* Table of Contents Quick Jump Bar */}
-      {currentDoc.headings && currentDoc.headings.length > 0 && (
-        <div className="p-6 rounded-2xl bg-[#F8F6F2] dark:bg-[#1E2128] border border-[#EAE7E1] dark:border-[#3B3F49] shadow-soft">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#858A93] dark:text-[#777D88] block mb-3">
-            In This Chapter:
-          </span>
-          <div className="flex flex-wrap gap-2.5 text-sm sm:text-base">
-            {currentDoc.headings.map((h) => (
-              <a
-                key={h.id}
-                href={`#${h.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  const target = document.getElementById(h.id);
-                  if (target) {
-                    target.scrollIntoView({ behavior: "smooth", block: "start" });
-                    window.history.pushState(null, "", `#${h.id}`);
-                  }
-                }}
-                className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#262A33] text-[#181A1F] dark:text-[#F5F2ED] hover:text-[#D95D39] dark:hover:text-[#E47755] hover:bg-[#FDF1ED] dark:hover:bg-[#30343E] border border-[#EAE7E1] dark:border-[#3B3F49] transition-colors font-medium shadow-xs"
-              >
-                {h.text}
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Main Chapter Content Sections */}
-      <div className="space-y-12">
-        {currentDoc.sections.map((sec, idx) => (
-          <section key={idx} className="space-y-5">
-            {sec.title && (
-              <h2
-                id={sec.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
-                className="text-2xl sm:text-3xl font-bold text-[#181A1F] dark:text-[#F5F2ED] pt-8 border-t border-[#EAE7E1] dark:border-[#3B3F49] tracking-tight scroll-mt-28"
-              >
-                {sec.title}
-              </h2>
-            )}
-
-            {sec.text && (
-              <p className="text-base sm:text-lg text-[#646A73] dark:text-[#A6A8B0] leading-relaxed font-normal">
-                <FormattedText text={sec.text} />
-              </p>
-            )}
-
-            {sec.callout && (
-              <div
-                className={`p-5 rounded-r-2xl border-l-4 text-base leading-relaxed ${
-                  sec.callout.type === "warning"
-                    ? "bg-[#FFFBEB] dark:bg-[#2A2018] border-[#C59B6D] text-[#181A1F] dark:text-[#F5F2ED]"
-                    : sec.callout.type === "tip"
-                    ? "bg-[#FDF1ED] dark:bg-[#3A2724] border-[#D95D39] text-[#181A1F] dark:text-[#F5F2ED]"
-                    : "bg-[#F8F6F2] dark:bg-[#1E2128] border-[#646A73] dark:border-[#777D88] text-[#181A1F] dark:text-[#F5F2ED]"
-                }`}
-              >
-                <div
-                  className={`font-bold uppercase tracking-wider text-xs mb-1.5 ${
-                    sec.callout.type === "warning"
-                      ? "text-[#C59B6D] dark:text-[#C59B6D]"
-                      : sec.callout.type === "tip"
-                      ? "text-[#D95D39] dark:text-[#E47755]"
-                      : "text-[#646A73] dark:text-[#A6A8B0]"
-                  }`}
-                >
-                  {sec.callout.type}
-                </div>
-                <div className="text-base text-[#181A1F] dark:text-[#F5F2ED]">
-                  <FormattedText text={sec.callout.text} />
-                </div>
-              </div>
-            )}
-
-            {sec.list && (
-              <ul className="space-y-3 text-base text-[#646A73] dark:text-[#A6A8B0] list-disc list-inside leading-relaxed pl-1">
-                {sec.list.map((item, i) => (
-                  <li key={i} className="leading-relaxed">
-                    <FormattedText text={item} />
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            {sec.code && (
-              <CodeBlock
-                code={sec.code.content}
-                language={sec.code.language}
-                filename={sec.code.filename}
-              />
-            )}
-
-            {sec.table && (
-              <div className="overflow-x-auto my-6 rounded-2xl border border-[#EAE7E1] dark:border-[#3B3F49] bg-white dark:bg-[#262A33] shadow-soft">
-                <table className="w-full text-left text-base">
-                  <thead className="bg-[#F8F6F2] dark:bg-[#1E2128] text-[#181A1F] dark:text-[#F5F2ED] font-semibold border-b border-[#EAE7E1] dark:border-[#3B3F49]">
-                    <tr>
-                      {sec.table.headers.map((h, i) => (
-                        <th key={i} className="px-5 py-4 font-semibold text-base">
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#EAE7E1] dark:divide-[#3B3F49] text-[#646A73] dark:text-[#A6A8B0]">
-                    {sec.table.rows.map((row, rIdx) => (
-                      <tr key={rIdx} className="hover:bg-[#FDF1ED]/40 dark:hover:bg-[#30343E]/50 transition-colors">
-                        {row.map((cell, cIdx) => (
-                          <td key={cIdx} className="px-5 py-4 font-mono text-sm sm:text-base">
-                            <FormattedText text={cell} />
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-        ))}
-      </div>
-
-      {/* Previous & Next Chapter Navigation Cards */}
-      <div className="pt-10 border-t border-[#EAE7E1] dark:border-[#3B3F49] grid grid-cols-1 sm:grid-cols-2 gap-6">
-        {prevDoc ? (
-          <Link
-            to={`/docs/${prevDoc.slug}`}
-            className="p-6 rounded-2xl border border-[#EAE7E1] dark:border-[#3B3F49] hover:border-[#D95D39]/40 dark:hover:border-[#D95D39]/40 hover:shadow-card bg-white dark:bg-[#262A33] hover:bg-[#FDF1ED]/30 dark:hover:bg-[#30343E] transition-all group flex flex-col justify-between shadow-soft"
-          >
-            <div className="flex items-center gap-2 text-sm text-[#858A93] dark:text-[#777D88] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] mb-2 font-medium">
-              <ChevronLeftIcon className="w-5 h-5" />
-              <span>Previous Chapter</span>
-            </div>
-            <span className="text-lg font-bold text-[#181A1F] dark:text-[#F5F2ED] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] transition-colors">
-              {prevDoc.title}
-            </span>
-          </Link>
-        ) : (
-          <div />
-        )}
-
-        {nextDoc ? (
-          <Link
-            to={`/docs/${nextDoc.slug}`}
-            className="p-6 rounded-2xl border border-[#EAE7E1] dark:border-[#3B3F49] hover:border-[#D95D39]/40 dark:hover:border-[#D95D39]/40 hover:shadow-card bg-white dark:bg-[#262A33] hover:bg-[#FDF1ED]/30 dark:hover:bg-[#30343E] transition-all group flex flex-col justify-between sm:text-right shadow-soft"
-          >
-            <div className="flex items-center justify-end gap-2 text-sm text-[#858A93] dark:text-[#777D88] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] mb-2 font-medium">
-              <span>Next Chapter</span>
-              <ChevronRightIcon className="w-5 h-5" />
-            </div>
-            <span className="text-lg font-bold text-[#181A1F] dark:text-[#F5F2ED] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] transition-colors">
-              {nextDoc.title}
-            </span>
-          </Link>
-        ) : (
-          <div />
-        )}
-      </div>
+      {/* Right Desktop Sticky "On This Page" Table of Contents (like NestJS) */}
+      <OnThisPage
+        headings={resolvedHeadings}
+        className="hidden xl:block w-64 shrink-0"
+      />
     </div>
   );
 }
+

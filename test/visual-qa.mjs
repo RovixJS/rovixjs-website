@@ -1,12 +1,13 @@
 import puppeteer from "puppeteer-core";
-import { mkdirSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildServerApp } from "../dist/server/main.js";
 
 const BROWSER_PATH = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const PORT = 4399;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
-const SCREENSHOT_DIR = "C:/Users/TONMOY/.gemini/antigravity/brain/393e51db-0e23-49ee-8cd0-52de49d1897e/screenshots";
+const SCREENSHOT_DIR = mkdtempSync(join(tmpdir(), "rovix-visual-qa-"));
 
 mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
@@ -112,5 +113,6 @@ try {
 } finally {
   if (browser) await browser.close();
   await app.server.close();
+  rmSync(SCREENSHOT_DIR, { recursive: true, force: true });
   console.log("[Visual QA] Server and browser closed cleanly.");
 }

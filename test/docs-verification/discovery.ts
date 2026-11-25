@@ -1,75 +1,109 @@
 import fs from "node:fs";
 import path from "node:path";
-import { DOCS_DATA } from "../../src/shared/docs-data.ts";
-import type { DiscoveredExample, ExampleCatalog, ExampleSourceLocation } from "./types.ts";
+import { DOCS_MANIFEST, parseMarkdownToDoc } from "../../scripts/sync-docs.mjs";
+import type { DiscoveredExample, ExampleCatalog } from "./types.ts";
 
-function findLineNumber(lines: readonly string[], idOrTitle: string, startIndex = 0): number {
-  for (let i = startIndex; i < lines.length; i++) {
-    const line = lines[i]!;
-    if (line.includes(idOrTitle)) {
-      return i + 1;
-    }
+interface ParsedDocSection {
+  readonly title?: string;
+  readonly code?: {
+    readonly id: string;
+    readonly language: string;
+    readonly filename?: string;
+    readonly content: string;
+    readonly executable?: boolean;
+    readonly verificationType: DiscoveredExample["verificationType"];
+    readonly expectedOutput?: string;
+    readonly verificationNotes?: string;
+  };
+}
+
+interface ParsedDocItem {
+  readonly slug: string;
+  readonly title: string;
+  readonly sections: readonly ParsedDocSection[];
+}
+
+const MANIFEST_BY_SLUG = new Map(DOCS_MANIFEST.map((m) => [m.slug, m]));
+
+function findCodeIdLine(fileText: string, snippetLineHint: string): number {
+  const lines = fileText.split(/\r?\n/);
+  const trimmedHint = snippetLineHint.trim();
+  if (trimmedHint) {
+    const idx = lines.findIndex((l) => l.includes(trimmedHint));
+    if (idx !== -1) return idx + 1;
   }
   return 1;
 }
 
-export function discoverDocumentationExamples(rootDir = process.cwd()): ExampleCatalog {
-  const docsDataPath = path.resolve(rootDir, "src/shared/docs-data.ts");
-  const relativeFile = "src/shared/docs-data.ts";
-  const fileContent = fs.existsSync(docsDataPath) ? fs.readFileSync(docsDataPath, "utf-8") : "";
-  const lines = fileContent.split("\n");
-
+export function discoverAllDocumentationExamples(rootDir = process.cwd()): ExampleCatalog {
   const all: DiscoveredExample[] = [];
-  let searchLineIndex = 0;
+  const executable: DiscoveredExample[] = [];
+  const compileOnly: DiscoveredExample[] = [];
+  const fixture: DiscoveredExample[] = [];
+  const cli: DiscoveredExample[] = [];
+  const nonExecutable: DiscoveredExample[] = [];
 
-  for (let dIdx = 0; dIdx < DOCS_DATA.length; dIdx++) {
-    const doc = DOCS_DATA[dIdx]!;
-    // Locate doc in file
-    searchLineIndex = findLineNumber(lines, `slug: "${doc.slug}"`, searchLineIndex);
+  const docsData: ParsedDocItem[] = DOCS_MANIFEST.map((m) => parseMarkdownToDoc(m) as ParsedDocItem);
+  for (let dIdx = 0; dIdx < docsData.length; dIdx++) {
+    const doc = docsData[dIdx]!;
+    const manifestEntry = MANIFEST_BY_SLUG.get(doc.slug);
+    const relativeMdFile = manifestEntry ? `docs/${manifestEntry.mdFile}` : `src/shared/docs-pages/${doc.slug}.ts`;
+    const fullPath = path.resolve(rootDir, relativeMdFile);
+    const sourceText = fs.existsSync(fullPath) ? fs.readFileSync(fullPath, "utf8") : "";
 
     for (let sIdx = 0; sIdx < doc.sections.length; sIdx++) {
-      const section = doc.sections[sIdx]!;
-      if (!section.code) continue;
+      const sec = doc.sections[sIdx]!;
+      if (!sec.code) continue;
 
-      const code = section.code;
-      const exampleId = code.id || `doc:${doc.slug}:${sIdx}`;
-      const searchKey = code.id ? `"${code.id}"` : (code.filename ? `"${code.filename}"` : (section.title ? `"${section.title}"` : doc.slug));
-      const line = findLineNumber(lines, searchKey, searchLineIndex);
-
-      const source: ExampleSourceLocation = {
-        file: relativeFile,
-        line,
-        docSlug: doc.slug,
-        docTitle: doc.title,
-        sectionIndex: sIdx,
-        sectionTitle: section.title || `Section ${sIdx}`,
+      const firstLine = sec.code.content.split(/\r?\n/)[0] ?? "";
+      const line = sourceText ? findCodeIdLine(sourceText, firstLine) : 1;
+      const example: DiscoveredExample = {
+        id: sec.code.id,
+        source: {
+          file: relativeMdFile,
+          line,
+          docSlug: doc.slug,
+          docTitle: doc.title,
+          sectionIndex: sIdx,
+          sectionTitle: sec.title || `Section ${sIdx + 1}`,
+        },
+        language: sec.code.language,
+        filename: sec.code.filename,
+        content: sec.code.content,
+        executable: Boolean(sec.code.executable),
+        verificationType: sec.code.verificationType,
+        expectedOutput: sec.code.expectedOutput,
+        verificationNotes: sec.code.verificationNotes,
       };
 
-      const verificationType = code.verificationType || (code.language === "typescript" ? (code.executable ? "execute" : "compile") : "none");
-      const executable = code.executable ?? (verificationType === "execute" || verificationType === "fixture");
-
-      all.push({
-        id: exampleId,
-        source,
-        language: code.language,
-        filename: code.filename,
-        content: code.content,
-        executable,
-        verificationType,
-        expectedOutput: code.expectedOutput,
-        verificationNotes: code.verificationNotes,
-      });
+      all.push(example);
+      switch (example.verificationType) {
+        case "execute":
+          executable.push(example);
+          break;
+        case "compile":
+          compileOnly.push(example);
+          break;
+        case "fixture":
+          fixture.push(example);
+          break;
+        case "cli":
+          cli.push(example);
+          break;
+        case "none":
+        default:
+          nonExecutable.push(example);
+          break;
+      }
     }
   }
 
-  const catalog: ExampleCatalog = {
+  return {
     all,
-    executable: all.filter((e) => e.executable && (e.verificationType === "execute" || e.verificationType === "fixture")),
-    compileOnly: all.filter((e) => e.verificationType === "compile"),
-    fixture: all.filter((e) => e.verificationType === "fixture"),
-    cli: all.filter((e) => e.verificationType === "cli"),
-    nonExecutable: all.filter((e) => e.verificationType === "none"),
+    executable,
+    compileOnly,
+    fixture,
+    cli,
+    nonExecutable,
   };
-
-  return catalog;
 }

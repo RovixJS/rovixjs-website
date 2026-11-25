@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLoaderData } from "react-router";
 import type { HomeLoaderData } from "../types.js";
+import { ALL_DOCS_SUMMARY } from "../docs-index.js";
 import { CopyButton } from "../components/CopyButton.js";
 import { CodeBlock } from "../components/CodeBlock.js";
 import { CliAnimation } from "../components/CliAnimation.js";
@@ -8,6 +9,7 @@ import { ArchitectureDiagram } from "../components/ArchitectureDiagram.js";
 import { HeroFastTypeAnimation } from "../components/HeroFastTypeAnimation.js";
 import { FrameworkBenchmarkArena } from "../components/FrameworkBenchmarkArena.js";
 import { FrameworkEcosystemGrid } from "../components/FrameworkEcosystemGrid.js";
+import { FrameworkComparisonMatrix } from "../components/FrameworkComparisonMatrix.js";
 import {
   ZapIcon,
   ShieldIcon,
@@ -18,6 +20,7 @@ import {
   ChevronRightIcon,
   GitHubIcon,
   NetworkIcon,
+  BoxIcon,
 } from "../components/Icons.js";
 
 export function HomePage() {
@@ -88,20 +91,33 @@ export function HomePage() {
             <div className="mt-5 flex flex-wrap items-center gap-2 font-mono text-xs text-[#646A73] dark:text-[#A6A8B0]">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F6F2] dark:bg-[#20232B] border border-[#EAE7E1] dark:border-[#3B3F49]">
                 <ZapIcon className="w-3.5 h-3.5 text-[#D95D39] dark:text-[#E47755]" />
-                <span>2.0 µs Dual Radix</span>
+                <span>Compiled Radix Trie</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F6F2] dark:bg-[#20232B] border border-[#EAE7E1] dark:border-[#3B3F49]">
                 <LayersIcon className="w-3.5 h-3.5 text-[#D95D39] dark:text-[#E47755]" />
                 <span>Zero Decorators</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F6F2] dark:bg-[#20232B] border border-[#EAE7E1] dark:border-[#3B3F49]">
-                <ShieldIcon className="w-3.5 h-3.5 text-[#D95D39] dark:text-[#E47755]" />
-                <span>Defense-in-Depth</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F6F2] dark:bg-[#20232B] border border-[#EAE7E1] dark:border-[#3B3F49]">
+              <Link
+                to="/docs/cli"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F6F2] dark:bg-[#20232B] border border-[#EAE7E1] dark:border-[#3B3F49] hover:border-[#D95D39]/40 hover:text-[#D95D39] transition-colors"
+              >
                 <TerminalIcon className="w-3.5 h-3.5 text-[#D95D39] dark:text-[#E47755]" />
-                <span>100% ESM NodeNext</span>
-              </span>
+                <span>CLI &amp; Doctor</span>
+              </Link>
+              <Link
+                to="/docs/crud-tutorial"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F6F2] dark:bg-[#20232B] border border-[#EAE7E1] dark:border-[#3B3F49] hover:border-[#D95D39]/40 hover:text-[#D95D39] transition-colors"
+              >
+                <DatabaseIcon className="w-3.5 h-3.5 text-[#D95D39] dark:text-[#E47755]" />
+                <span>Users CRUD</span>
+              </Link>
+              <Link
+                to="/docs/drizzle-orm"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F6F2] dark:bg-[#20232B] border border-[#EAE7E1] dark:border-[#3B3F49] hover:border-[#D95D39]/40 hover:text-[#D95D39] transition-colors"
+              >
+                <BoxIcon className="w-3.5 h-3.5 text-[#D95D39] dark:text-[#E47755]" />
+                <span>Drizzle, Prisma &amp; Mongoose</span>
+              </Link>
             </div>
 
             {/* Action CTAs */}
@@ -123,7 +139,7 @@ export function HomePage() {
               </Link>
 
               <a
-                href="https://github.com/rovixjs/rovix"
+                href="https://github.com/RovixJS/rovixjs"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub Repository"
@@ -181,16 +197,15 @@ export function HomePage() {
             <div>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-black text-[#F5F2ED] font-mono">
-                  2.0 µs
+                  4.81 ms
                 </span>
                 <span className="text-xs font-mono uppercase tracking-wider text-[#C59B6D]">
-                  Radix Dispatch
+                  HTTP Mean Latency
                 </span>
               </div>
               <p className="text-sm text-[#A6A8B0] mt-1 leading-relaxed">
-                Dual radix trees resolve static paths through hash lookups and
-                parameterized subtrees in microseconds without regex
-                backtracking.
+                4,141 req/s full local HTTP GET roundtrips and 2.0 µs isolated
+                static trie matching without regex backtracking.
               </p>
             </div>
           </div>
@@ -271,7 +286,7 @@ export function HomePage() {
                       <ZapIcon className="w-6 h-6 text-[#D95D39] dark:text-[#E47755]" />
                     </div>
                     <span className="font-mono text-xs px-3 py-1 rounded-lg bg-[#FDF1ED] dark:bg-[#3A2724] text-[#D95D39] dark:text-[#E47755] border border-[#D95D39]/30 font-semibold">
-                      2.0 µs Resolution
+                      Compiled Radix Dispatch
                     </span>
                   </div>
                   <h3 className="text-2xl font-bold text-[#181A1F] dark:text-[#F5F2ED] mb-2">
@@ -318,8 +333,7 @@ export function HomePage() {
                   </p>
                 </div>
                 <div className="p-4 rounded-xl bg-[#181A1F] border border-[#262A33] font-mono text-sm text-[#C59B6D]">
-                  defineProvider(&#123; token, dependencies: [...], factory
-                  &#125;)
+                  defineProvider(&#123; provide, inject: [...], factory &#125;)
                 </div>
               </div>
             </div>
@@ -462,6 +476,11 @@ export function HomePage() {
           </p>
         </div>
         <ArchitectureDiagram />
+      </section>
+
+      {/* Section: Architectural Comparison Matrix (RovixJS vs NestJS vs Express) */}
+      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto border-t border-[#EAE7E1] dark:border-[#3B3F49]">
+        <FrameworkComparisonMatrix />
       </section>
 
       {/* Section: Familiar, Elegant Code Examples */}
@@ -631,22 +650,34 @@ export function HomePage() {
               </span>
             </h2>
             <p className="text-base sm:text-lg text-[#A6A8B0] leading-relaxed">
-              Explore the 13 foundational documentation chapters covering
-              constructor DI, radix routing, security hardening, database
-              adapters, and deployment.
+              Explore the {ALL_DOCS_SUMMARY?.length ?? 30} comprehensive documentation chapters covering
+              constructor DI, dual radix routing, security hardening, CLI scaffolding,
+              complete Users CRUD, Drizzle, Prisma, and Mongoose ORM guides.
             </p>
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to="/docs/getting-started"
-                className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#D95D39] hover:bg-[#B84625] text-white font-semibold text-base shadow-soft hover:shadow-glow transition-all"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#D95D39] hover:bg-[#B84625] text-white font-semibold text-base shadow-soft hover:shadow-glow transition-all"
               >
-                Start with Getting Started
+                Getting Started
               </Link>
               <Link
-                to="/docs/overview"
-                className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#262A33] hover:bg-[#30343E] border border-[#3B3F49] text-[#F5F2ED] text-base font-semibold transition-all shadow-xs"
+                to="/docs/cli"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#262A33] hover:bg-[#30343E] border border-[#3B3F49] text-[#F5F2ED] text-base font-semibold transition-all shadow-xs"
               >
-                Browse Documentation Index
+                CLI &amp; Scaffolding
+              </Link>
+              <Link
+                to="/docs/crud-tutorial"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#262A33] hover:bg-[#30343E] border border-[#3B3F49] text-[#F5F2ED] text-base font-semibold transition-all shadow-xs"
+              >
+                Users CRUD Tutorial
+              </Link>
+              <Link
+                to="/docs/drizzle-orm"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#262A33] hover:bg-[#30343E] border border-[#3B3F49] text-[#F5F2ED] text-base font-semibold transition-all shadow-xs"
+              >
+                Drizzle &amp; Prisma ORMs
               </Link>
             </div>
           </div>

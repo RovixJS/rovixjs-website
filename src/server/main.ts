@@ -9,7 +9,9 @@ import { renderPage } from "./entry.js";
 import { serveStaticAsset } from "./static.js";
 export { routes } from "../shared/routes.js";
 export { Document, serializeErrors } from "../shared/Document.js";
-export { DOCS_DATA, searchDocs } from "../shared/docs-data.js";
+import { ALL_DOCS_SUMMARY, DOCS_DATA, searchDocs } from "../shared/docs-data.js";
+
+export { DOCS_DATA, searchDocs };
 export { renderPage, serveStaticAsset };
 export { isPathContained } from "./static.js";
 export { toFetchRequest, convertFetchResponse } from "./bridge.js";
@@ -106,6 +108,28 @@ export function buildServerApp(options: ServerOptions = {}) {
     r.get("/favicon.ico", async (ctx) => {
       const staticReq = { ...(ctx.request as NodeHttpRequest), url: "/assets/favicon.ico" };
       return serveStaticAsset(staticReq);
+    });
+
+    // 5c. SEO Robots & XML Sitemap Endpoints
+    r.get("/robots.txt", async () => ({
+      statusCode: 200,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+      body: "User-agent: *\nAllow: /\nSitemap: https://rovixjs.dev/sitemap.xml\n",
+    }));
+
+    r.get("/sitemap.xml", async () => {
+      const urls = [
+        "https://rovixjs.dev/",
+        ...ALL_DOCS_SUMMARY.map((d) => `https://rovixjs.dev/docs/${d.slug}`),
+      ];
+      const urlEntries = urls
+        .map((u) => `  <url><loc>${u}</loc><changefreq>weekly</changefreq></url>`)
+        .join("\n");
+      return {
+        statusCode: 200,
+        headers: { "content-type": "application/xml; charset=utf-8" },
+        body: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlEntries}\n</urlset>\n`,
+      };
     });
 
     // 6. SSR Web Routes (GET & HEAD)

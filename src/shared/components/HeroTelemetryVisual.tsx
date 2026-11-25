@@ -40,10 +40,10 @@ const LIFECYCLE_STAGES: LifecycleStage[] = [
   },
   {
     id: "router",
-    name: "Dual Radix Dispatch",
+    name: "Compiled Radix Dispatch",
     phase: "Precompiled Routing",
-    duration: "2.0 µs",
-    detail: "Phase 10 static route matching mean",
+    duration: "2.0 µs (trie)",
+    detail: "Isolated static route lookup mean (HTTP GET 4.81 ms mean)",
     icon: ZapIcon,
     tag: "Zero-RegEx",
   },
@@ -314,7 +314,7 @@ export function HeroTelemetryVisual() {
               <div className="p-2.5 rounded-xl bg-white dark:bg-[#1E2128] border border-[#EAE7E1] dark:border-[#3B3F49] font-mono text-xs text-[#181A1F] dark:text-[#F5F2ED] flex items-center justify-between">
                 <span>GET /api/users/:id/profile</span>
                 <span className="text-[#D95D39] dark:text-[#E47755] font-bold">
-                  ~ 2.0 µs
+                  Trie Dispatch
                 </span>
               </div>
               <p className="text-xs text-[#646A73] dark:text-[#A6A8B0]">
@@ -335,13 +335,13 @@ export function HeroTelemetryVisual() {
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3.5 rounded-2xl bg-[#F8F6F2] dark:bg-[#262A33] border border-[#EAE7E1] dark:border-[#3B3F49]">
                 <div className="text-xs text-[#646A73] dark:text-[#A6A8B0] font-mono">
-                  Dispatch Overhead
+                  Static Trie Mean
                 </div>
                 <div className="text-xl sm:text-2xl font-black text-[#D95D39] dark:text-[#E47755] mt-1 font-mono">
                   2.0 µs
                 </div>
                 <div className="text-[11px] text-[#858A93] dark:text-[#777D88] mt-1">
-                  Sub-microsecond route walk
+                  Isolated microbenchmark lookup
                 </div>
               </div>
 

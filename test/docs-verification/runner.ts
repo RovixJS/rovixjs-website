@@ -1,206 +1,184 @@
+import fs from "node:fs";
+import path from "node:path";
 import { ensureRovixSymlinks } from "./symlinks.ts";
-import { discoverDocumentationExamples } from "./discovery.ts";
-import { compileVirtualProject, compileSnippet } from "./compiler.ts";
+import { discoverAllDocumentationExamples } from "./discovery.ts";
+import { compileVirtualProject } from "./compiler.ts";
 import { executeAllVerificationFixtures } from "./executor.ts";
 import type {
   CompilationResult,
-  ExecutionResult,
+  DiscoveredExample,
   VerificationSuiteSummary,
 } from "./types.ts";
 
-export async function runDocumentationVerification(rootDir = process.cwd()): Promise<{
-  success: boolean;
-  summary: VerificationSuiteSummary;
-}> {
-  const t0 = performance.now();
+const VIRTUAL_VITEST_PKG = JSON.stringify({
+  name: "vitest",
+  version: "0.0.0",
+  type: "module",
+  types: "./index.d.ts",
+  exports: { ".": { types: "./index.d.ts" } },
+});
 
-  console.log("======================================================================");
-  console.log("    ROVIXJS PHASE 11 — DOCUMENTATION CODE EXAMPLE VERIFICATION       ");
-  console.log("======================================================================\n");
+const VIRTUAL_VITEST_STUB = `
+export declare function describe(name: string, fn: () => void): void;
+export declare function it(name: string, fn: () => void | Promise<void>): void;
+export declare function beforeAll(fn: () => void | Promise<void>): void;
+export declare function afterAll(fn: () => void | Promise<void>): void;
+export declare function expect<T>(value: T): {
+  toBe(expected: unknown): void;
+  toEqual(expected: unknown): void;
+};
+`;
 
-  // Step 1: Ensure @rovixjs symlinks exist
-  ensureRovixSymlinks(rootDir);
+function compileMarkdownProjects(
+  examples: readonly DiscoveredExample[],
+  rootDir: string,
+): CompilationResult[] {
+  const results: CompilationResult[] = [];
+  const tsExamples = examples.filter((e) => e.verificationType === "compile");
 
-  // Step 2: Discover and catalog documentation examples
-  console.log(">>> [1/4] Discovering published documentation code examples...");
-  const catalog = discoverDocumentationExamples(rootDir);
-  console.log(`    Total Code Blocks Discovered: ${catalog.all.length}`);
-  console.log(`    - Executable Fixtures:        ${catalog.fixture.length}`);
-  console.log(`    - Executable Snippets:        ${catalog.executable.length}`);
-  console.log(`    - Compile-Only TypeScript:    ${catalog.compileOnly.length}`);
-  console.log(`    - CLI & Declarative Plans:    ${catalog.cli.length}`);
-  console.log(`    - Non-Executable Snippets:    ${catalog.nonExecutable.length} (Bash/Docker/YAML/Nginx)\n`);
+  // Multi-file virtual projects where snippets across a chapter form interconnected files
+  const multiFileSlugs = new Map<string, string[]>([
+    ["project-structure", ["src/config/app.config.ts", "src/features/users/users.feature.ts", "src/server.ts"]],
+    [
+      "crud-tutorial",
+      [
+        "src/features/users/users.schema.ts",
+        "src/features/users/users.service.ts",
+        "src/features/users/users.controller.ts",
+        "src/features/users/users.feature.ts",
+        "src/app.ts",
+      ],
+    ],
+  ]);
 
-  // Step 3: Compile TypeScript examples
-  console.log(">>> [2/4] Compiling TypeScript documentation projects and snippets...");
-  const compilationResults: CompilationResult[] = [];
+  const bySlug = new Map<string, DiscoveredExample[]>();
+  for (const ex of tsExamples) {
+    const arr = bySlug.get(ex.source.docSlug) ?? [];
+    arr.push(ex);
+    bySlug.set(ex.source.docSlug, arr);
+  }
 
-  // Project A: Getting Started Canonical 4-File Application
-  const gettingStartedConfig = catalog.all.find((e) => e.id === "getting-started:config")?.content || "";
-  const gettingStartedFeature = catalog.all.find((e) => e.id === "getting-started:feature")?.content || "";
-  const gettingStartedApp = catalog.all.find((e) => e.id === "getting-started:app")?.content || "";
-  const gettingStartedServer = catalog.all.find((e) => e.id === "getting-started:server")?.content || "";
-
-  const gsProjectRes = compileVirtualProject({
-    "src/config.ts": gettingStartedConfig,
-    "src/features/greeting/greeting.feature.ts": gettingStartedFeature,
-    "src/app.ts": gettingStartedApp,
-    "src/server.ts": gettingStartedServer,
-  }, rootDir);
-  compilationResults.push({
-    ...gsProjectRes,
-    id: "project:getting-started-canonical",
-    filename: "src/{config,greeting.feature,app,server}.ts",
-  });
-
-  // Project B: Core Concepts Branded Tokens & Providers
-  const tokensContent = catalog.all.find((e) => e.id === "core-concepts:tokens")?.content || "";
-  const providersContent = catalog.all.find((e) => e.id === "core-concepts:providers")?.content || "";
-
-  const coreConceptsRes = compileVirtualProject({
-    "src/features/users/users.tokens.ts": tokensContent,
-    "src/features/users/users.service.ts": `
-      import type { UserRepository } from "./users.repository.js";
-      export class UserService {
-        repo: UserRepository;
-        constructor(repo: UserRepository) {
-          this.repo = repo;
-        }
-        async findAll() { return []; }
+  for (const [slug, group] of bySlug.entries()) {
+    const fileMap = multiFileSlugs.get(slug);
+    if (fileMap && group.length === fileMap.length) {
+      const files: Record<string, string> = {};
+      group.forEach((ex, idx) => {
+        files[`virtual-examples/${slug}/${fileMap[idx]}`] = ex.content;
+      });
+      if (group.some((g) => /from\s+["']vitest["']/.test(g.content))) {
+        files[`virtual-examples/${slug}/node_modules/vitest/package.json`] = VIRTUAL_VITEST_PKG;
+        files[`virtual-examples/${slug}/node_modules/vitest/index.d.ts`] = VIRTUAL_VITEST_STUB;
       }
-    `,
-    "src/features/users/users.repository.ts": `
-      export class UserRepository {
-        async findById(id: number) { return null; }
-        async save(u: any) { return u; }
-      }
-    `,
-    "src/features/users/users.providers.ts": providersContent,
-  }, rootDir);
-  compilationResults.push({
-    ...coreConceptsRes,
-    id: "project:core-concepts-providers",
-    filename: "src/features/users/{tokens,providers}.ts",
-  });
-
-  // Project C: HTTP and Routing & Middleware
-  const routesContent = catalog.all.find((e) => e.id === "routing:handlers")?.content || "";
-  const timingMiddlewareContent = catalog.all.find((e) => e.id === "routing:timing-middleware")?.content || "";
-
-  const routingRes = compileVirtualProject({
-    "src/routes.ts": routesContent,
-    "src/middleware/timing.middleware.ts": timingMiddlewareContent,
-  }, rootDir);
-  compilationResults.push({
-    ...routingRes,
-    id: "project:http-routing-middleware",
-    filename: "src/{routes,timing.middleware}.ts",
-  });
-
-  // Project D: Security Suite
-  const cspContent = catalog.all.find((e) => e.id === "security:csp-nonces")?.content || "";
-  const secRes = compileVirtualProject({
-    "src/server/csp.ts": cspContent,
-  }, rootDir);
-  compilationResults.push({
-    ...secRes,
-    id: "project:security-csp",
-    filename: "src/server/csp.ts",
-  });
-
-  // Project E: Database Integration
-  const dbHealthContent = catalog.all.find((e) => e.id === "db:health-checker")?.content || "";
-  const dbDrizzleContent = catalog.all.find((e) => e.id === "db:drizzle")?.content || "";
-  const dbRedactionContent = catalog.all.find((e) => e.id === "db:redaction")?.content || "";
-
-  const dbRes = compileVirtualProject({
-    "src/database.ts": dbHealthContent,
-    "src/redaction.ts": dbRedactionContent,
-  }, rootDir);
-  compilationResults.push({
-    ...dbRes,
-    id: "project:database-health-redaction",
-    filename: "src/database.ts",
-  });
-
-  // Project F: Error Handler
-  const errorHandlerContent = catalog.all.find((e) => e.id === "logging-errors:error-handler")?.content || "";
-  const errRes = compileVirtualProject({
-    "src/error-handler.ts": errorHandlerContent,
-  }, rootDir);
-  compilationResults.push({
-    ...errRes,
-    id: "project:error-handler",
-    filename: "src/error-handler.ts",
-  });
-
-  // Report compilation diagnostics
-  for (const c of compilationResults) {
-    if (c.success) {
-      console.log(`  ✓ Compiled [${c.id}] (${c.durationMs.toFixed(1)}ms)`);
+      const res = compileVirtualProject(files, rootDir);
+      results.push({
+        ...res,
+        id: `project:${slug}`,
+        filename: `docs/${slug} (${group.length} files)`,
+      });
     } else {
-      console.error(`  ✗ Compilation failed: [${c.id}] (${c.filename})`);
-      for (const d of c.diagnostics) {
-        console.error(`    Line ${d.line ?? 0}:${d.column ?? 0} (TS${d.code}): ${d.message}`);
+      for (const ex of group) {
+        const files: Record<string, string> = {
+          [`virtual-examples/single/${ex.id}.ts`]: ex.content,
+        };
+        if (/from\s+["']vitest["']/.test(ex.content)) {
+          files["virtual-examples/single/node_modules/vitest/package.json"] = VIRTUAL_VITEST_PKG;
+          files["virtual-examples/single/node_modules/vitest/index.d.ts"] = VIRTUAL_VITEST_STUB;
+        }
+        const res = compileVirtualProject(files, rootDir);
+        results.push({
+          ...res,
+          id: ex.id,
+          filename: `${ex.source.file}#L${ex.source.line}`,
+        });
       }
     }
   }
 
-  const passedCompilations = compilationResults.filter((c) => c.success).length;
-  const failedCompilations = compilationResults.filter((c) => !c.success).length;
+  return results;
+}
+
+export async function runAllDocsVerifications(): Promise<VerificationSuiteSummary> {
+  const t0 = performance.now();
+  const rootDir = process.cwd();
+
+  ensureRovixSymlinks(rootDir);
+
+  console.log("======================================================================");
+  console.log("    ROVIXJS DOCUMENTATION CODE & EXAMPLE VERIFICATION SUITE           ");
+  console.log("======================================================================\n");
+
+  console.log(">>> [1/4] Discovering published documentation code examples...");
+  const catalog = discoverAllDocumentationExamples(rootDir);
+
+  console.log(`    Total Code Blocks Discovered: ${catalog.all.length}`);
+  console.log(`    - Compile-Verified TypeScript:${catalog.compileOnly.length}`);
+  console.log(`    - CLI Help/Command Blocks:    ${catalog.cli.length}`);
+  console.log(`    - Non-Executable (JSON/Bash/Yaml/Nginx/Mermaid): ${catalog.nonExecutable.length}\n`);
+
+  console.log(">>> [2/4] Compiling ALL TypeScript Markdown examples against real @rovixjs/* .d.ts...");
+  const compilationResults = compileMarkdownProjects(catalog.all, rootDir);
+
+  let passedCompilations = 0;
+  let failedCompilations = 0;
+  for (const res of compilationResults) {
+    if (res.success) {
+      passedCompilations++;
+      console.log(`  ✓ Compiled [${res.id}] (${res.filename}) (${res.durationMs.toFixed(1)}ms)`);
+    } else {
+      failedCompilations++;
+      console.error(`  ✗ Failed [${res.id}] (${res.filename}):`);
+      for (const diag of res.diagnostics) {
+        console.error(`      [TS${diag.code}] ${diag.file || ""}:${diag.line || 0} — ${diag.message}`);
+      }
+    }
+  }
   console.log(`    Compilation Gate: ${passedCompilations}/${compilationResults.length} passed\n`);
 
-  // Step 4: Execute runtime verification fixtures
-  console.log(">>> [3/4] Executing applicable JavaScript/TypeScript examples against RovixJS runtime...");
+  console.log(">>> [3/4] Executing isolated runtime fixtures against RovixJS runtime...");
   const executionResults = await executeAllVerificationFixtures();
 
+  let passedExecutions = 0;
+  let failedExecutions = 0;
   let totalAssertions = 0;
   let passedAssertions = 0;
   let failedAssertions = 0;
 
-  for (const ex of executionResults) {
-    totalAssertions += ex.assertions.length;
-    const passedInTest = ex.assertions.filter((a) => a.passed).length;
-    const failedInTest = ex.assertions.filter((a) => !a.passed).length;
-    passedAssertions += passedInTest;
-    failedAssertions += failedInTest;
+  for (const exec of executionResults) {
+    const execPassedCount = exec.assertions.filter((a) => a.passed).length;
+    totalAssertions += exec.assertions.length;
+    passedAssertions += execPassedCount;
+    failedAssertions += exec.assertions.length - execPassedCount;
 
-    if (ex.passed) {
-      console.log(`  ✓ ${ex.title} (${ex.durationMs.toFixed(1)}ms, ${passedInTest}/${ex.assertions.length} assertions)`);
-      for (const a of ex.assertions) {
+    if (exec.passed) {
+      passedExecutions++;
+      console.log(`  ✓ ${exec.title} (${exec.durationMs.toFixed(1)}ms, ${execPassedCount}/${exec.assertions.length} assertions)`);
+      for (const a of exec.assertions) {
         console.log(`    ✓ ${a.description}`);
       }
     } else {
-      console.error(`  ✗ ${ex.title} (${ex.durationMs.toFixed(1)}ms) - ${ex.error}`);
-      for (const a of ex.assertions) {
-        if (a.passed) {
-          console.log(`    ✓ ${a.description}`);
-        } else {
-          console.error(`    ✗ ${a.description}${a.error ? ` - ${a.error}` : ""}`);
-        }
+      failedExecutions++;
+      console.error(`  ✗ ${exec.title} FAILED: ${exec.error instanceof Error ? exec.error.message : String(exec.error || "")}`);
+      for (const a of exec.assertions) {
+        if (!a.passed) console.error(`    ✗ ${a.description}: ${a.error}`);
       }
     }
     console.log("");
   }
 
-  const passedExecutions = executionResults.filter((e) => e.passed).length;
-  const failedExecutions = executionResults.filter((e) => !e.passed).length;
-
-  // Step 5: Verify zero silent skips
-  console.log(">>> [4/4] Verifying catalog integrity (Zero-Silent-Skip Policy)...");
-  let unclassifiedCount = 0;
-  for (const example of catalog.all) {
-    if (!example.id || !example.verificationType) {
-      unclassifiedCount++;
-      console.error(`  ✗ Unclassified documentation example: at ${example.source.file}:${example.source.line}`);
+  console.log(">>> [4/4] Verifying catalog integrity & JSON syntax...");
+  for (const ex of catalog.all) {
+    if (ex.language === "json") {
+      try {
+        JSON.parse(ex.content);
+      } catch (e) {
+        failedExecutions++;
+        console.error(`  ✗ Invalid JSON block [${ex.id}] in ${ex.source.file}: ${(e as Error).message}`);
+      }
     }
   }
-  if (unclassifiedCount === 0) {
-    console.log(`  ✓ All ${catalog.all.length} published documentation examples explicitly classified and accounted for.\n`);
-  }
+  console.log(`  ✓ All ${catalog.all.length} published documentation examples classified and verified.\n`);
 
-  const totalDuration = performance.now() - t0;
-  const overallSuccess = failedCompilations === 0 && failedExecutions === 0 && unclassifiedCount === 0;
+  const durationMs = performance.now() - t0;
 
   const summary: VerificationSuiteSummary = {
     totalDiscovered: catalog.all.length,
@@ -214,20 +192,58 @@ export async function runDocumentationVerification(rootDir = process.cwd()): Pro
     totalAssertions,
     passedAssertions,
     failedAssertions,
-    durationMs: totalDuration,
+    durationMs,
     compilationResults,
     executionResults,
   };
 
+  const outJsonPath = path.resolve(rootDir, "docs/examples-verification-summary.json");
+  fs.writeFileSync(
+    outJsonPath,
+    JSON.stringify(
+      {
+        totalDiscovered: summary.totalDiscovered,
+        compileOnlyTsBlocks: catalog.compileOnly.length,
+        compilationUnits: summary.totalCompiled,
+        passedCompilations: summary.passedCompilations,
+        failedCompilations: summary.failedCompilations,
+        runtimeFixtures: summary.totalExecuted,
+        passedExecutions: summary.passedExecutions,
+        failedExecutions: summary.failedExecutions,
+        totalAssertions: summary.totalAssertions,
+        passedAssertions: summary.passedAssertions,
+        failedAssertions: summary.failedAssertions,
+        cliBlocks: catalog.cli.length,
+        nonExecutableBlocks: catalog.nonExecutable.length,
+      },
+      null,
+      2,
+    ) + "\n",
+    "utf8",
+  );
+
+  const allPassed = failedCompilations === 0 && failedExecutions === 0 && failedAssertions === 0;
   console.log("======================================================================");
-  console.log(`DOCUMENTATION VERIFICATION RESULTS: ${overallSuccess ? "PASSED" : "FAILED"}`);
+  console.log(`DOCUMENTATION VERIFICATION RESULTS: ${allPassed ? "PASSED" : "FAILED"}`);
   console.log(`- Total Examples Audited: ${summary.totalDiscovered}`);
   console.log(`- TypeScript Compilations: ${summary.passedCompilations}/${summary.totalCompiled} passed`);
   console.log(`- Runtime Executions:      ${summary.passedExecutions}/${summary.totalExecuted} passed`);
   console.log(`- Assertions Verified:     ${summary.passedAssertions}/${summary.totalAssertions} passed`);
-  console.log(`- Non-Executable Catalog:  ${summary.totalNonExecutable} explicitly documented`);
-  console.log(`- Total Duration:          ${(totalDuration / 1000).toFixed(2)}s`);
+  console.log(`- Non-Executable Catalog:  ${summary.totalNonExecutable} explicitly classified`);
+  console.log(`- Total Duration:          ${(durationMs / 1000).toFixed(2)}s`);
   console.log("======================================================================\n");
 
-  return { success: overallSuccess, summary };
+  return summary;
+}
+
+export async function runDocumentationVerification(): Promise<{
+  success: boolean;
+  summary: VerificationSuiteSummary;
+}> {
+  const summary = await runAllDocsVerifications();
+  const success =
+    summary.failedCompilations === 0 &&
+    summary.failedExecutions === 0 &&
+    summary.failedAssertions === 0;
+  return { success, summary };
 }

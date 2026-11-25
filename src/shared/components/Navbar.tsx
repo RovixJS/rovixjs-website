@@ -41,7 +41,7 @@ export function Navbar() {
         </Link>
 
         {/* Clean, Essential Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-1.5 lg:gap-3 text-base font-medium">
+        <nav className="hidden lg:flex items-center gap-1.5 xl:gap-3 text-base font-medium">
           <NavLink
             to="/docs/getting-started"
             className={({ isActive }) =>
@@ -96,7 +96,7 @@ export function Navbar() {
 
           {/* GitHub Repository Link */}
           <a
-            href="https://github.com/rovixjs/rovix"
+            href="https://github.com/RovixJS/rovixjs"
             target="_blank"
             rel="noreferrer"
             aria-label="GitHub Repository"
@@ -115,12 +115,12 @@ export function Navbar() {
             <span>Get Started</span>
           </Link>
 
-          {/* Mobile Hamburger Button */}
+          {/* Mobile / Tablet Hamburger Button */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation menu"
-            className="md:hidden p-2.5 rounded-xl bg-white dark:bg-[#262A33] border border-[#EAE7E1] dark:border-[#3B3F49] text-[#181A1F] dark:text-[#F5F2ED] hover:bg-[#F8F6F2] dark:hover:bg-[#30343E] focus:outline-none focus:ring-2 focus:ring-[#D95D39]/40"
+            className="lg:hidden p-2.5 rounded-xl bg-white dark:bg-[#262A33] border border-[#EAE7E1] dark:border-[#3B3F49] text-[#181A1F] dark:text-[#F5F2ED] hover:bg-[#F8F6F2] dark:hover:bg-[#30343E] focus:outline-none focus:ring-2 focus:ring-[#D95D39]/40"
           >
             {mobileMenuOpen ? (
               <CloseIcon className="w-6 h-6" />
@@ -131,9 +131,9 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Clean Mobile Drawer Menu */}
+      {/* Clean Mobile & Tablet Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-[#EAE7E1] dark:border-[#3B3F49] bg-white dark:bg-[#181A1F] px-5 pt-4 pb-7 space-y-4 shadow-xl animate-fadeIn">
+        <div className="lg:hidden border-b border-[#EAE7E1] dark:border-[#3B3F49] bg-white dark:bg-[#181A1F] px-5 pt-4 pb-7 space-y-4 shadow-xl animate-fadeIn">
           {/* Mobile Theme Segmented Controller */}
           <MobileThemeSegmented className="pb-3 border-b border-[#EAE7E1] dark:border-[#3B3F49]" />
 
@@ -167,7 +167,7 @@ export function Navbar() {
               Ecosystem Packages
             </Link>
             <a
-              href="https://github.com/rovixjs/rovix"
+              href="https://github.com/RovixJS/rovixjs"
               target="_blank"
               rel="noreferrer"
               className="px-4 py-2.5 rounded-xl hover:bg-[#F8F6F2] dark:hover:bg-[#262A33] text-[#646A73] dark:text-[#A6A8B0] flex items-center gap-2.5"

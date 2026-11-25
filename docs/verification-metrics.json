@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-11-25T16:47:16.773Z",
+  "websiteDocsPages": 30,
+  "markdownFilesAudited": 44,
+  "relativeLinksVerified": 284,
+  "webDocRoutesVerified": 31,
+  "packagesCount": 14,
+  "totalPackageExports": 677,
+  "packageExports": {
+    "@rovixjs-internal/core": 74,
+    "@rovixjs-internal/http": 92,
+    "@rovixjs-internal/router": 69,
+    "@rovixjs-internal/node": 104,
+    "@rovixjs-internal/validation": 17,
+    "@rovixjs-internal/security": 31,
+    "@rovixjs-internal/database": 47,
+    "@rovixjs-internal/db-drizzle": 15,
+    "@rovixjs-internal/db-prisma": 15,
+    "@rovixjs-internal/db-mongoose": 25,
+    "@rovixjs-internal/logger-pino": 29,
+    "@rovixjs-internal/observability": 90,
+    "@rovixjs-internal/cli": 32,
+    "create-rovixjs": 37
+  },
+  "codeExamples": {
+    "totalDiscovered": 60,
+    "compileOnlyTsBlocks": 34,
+    "compilationUnits": 28,
+    "passedCompilations": 28,
+    "failedCompilations": 0,
+    "runtimeFixtures": 12,
+    "passedExecutions": 12,
+    "failedExecutions": 0,
+    "totalAssertions": 118,
+    "passedAssertions": 118,
+    "failedAssertions": 0,
+    "cliBlocks": 5,
+    "nonExecutableBlocks": 21
+  }
+}

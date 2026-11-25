@@ -1,0 +1,64 @@
+# Contributing & Architecture Boundaries
+
+**Authority:** `AGENTS.md`, `ROVIXJS_MASTER_SPEC.md`, `docs/architecture/DECISIONS.md`  
+**Audience:** Framework Contributors & Documentation Maintainers  
+**Related Guides:** [Package Identity & Status](../getting-started/PACKAGE_IDENTITY.md), [Testing Guide](./TESTING.md)
+
+---
+
+## 1. Repository Architecture & Source-of-Truth Hierarchy
+
+Contributors must respect the authoritative hierarchy defined in `AGENTS.md`:
+
+1. `AGENTS.md`
+2. `ROVIXJS_MASTER_SPEC.md`
+3. `docs/architecture/DECISIONS.md` and individual ADRs (`docs/architecture/adr/*`)
+4. `docs/architecture/ARCHITECTURE.md`
+5. `PROJECT_STATUS.md` and `ROADMAP.md`
+6. Existing verified implementation and tests
+
+---
+
+## 2. Package Dependency Direction Rules
+
+Package boundaries are enforced strictly across the monorepo (`ROVIXJS_MASTER_SPEC.md`):
+
+- `@rovixjs-internal/core` imports **zero** HTTP, router, database, Node socket, or React dependencies.
+- `@rovixjs-internal/http` depends only on `core`.
+- `@rovixjs-internal/router` depends only on `http` (`router -> http`).
+- `@rovixjs-internal/node` bridges `core`, `http`, and `router` into `node:http`.
+- Adapter packages (`db-prisma`, `db-drizzle`, `db-mongoose`, `logger-pino`, `observability`, `validation`, `security`) must **never** leak back into `core`.
+
+---
+
+## 3. Git & Collaboration Rules
+
+- **Work on `dev`**, never directly on `main`.
+- **Never force-push** or merge into `main` without explicit owner approval.
+- **Respect owner gates** (`ROUTE-010`, `OPEN-004`, `OPEN-006` license/scope/versioning): never introduce file-based routing/manifests or alter package scope/license policy without an approved ADR.
+- **Never break the zero-decorator, zero-`reflect-metadata` rule** (`ADR-001`, `ADR-029`).
+
+---
+
+## 4. Verification Commands Before Committing
+
+### Framework Monorepo (`rovixjs`)
+
+```bash
+pnpm run format:check
+pnpm run lint
+pnpm run typecheck
+pnpm run build
+pnpm run test
+pnpm run validate:packages
+pnpm run validate:workspace
+```
+
+### Documentation Website (`rovixjs-website`)
+
+```bash
+npm run typecheck
+npm run build
+npm run verify:docs
+npm test
+```

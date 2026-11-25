@@ -23,8 +23,14 @@ export function RootLayout() {
   return (
     <ThemeProvider>
       <div className="min-h-screen bg-white text-[#181A1F] dark:bg-[#181A1F] dark:text-[#F5F2ED] flex flex-col font-sans selection:bg-[#D95D39]/15 selection:text-[#D95D39] dark:selection:bg-[#D95D39]/30 dark:selection:text-[#F5F2ED] transition-colors duration-200">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#D95D39] focus:text-white focus:font-semibold focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <Navbar />
-        <main className="flex-1">
+        <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
           <Outlet />
         </main>
         <Footer />

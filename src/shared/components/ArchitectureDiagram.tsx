@@ -35,8 +35,8 @@ const ARCHITECTURE_LAYERS = [
     phase: "Dispatch",
     name: "Dual Radix-Tree Router",
     pkg: "@rovixjs/router",
-    metric: "2.0 µs Lookup",
-    desc: "Sub-microsecond route dispatch dividing literal paths from parametric wildcard subtrees with zero regular expression overhead.",
+    metric: "0.002 ms Trie Match",
+    desc: "Method-specific compiled radix dispatch separating static segments, parametric routes, and named wildcards (*path) with zero regex overhead.",
     badge: "Dual Tree",
     details: [
       "Static hash table for O(1) literal paths",
