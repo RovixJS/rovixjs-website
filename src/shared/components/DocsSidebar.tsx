@@ -11,8 +11,10 @@ interface SectionGroup {
 }
 
 const SECTION_ORDER = [
+  "Introduction",
   "Getting Started",
   "Core Concepts",
+  "Programming Styles",
   "HTTP & Routing",
   "Validation & Security",
   "Database",

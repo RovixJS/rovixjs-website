@@ -294,11 +294,51 @@ try {
     assert(opt, "Search must find http-and-error-handling by exported symbol");
     await opt.click();
     await page.waitForFunction(
-      () => window.location.pathname === "/docs/http-and-error-handling",
-      { timeout: 4000 },
+      () =>
+        window.location.pathname === "/docs/http-and-error-handling" &&
+        document.querySelector("h1")?.textContent === "HTTP Contracts & Error Handling",
+      { timeout: 5000 },
     );
     const h1 = await page.evaluate(() => document.querySelector("h1")?.textContent);
     assert.strictEqual(h1, "HTTP Contracts & Error Handling");
+  });
+
+  // 8D. Expanded Programming Styles, CLI, Tutorial Hub & AST API Reference Navigation + Interactive Widgets
+  console.log("\n[8D] Expanded Section Navigation & Interactive Educational Widgets");
+  for (const checkPage of [
+    { slug: "architecture-internals", title: "How RovixJS Works Internally" },
+    { slug: "functional-development", title: "Functional Development (Track A)" },
+    { slug: "class-based-development", title: "Class-Based Development (Track B)" },
+    { slug: "choosing-styles", title: "Choosing Between Styles (Track C)" },
+    { slug: "cli-generators", title: "CLI Code Generators" },
+    { slug: "cli-doctor", title: "CLI Doctor Diagnostics" },
+    { slug: "tutorial-hub", title: "Practical Tutorial Hub" },
+    { slug: "api-core", title: "API Reference — Core Kernel & DI" },
+  ]) {
+    const navRes = await page.goto(`${BASE_URL}/docs/${checkPage.slug}`, { waitUntil: "networkidle0" });
+    await it(`Doc route /docs/${checkPage.slug} renders cleanly without overflow`, async () => {
+      assert.strictEqual(navRes.status(), 200);
+      const result = await page.evaluate(() => ({
+        heading: document.querySelector("h1")?.textContent,
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      }));
+      assert.strictEqual(result.heading, checkPage.title);
+      assert.strictEqual(result.overflow, false);
+    });
+  }
+
+  await it("Interactive CLI explorer and RFC 7807 widgets render and respond to interactions", async () => {
+    await page.goto(`${BASE_URL}/docs/cli`, { waitUntil: "networkidle0" });
+    const cliSection = await page.$('section[aria-label="Interactive CLI Command Explorer"]');
+    assert(cliSection, "CLI command explorer widget present on /docs/cli");
+
+    await page.goto(`${BASE_URL}/docs/functional-development`, { waitUntil: "networkidle0" });
+    const styleSection = await page.$('section[aria-label="Interactive Programming Styles Explorer"]');
+    assert(styleSection, "Programming Styles explorer widget present on /docs/functional-development");
+
+    await page.goto(`${BASE_URL}/docs/overview`, { waitUntil: "networkidle0" });
+    const hubSection = await page.$('section[aria-label="RovixJS Documentation Hub"]');
+    assert(hubSection, "Docs Landing Hub widget present on /docs/overview");
   });
 
   // 9. Mobile Responsive Layout & Menu Navigation (375x667)

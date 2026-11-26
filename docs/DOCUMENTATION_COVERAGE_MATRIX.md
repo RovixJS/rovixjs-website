@@ -1,52 +1,52 @@
 # RovixJS Documentation Coverage Matrix
 
-**Last Reconciled:** Synchronized with `../rovixjs` (`dev` @ `c56f0f7`) & [`./verification-metrics.json`](./verification-metrics.json)  
-**Scope:** 14 monorepo packages (**677** AST-extracted exports) mapped to **31** published documentation pages across **10** sidebar sections.
+**Updated:** 2026-11-26
+**Traceability Chain:** Framework Feature -> Source Implementation -> Documentation Page -> Verification Test -> Status
 
 ---
 
-## 1. Subsystem & Package Coverage
+## Package & Export Coverage Summary (14 Workspace Packages / 677 AST Exports)
 
-| Subsystem / Package | AST Exports | Canonical Markdown Guide | Website Route | Verification Coverage |
-| :--- | :--- | :--- | :--- | :--- |
-| Package Scope & Status (`@rovixjs-internal/*` & `@rovixjs/*`) | All 14 | [`PACKAGE_IDENTITY.md`](./getting-started/PACKAGE_IDENTITY.md) | `/docs/package-identity` | Gate 3 (`677` exports) + Browser |
-| Monorepo Overview & Learning Paths | All 14 | [`OVERVIEW.md`](./getting-started/OVERVIEW.md) | `/docs/overview` | Gate 1, Gate 2, Gate 5 |
-| Project Initializer (`create-rovixjs`) | `37` | [`INSTALLATION.md`](./getting-started/INSTALLATION.md) | `/docs/installation` | Gate 4 live `--help` + CLI E2E smoke test |
-| Bootstrap & First Routes (`@rovixjs-internal/node`) | `104` | [`QUICKSTART.md`](./getting-started/QUICKSTART.md) | `/docs/getting-started` | TS Compile (`6` files) + Fixture 1 (`13/13`) |
-| Feature Directory Architecture | `74` | [`PROJECT_STRUCTURE.md`](./getting-started/PROJECT_STRUCTURE.md) | `/docs/project-structure` | TS Multi-File Compile (`3` files) |
-| Framework Positioning & Migration Guide | — | [`FRAMEWORK_COMPARISON.md`](./getting-started/FRAMEWORK_COMPARISON.md) | `/docs/framework-comparison` | Gate 1, Gate 2 |
-| DI Container, Tokens, Providers & Features (`@rovixjs-internal/core`) | `74` | [`DEPENDENCY_INJECTION.md`](./core-concepts/DEPENDENCY_INJECTION.md) | `/docs/core-concepts` | TS Compile (`9` files) + Fixture 2 (`6/6`) |
-| Core & Node HTTP Server Lifecycles (`core` + `node`) | `74` + `104` | [`APPLICATION_LIFECYCLE.md`](./core-concepts/APPLICATION_LIFECYCLE.md) | `/docs/application-lifecycle` | TS Compile (`8` files) + Fixture 10 (`18/18`) |
-| Async Config Snapshot & Redaction (`@rovixjs-internal/core`) | `74` | [`CONFIGURATION.md`](./core-concepts/CONFIGURATION.md) | `/docs/configuration` | TS Compile (`5` files) + Fixture 10 |
-| HTTP Contracts, Responses & RFC 7807 Errors (`@rovixjs-internal/http`) | `92` | [`HTTP_AND_ERROR_HANDLING.md`](./http-routing/HTTP_AND_ERROR_HANDLING.md) | `/docs/http-and-error-handling` | TS Compile (`8` files) + Fixture 6 (`9/9`) |
-| HTTP Server, Radix Router & Controllers (`router`, `node`) | `69` + `104` | [`HTTP_AND_ROUTING.md`](./http-routing/HTTP_AND_ROUTING.md) | `/docs/http-and-routing` | TS Compile (`9` files) + Fixture 3 (`11/11`) |
-| Streaming Body Parsing & Multipart (`http`) | `92` | [`REQUEST_BODY_PARSING.md`](./http-routing/REQUEST_BODY_PARSING.md) | `/docs/request-body-parsing` | TS Compile (`8` blocks) + Fixture 4 |
-| Standard Schema Validation (`@rovixjs-internal/validation`) | `17` | [`VALIDATION.md`](./validation/VALIDATION.md) | `/docs/validation` | TS Compile (`6` files) + Fixtures 4 & 10 |
-| Security Preset, Headers, CORS, CSRF, Rate Limit (`@rovixjs-internal/security`) | `31` | [`SECURITY.md`](./security/SECURITY.md) | `/docs/security` | TS Compile (`5` files) + Fixture 5 (`9/9`) |
-| Database Registry & Health Checker (`@rovixjs-internal/database`) | `47` | [`DATABASE_INTEGRATION.md`](./database/DATABASE_INTEGRATION.md) | `/docs/database-integration` | TS Compile (`5` files) + Fixture 7 (`5/5`) |
-| Drizzle ORM Integration (`@rovixjs-internal/db-drizzle`) | `15` | [`DRIZZLE_ORM.md`](./database/DRIZZLE_ORM.md) | `/docs/drizzle-orm` | TS Compile (`2` files) + Fixture 7 |
-| Prisma ORM Integration (`@rovixjs-internal/db-prisma`) | `15` | [`PRISMA_ORM.md`](./database/PRISMA_ORM.md) | `/docs/prisma-orm` | TS Compile (`2` files) |
-| Mongoose ODM Integration (`@rovixjs-internal/db-mongoose`) | `25` | [`MONGOOSE_ODM.md`](./database/MONGOOSE_ODM.md) | `/docs/mongoose-odm` | TS Compile (`2` files) |
-| Problem Details & Pino Logger (`http` + `@rovixjs-internal/logger-pino`) | `29` | [`LOGGING_AND_ERRORS.md`](./observability/LOGGING_AND_ERRORS.md) | `/docs/logging-and-error-handling` | TS Compile (`3` files) + Fixtures 6 & 11 |
-| OpenTelemetry Tracing, W3C & Prometheus (`@rovixjs-internal/observability`) | `90` | [`OBSERVABILITY_METRICS.md`](./observability/OBSERVABILITY_METRICS.md) | `/docs/observability` | TS Compile (`5` files) + Fixture 11 (`9/9`) |
-| Project Initializer & Dev CLI (`create-rovixjs` + `@rovixjs-internal/cli`) | `37` + `32` | [`CLI_AND_GENERATORS.md`](./cli/CLI_AND_GENERATORS.md) | `/docs/cli` | TS Compile (`4` files) + Gate 4 + Fixtures 8 & 12 |
-| Complete Users CRUD Tutorial | Cross-package | [`CRUD_TUTORIAL.md`](./tutorials/CRUD_TUTORIAL.md) | `/docs/crud-tutorial` | TS Multi-File Compile (`7` files) + Fixture 9 (`20/20`) |
-| Functional vs Class Feature Patterns | `core` + `db-drizzle` | [`CRUD_PATTERNS.md`](./tutorials/CRUD_PATTERNS.md) | `/docs/crud-patterns` | TS Compile (`2` files) |
-| Authentication & RBAC Middleware | `http` + `router` | [`AUTHENTICATION_GUIDE.md`](./tutorials/AUTHENTICATION_GUIDE.md) | `/docs/authentication-guide` | TS Compile (`1` file) |
-| Pagination, Sorting & Filtering | `validation` + `http` | [`PAGINATION_GUIDE.md`](./tutorials/PAGINATION_GUIDE.md) | `/docs/pagination-guide` | TS Compile (`1` file) |
-| Database Error Translation | `http` + `database` | [`DATABASE_ERROR_TRANSLATION_GUIDE.md`](./tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md) | `/docs/database-error-translation-guide` | TS Compile (`1` file) |
-| Unit, `app.handle()`, Socket & DI Override Testing | Cross-package | [`TESTING.md`](./operations/TESTING.md) | `/docs/testing` | TS Compile (`10` files) |
-| Production Deployment, Probes & Signals | `node` + `security` + `observability` | [`DEPLOYMENT.md`](./operations/DEPLOYMENT.md) | `/docs/deployment` | TS Compile (`3` files) + Fixture 10 |
-| Troubleshooting Real Errors & Type Caveats | Cross-package | [`TROUBLESHOOTING.md`](./operations/TROUBLESHOOTING.md) | `/docs/troubleshooting` | Gate 1, Gate 2, Gate 5 |
-| Contributor Governance & Open Gates | Workspace | [`CONTRIBUTING.md`](./operations/CONTRIBUTING.md) | `/docs/contributing` | Gate 1, Gate 2 |
-| Complete AST-Synchronized Symbol Index | All **677** exports | [`API_REFERENCE.md`](./api-reference/API_REFERENCE.md) | `/docs/api-reference` | Gate 3 + Gate 5 |
+| Package | AST Exports | Primary Source | Target API & Guide Docs | Verification Mechanism | Status |
+| --- | --- | --- | --- | --- | --- |
+| `@rovixjs-internal/core` | 74 | `rovixjs/packages/core/src/*` | `core-concepts`, `application-lifecycle`, `configuration`, `api-core` | AST audit Gate 3 + `test-docs-examples.mjs` + runtime fixtures | Implemented |
+| `@rovixjs-internal/http` | 66 | `rovixjs/packages/http/src/*` | `http-and-error-handling`, `request-body-parsing`, `api-http-router` | AST audit + RFC 7807 & body-reader TS compile + fixtures | Implemented |
+| `@rovixjs-internal/router` | 69 | `rovixjs/packages/router/src/*` | `http-and-routing`, `functional-development`, `class-based-development`, `api-http-router` | AST audit + radix routing, controller DI & group compile/runtime checks | Implemented |
+| `@rovixjs-internal/node` | 104 | `rovixjs/packages/node/src/*` | `getting-started`, `application-lifecycle`, `architecture-internals`, `api-http-router` | AST audit + live HTTP integration suite + doc server compile units | Implemented |
+| `@rovixjs-internal/validation` | 20 | `rovixjs/packages/validation/src/*` | `validation`, `api-validation-security` | AST audit + Zod/custom/Standard Schema compile & runtime fixtures | Implemented |
+| `@rovixjs-internal/security` | 29 | `rovixjs/packages/security/src/*` | `security`, `deployment`, `api-validation-security` | AST audit + securityPreset, CORS, CSRF, rateLimit, proxyTrust examples | Implemented |
+| `@rovixjs-internal/database` | 53 | `rovixjs/packages/database/src/*` | `database-integration`, `testing`, `api-database` | AST audit + registry, mock connection, health checker compile checks | Implemented |
+| `@rovixjs-internal/db-drizzle` | 20 | `rovixjs/packages/db-drizzle/src/*` | `drizzle-orm`, `crud-tutorial`, `api-database` | AST audit + TS typecheck on adapter/feature contracts | Implemented |
+| `@rovixjs-internal/db-prisma` | 20 | `rovixjs/packages/db-prisma/src/*` | `prisma-orm`, `api-database` | AST audit + TS typecheck on adapter/feature contracts | Implemented |
+| `@rovixjs-internal/db-mongoose` | 20 | `rovixjs/packages/db-mongoose/src/*` | `mongoose-odm`, `api-database` | AST audit + TS typecheck on model/feature contracts | Implemented |
+| `@rovixjs-internal/logger-pino` | 30 | `rovixjs/packages/logger-pino/src/*` | `logging-and-error-handling`, `api-observability-logging` | AST audit + redaction & middleware TS examples | Implemented |
+| `@rovixjs-internal/observability` | 116 | `rovixjs/packages/observability/src/*` | `observability`, `production-api-tutorial`, `api-observability-logging` | AST audit + metrics/tracer/Prometheus examples | Implemented |
+| `@rovixjs-internal/cli` | 26 | `rovixjs/packages/cli/src/*` | `cli-generators`, `cli-doctor`, `api-cli` | AST audit + CLI command & generator parity verification | Implemented |
+| `create-rovixjs` | 30 | `rovixjs/packages/create-rovixjs/src/*` | `installation`, `getting-started`, `project-structure`, `cli`, `api-cli` | AST audit + `--help` / starter template parity check | Implemented |
 
 ---
 
-## 2. Coverage Gate Verification Metrics
+## Feature-Level Traceability Matrix
 
-- **Published Guide Coverage:** `31 / 31` pages (`100%` synced into `src/shared/docs-pages/*.ts`, `docs-index.ts`, `docs-loaders.ts`, `docs-data.ts`).
-- **Package Coverage:** `14 / 14` packages (`100%` documented and AST-exported).
-- **TypeScript Code Example Compilation Coverage:** `115` compile-verified TypeScript blocks (including `<details>` exercises and multi-file mini-projects) compiled cleanly across `29` strict compilation units under TypeScript `strict: true` + `NodeNext`.
-- **Runtime Behavioral Fixtures:** `12 / 12` suites passing (`118 / 118` assertions).
-- **Non-Executable & CLI Code Catalog:** `9` CLI blocks + `60` non-executable JSON/Bash/YAML/Nginx/Env/text/peer-optional blocks (`184` total blocks across `31` guide pages).
+| Capability Domain | Specific Framework Feature | Source File(s) | Documentation Page(s) | Verification Coverage | Status |
+| --- | --- | --- | --- | --- | --- |
+| App & DI | `createApplication`, `ApplicationContainer` | `core/src/{application,container}.ts` | `core-concepts`, `architecture-internals`, `api-core` | Compile unit + live DI fixture | Implemented |
+| App & DI | `createToken`, `defineProvider`, scopes, `final`, `dispose` | `core/src/{tokens,providers,graph}.ts` | `core-concepts`, `class-based-development`, `api-core` | Compile unit + cycle/scope checks | Implemented |
+| App & DI | `defineFeature`, dependencies, `exports`, `global`, `context` | `core/src/features.ts` | `core-concepts`, `functional-development`, `api-core` | Compile unit + `Object.create` warning tested | Implemented |
+| App & DI | `createConfigurationSnapshot`, `secretPaths`, `.redacted()` | `core/src/configuration.ts` | `configuration`, `api-core` | Compile unit + redaction fixture | Implemented |
+| Lifecycle | Startup rollback, `SIGINT`/`SIGTERM`, `shutdownTimeoutMs` | `core/src/lifecycle.ts`, `node/src/index.ts` | `application-lifecycle`, `deployment` | Shutdown ordering fixtures | Implemented |
+| HTTP Core | `HttpError` subclasses, RFC 7807 `createHttpErrorHandler` | `http/src/errors.ts` | `http-and-error-handling`, `api-http-router` | Compile unit + RFC 7807 fixture + UI explorer | Implemented |
+| Body Parsing | JSON, URL-encoded, text, multipart (`sanitizeFilename`) | `http/src/{body,multipart,media-type}.ts` | `request-body-parsing`, `api-http-router` | Compile units + size/type checks | Implemented |
+| Routing | Radix trie, `createRouter`, `group`, `route`, `RouteContext` | `router/src/index.ts` | `http-and-routing`, `functional-development`, `api-http-router` | Compile units + group/DI warning | Implemented |
+| Controllers | `defineController`, `registerController`, `static readonly inject` | `router/src/index.ts`, `node/src/index.ts` | `class-based-development`, `choosing-styles`, `http-and-routing` | Class Users API compile & fixtures | Implemented |
+| Node Runtime | `createNodeHttpApplication`, `listen`, `close`, `handle` | `node/src/index.ts` | `getting-started`, `testing`, `api-http-router` | Ephemeral port server + in-memory `handle()` | Implemented |
+| Validation | Standard Schema v1 (`Zod`/`Valibot`/`ArkType`), `ValidationError` | `validation/src/{contracts,validate,errors}.ts` | `validation`, `api-validation-security` | Zod/Valibot/custom function compile tests | Implemented |
+| Security | `securityPreset`, `securityHeaders` (CSP/HSTS), `cors`, `csrf` | `security/src/{preset,headers,cors,csrf}.ts` | `security`, `api-validation-security` | Compile units + security fixture | Implemented |
+| Security | `rateLimit`, `MemoryRateLimitStore`, `resolveClientIp`, timeouts | `security/src/{rate-limit,proxy,limits}.ts` | `security`, `deployment`, `api-validation-security` | Compile units + live integration rate/abort checks | Implemented |
+| Database Core | `DatabaseRegistry`, `createDatabaseHealthChecker`, transactions | `database/src/{registry,health,contracts}.ts` | `database-integration`, `api-database` | Compile unit + mock DB tests | Implemented |
+| ORMs & ODM | Drizzle (`pg`/`mysql2`/`better-sqlite3`), Prisma, Mongoose | `db-{drizzle,prisma,mongoose}/src/*` | `drizzle-orm`, `prisma-orm`, `mongoose-odm`, `api-database` | Template/feature contract docs + error translator guide | Implemented |
+| Observability | Pino logger, OTel-compatible `Tracer`, `MetricsRegistry`, Prometheus | `{logger-pino,observability}/src/*` | `logging-and-error-handling`, `observability`, `api-observability-logging` | Compile units + cardinality/Prometheus assertions | Implemented |
+| Scaffolding CLI | `create-rovixjs` 14 flags, wizard, atomic staging, symlinks | `create-rovixjs/src/*` | `installation`, `project-structure`, `cli`, `api-cli` | CLI verification (`--help`, plan preview, template parity) | Implemented |
+| Codegen & Health | `rovix generate` (8 types, functional + class), `rovix doctor` | `cli/src/{commands,doctor,generators}/*` | `cli-generators`, `cli-doctor`, `api-cli` | Generator output verification + `doctor` flag checks | Implemented |
+| Future Items | `@rovixjs/*` npm publish, `OPEN-001..010`, Redis RL store | `ROADMAP.md`, `DECISIONS.md` | `package-identity`, `framework-comparison`, `security` | Explicit ban rules (`verify-docs-audit.mjs`) | Planned / Deferred |
+| Non-existent Packages | `@rovixjs/testing`, `auth`, `cache`, TypeORM, MikroORM, decorators | Absent from source | `framework-comparison`, `package-identity`, `troubleshooting` | Automated ban list (`verify-docs-audit.mjs` Gate 5) | Unsupported |

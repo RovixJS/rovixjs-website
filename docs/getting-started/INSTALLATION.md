@@ -1,9 +1,9 @@
 # Installation & Setup
 
-**Framework Package:** `create-rovixjs` (`0.0.0`, `private: true`)  
-**Audience:** Complete Beginners, Backend Developers, Full-Stack Engineers  
-**Level:** Beginner  
-**Prerequisites:** Node.js `>= 18.3.0` (verified on Node.js `v20`–`v24` with ESM `NodeNext`), `pnpm`, `npm`, or `yarn`  
+**Framework Package:** `create-rovixjs` (`0.0.0`, `private: true`)
+**Audience:** Complete Beginners, Backend Developers, Full-Stack Engineers
+**Level:** Beginner
+**Prerequisites:** Node.js `>= 18.3.0` (verified on Node.js `v20`–`v24` with ESM `NodeNext`), `pnpm`, `npm`, or `yarn`
 **Related Guides:** [Package Identity & Status](./PACKAGE_IDENTITY.md), [Getting Started](./QUICKSTART.md), [CLI & Generators](../cli/CLI_AND_GENERATORS.md)
 
 ---

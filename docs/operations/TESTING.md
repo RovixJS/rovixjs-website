@@ -1,9 +1,9 @@
 # Testing Guide
 
-**Framework Packages:** `@rovixjs-internal/node`, `@rovixjs-internal/core`, `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/database`, `@rovixjs-internal/observability`  
-**Audience:** Backend Developers, QA Engineers  
-**Level:** Beginner to Intermediate  
-**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md), [Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md)  
+**Framework Packages:** `@rovixjs-internal/node`, `@rovixjs-internal/core`, `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/database`, `@rovixjs-internal/observability`
+**Audience:** Backend Developers, QA Engineers
+**Level:** Beginner to Intermediate
+**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md), [Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md)
 **Related Guides:** [Complete Users CRUD Tutorial](../tutorials/CRUD_TUTORIAL.md), [Troubleshooting Guide](./TROUBLESHOOTING.md)
 
 ---

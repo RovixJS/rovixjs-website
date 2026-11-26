@@ -4,7 +4,7 @@ import type { DocItem } from "../types.js";
 const doc: DocItem = {
   "slug": "framework-comparison",
   "title": "Framework Comparison",
-  "section": "Getting Started",
+  "section": "Introduction",
   "description": "Factual architectural comparison across Express, Fastify, NestJS, and RovixJS without unverified external benchmarks.",
   "keywords": [
     "comparison",
@@ -17,148 +17,153 @@ const doc: DocItem = {
   "status": "stable",
   "headings": [
     {
-      "id": "1-architectural-philosophy-vs-other-nodejs-frameworks",
-      "text": "1. Architectural Philosophy vs Other Node.js Frameworks",
+      "id": "high-level-feature-matrix",
+      "text": "High-Level Feature Matrix",
       "level": 2
     },
     {
-      "id": "2-mental-model-shifts-when-migrating-to-rovixjs",
-      "text": "2. Mental-Model Shifts When Migrating to RovixJS",
+      "id": "rovixjs-vs-express",
+      "text": "RovixJS vs Express",
       "level": 2
     },
     {
-      "id": "3-why-rovixjs-avoids-decorators-and-reflect-metadata",
-      "text": "3. Why RovixJS Avoids Decorators and `reflect-metadata`",
+      "id": "rovixjs-vs-fastify",
+      "text": "RovixJS vs Fastify",
       "level": 2
     },
     {
-      "id": "4-benchmarks-&-evidence-policy",
-      "text": "4. Benchmarks & Evidence Policy",
+      "id": "rovixjs-vs-nestjs",
+      "text": "RovixJS vs NestJS",
       "level": 2
     },
     {
-      "id": "5-next-steps",
-      "text": "5. Next Steps",
+      "id": "benchmark-transparency",
+      "text": "Benchmark Transparency",
       "level": 2
     }
   ],
   "sections": [
     {
-      "title": "1. Architectural Philosophy vs Other Node.js Frameworks",
-      "text": "RovixJS is an independent Node.js TypeScript backend framework designed to combine clear feature structure with low runtime overhead and zero decorator reflection. Rather than wrapping Express or copying NestJS decorators, it makes distinct architectural trade-offs:",
+      "title": "High-Level Feature Matrix",
       "table": {
         "headers": [
-          "Dimension",
-          "Express-Style Minimalism",
-          "Fastify Plugin Ecosystem",
-          "NestJS Decorator Framework",
-          "**RovixJS**"
+          "Architectural Dimension",
+          "RovixJS (`@rovixjs-internal/*`)",
+          "Express (v4/v5)",
+          "Fastify (v5)",
+          "NestJS (v10/v11)"
         ],
         "rows": [
           [
-            "**DI & Modularity**",
-            "None built-in",
-            "Plugin encapsulation (`fastify-plugin`)",
-            "Mandatory `@Injectable()`, `@Module()`, `reflect-metadata`",
-            "Explicit `defineFeature()` + `static readonly inject` / `defineProvider()` (zero decorators)"
+            "**Programming Paradigms**",
+            "**Equal Functional & Class-Based** (`static readonly inject`, zero decorators)",
+            "Functional callbacks / manual classes",
+            "Functional plugins & route hooks",
+            "Class-first (`@Module`, `@Controller`, `@Injectable` decorators)"
+          ],
+          [
+            "**TypeScript Ergonomics**",
+            "Strict ESM + `erasableSyntaxOnly` (no parameter properties, no `reflect-metadata`)",
+            "Minimal built-in TS types; manual typing",
+            "Generic schema inference via plugins",
+            "Requires `experimentalDecorators` & `emitDecoratorMetadata`"
           ],
           [
             "**Routing Engine**",
-            "Linear regex array scan",
-            "Radix tree (`find-my-way`)",
-            "Adapters wrapping Express/Fastify",
-            "Method-specific compiled radix trie (`packages/router`) with static > param > catch-all precedence"
+            "Radix trie + static O(1) lookup compiled once (`@rovixjs-internal/router`)",
+            "Linear regex / path-to-regexp layer scan",
+            "`find-my-way` radix tree",
+            "Delegates to Express or Fastify adapter"
+          ],
+          [
+            "**Validation Contract**",
+            "Native **Standard Schema v1** (`Zod`, `Valibot`, `ArkType`, custom)",
+            "Third-party middleware only",
+            "Built-in AJV JSON Schema",
+            "`class-validator` + `class-transformer` decorators"
           ],
           [
             "**Error Format**",
-            "Unstructured unless added via middleware",
-            "Custom/plugin JSON errors",
-            "Framework exception filters",
-            "Built-in RFC 7807 `application/problem+json` (`HttpError` + `createHttpErrorHandler`)"
+            "Native **RFC 7807** `application/problem+json` + dev/prod redaction",
+            "Custom error middleware `(err, req, res, next)`",
+            "Custom `setErrorHandler` / plain JSON",
+            "Built-in JSON exceptions (`HttpException`)"
           ],
           [
-            "**Database Layer**",
-            "Manual setup",
-            "Community plugins",
-            "Deep decorator ORM integrations",
-            "Native ORM client DI adapters (`db-drizzle`, `db-prisma`, `db-mongoose`) with Core LIFO teardown (`ADR-017`)"
+            "**Lifecycle & Shutdown**",
+            "Reverse initialization rollback + server close -> provider disposal",
+            "Manual process hooks",
+            "`onReady` / `onClose` plugin hooks",
+            "Lifecycle interfaces (`OnModuleDestroy`, `enableShutdownHooks`)"
           ],
           [
-            "**Lifecycle**",
-            "Implicit `http.Server` callbacks",
-            "Asynchronous plugin `avvio` boot",
-            "Module hooks (`OnModuleInit`, `OnModuleDestroy`)",
-            "Explicit 6-state Core `ApplicationState` + separate 6-state `HttpServerState` + bounded rollback/shutdown"
-          ],
-          [
-            "**Module Format**",
-            "CommonJS legacy + ESM",
-            "CJS + ESM",
-            "CJS-first heritage + `emitDecoratorMetadata`",
-            "Pure ESM (`NodeNext`), zero reflection metadata"
+            "**Ecosystem Maturity**",
+            "**Pre-release workspace (`0.0.0`, private)**",
+            "Massive legacy plugin ecosystem",
+            "Mature schema/plugin ecosystem",
+            "Largest enterprise TypeScript ecosystem"
           ]
         ]
       }
     },
     {
-      "title": "2. Mental-Model Shifts When Migrating to RovixJS",
-      "text": "If you are arriving from Express, Fastify, or NestJS, four small shifts unlock idiomatic RovixJS code immediately:",
+      "title": "RovixJS vs Express",
+      "text": "Express remains ubiquitous for small scripts and legacy maintenance, but it leaves nearly every production concern to third-party glue:",
+      "list": [
+        "**Routing & Middleware Safety**: Express scans middleware layers sequentially, lacks built-in body sanitization beyond `body-parser` defaults, and relies on callback ordering for errors. RovixJS compiles a static/radix route table upfront, freezes immutable requests, strips prototype-pollution keys (`__proto__`, `constructor`, `prototype`) during JSON/urlencoded parsing, and formats uncaught errors as RFC 7807 Problem Details.",
+        "**Lifecycle**: Express does not track features, database pools, or startup failure rollback. RovixJS coordinates feature dependency graphs, startup rollback within `rollbackTimeoutMs`, and reverse disposal on `SIGINT`/`SIGTERM`.",
+        "**When Express Still Wins**: Existing legacy Express codebases or simple prototypes needing obscure Express-only middleware."
+      ]
+    },
+    {
+      "title": "RovixJS vs Fastify",
+      "text": "Fastify and RovixJS both value explicit modular boundaries and upfront compilation:",
+      "list": [
+        "**Encapsulation vs DI Graph**: Fastify uses asynchronous plugin encapsulation (`fastify-plugin` / Avvio) centered on `JSON Schema` + AJV compilation. RovixJS uses explicit feature DI tokens (`createToken`, `defineFeature`), `singleton` / `transient` / `request` scopes, and **Standard Schema v1** so Zod, Valibot, and ArkType work natively without duplicating schemas into JSON Schema.",
+        "**Styles**: Fastify strongly favors functional plugin decoration (`fastify.decorate(...)`), which can feel loosely typed across large multi-team services. RovixJS gives equal native support to both pure functional modules and explicit class controllers/repositories.",
+        "**When Fastify Still Wins**: Mature production deployments already standardized on Fastify's plugin catalog or ultra-high-throughput JSON schema serialization via `fast-json-stringify`."
+      ]
+    },
+    {
+      "title": "RovixJS vs NestJS",
+      "text": "NestJS introduced structured enterprise architecture to Node.js, primarily via TypeScript decorators and reflection metadata:",
+      "list": [
+        "**Zero Decorators vs `reflect-metadata`**: NestJS relies heavily on experimental TypeScript decorators and runtime reflection (`emitDecoratorMetadata`), which breaks `erasableSyntaxOnly` (native Node.js type stripping) and obscures constructor dependencies until runtime. RovixJS injects dependencies cleanly using explicit `Token<T>` values and `static readonly inject = [...]` tuples.",
+        "**Functional Track**: NestJS practically mandates OOP classes and `@Module` wrappers even for small endpoints. RovixJS treats functional features and route groups as equal first-class primitives.",
+        "**When NestJS Still Wins**: Teams requiring off-the-shelf NestJS enterprise adapters (microservices, GraphQL code-first schemas, BullMQ, Passport adapters) and stable public npm packages today."
+      ]
+    },
+    {
+      "title": "Benchmark Transparency",
+      "text": "RovixJS does **not** publish cherry-picked microbenchmarks claiming artificial speeds. All published repository numbers come directly from `benchmarks/results/optimized.json` under the local workspace harness (`autocannon` / local Node HTTP baseline):",
       "table": {
         "headers": [
-          "Previous Habit",
-          "RovixJS Idiom",
-          "Why RovixJS Does This"
+          "Benchmark Target (Verified Local Baseline)",
+          "Measured Mean Throughput",
+          "Mean Latency",
+          "Comparison Baseline"
         ],
         "rows": [
           [
-            "`(req, res, next) => res.json(...)`",
-            "`(ctx) => ctx.json(...)` returning `HttpResponse`",
-            "Immutable response objects eliminate half-written streams, forgotten `return` bugs, and header-after-send crashes."
+            "**RovixJS `/api/health` (`createNodeHttpApplication`)**",
+            "**4,141.24 req/s**",
+            "`4.8073 ms`",
+            "Native `node:http`: `3,263.14 req/s`"
           ],
           [
-            "`(err, req, res, next)` 4-arg error middleware",
-            "Throw typed `HttpError` (e.g., `NotFoundError`) caught by `createHttpErrorHandler`",
-            "Centralizes RFC 7807 Problem Details serialization, status mapping, and production stack redaction."
-          ],
-          [
-            "`@Injectable()` + `reflect-metadata`",
-            "`static readonly inject = [TOKEN] as const` or `defineProvider`",
-            "Keeps classes plain ESM TypeScript (`erasableSyntaxOnly` compatible) with deterministic startup validation."
-          ],
-          [
-            "`process.env.DB_URL` read ad-hoc anywhere",
-            "`createConfigurationSnapshot({ defaults, input, secretPaths, validate })`",
-            "Validates all config upfront, deep-freezes nested trees, and automatically redacts secrets on `JSON.stringify`."
+            "**Isolated Static Router Lookup (`@rovixjs-internal/router`)**",
+            "**~500,000 ops/sec scale**",
+            "**2.0 µs (`0.002 ms`)**",
+            "Isolated in-process route matching"
           ]
         ]
       }
     },
     {
-      "title": "3. Why RovixJS Avoids Decorators and `reflect-metadata`",
-      "text": "Decorator metadata (`experimentalDecorators` + `emitDecoratorMetadata` + `reflect-metadata`) tightly couples runtime dependency resolution to compiler emission order, erases TypeScript interfaces at runtime, and relies on global reflection registries."
-    },
-    {
-      "text": "In RovixJS:",
-      "list": [
-        "**Dependencies are explicit values**: `static readonly inject = [TOKEN] as const` or `defineProvider({ provide, useClass, inject })`.",
-        "**Graph validation happens pre-traffic**: Cycles (`ROVIX_CORE_PROVIDER_CYCLE`), scope violations (`ROVIX_DI_SCOPE_VIOLATION`), missing metadata (`ROVIX_DI_METADATA_MISSING`), and unexported cross-feature dependencies (`ROVIX_FEATURE_VISIBILITY_ERROR`) fail during `app.initialize()`.",
-        "**Functional & class parity**: Functional routes can read `ctx.container` or feature `context(container)` slices with the same lifecycle guarantees as class controllers."
-      ]
-    },
-    {
-      "title": "4. Benchmarks & Evidence Policy",
-      "text": "RovixJS publishes reproducible in-repo benchmark results in `benchmarks/results/optimized.json` and `benchmarks/results/latest.json` (run via `pnpm benchmark`). Because cross-framework microbenchmarks depend heavily on payload, middleware configuration, and hardware, RovixJS documentation **does not publish unverified third-party comparison numbers** for Express, Fastify, Hono, or NestJS."
-    },
-    {
-      "text": "See [Documentation Overview](/docs/overview) for the exact recorded RovixJS HTTP and microbenchmark figures."
-    },
-    {
-      "title": "5. Next Steps",
-      "list": [
-        "[Getting Started](/docs/getting-started) — Run your first endpoints in minutes.",
-        "[Core Concepts (DI & Features)](/docs/core-concepts) — Explore token-based constructor injection in depth.",
-        "[HTTP & Routing](/docs/http-and-routing) — Learn how RovixJS radix routing and controller binding work."
-      ]
+      "callout": {
+        "type": "note",
+        "text": "Always benchmark **your actual database queries, serialization payloads, and security middleware stack** on your target deployment hardware rather than relying on synthetic empty-handler numbers."
+      }
     }
   ]
 };

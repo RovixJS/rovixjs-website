@@ -343,7 +343,179 @@ export const DOCS_MANIFEST = [
     keywords: ["api reference", "exports", "symbols", "packages", "signatures", "types"],
     status: "stable",
   },
+  // Expanded Introduction, Programming Styles, CLI, Tutorials, and Per-Package API Reference
+  {
+    slug: "architecture-internals",
+    title: "How RovixJS Works Internally",
+    section: "Introduction",
+    mdFile: "getting-started/ARCHITECTURE_INTERNALS.md",
+    description:
+      "Boot phases, DI graph compilation, radix trie construction, onion middleware composition, feature.context rules, and reverse disposal.",
+    keywords: ["internals", "architecture", "lifecycle", "radix", "compileAppRouter", "feature.context"],
+    status: "stable",
+  },
+  {
+    slug: "functional-development",
+    title: "Functional Development (Track A)",
+    section: "Programming Styles",
+    mdFile: "programming-styles/FUNCTIONAL_DEVELOPMENT.md",
+    description:
+      "Complete functional architecture track: factories, closures, functional features, middleware, guards, validators, repositories, testing, and Users CRUD API.",
+    keywords: ["functional", "factories", "feature.context", "middleware", "guards", "users crud"],
+    status: "stable",
+  },
+  {
+    slug: "class-based-development",
+    title: "Class-Based Development (Track B)",
+    section: "Programming Styles",
+    mdFile: "programming-styles/CLASS_BASED_DEVELOPMENT.md",
+    description:
+      "Complete class-based architecture track: controllers, services, repositories, static readonly inject, erasableSyntaxOnly rules, and Users CRUD API.",
+    keywords: ["class", "controller", "defineController", "static readonly inject", "erasableSyntaxOnly"],
+    status: "stable",
+  },
+  {
+    slug: "choosing-styles",
+    title: "Choosing Between Styles (Track C)",
+    section: "Programming Styles",
+    mdFile: "programming-styles/CHOOSING_STYLES.md",
+    description:
+      "Side-by-side comparison of Functional vs Class-Based RovixJS development, performance parity, testing, team scaling, and hybrid architecture.",
+    keywords: ["comparison", "functional vs class", "hybrid", "architecture decision", "users api diff"],
+    status: "stable",
+  },
+  {
+    slug: "cli-generators",
+    title: "CLI Code Generators",
+    section: "CLI & Tooling",
+    mdFile: "cli/CLI_GENERATORS.md",
+    description:
+      "Complete reference for rovix generate across all 8 artifact types in both functional and class styles, flags, caveats, and 6 hands-on CLI tutorials.",
+    keywords: ["rovix generate", "generators", "controller", "service", "repository", "guard", "validator"],
+    status: "stable",
+  },
+  {
+    slug: "cli-doctor",
+    title: "CLI Doctor Diagnostics",
+    section: "CLI & Tooling",
+    mdFile: "cli/CLI_DOCTOR.md",
+    description:
+      "Run rovix doctor non-mutating health diagnostics across project root, dependency scopes, TypeScript strictness, templates, and Node runtime.",
+    keywords: ["rovix doctor", "diagnostics", "--json", "tsconfig", "scope consistency"],
+    status: "stable",
+  },
+  {
+    slug: "tutorial-hub",
+    title: "Practical Tutorial Hub",
+    section: "Tutorials",
+    mdFile: "tutorials/TUTORIAL_HUB.md",
+    description:
+      "Progressive Beginner, Intermediate, and Advanced tutorial roadmap from Hello World to full multi-feature production REST services.",
+    keywords: ["tutorials", "curriculum", "beginner", "intermediate", "advanced", "projects"],
+    status: "stable",
+  },
+  {
+    slug: "beginner-projects",
+    title: "Beginner Progressive Projects",
+    section: "Tutorials",
+    mdFile: "tutorials/BEGINNER_PROJECTS.md",
+    description:
+      "Step-by-step beginner projects: Hello World parameters endpoint and validated Task Management API with middleware and assertions.",
+    keywords: ["beginner", "hello world", "tasks api", "middleware", "validation", "tutorial"],
+    status: "stable",
+  },
+  {
+    slug: "ecommerce-api-tutorial",
+    title: "E-Commerce Orders API Tutorial",
+    section: "Tutorials",
+    mdFile: "tutorials/ECOMMERCE_API_TUTORIAL.md",
+    description:
+      "Intermediate multi-feature Catalog + Orders API using feature visibility boundaries, stock reservation conflicts, and app.handle integration tests.",
+    keywords: ["ecommerce", "orders", "catalog", "feature dependencies", "intermediate", "transactions"],
+    status: "stable",
+  },
+  {
+    slug: "production-api-tutorial",
+    title: "Production-Ready REST API",
+    section: "Tutorials",
+    mdFile: "tutorials/PRODUCTION_API_TUTORIAL.md",
+    description:
+      "Advanced capstone combining redacted configuration, Pino logging, OpenTelemetry tracing, Prometheus /metrics, securityPreset, and database probes.",
+    keywords: ["production api", "advanced", "observability", "metrics", "security", "health ready"],
+    status: "stable",
+  },
+  {
+    slug: "api-core",
+    title: "API Reference — Core Kernel & DI",
+    section: "API Reference",
+    mdFile: "api-reference/API_CORE.md",
+    description:
+      "Complete AST-verified symbol reference for @rovixjs-internal/core: createApplication, tokens, providers, features, configuration, lifecycle errors.",
+    keywords: ["api", "@rovixjs-internal/core", "createApplication", "createToken", "defineFeature"],
+    status: "stable",
+  },
+  {
+    slug: "api-http-router",
+    title: "API Reference — HTTP, Router & Node",
+    section: "API Reference",
+    mdFile: "api-reference/API_HTTP_ROUTER.md",
+    description:
+      "Complete AST-verified symbol reference for @rovixjs-internal/http, @rovixjs-internal/router, and @rovixjs-internal/node (265 exports).",
+    keywords: ["api", "http", "router", "node", "createRouter", "createHttpErrorHandler", "defineController"],
+    status: "stable",
+  },
+  {
+    slug: "api-validation-security",
+    title: "API Reference — Validation & Security",
+    section: "API Reference",
+    mdFile: "api-reference/API_VALIDATION_SECURITY.md",
+    description:
+      "Complete AST-verified symbol reference for @rovixjs-internal/validation and @rovixjs-internal/security (48 exports).",
+    keywords: ["api", "validation", "security", "createValidationMiddleware", "securityPreset", "rateLimit"],
+    status: "stable",
+  },
+  {
+    slug: "api-database",
+    title: "API Reference — Database & ORM Adapters",
+    section: "API Reference",
+    mdFile: "api-reference/API_DATABASE.md",
+    description:
+      "Complete AST-verified symbol reference for database, db-drizzle, db-prisma, and db-mongoose (102 exports).",
+    keywords: ["api", "database", "db-drizzle", "db-prisma", "db-mongoose", "DatabaseRegistry"],
+    status: "stable",
+  },
+  {
+    slug: "api-observability-logging",
+    title: "API Reference — Logging & Observability",
+    section: "API Reference",
+    mdFile: "api-reference/API_OBSERVABILITY_LOGGING.md",
+    description:
+      "Complete AST-verified symbol reference for @rovixjs-internal/logger-pino and @rovixjs-internal/observability (119 exports).",
+    keywords: ["api", "logger-pino", "observability", "Tracer", "MetricsRegistry", "formatPrometheus"],
+    status: "stable",
+  },
+  {
+    slug: "api-cli",
+    title: "API Reference — CLI & Project Initializer",
+    section: "API Reference",
+    mdFile: "api-reference/API_CLI.md",
+    description:
+      "Complete AST-verified symbol reference for @rovixjs-internal/cli and create-rovixjs (69 exports).",
+    keywords: ["api", "cli", "create-rovixjs", "compileProjectPlan", "parseCliArguments"],
+    status: "stable",
+  },
 ];
+
+// Assign cohesive Introduction section for top-level overview/comparison/identity pages
+for (const item of DOCS_MANIFEST) {
+  if (
+    item.slug === "overview" ||
+    item.slug === "package-identity" ||
+    item.slug === "framework-comparison"
+  ) {
+    item.section = "Introduction";
+  }
+}
 
 const MD_TO_SLUG = new Map();
 for (const entry of DOCS_MANIFEST) {
@@ -382,7 +554,7 @@ function rewriteLinks(str, currentMdDir) {
 }
 
 const HAS_UNINSTALLED_PEER =
-  /\bfrom\s+["'](?:zod|pg|drizzle-orm(?:\/[^"']*)?|drizzle-kit|@prisma\/client|mongoose|mysql2(?:\/[^"']*)?|better-sqlite3|pino)["']/;
+  /\bfrom\s+["'](?:zod|valibot|arktype|pg|drizzle-orm(?:\/[^"']*)?|drizzle-kit|@prisma\/client|mongoose|mysql2(?:\/[^"']*)?|better-sqlite3|pino)["']/;
 
 function classifyCodeBlock(slug, blockIndex, language, content, explicitFilename) {
   const normLang = (language || "text").toLowerCase().trim();
@@ -947,13 +1119,31 @@ interface SearchDocEntry {
 
 const DOCS_SEARCH_INDEX: SearchDocEntry[] = ${JSON.stringify(searchEntries, null, 2)};
 
-export function searchDocs(query: string): SearchResult[] {
+export type SearchCategory = "all" | "guides" | "styles" | "tutorials" | "api" | "cli" | "troubleshooting";
+
+function matchesSearchCategory(doc: SearchDocEntry, category: SearchCategory): boolean {
+  if (category === "all") return true;
+  if (category === "styles") return doc.section === "Programming Styles";
+  if (category === "tutorials") return doc.section === "Tutorials";
+  if (category === "api") return doc.section === "API Reference";
+  if (category === "cli") return doc.section === "CLI & Tooling";
+  if (category === "troubleshooting") return doc.slug === "troubleshooting";
+  return (
+    doc.section !== "Programming Styles" &&
+    doc.section !== "Tutorials" &&
+    doc.section !== "API Reference" &&
+    doc.section !== "CLI & Tooling"
+  );
+}
+
+export function searchDocs(query: string, category: SearchCategory = "all"): SearchResult[] {
   if (!query || query.trim().length === 0) return [];
   const q = query.toLowerCase().trim();
   const terms = q.split(/\\s+/).filter(Boolean);
   const scored: { result: SearchResult; score: number }[] = [];
 
   for (const doc of DOCS_SEARCH_INDEX) {
+    if (!matchesSearchCategory(doc, category)) continue;
     const titleLow = doc.title.toLowerCase();
     const sectionLow = doc.section.toLowerCase();
     const descLow = doc.description.toLowerCase();
@@ -1060,11 +1250,26 @@ export const DOCS_LOADERS: Record<string, () => Promise<{ default: DocItem }>> =
 ${loaderCases}
 };
 
+const DOC_CACHE = new Map<string, Promise<DocItem>>();
+
+export function preloadDocBySlug(slug: string): void {
+  const loader = DOCS_LOADERS[slug];
+  if (!loader || DOC_CACHE.has(slug)) return;
+  DOC_CACHE.set(
+    slug,
+    loader().then((mod) => mod.default),
+  );
+}
+
 export async function loadDocBySlug(slug: string): Promise<DocItem | null> {
   const loader = DOCS_LOADERS[slug];
   if (!loader) return null;
-  const mod = await loader();
-  return mod.default;
+  let pending = DOC_CACHE.get(slug);
+  if (!pending) {
+    pending = loader().then((mod) => mod.default);
+    DOC_CACHE.set(slug, pending);
+  }
+  return pending;
 }
 `;
   fs.writeFileSync(path.join(ROOT, "src", "shared", "docs-loaders.ts"), loadersTs, "utf8");
@@ -1082,7 +1287,7 @@ export const DOCS_DATA: DocItem[] = [
 ${items}
 ];
 
-export { ALL_DOCS_SUMMARY, searchDocs, type SearchResult } from "./docs-index.js";
+export { ALL_DOCS_SUMMARY, searchDocs, type SearchCategory, type SearchResult } from "./docs-index.js";
 `;
   fs.writeFileSync(path.join(ROOT, "src", "shared", "docs-data.ts"), docsDataTs, "utf8");
   return docs;

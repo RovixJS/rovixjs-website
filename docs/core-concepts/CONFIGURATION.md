@@ -1,9 +1,9 @@
 # Configuration & Secret Safety
 
-**Framework Package:** `@rovixjs-internal/core` (`packages/core/src/configuration.ts`)  
-**Audience:** Backend Developers  
-**Level:** Beginner  
-**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md)  
+**Framework Package:** `@rovixjs-internal/core` (`packages/core/src/configuration.ts`)
+**Audience:** Backend Developers
+**Level:** Beginner
+**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md)
 **Related Guides:** [Application Lifecycle](./APPLICATION_LIFECYCLE.md), [Core Concepts (DI & Features)](./DEPENDENCY_INJECTION.md), [Production Deployment](../operations/DEPLOYMENT.md)
 
 ---

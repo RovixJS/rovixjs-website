@@ -1,9 +1,9 @@
 # Request Body Parsing & Streaming Safety
 
-**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/node`  
-**Audience:** Backend Developers  
-**Level:** Beginner to Intermediate  
-**Prerequisites:** [HTTP & Routing](./HTTP_AND_ROUTING.md)  
+**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/node`
+**Audience:** Backend Developers
+**Level:** Beginner to Intermediate
+**Prerequisites:** [HTTP & Routing](./HTTP_AND_ROUTING.md)
 **Related Guides:** [HTTP Contracts & Error Handling](./HTTP_AND_ERROR_HANDLING.md), [Validation & Standard Schema](../validation/VALIDATION.md), [Security Suite](../security/SECURITY.md)
 
 ---

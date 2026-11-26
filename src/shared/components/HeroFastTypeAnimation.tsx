@@ -91,32 +91,35 @@ import { eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
 export class UserService {
-  // Pure constructor DI: zero decorators, zero reflection
+  // Pure constructor DI: zero decorators, zero reflection, erasableSyntaxOnly safe
   static readonly inject = [getDrizzleToken()] as const;
+  readonly #db: NodePgDatabase;
 
-  constructor(private readonly db: NodePgDatabase) {}
+  constructor(db: NodePgDatabase) {
+    this.#db = db;
+  }
 
   // 1. Create User
   async create(name: string, email: string) {
-    const [user] = await this.db.insert(users).values({ name, email }).returning();
+    const [user] = await this.#db.insert(users).values({ name, email }).returning();
     return user;
   }
 
   // 2. Read User by ID
   async findById(id: string) {
-    const [user] = await this.db.select().from(users).where(eq(users.id, id));
+    const [user] = await this.#db.select().from(users).where(eq(users.id, id));
     return user ?? null;
   }
 
   // 3. Update User
   async update(id: string, name: string) {
-    const [user] = await this.db.update(users).set({ name }).where(eq(users.id, id)).returning();
+    const [user] = await this.#db.update(users).set({ name }).where(eq(users.id, id)).returning();
     return user ?? null;
   }
 
   // 4. Delete User
   async delete(id: string) {
-    await this.db.delete(users).where(eq(users.id, id));
+    await this.#db.delete(users).where(eq(users.id, id));
   }
 }`,
     terminalOutput: {
@@ -189,12 +192,17 @@ export interface DatabaseService {
 
 export const DB_TOKEN = createToken<DatabaseService>("DB");
 
-// Compile-time constructor DI: Zero reflect-metadata
+// Compile-time constructor DI: Zero reflect-metadata (@rovixjs-internal/* workspace 0.0.0)
 export class UserService {
-  constructor(private readonly db: DatabaseService) {}
+  static readonly inject = [DB_TOKEN] as const;
+  readonly #db: DatabaseService;
+
+  constructor(db: DatabaseService) {
+    this.#db = db;
+  }
 
   async getUser(id: string) {
-    return this.db.query("SELECT * FROM users WHERE id = ?", [id]);
+    return this.#db.query("SELECT * FROM users WHERE id = ?", [id]);
   }
 }
 

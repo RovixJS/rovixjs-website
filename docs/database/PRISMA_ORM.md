@@ -1,9 +1,9 @@
 # Prisma ORM Integration Guide
 
-**Framework Package:** `@rovixjs-internal/db-prisma` (`packages/db-prisma/src/*`)  
-**Audience:** Backend Developers  
-**Level:** Beginner to Intermediate  
-**Prerequisites:** [Database Integration](./DATABASE_INTEGRATION.md), familiarity with Prisma Client (`@prisma/client`)  
+**Framework Package:** `@rovixjs-internal/db-prisma` (`packages/db-prisma/src/*`)
+**Audience:** Backend Developers
+**Level:** Beginner to Intermediate
+**Prerequisites:** [Database Integration](./DATABASE_INTEGRATION.md), familiarity with Prisma Client (`@prisma/client`)
 **Related Guides:** [CLI & Generators](../cli/CLI_AND_GENERATORS.md), [Production Deployment](../operations/DEPLOYMENT.md)
 
 ---

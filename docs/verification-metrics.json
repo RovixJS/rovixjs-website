@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-11-26T15:52:43.720Z",
-  "websiteDocsPages": 31,
-  "markdownFilesAudited": 45,
-  "relativeLinksVerified": 344,
-  "webDocRoutesVerified": 29,
+  "generatedAt": "2026-11-26T16:35:27.454Z",
+  "websiteDocsPages": 47,
+  "markdownFilesAudited": 63,
+  "relativeLinksVerified": 309,
+  "webDocRoutesVerified": 32,
   "packagesCount": 14,
   "totalPackageExports": 677,
   "packageExports": {
@@ -23,10 +23,10 @@
     "create-rovixjs": 37
   },
   "codeExamples": {
-    "totalDiscovered": 184,
-    "compileOnlyTsBlocks": 115,
-    "compilationUnits": 29,
-    "passedCompilations": 29,
+    "totalDiscovered": 904,
+    "compileOnlyTsBlocks": 135,
+    "compilationUnits": 41,
+    "passedCompilations": 41,
     "failedCompilations": 0,
     "runtimeFixtures": 12,
     "passedExecutions": 12,
@@ -34,7 +34,7 @@
     "totalAssertions": 118,
     "passedAssertions": 118,
     "failedAssertions": 0,
-    "cliBlocks": 9,
-    "nonExecutableBlocks": 60
+    "cliBlocks": 16,
+    "nonExecutableBlocks": 753
   }
 }

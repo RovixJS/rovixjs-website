@@ -33,11 +33,42 @@ export const DOCS_LOADERS: Record<string, () => Promise<{ default: DocItem }>> =
   "troubleshooting": () => import("./docs-pages/troubleshooting.js"),
   "contributing": () => import("./docs-pages/contributing.js"),
   "api-reference": () => import("./docs-pages/api-reference.js"),
+  "architecture-internals": () => import("./docs-pages/architecture-internals.js"),
+  "functional-development": () => import("./docs-pages/functional-development.js"),
+  "class-based-development": () => import("./docs-pages/class-based-development.js"),
+  "choosing-styles": () => import("./docs-pages/choosing-styles.js"),
+  "cli-generators": () => import("./docs-pages/cli-generators.js"),
+  "cli-doctor": () => import("./docs-pages/cli-doctor.js"),
+  "tutorial-hub": () => import("./docs-pages/tutorial-hub.js"),
+  "beginner-projects": () => import("./docs-pages/beginner-projects.js"),
+  "ecommerce-api-tutorial": () => import("./docs-pages/ecommerce-api-tutorial.js"),
+  "production-api-tutorial": () => import("./docs-pages/production-api-tutorial.js"),
+  "api-core": () => import("./docs-pages/api-core.js"),
+  "api-http-router": () => import("./docs-pages/api-http-router.js"),
+  "api-validation-security": () => import("./docs-pages/api-validation-security.js"),
+  "api-database": () => import("./docs-pages/api-database.js"),
+  "api-observability-logging": () => import("./docs-pages/api-observability-logging.js"),
+  "api-cli": () => import("./docs-pages/api-cli.js"),
 };
+
+const DOC_CACHE = new Map<string, Promise<DocItem>>();
+
+export function preloadDocBySlug(slug: string): void {
+  const loader = DOCS_LOADERS[slug];
+  if (!loader || DOC_CACHE.has(slug)) return;
+  DOC_CACHE.set(
+    slug,
+    loader().then((mod) => mod.default),
+  );
+}
 
 export async function loadDocBySlug(slug: string): Promise<DocItem | null> {
   const loader = DOCS_LOADERS[slug];
   if (!loader) return null;
-  const mod = await loader();
-  return mod.default;
+  let pending = DOC_CACHE.get(slug);
+  if (!pending) {
+    pending = loader().then((mod) => mod.default);
+    DOC_CACHE.set(slug, pending);
+  }
+  return pending;
 }

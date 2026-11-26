@@ -126,6 +126,16 @@ const doc: DocItem = {
       "level": 3
     },
     {
+      "id": "7b-third-party-standard-schema-libraries-zod-valibot-arktype",
+      "text": "7B. Third-Party Standard Schema Libraries (Zod, Valibot, ArkType)",
+      "level": 2
+    },
+    {
+      "id": "verifying-any-schema-at-startup-with-isstandardschema",
+      "text": "Verifying Any Schema at Startup with `isStandardSchema`",
+      "level": 3
+    },
+    {
       "id": "8-common-mistakes-&-troubleshooting",
       "text": "8. Common Mistakes & Troubleshooting",
       "level": 2
@@ -384,6 +394,52 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/server.ts",
         "content": "import { ConflictError, NotFoundError, createApplication } from \"@rovixjs-internal/node\";\nimport {\n  createValidationMiddleware,\n  getValidatedData,\n  type ValidatedRequestData,\n} from \"@rovixjs-internal/validation\";\nimport {\n  registerUserBodySchema,\n  userIdParamsSchema,\n  type RegisterUserBody,\n  type UserIdParams,\n} from \"./user.schemas.js\";\n\ninterface StoredUser extends RegisterUserBody {\n  readonly userId: string;\n}\n\nconst usersById = new Map<string, StoredUser>();\nconst emails = new Set<string>();\n\nconst app = createApplication({ bodyParser: true });\n\napp.post(\n  \"/users/register\",\n  { middleware: [createValidationMiddleware({ body: registerUserBodySchema })] },\n  (ctx) => {\n    const { body } = getValidatedData<ValidatedRequestData<RegisterUserBody>>(ctx);\n    if (emails.has(body.email)) {\n      throw new ConflictError(`Email \"${body.email}\" is already registered.`);\n    }\n\n    const userId = `usr-${String(usersById.size + 1)}`;\n    const record: StoredUser = { ...body, userId };\n    usersById.set(userId, record);\n    emails.add(body.email);\n    return ctx.json(record, 201);\n  },\n);\n\napp.get(\n  \"/users/:userId\",\n  { middleware: [createValidationMiddleware({ params: userIdParamsSchema })] },\n  (ctx) => {\n    const { params } = getValidatedData<ValidatedRequestData<unknown, unknown, UserIdParams>>(ctx);\n    const user = usersById.get(params.userId);\n    if (user === undefined) {\n      throw new NotFoundError(`User \"${params.userId}\" was not found.`);\n    }\n    return ctx.json(user);\n  },\n);\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${addr.host}:${String(addr.port)}`;\n\ntry {\n  const invalidRes = await fetch(`${baseUrl}/users/register`, {\n    method: \"POST\",\n    headers: { \"content-type\": \"application/json\" },\n    body: JSON.stringify({ email: \"bad\", displayName: \"A\", age: 10 }),\n  });\n  const okRes = await fetch(`${baseUrl}/users/register`, {\n    method: \"POST\",\n    headers: { \"content-type\": \"application/json\" },\n    body: JSON.stringify({ email: \"ada@rovixjs.dev\", displayName: \"Ada\", age: 29 }),\n  });\n  const badParamRes = await fetch(`${baseUrl}/users/invalid-id`);\n\n  console.log(\"Invalid body (400):\", invalidRes.status, await invalidRes.json());\n  console.log(\"Created user (201):\", okRes.status, await okRes.json());\n  console.log(\"Bad param (400):\", badParamRes.status, await badParamRes.json());\n} finally {\n  await app.shutdown();\n}",
+        "executable": true,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+      }
+    },
+    {
+      "title": "7B. Third-Party Standard Schema Libraries (Zod, Valibot, ArkType)",
+      "text": "Because `@rovixjs-internal/validation` inspects the open **Standard Schema v1** (`schema[\"~standard\"].version === 1`) contract at runtime, any schema library exporting `~standard` works identically with `validateRequest` and `createValidationMiddleware` without framework-specific adapter packages:",
+      "table": {
+        "headers": [
+          "Library",
+          "Support Status in RovixJS",
+          "Requirements"
+        ],
+        "rows": [
+          [
+            "**Zod (`zod@^3.24` or `zod/v4`)**",
+            "Supported via Standard Schema v1",
+            "Schema exposes `~standard.validate`"
+          ],
+          [
+            "**Valibot (`valibot@^1.0`)**",
+            "Supported via Standard Schema v1",
+            "Schema exposes `~standard.validate` (verified via `isStandardSchema()`)"
+          ],
+          [
+            "**ArkType (`arktype@^2.0`)**",
+            "Supported via Standard Schema v1",
+            "`type({...})` definitions expose `~standard.validate`"
+          ],
+          [
+            "**Legacy Joi / Yup / Custom Classes**",
+            "Requires Adapter / `ValidationSchema`",
+            "Wrap in `{ validate(raw) { ... } }` or pass a `ValidatorFunction`"
+          ]
+        ]
+      }
+    },
+    {
+      "title": "Verifying Any Schema at Startup with `isStandardSchema`",
+      "headingLevel": 3,
+      "code": {
+        "id": "validation-code-12",
+        "language": "typescript",
+        "filename": "validation-12.ts",
+        "content": "import { isStandardSchema, type StandardSchemaV1 } from \"@rovixjs-internal/validation\";\n\nconst minEmailSchema: StandardSchemaV1<unknown, { readonly email: string }> = {\n  \"~standard\": {\n    vendor: \"custom\",\n    version: 1,\n    validate(value) {\n      if (typeof value === \"object\" && value !== null && \"email\" in value) {\n        const email = String((value as { email: unknown }).email).trim();\n        if (email.includes(\"@\")) return { value: { email } };\n      }\n      return { issues: [{ message: \"Valid email required.\", path: [\"email\"] }] };\n    },\n  },\n};\n\nconsole.log(\"Standard Schema v1 compliant:\", isStandardSchema(minEmailSchema));",
         "executable": true,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"

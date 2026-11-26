@@ -1,9 +1,9 @@
 # Complete Users CRUD Master Tutorial
 
-**Framework Packages:** `@rovixjs-internal/core`, `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/node`, `@rovixjs-internal/validation`, `@rovixjs-internal/security`  
-**Audience:** Backend Developers  
-**Level:** Beginner to Intermediate  
-**Prerequisites:** [Installation & Setup](../getting-started/INSTALLATION.md), [Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md), [Drizzle ORM Guide](../database/DRIZZLE_ORM.md)  
+**Framework Packages:** `@rovixjs-internal/core`, `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/node`, `@rovixjs-internal/validation`, `@rovixjs-internal/security`
+**Audience:** Backend Developers
+**Level:** Beginner to Intermediate
+**Prerequisites:** [Installation & Setup](../getting-started/INSTALLATION.md), [Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md), [Drizzle ORM Guide](../database/DRIZZLE_ORM.md)
 **Related Guides:** [CRUD Architecture & Patterns](./CRUD_PATTERNS.md), [Pagination & Sorting](./PAGINATION_GUIDE.md), [Database Error Translation](./DATABASE_ERROR_TRANSLATION_GUIDE.md)
 
 ---

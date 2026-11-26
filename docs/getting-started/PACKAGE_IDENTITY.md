@@ -1,8 +1,8 @@
 # Package Identity & Publication Status
 
-**Applies To:** All 14 RovixJS workspace packages (`0.0.0`, `private: true`)  
-**Audience:** All Developers, Evaluators, Contributors  
-**Level:** Beginner  
+**Applies To:** All 14 RovixJS workspace packages (`0.0.0`, `private: true`)
+**Audience:** All Developers, Evaluators, Contributors
+**Level:** Beginner
 **Related Guides:** [Documentation Overview](./OVERVIEW.md), [Installation & Setup](./INSTALLATION.md), [API Reference](../api-reference/API_REFERENCE.md)
 
 ---

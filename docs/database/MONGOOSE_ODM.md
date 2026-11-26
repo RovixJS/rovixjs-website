@@ -1,9 +1,9 @@
 # Mongoose ODM Integration Guide
 
-**Framework Package:** `@rovixjs-internal/db-mongoose` (`packages/db-mongoose/src/*`)  
-**Audience:** Backend Developers  
-**Level:** Beginner to Intermediate  
-**Prerequisites:** [Database Integration](./DATABASE_INTEGRATION.md), familiarity with MongoDB & Mongoose (`mongoose`)  
+**Framework Package:** `@rovixjs-internal/db-mongoose` (`packages/db-mongoose/src/*`)
+**Audience:** Backend Developers
+**Level:** Beginner to Intermediate
+**Prerequisites:** [Database Integration](./DATABASE_INTEGRATION.md), familiarity with MongoDB & Mongoose (`mongoose`)
 **Related Guides:** [Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md), [Testing Guide](../operations/TESTING.md)
 
 ---

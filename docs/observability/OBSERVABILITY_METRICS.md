@@ -1,9 +1,9 @@
 # Observability, Tracing & Metrics
 
-**Framework Package:** `@rovixjs-internal/observability` (`packages/observability/src/*`)  
-**Audience:** Backend Developers, SREs, Platform Engineers  
-**Level:** Intermediate  
-**Prerequisites:** [Logging & Error Correlation](./LOGGING_AND_ERRORS.md), [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md)  
+**Framework Package:** `@rovixjs-internal/observability` (`packages/observability/src/*`)
+**Audience:** Backend Developers, SREs, Platform Engineers
+**Level:** Intermediate
+**Prerequisites:** [Logging & Error Correlation](./LOGGING_AND_ERRORS.md), [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md)
 **Related Guides:** [Production Deployment](../operations/DEPLOYMENT.md), [Testing Guide](../operations/TESTING.md)
 
 ---

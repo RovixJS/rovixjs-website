@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useLoaderData } from "react-router";
 import type { DocItem, DocSectionContent, DocsLoaderData } from "../types.js";
 import { CodeBlock } from "../components/CodeBlock.js";
+import { DocInteractiveCompanion } from "../components/InteractiveLearningWidgets.js";
 import { OnThisPage } from "../components/OnThisPage.js";
 import {
   ChevronLeftIcon,
@@ -128,12 +129,28 @@ export function DocsPage() {
   const data = useLoaderData() as DocsLoaderData;
   const { currentDoc, prevDoc, nextDoc } = data;
   const [copiedAnchor, setCopiedAnchor] = useState<string | null>(null);
+  const [readProgress, setReadProgress] = useState<number>(0);
 
   useEffect(() => {
     if (typeof document !== "undefined" && currentDoc) {
       document.title = `${currentDoc.title} — RovixJS Documentation`;
     }
   }, [currentDoc]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onScroll = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollable <= 0) {
+        setReadProgress(100);
+        return;
+      }
+      setReadProgress(Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100))));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [currentDoc.slug]);
 
   const hasDistinctSection =
     currentDoc.section.toLowerCase().trim() !== currentDoc.title.toLowerCase().trim();
@@ -455,7 +472,19 @@ export function DocsPage() {
           <p className="text-lg sm:text-xl text-[#646A73] dark:text-[#A6A8B0] leading-relaxed font-normal">
             <FormattedText text={currentDoc.description} />
           </p>
+
+          <div className="pt-2">
+            <progress
+              aria-label="Reading progress"
+              max={100}
+              value={readProgress}
+              className="h-1.5 w-full overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-[#EAE7E1] dark:[&::-webkit-progress-bar]:bg-[#3B3F49] [&::-webkit-progress-value]:bg-[#D95D39]"
+            />
+          </div>
         </div>
+
+        {/* Interactive Learning Companion for Supported Chapters */}
+        <DocInteractiveCompanion slug={currentDoc.slug} />
 
         {/* Mobile & Tablet "On This Page" Quick Jump Bar (Visible below xl) */}
         {resolvedHeadings && resolvedHeadings.length > 0 && (

@@ -60,6 +60,21 @@ const doc: DocItem = {
       "id": "7-next-steps",
       "text": "7. Next Steps",
       "level": 2
+    },
+    {
+      "id": "verified-runtime-behavior-vs-recommended-infrastructure-templates",
+      "text": "Verified Runtime Behavior vs. Recommended Infrastructure Templates",
+      "level": 2
+    },
+    {
+      "id": "recommended-production-dockerfile-node22-alpine",
+      "text": "Recommended Production Dockerfile (`node:22-alpine`)",
+      "level": 3
+    },
+    {
+      "id": "recommended-nginx-caddy-upstream-snippet",
+      "text": "Recommended Nginx / Caddy Upstream Snippet",
+      "level": 3
     }
   ],
   "sections": [
@@ -215,7 +230,66 @@ const doc: DocItem = {
     {
       "title": "7. Next Steps",
       "list": [
-        "[Troubleshooting Guide](/docs/troubleshooting)",
+        "[Troubleshooting Guide](/docs/troubleshooting)"
+      ]
+    },
+    {
+      "title": "Verified Runtime Behavior vs. Recommended Infrastructure Templates",
+      "table": {
+        "headers": [
+          "Concern",
+          "Verified in `@rovixjs-internal/*`",
+          "Infrastructure You Supply"
+        ],
+        "rows": [
+          [
+            "**Listening Port & Host**",
+            "`HOST` (`127.0.0.1` / `0.0.0.0`) & `PORT` via `app.listen(port, host)`",
+            "Container port mapping / load balancer upstream target"
+          ],
+          [
+            "**Health Probes**",
+            "Starter endpoints `/health/live` & `/health/ready` + `createDatabaseHealthChecker`",
+            "Kubernetes `livenessProbe` / `readinessProbe` HTTP GET paths"
+          ],
+          [
+            "**Graceful Shutdown**",
+            "`SIGINT`/`SIGTERM` trapping -> `app.close(signal)` HTTP drain -> reverse DI disposal within `shutdownTimeoutMs`",
+            "Docker `STOPSIGNAL SIGTERM` + K8s `terminationGracePeriodSeconds` > `shutdownTimeoutMs`"
+          ],
+          [
+            "**Forwarded Client IP**",
+            "`resolveClientIp(req, trustProxy)` & `resolveClientProtocol(req, trustProxy)`",
+            "Nginx/Caddy `X-Forwarded-For` / `X-Forwarded-Proto` proxy headers"
+          ]
+        ]
+      }
+    },
+    {
+      "title": "Recommended Production Dockerfile (`node:22-alpine`)",
+      "headingLevel": 3,
+      "code": {
+        "id": "deployment-code-7",
+        "language": "dockerfile",
+        "content": "FROM node:22-alpine AS builder\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM node:22-alpine AS runner\nWORKDIR /app\nENV NODE_ENV=production\nCOPY --from=builder /app/package*.json ./\nRUN npm ci --omit=dev\nCOPY --from=builder /app/dist ./dist\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"dist/server.js\"]",
+        "executable": false,
+        "verificationType": "none"
+      }
+    },
+    {
+      "title": "Recommended Nginx / Caddy Upstream Snippet",
+      "headingLevel": 3,
+      "code": {
+        "id": "deployment-code-8",
+        "language": "nginx",
+        "content": "server {\n  listen 443 ssl http2;\n  server_name api.example.com;\n\n  location / {\n    proxy_pass http://127.0.0.1:3000;\n    proxy_http_version 1.1;\n    proxy_set_header Host $host;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    proxy_set_header X-Forwarded-Proto $scheme;\n  }\n}",
+        "executable": false,
+        "verificationType": "none"
+      }
+    },
+    {
+      "text": "Ensure `trustProxy` in `rateLimit(...)` lists only your reverse proxy's internal IP/CIDR (`[\"127.0.0.1\", \"10.0.0.0/8\"]`).",
+      "list": [
         "[Observability, Tracing & Metrics](/docs/observability)"
       ]
     }

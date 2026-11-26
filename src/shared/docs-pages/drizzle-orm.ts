@@ -52,6 +52,31 @@ const doc: DocItem = {
       "level": 2
     },
     {
+      "id": "5b-dialect-configurations-&-migration-workflow-postgresql-mysql-sqlite",
+      "text": "5B. Dialect Configurations & Migration Workflow (PostgreSQL, MySQL, SQLite)",
+      "level": 2
+    },
+    {
+      "id": "postgresql-node-postgres-+-pg",
+      "text": "PostgreSQL (`node-postgres` + `pg`)",
+      "level": 3
+    },
+    {
+      "id": "mysql-mysql2promise",
+      "text": "MySQL (`mysql2/promise`)",
+      "level": 3
+    },
+    {
+      "id": "sqlite-better-sqlite3",
+      "text": "SQLite (`better-sqlite3`)",
+      "level": 3
+    },
+    {
+      "id": "step-by-step-drizzle-kit-migrations",
+      "text": "Step-by-Step Drizzle Kit Migrations",
+      "level": 3
+    },
+    {
       "id": "6-next-steps",
       "text": "6. Next Steps",
       "level": 2
@@ -157,6 +182,61 @@ const doc: DocItem = {
         "**Transactions & Migrations**: Use Drizzle's native `await db.transaction(async (tx) => { ... })`, `drizzle.config.ts`, and `drizzle-kit generate` / `drizzle-kit migrate`.",
         "**Troubleshooting**: If PostgreSQL/MySQL connections keep Node's event loop alive after `await app.shutdown()`, confirm your factory returns `{ db, close: () => pool.end() }` rather than a bare `drizzle(pool)` instance."
       ]
+    },
+    {
+      "title": "5B. Dialect Configurations & Migration Workflow (PostgreSQL, MySQL, SQLite)",
+      "text": "When scaffolding with `create-rovixjs --starter database --database drizzle --dialect <postgresql|mysql|sqlite>`, RovixJS generates matching driver imports, schema tables, and `drizzle.config.ts`:"
+    },
+    {
+      "title": "PostgreSQL (`node-postgres` + `pg`)",
+      "headingLevel": 3,
+      "code": {
+        "id": "drizzle-orm-code-4",
+        "language": "typescript",
+        "filename": "drizzle-orm-4.ts",
+        "content": "import { Pool } from \"pg\";\nimport { drizzle } from \"drizzle-orm/node-postgres\";\nimport { createDrizzleFeature } from \"@rovixjs-internal/db-drizzle\";\n\nexport const pgDatabaseFeature = createDrizzleFeature({\n  global: true,\n  db: (opts) => {\n    const pool = new Pool({ connectionString: opts?.datasourceUrl ?? process.env[\"DATABASE_URL\"] });\n    return { db: drizzle(pool), client: pool, close: () => pool.end() };\n  },\n  ping: (db) => db.execute(\"SELECT 1\"),\n});",
+        "executable": false,
+        "verificationType": "none",
+        "verificationNotes": "Requires optional peer dependencies (e.g., zod, drizzle-orm, pg, @prisma/client, mongoose, or pino)"
+      }
+    },
+    {
+      "title": "MySQL (`mysql2/promise`)",
+      "headingLevel": 3,
+      "code": {
+        "id": "drizzle-orm-code-5",
+        "language": "typescript",
+        "filename": "drizzle-orm-5.ts",
+        "content": "import mysql from \"mysql2/promise\";\nimport { drizzle } from \"drizzle-orm/mysql2\";\nimport { createDrizzleFeature } from \"@rovixjs-internal/db-drizzle\";\n\nexport const mysqlDatabaseFeature = createDrizzleFeature({\n  global: true,\n  db: async (opts) => {\n    const pool = mysql.createPool(opts?.datasourceUrl ?? process.env[\"DATABASE_URL\"] ?? \"\");\n    return { db: drizzle(pool), client: pool, close: () => pool.end() };\n  },\n  ping: (db) => db.execute(\"SELECT 1\"),\n});",
+        "executable": false,
+        "verificationType": "none",
+        "verificationNotes": "Requires optional peer dependencies (e.g., zod, drizzle-orm, pg, @prisma/client, mongoose, or pino)"
+      }
+    },
+    {
+      "title": "SQLite (`better-sqlite3`)",
+      "headingLevel": 3,
+      "code": {
+        "id": "drizzle-orm-code-6",
+        "language": "typescript",
+        "filename": "drizzle-orm-6.ts",
+        "content": "import Database from \"better-sqlite3\";\nimport { drizzle } from \"drizzle-orm/better-sqlite3\";\nimport { createDrizzleFeature } from \"@rovixjs-internal/db-drizzle\";\n\nexport const sqliteDatabaseFeature = createDrizzleFeature({\n  global: true,\n  db: (opts) => {\n    const sqlite = new Database(opts?.datasourceUrl ?? \"./data/app.db\");\n    return { db: drizzle(sqlite), client: sqlite, close: () => { sqlite.close(); } };\n  },\n  ping: (db) => db.execute(\"SELECT 1\"),\n});",
+        "executable": false,
+        "verificationType": "none",
+        "verificationNotes": "Requires optional peer dependencies (e.g., zod, drizzle-orm, pg, @prisma/client, mongoose, or pino)"
+      }
+    },
+    {
+      "title": "Step-by-Step Drizzle Kit Migrations",
+      "headingLevel": 3,
+      "code": {
+        "id": "drizzle-orm-code-7",
+        "language": "bash",
+        "content": "# 1. Inspect generated drizzle.config.ts (schema: \"./src/database/schema.ts\", out: \"./drizzle\")\nnpx drizzle-kit generate\n# 2. Apply pending SQL migrations to target DATABASE_URL\nnpx drizzle-kit migrate\n# 3. Inspect local data visually in Drizzle Studio\nnpx drizzle-kit studio",
+        "executable": false,
+        "verificationType": "none",
+        "verificationNotes": "Shell/curl workflow command"
+      }
     },
     {
       "title": "6. Next Steps",

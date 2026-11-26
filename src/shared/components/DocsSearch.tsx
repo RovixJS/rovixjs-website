@@ -1,21 +1,62 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
-import { ALL_DOCS_SUMMARY, searchDocs, type SearchResult } from "../docs-index.js";
+import { ALL_DOCS_SUMMARY, searchDocs, type SearchCategory, type SearchResult } from "../docs-index.js";
+import { preloadDocBySlug } from "../docs-loaders.js";
 import { SearchIcon, BookOpenIcon, ChevronRightIcon } from "./Icons.js";
+
+function HighlightMatch({ text, query }: { readonly text: string; readonly query: string }) {
+  const trimmed = query.trim();
+  if (!trimmed) return <>{text}</>;
+  const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const terms = escaped.split(/\s+/).filter(Boolean);
+  if (terms.length === 0) return <>{text}</>;
+  const regex = new RegExp(`(${terms.join("|")})`, "ig");
+  const parts = text.split(regex);
+  return (
+    <>
+      {parts.map((part, idx) =>
+        terms.some((t) => new RegExp(`^${t}$`, "i").test(part)) ? (
+          <mark
+            key={idx}
+            className="rounded bg-[#D95D39]/20 px-0.5 text-[#B84625] dark:bg-[#E47755]/25 dark:text-[#F5F2ED]"
+          >
+            {part}
+          </mark>
+        ) : (
+          <React.Fragment key={idx}>{part}</React.Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+const SEARCH_CATEGORIES: readonly { readonly id: SearchCategory; readonly label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "guides", label: "Guides" },
+  { id: "styles", label: "Styles" },
+  { id: "tutorials", label: "Tutorials" },
+  { id: "api", label: "API" },
+  { id: "cli", label: "CLI" },
+  { id: "troubleshooting", label: "FAQ" },
+];
 
 export function DocsSearch() {
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<SearchCategory>("all");
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const results: SearchResult[] = query.trim().length > 0 ? searchDocs(query) : [];
+  const results: SearchResult[] = query.trim().length > 0 ? searchDocs(query, category) : [];
 
   useEffect(() => {
     setActiveIndex(-1);
-  }, [query]);
+    for (const r of results.slice(0, 5)) {
+      preloadDocBySlug(r.slug);
+    }
+  }, [query, category]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -108,6 +149,22 @@ export function DocsSearch() {
           aria-label="Documentation search results"
           className="absolute z-50 left-0 right-0 mt-2 bg-white dark:bg-[#262A33] border border-[#EAE7E1] dark:border-[#3B3F49] rounded-2xl shadow-card overflow-hidden max-h-96 overflow-y-auto"
         >
+          <div className="flex flex-wrap gap-1.5 px-3 py-2 border-b border-[#EAE7E1] dark:border-[#3B3F49] bg-[#FAF8F5] dark:bg-[#1E2128]">
+            {SEARCH_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setCategory(cat.id)}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                  category === cat.id
+                    ? "bg-[#D95D39] text-white"
+                    : "bg-white dark:bg-[#262A33] text-[#646A73] dark:text-[#A6A8B0] border border-[#EAE7E1] dark:border-[#3B3F49] hover:border-[#D95D39]"
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
           {results.length === 0 ? (
             <div className="p-5 text-sm text-[#646A73] dark:text-[#A6A8B0] text-center space-y-1">
               <div className="font-semibold text-[#181A1F] dark:text-[#F5F2ED]">
@@ -125,6 +182,8 @@ export function DocsSearch() {
                   <li key={res.slug} id={`docs-search-opt-${res.slug}`} role="option" aria-selected={isActive}>
                     <button
                       type="button"
+                      onMouseEnter={() => preloadDocBySlug(res.slug)}
+                      onFocus={() => preloadDocBySlug(res.slug)}
                       onClick={() => handleSelect(res.slug)}
                       className={`w-full text-left px-4 py-3.5 transition-colors flex items-start gap-3 group cursor-pointer ${
                         isActive
@@ -136,14 +195,14 @@ export function DocsSearch() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-sm text-[#181A1F] dark:text-[#F5F2ED] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] transition-colors">
-                            {res.title}
+                            <HighlightMatch text={res.title} query={query} />
                           </span>
                           <span className="text-xs font-mono text-[#646A73] dark:text-[#A6A8B0] bg-[#FAF8F5] dark:bg-[#1E2128] px-2 py-0.5 rounded border border-[#EAE7E1] dark:border-[#3B3F49]">
                             {res.section}
                           </span>
                         </div>
                         <p className="text-xs text-[#646A73] dark:text-[#A6A8B0] mt-1 line-clamp-2">
-                          {res.matchContext}
+                          <HighlightMatch text={res.matchContext} query={query} />
                         </p>
                       </div>
                       <ChevronRightIcon className="w-4 h-4 text-[#646A73] dark:text-[#A6A8B0] group-hover:text-[#D95D39] dark:group-hover:text-[#E47755] shrink-0 mt-1 transition-colors" />

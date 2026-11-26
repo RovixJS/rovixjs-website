@@ -1,9 +1,9 @@
 # HTTP and Routing
 
-**Framework Packages:** `@rovixjs-internal/router`, `@rovixjs-internal/http`, `@rovixjs-internal/node`  
-**Audience:** Backend Developers  
-**Level:** Beginner to Intermediate  
-**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md), [HTTP Contracts & Error Handling](./HTTP_AND_ERROR_HANDLING.md)  
+**Framework Packages:** `@rovixjs-internal/router`, `@rovixjs-internal/http`, `@rovixjs-internal/node`
+**Audience:** Backend Developers
+**Level:** Beginner to Intermediate
+**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md), [HTTP Contracts & Error Handling](./HTTP_AND_ERROR_HANDLING.md)
 **Related Guides:** [Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md), [Request Body Parsing](./REQUEST_BODY_PARSING.md), [Validation](../validation/VALIDATION.md)
 
 ---

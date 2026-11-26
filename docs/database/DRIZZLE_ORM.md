@@ -1,9 +1,9 @@
 # Drizzle ORM Integration Guide
 
-**Framework Package:** `@rovixjs-internal/db-drizzle` (`packages/db-drizzle/src/*`)  
-**Audience:** Backend Developers  
-**Level:** Beginner to Intermediate  
-**Prerequisites:** [Database Integration](./DATABASE_INTEGRATION.md), familiarity with Drizzle ORM  
+**Framework Package:** `@rovixjs-internal/db-drizzle` (`packages/db-drizzle/src/*`)
+**Audience:** Backend Developers
+**Level:** Beginner to Intermediate
+**Prerequisites:** [Database Integration](./DATABASE_INTEGRATION.md), familiarity with Drizzle ORM
 **Related Guides:** [Complete Users CRUD Tutorial](../tutorials/CRUD_TUTORIAL.md), [Database Error Translation](../tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md)
 
 ---
@@ -220,6 +220,74 @@ export const app = createNodeHttpApplication({
 - **Troubleshooting**: If PostgreSQL/MySQL connections keep Node's event loop alive after `await app.shutdown()`, confirm your factory returns `{ db, close: () => pool.end() }` rather than a bare `drizzle(pool)` instance.
 
 ---
+
+---
+
+## 5B. Dialect Configurations & Migration Workflow (PostgreSQL, MySQL, SQLite)
+
+When scaffolding with `create-rovixjs --starter database --database drizzle --dialect <postgresql|mysql|sqlite>`, RovixJS generates matching driver imports, schema tables, and `drizzle.config.ts`:
+
+### PostgreSQL (`node-postgres` + `pg`)
+
+```ts
+import { Pool } from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { createDrizzleFeature } from "@rovixjs-internal/db-drizzle";
+
+export const pgDatabaseFeature = createDrizzleFeature({
+  global: true,
+  db: (opts) => {
+    const pool = new Pool({ connectionString: opts?.datasourceUrl ?? process.env["DATABASE_URL"] });
+    return { db: drizzle(pool), client: pool, close: () => pool.end() };
+  },
+  ping: (db) => db.execute("SELECT 1"),
+});
+```
+
+### MySQL (`mysql2/promise`)
+
+```ts
+import mysql from "mysql2/promise";
+import { drizzle } from "drizzle-orm/mysql2";
+import { createDrizzleFeature } from "@rovixjs-internal/db-drizzle";
+
+export const mysqlDatabaseFeature = createDrizzleFeature({
+  global: true,
+  db: async (opts) => {
+    const pool = mysql.createPool(opts?.datasourceUrl ?? process.env["DATABASE_URL"] ?? "");
+    return { db: drizzle(pool), client: pool, close: () => pool.end() };
+  },
+  ping: (db) => db.execute("SELECT 1"),
+});
+```
+
+### SQLite (`better-sqlite3`)
+
+```ts
+import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import { createDrizzleFeature } from "@rovixjs-internal/db-drizzle";
+
+export const sqliteDatabaseFeature = createDrizzleFeature({
+  global: true,
+  db: (opts) => {
+    const sqlite = new Database(opts?.datasourceUrl ?? "./data/app.db");
+    return { db: drizzle(sqlite), client: sqlite, close: () => { sqlite.close(); } };
+  },
+  ping: (db) => db.execute("SELECT 1"),
+});
+```
+
+### Step-by-Step Drizzle Kit Migrations
+
+```bash
+# 1. Inspect generated drizzle.config.ts (schema: "./src/database/schema.ts", out: "./drizzle")
+npx drizzle-kit generate
+# 2. Apply pending SQL migrations to target DATABASE_URL
+npx drizzle-kit migrate
+# 3. Inspect local data visually in Drizzle Studio
+npx drizzle-kit studio
+```
 
 ## 6. Next Steps
 

@@ -1,9 +1,9 @@
 # Security Suite & Defense-in-Depth
 
-**Framework Package:** `@rovixjs-internal/security` (`packages/security/src/*`)  
-**Audience:** Backend Developers, Security Reviewers  
-**Level:** Intermediate  
-**Prerequisites:** [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md), [Request Body Parsing](../http-routing/REQUEST_BODY_PARSING.md)  
+**Framework Package:** `@rovixjs-internal/security` (`packages/security/src/*`)
+**Audience:** Backend Developers, Security Reviewers
+**Level:** Intermediate
+**Prerequisites:** [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md), [Request Body Parsing](../http-routing/REQUEST_BODY_PARSING.md)
 **Related Guides:** [HTTP Contracts & Error Handling](../http-routing/HTTP_AND_ERROR_HANDLING.md), [Production Deployment](../operations/DEPLOYMENT.md), [Authentication Guide](../tutorials/AUTHENTICATION_GUIDE.md)
 
 ---
@@ -348,6 +348,21 @@ try {
 | `Content-Security-Policy` absent by default | CSP and HSTS are opt-in in `SecurityHeadersOptions` | Pass explicit `contentSecurityPolicy` / `strictTransportSecurity` objects. |
 
 ---
+
+---
+
+## 6B. Authentication, Authorization & Production Security Checklist
+
+RovixJS handles transport headers, CORS, CSRF, rate limiting, trusted proxy resolution, request size limits, and timeouts out of the box—while delegating session/JWT signing and user stores to your application guards:
+
+- **JWT / Bearer Token Guards**: Implement verification middleware checking `ctx.getHeader("authorization")` (`UnauthorizedError` on missing/expired token) and attaching caller claims to `ctx.state["auth"]`. Always enforce RBAC permissions via explicit route guards (`ForbiddenError` on insufficient role) rather than hiding links on the client. See the full walkthrough in [Authentication & RBAC Guide](../tutorials/AUTHENTICATION_GUIDE.md).
+- **Edge WAF / Reverse Proxy vs. Node Boundary**: Terminate TLS and block bulk L7 attacks at Cloudflare / Nginx / Envoy when possible, set `trustProxy` explicitly to your upstream subnet CIDRs (never `true` on directly exposed sockets), and keep `@rovixjs-internal/security` enabled inside Node as defense-in-depth (`cors`, `securityHeaders`, `rateLimit`, `csrf`).
+- **Pre-Launch Security Checklist**:
+  1. Replace `origin: "*"` with an explicit origin allowlist when `credentials: true`.
+  2. Keep `cookie.secure: true` on `csrf(...)` behind HTTPS termination (`resolveClientProtocol(ctx.request, trustProxy) === "https"`).
+  3. Enable `contentSecurityPolicy` and `strictTransportSecurity` explicitly in `securityPreset({ headers })`.
+  4. Configure `secretPaths` in `createConfigurationSnapshot` and Pino logger `redact` keys (`authorization`, `cookie`, `password`, `*.token`).
+  5. Bound body size limits (`maxBytes: 1_048_576`) and request timeouts (`requestTimeout(15_000)`).
 
 ## 7. Next Steps
 

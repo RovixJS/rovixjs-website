@@ -1,9 +1,9 @@
 # CLI & Developer Tooling
 
-**Framework Packages:** `create-rovixjs` (`0.0.0`, `private: true`), `@rovixjs-internal/cli` (`0.0.0`, `private: true`, binary `rovix`)  
-**Audience:** Backend Developers  
-**Level:** Beginner  
-**Prerequisites:** [Installation & Setup](../getting-started/INSTALLATION.md), [Package Identity & Status](../getting-started/PACKAGE_IDENTITY.md)  
+**Framework Packages:** `create-rovixjs` (`0.0.0`, `private: true`), `@rovixjs-internal/cli` (`0.0.0`, `private: true`, binary `rovix`)
+**Audience:** Backend Developers
+**Level:** Beginner
+**Prerequisites:** [Installation & Setup](../getting-started/INSTALLATION.md), [Package Identity & Status](../getting-started/PACKAGE_IDENTITY.md)
 **Related Guides:** [Project Structure](../getting-started/PROJECT_STRUCTURE.md), [Testing Guide](../operations/TESTING.md)
 
 ---
@@ -389,5 +389,7 @@ export const usersFeature = defineFeature({
 
 ## 7. Next Steps
 
-- [Installation & Setup](../getting-started/INSTALLATION.md) — Review local tarball linking and `npm create` flag forwarding.
+- [CLI Code Generators (`rovix generate`)](./CLI_GENERATORS.md) — Compare all 8 functional vs. class code templates and work through 6 hands-on CLI tutorials.
+- [CLI Doctor Diagnostics (`rovix doctor`)](./CLI_DOCTOR.md) — Inspect all 4 check categories, `--json` output schema, and CI checks.
+- [Installation & Setup](../getting-started/INSTALLATION.md) — Review local tarball linking and `npm create --` flag forwarding.
 - [Testing Guide](../operations/TESTING.md) — Test generated controllers and services cleanly with Vitest.

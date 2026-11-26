@@ -1,9 +1,9 @@
 # Validation & Standard Schema
 
-**Framework Package:** `@rovixjs-internal/validation` (`packages/validation/src/index.ts`)  
-**Audience:** Backend Developers  
-**Level:** Beginner to Intermediate  
-**Prerequisites:** [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md), [Request Body Parsing](../http-routing/REQUEST_BODY_PARSING.md)  
+**Framework Package:** `@rovixjs-internal/validation` (`packages/validation/src/index.ts`)
+**Audience:** Backend Developers
+**Level:** Beginner to Intermediate
+**Prerequisites:** [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md), [Request Body Parsing](../http-routing/REQUEST_BODY_PARSING.md)
 **Related Guides:** [HTTP Contracts & Error Handling](../http-routing/HTTP_AND_ERROR_HANDLING.md), [Security Suite](../security/SECURITY.md)
 
 ---
@@ -502,6 +502,41 @@ try {
 ```
 
 ---
+
+---
+
+## 7B. Third-Party Standard Schema Libraries (Zod, Valibot, ArkType)
+
+Because `@rovixjs-internal/validation` inspects the open **Standard Schema v1** (`schema["~standard"].version === 1`) contract at runtime, any schema library exporting `~standard` works identically with `validateRequest` and `createValidationMiddleware` without framework-specific adapter packages:
+
+| Library | Support Status in RovixJS | Requirements |
+| --- | --- | --- |
+| **Zod (`zod@^3.24` or `zod/v4`)** | Supported via Standard Schema v1 | Schema exposes `~standard.validate` |
+| **Valibot (`valibot@^1.0`)** | Supported via Standard Schema v1 | Schema exposes `~standard.validate` (verified via `isStandardSchema()`) |
+| **ArkType (`arktype@^2.0`)** | Supported via Standard Schema v1 | `type({...})` definitions expose `~standard.validate` |
+| **Legacy Joi / Yup / Custom Classes** | Requires Adapter / `ValidationSchema` | Wrap in `{ validate(raw) { ... } }` or pass a `ValidatorFunction` |
+
+### Verifying Any Schema at Startup with `isStandardSchema`
+
+```ts
+import { isStandardSchema, type StandardSchemaV1 } from "@rovixjs-internal/validation";
+
+const minEmailSchema: StandardSchemaV1<unknown, { readonly email: string }> = {
+  "~standard": {
+    vendor: "custom",
+    version: 1,
+    validate(value) {
+      if (typeof value === "object" && value !== null && "email" in value) {
+        const email = String((value as { email: unknown }).email).trim();
+        if (email.includes("@")) return { value: { email } };
+      }
+      return { issues: [{ message: "Valid email required.", path: ["email"] }] };
+    },
+  },
+};
+
+console.log("Standard Schema v1 compliant:", isStandardSchema(minEmailSchema));
+```
 
 ## 8. Common Mistakes & Troubleshooting
 

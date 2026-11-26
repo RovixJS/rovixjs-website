@@ -1,37 +1,63 @@
-# RovixJS Documentation Sidebar Structure
+# Documentation Sidebar Structure (Canonical 47-Page Map)
 
-**Source Binding:** Matches [`src/shared/components/DocsSidebar.tsx`](../src/shared/components/DocsSidebar.tsx) (`SECTION_ORDER`) and [`src/shared/docs-index.ts`](../src/shared/docs-index.ts) (`ALL_DOCS_SUMMARY`) **1:1** (automatically checked by `test/verify-docs-audit.mjs` Gate 1).
+Matches `SECTION_ORDER` in `src/shared/components/DocsSidebar.tsx` and `DOCS_MANIFEST` in `scripts/sync-docs.mjs`.
 
-| Order | Sidebar Section | Route (`/docs/:slug`) | Page Title | Source Markdown |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | Getting Started | `/docs/overview` | Documentation Overview | [`getting-started/OVERVIEW.md`](./getting-started/OVERVIEW.md) |
-| 2 | Getting Started | `/docs/package-identity` | Package Identity & Status | [`getting-started/PACKAGE_IDENTITY.md`](./getting-started/PACKAGE_IDENTITY.md) |
-| 3 | Getting Started | `/docs/installation` | Installation & Setup | [`getting-started/INSTALLATION.md`](./getting-started/INSTALLATION.md) |
-| 4 | Getting Started | `/docs/getting-started` | Getting Started | [`getting-started/QUICKSTART.md`](./getting-started/QUICKSTART.md) |
-| 5 | Getting Started | `/docs/project-structure` | Project Structure | [`getting-started/PROJECT_STRUCTURE.md`](./getting-started/PROJECT_STRUCTURE.md) |
-| 6 | Getting Started | `/docs/framework-comparison` | Framework Comparison | [`getting-started/FRAMEWORK_COMPARISON.md`](./getting-started/FRAMEWORK_COMPARISON.md) |
-| 7 | Core Concepts | `/docs/core-concepts` | Core Concepts | [`core-concepts/DEPENDENCY_INJECTION.md`](./core-concepts/DEPENDENCY_INJECTION.md) |
-| 8 | Core Concepts | `/docs/application-lifecycle` | Application Lifecycle | [`core-concepts/APPLICATION_LIFECYCLE.md`](./core-concepts/APPLICATION_LIFECYCLE.md) |
-| 9 | Core Concepts | `/docs/configuration` | Configuration | [`core-concepts/CONFIGURATION.md`](./core-concepts/CONFIGURATION.md) |
-| 10 | HTTP & Routing | `/docs/http-and-error-handling` | HTTP Contracts & Error Handling | [`http-routing/HTTP_AND_ERROR_HANDLING.md`](./http-routing/HTTP_AND_ERROR_HANDLING.md) |
-| 11 | HTTP & Routing | `/docs/http-and-routing` | HTTP and Routing | [`http-routing/HTTP_AND_ROUTING.md`](./http-routing/HTTP_AND_ROUTING.md) |
-| 12 | HTTP & Routing | `/docs/request-body-parsing` | Request Body Parsing | [`http-routing/REQUEST_BODY_PARSING.md`](./http-routing/REQUEST_BODY_PARSING.md) |
-| 13 | Validation & Security | `/docs/validation` | Validation & Standard Schema | [`validation/VALIDATION.md`](./validation/VALIDATION.md) |
-| 14 | Validation & Security | `/docs/security` | Security Suite | [`security/SECURITY.md`](./security/SECURITY.md) |
-| 15 | Database | `/docs/database-integration` | Database Integration | [`database/DATABASE_INTEGRATION.md`](./database/DATABASE_INTEGRATION.md) |
-| 16 | Database | `/docs/drizzle-orm` | Drizzle ORM Guide | [`database/DRIZZLE_ORM.md`](./database/DRIZZLE_ORM.md) |
-| 17 | Database | `/docs/prisma-orm` | Prisma ORM Guide | [`database/PRISMA_ORM.md`](./database/PRISMA_ORM.md) |
-| 18 | Database | `/docs/mongoose-odm` | Mongoose ODM Guide | [`database/MONGOOSE_ODM.md`](./database/MONGOOSE_ODM.md) |
-| 19 | Observability | `/docs/logging-and-error-handling` | Logging and Error Handling | [`observability/LOGGING_AND_ERRORS.md`](./observability/LOGGING_AND_ERRORS.md) |
-| 20 | Observability | `/docs/observability` | Observability, Tracing & Metrics | [`observability/OBSERVABILITY_METRICS.md`](./observability/OBSERVABILITY_METRICS.md) |
-| 21 | CLI & Tooling | `/docs/cli` | CLI & Developer Tooling | [`cli/CLI_AND_GENERATORS.md`](./cli/CLI_AND_GENERATORS.md) |
-| 22 | Tutorials | `/docs/crud-tutorial` | Complete Users CRUD Tutorial | [`tutorials/CRUD_TUTORIAL.md`](./tutorials/CRUD_TUTORIAL.md) |
-| 23 | Tutorials | `/docs/crud-patterns` | CRUD Architecture & Patterns | [`tutorials/CRUD_PATTERNS.md`](./tutorials/CRUD_PATTERNS.md) |
-| 24 | Tutorials | `/docs/authentication-guide` | Authentication & Auth Guards | [`tutorials/AUTHENTICATION_GUIDE.md`](./tutorials/AUTHENTICATION_GUIDE.md) |
-| 25 | Tutorials | `/docs/pagination-guide` | Pagination, Sorting & Filtering | [`tutorials/PAGINATION_GUIDE.md`](./tutorials/PAGINATION_GUIDE.md) |
-| 26 | Tutorials | `/docs/database-error-translation-guide` | Database Error Translation | [`tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md`](./tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md) |
-| 27 | Operations | `/docs/testing` | Testing Guide | [`operations/TESTING.md`](./operations/TESTING.md) |
-| 28 | Operations | `/docs/deployment` | Production Deployment | [`operations/DEPLOYMENT.md`](./operations/DEPLOYMENT.md) |
-| 29 | Operations | `/docs/troubleshooting` | Troubleshooting Guide | [`operations/TROUBLESHOOTING.md`](./operations/TROUBLESHOOTING.md) |
-| 30 | Operations | `/docs/contributing` | Contributing & Architecture | [`operations/CONTRIBUTING.md`](./operations/CONTRIBUTING.md) |
-| 31 | API Reference | `/docs/api-reference` | API Reference | [`api-reference/API_REFERENCE.md`](./api-reference/API_REFERENCE.md) |
+1. **Introduction**
+   - `overview` -> Overview & Docs Hub (`docs/getting-started/OVERVIEW.md`)
+   - `architecture-internals` -> How RovixJS Works Internally (`docs/getting-started/ARCHITECTURE_INTERNALS.md`)
+   - `framework-comparison` -> Framework Comparison (`docs/getting-started/FRAMEWORK_COMPARISON.md`)
+   - `package-identity` -> Package Identity & Status (`docs/getting-started/PACKAGE_IDENTITY.md`)
+2. **Getting Started**
+   - `installation` -> Installation & Workspace Setup (`docs/getting-started/INSTALLATION.md`)
+   - `getting-started` -> Getting Started (`docs/getting-started/QUICKSTART.md`)
+   - `project-structure` -> Project Structure (`docs/getting-started/PROJECT_STRUCTURE.md`)
+3. **Core Concepts**
+   - `core-concepts` -> Dependency Injection & Features (`docs/core-concepts/DEPENDENCY_INJECTION.md`)
+   - `application-lifecycle` -> Application Lifecycle (`docs/core-concepts/APPLICATION_LIFECYCLE.md`)
+   - `configuration` -> Configuration & Secrets (`docs/core-concepts/CONFIGURATION.md`)
+4. **Programming Styles**
+   - `functional-development` -> Functional Development (Track A) (`docs/programming-styles/FUNCTIONAL_DEVELOPMENT.md`)
+   - `class-based-development` -> Class-Based Development (Track B) (`docs/programming-styles/CLASS_BASED_DEVELOPMENT.md`)
+   - `choosing-styles` -> Choosing Functional vs Class (Track C) (`docs/programming-styles/CHOOSING_STYLES.md`)
+5. **HTTP & Routing**
+   - `http-and-routing` -> HTTP & Routing (`docs/http-routing/HTTP_AND_ROUTING.md`)
+   - `http-and-error-handling` -> HTTP Contracts & Error Handling (`docs/http-routing/HTTP_AND_ERROR_HANDLING.md`)
+   - `request-body-parsing` -> Request Body & Multipart Parsing (`docs/http-routing/REQUEST_BODY_PARSING.md`)
+6. **Validation & Security**
+   - `validation` -> Validation & Standard Schema (`docs/validation/VALIDATION.md`)
+   - `security` -> Security Suite (`docs/security/SECURITY.md`)
+7. **Database**
+   - `database-integration` -> Database Integration (`docs/database/DATABASE_INTEGRATION.md`)
+   - `drizzle-orm` -> Drizzle ORM Integration (`docs/database/DRIZZLE_ORM.md`)
+   - `prisma-orm` -> Prisma ORM Integration (`docs/database/PRISMA_ORM.md`)
+   - `mongoose-odm` -> Mongoose ODM Integration (`docs/database/MONGOOSE_ODM.md`)
+8. **Observability**
+   - `logging-and-error-handling` -> Structured Pino Logging (`docs/observability/LOGGING_AND_ERRORS.md`)
+   - `observability` -> Observability, Tracing & Metrics (`docs/observability/OBSERVABILITY_METRICS.md`)
+9. **CLI & Tooling**
+   - `cli` -> Scaffolding with create-rovixjs (`docs/cli/CLI_AND_GENERATORS.md`)
+   - `cli-generators` -> CLI Code Generators (`docs/cli/CLI_GENERATORS.md`)
+   - `cli-doctor` -> CLI Doctor Diagnostics (`docs/cli/CLI_DOCTOR.md`)
+10. **Tutorials**
+    - `tutorial-hub` -> Practical Tutorial Hub (`docs/tutorials/TUTORIAL_HUB.md`)
+    - `beginner-projects` -> Beginner Progressive Projects (`docs/tutorials/BEGINNER_PROJECTS.md`)
+    - `crud-tutorial` -> Complete Users CRUD Tutorial (`docs/tutorials/CRUD_TUTORIAL.md`)
+    - `crud-patterns` -> CRUD Architecture Quick Patterns (`docs/tutorials/CRUD_PATTERNS.md`)
+    - `authentication-guide` -> Authentication & RBAC Guide (`docs/tutorials/AUTHENTICATION_GUIDE.md`)
+    - `pagination-guide` -> Pagination & Filtering Guide (`docs/tutorials/PAGINATION_GUIDE.md`)
+    - `database-error-translation-guide` -> Database Error Translation (`docs/tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md`)
+    - `ecommerce-api-tutorial` -> E-Commerce Orders API Tutorial (`docs/tutorials/ECOMMERCE_API_TUTORIAL.md`)
+    - `production-api-tutorial` -> Production-Ready REST API (`docs/tutorials/PRODUCTION_API_TUTORIAL.md`)
+11. **Operations**
+    - `testing` -> Testing Guide (`docs/operations/TESTING.md`)
+    - `deployment` -> Production Deployment (`docs/operations/DEPLOYMENT.md`)
+    - `troubleshooting` -> Troubleshooting & FAQ (`docs/operations/TROUBLESHOOTING.md`)
+    - `contributing` -> Contributing & Governance (`docs/operations/CONTRIBUTING.md`)
+12. **API Reference**
+    - `api-reference` -> API Reference (`docs/api-reference/API_REFERENCE.md`)
+    - `api-core` -> Core Kernel & DI (`docs/api-reference/API_CORE.md`)
+    - `api-http-router` -> HTTP, Router & Node (`docs/api-reference/API_HTTP_ROUTER.md`)
+    - `api-validation-security` -> Validation & Security (`docs/api-reference/API_VALIDATION_SECURITY.md`)
+    - `api-database` -> Database & ORMs (`docs/api-reference/API_DATABASE.md`)
+    - `api-observability-logging` -> Logging & Observability (`docs/api-reference/API_OBSERVABILITY_LOGGING.md`)
+    - `api-cli` -> CLI & Initializer (`docs/api-reference/API_CLI.md`)

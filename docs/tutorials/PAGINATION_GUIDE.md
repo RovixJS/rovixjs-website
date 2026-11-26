@@ -1,9 +1,9 @@
 # Query Parameter Pagination, Sorting & Filtering Guide
 
-**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/validation`, `@rovixjs-internal/node`  
-**Audience:** Backend Developers  
-**Level:** Intermediate  
-**Prerequisites:** [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md), [Validation & Standard Schema](../validation/VALIDATION.md)  
+**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/validation`, `@rovixjs-internal/node`
+**Audience:** Backend Developers
+**Level:** Intermediate
+**Prerequisites:** [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md), [Validation & Standard Schema](../validation/VALIDATION.md)
 **Related Guides:** [Complete Users CRUD Tutorial](./CRUD_TUTORIAL.md)
 
 ---

@@ -1,9 +1,9 @@
 # Core Concepts: Dependency Injection & Feature System
 
-**Framework Package:** `@rovixjs-internal/core` (`packages/core/src/tokens.ts`, `providers.ts`, `features.ts`, `graph.ts`, `errors.ts`)  
-**Audience:** Backend Developers & Architects  
-**Level:** Beginner to Intermediate  
-**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md)  
+**Framework Package:** `@rovixjs-internal/core` (`packages/core/src/tokens.ts`, `providers.ts`, `features.ts`, `graph.ts`, `errors.ts`)
+**Audience:** Backend Developers & Architects
+**Level:** Beginner to Intermediate
+**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md)
 **Related Guides:** [Application Lifecycle](./APPLICATION_LIFECYCLE.md), [Configuration](./CONFIGURATION.md), [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md)
 
 ---

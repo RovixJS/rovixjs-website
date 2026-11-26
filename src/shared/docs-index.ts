@@ -12,14 +12,14 @@ export const ALL_DOCS_SUMMARY: DocNavSummary[] = [
   {
     "slug": "overview",
     "title": "Documentation Overview",
-    "section": "Getting Started",
+    "section": "Introduction",
     "description": "Architecture overview, value priorities, 14-package inventory, verified benchmark metrics, and learning path for RovixJS.",
     "status": "stable"
   },
   {
     "slug": "package-identity",
     "title": "Package Identity & Status",
-    "section": "Getting Started",
+    "section": "Introduction",
     "description": "Canonical reference of all 14 RovixJS workspace packages (@rovixjs-internal/* and create-rovixjs), private 0.0.0 status, and planned public @rovixjs/* release model.",
     "status": "stable"
   },
@@ -47,7 +47,7 @@ export const ALL_DOCS_SUMMARY: DocNavSummary[] = [
   {
     "slug": "framework-comparison",
     "title": "Framework Comparison",
-    "section": "Getting Started",
+    "section": "Introduction",
     "description": "Factual architectural comparison across Express, Fastify, NestJS, and RovixJS without unverified external benchmarks.",
     "status": "stable"
   },
@@ -225,6 +225,118 @@ export const ALL_DOCS_SUMMARY: DocNavSummary[] = [
     "section": "API Reference",
     "description": "Source-verified public export index across all 14 RovixJS packages (core, http, router, node, validation, security, databases, logger, observability, cli, create-rovixjs).",
     "status": "stable"
+  },
+  {
+    "slug": "architecture-internals",
+    "title": "How RovixJS Works Internally",
+    "section": "Introduction",
+    "description": "Boot phases, DI graph compilation, radix trie construction, onion middleware composition, feature.context rules, and reverse disposal.",
+    "status": "stable"
+  },
+  {
+    "slug": "functional-development",
+    "title": "Functional Development (Track A)",
+    "section": "Programming Styles",
+    "description": "Complete functional architecture track: factories, closures, functional features, middleware, guards, validators, repositories, testing, and Users CRUD API.",
+    "status": "stable"
+  },
+  {
+    "slug": "class-based-development",
+    "title": "Class-Based Development (Track B)",
+    "section": "Programming Styles",
+    "description": "Complete class-based architecture track: controllers, services, repositories, static readonly inject, erasableSyntaxOnly rules, and Users CRUD API.",
+    "status": "stable"
+  },
+  {
+    "slug": "choosing-styles",
+    "title": "Choosing Between Styles (Track C)",
+    "section": "Programming Styles",
+    "description": "Side-by-side comparison of Functional vs Class-Based RovixJS development, performance parity, testing, team scaling, and hybrid architecture.",
+    "status": "stable"
+  },
+  {
+    "slug": "cli-generators",
+    "title": "CLI Code Generators",
+    "section": "CLI & Tooling",
+    "description": "Complete reference for rovix generate across all 8 artifact types in both functional and class styles, flags, caveats, and 6 hands-on CLI tutorials.",
+    "status": "stable"
+  },
+  {
+    "slug": "cli-doctor",
+    "title": "CLI Doctor Diagnostics",
+    "section": "CLI & Tooling",
+    "description": "Run rovix doctor non-mutating health diagnostics across project root, dependency scopes, TypeScript strictness, templates, and Node runtime.",
+    "status": "stable"
+  },
+  {
+    "slug": "tutorial-hub",
+    "title": "Practical Tutorial Hub",
+    "section": "Tutorials",
+    "description": "Progressive Beginner, Intermediate, and Advanced tutorial roadmap from Hello World to full multi-feature production REST services.",
+    "status": "stable"
+  },
+  {
+    "slug": "beginner-projects",
+    "title": "Beginner Progressive Projects",
+    "section": "Tutorials",
+    "description": "Step-by-step beginner projects: Hello World parameters endpoint and validated Task Management API with middleware and assertions.",
+    "status": "stable"
+  },
+  {
+    "slug": "ecommerce-api-tutorial",
+    "title": "E-Commerce Orders API Tutorial",
+    "section": "Tutorials",
+    "description": "Intermediate multi-feature Catalog + Orders API using feature visibility boundaries, stock reservation conflicts, and app.handle integration tests.",
+    "status": "stable"
+  },
+  {
+    "slug": "production-api-tutorial",
+    "title": "Production-Ready REST API",
+    "section": "Tutorials",
+    "description": "Advanced capstone combining redacted configuration, Pino logging, OpenTelemetry tracing, Prometheus /metrics, securityPreset, and database probes.",
+    "status": "stable"
+  },
+  {
+    "slug": "api-core",
+    "title": "API Reference — Core Kernel & DI",
+    "section": "API Reference",
+    "description": "Complete AST-verified symbol reference for @rovixjs-internal/core: createApplication, tokens, providers, features, configuration, lifecycle errors.",
+    "status": "stable"
+  },
+  {
+    "slug": "api-http-router",
+    "title": "API Reference — HTTP, Router & Node",
+    "section": "API Reference",
+    "description": "Complete AST-verified symbol reference for @rovixjs-internal/http, @rovixjs-internal/router, and @rovixjs-internal/node (265 exports).",
+    "status": "stable"
+  },
+  {
+    "slug": "api-validation-security",
+    "title": "API Reference — Validation & Security",
+    "section": "API Reference",
+    "description": "Complete AST-verified symbol reference for @rovixjs-internal/validation and @rovixjs-internal/security (48 exports).",
+    "status": "stable"
+  },
+  {
+    "slug": "api-database",
+    "title": "API Reference — Database & ORM Adapters",
+    "section": "API Reference",
+    "description": "Complete AST-verified symbol reference for database, db-drizzle, db-prisma, and db-mongoose (102 exports).",
+    "status": "stable"
+  },
+  {
+    "slug": "api-observability-logging",
+    "title": "API Reference — Logging & Observability",
+    "section": "API Reference",
+    "description": "Complete AST-verified symbol reference for @rovixjs-internal/logger-pino and @rovixjs-internal/observability (119 exports).",
+    "status": "stable"
+  },
+  {
+    "slug": "api-cli",
+    "title": "API Reference — CLI & Project Initializer",
+    "section": "API Reference",
+    "description": "Complete AST-verified symbol reference for @rovixjs-internal/cli and create-rovixjs (69 exports).",
+    "status": "stable"
   }
 ];
 
@@ -242,7 +354,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
   {
     "slug": "overview",
     "title": "Documentation Overview",
-    "section": "Getting Started",
+    "section": "Introduction",
     "description": "Architecture overview, value priorities, 14-package inventory, verified benchmark metrics, and learning path for RovixJS.",
     "keywords": [
       "overview",
@@ -253,169 +365,101 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "getting started"
     ],
     "symbols": [
-      "esm",
-      "nodenext",
-      "@injectable()",
-      "reflect-metadata",
-      "rovixjs_master_spec.md",
-      "agents.md",
-      "(ctx) => ctx.json(...)",
-      "static readonly inject = [token] as const",
-      "defineprovider({ provide, useclass, inject })",
+      ">=20.19.0",
+      ">=22.0.0",
       "@rovixjs-internal/core",
       "@rovixjs-internal/http",
       "@rovixjs-internal/router",
       "@rovixjs-internal/node",
-      "node:http",
-      "payloadtoolargeerror",
-      "object.create(null)",
-      "\"version\": \"0.0.0\"",
-      "\"private\": true",
-      "@rovixjs-internal/*",
-      "create-rovixjs",
-      "@rovixjs/*",
-      "run your first rovixjs http server in 5 minutes",
-      "build validated, security-hardened json apis",
-      "connect drizzle, prisma, or mongoose cleanly",
-      "core",
-      "http",
-      "router",
+      "emitdecoratormetadata",
+      "static readonly inject",
+      "reflect-metadata",
+      "secretpaths",
+      "exports",
+      "createtoken",
+      "__proto__",
+      "constructor",
+      "prototype",
+      "application/problem+json",
+      "erasablesyntaxonly",
+      "strict: true",
+      "exactoptionalpropertytypes: true",
+      "erasablesyntaxonly: true",
+      "nodenext",
+      "uint8array",
+      "abortsignal",
+      "readable",
+      "drizzle",
+      "prisma",
+      "mongoose",
+      "pino",
       "node",
-      "security",
-      "validation",
-      "database",
-      "db-drizzle",
-      "db-prisma",
-      "db-mongoose",
-      "logger-pino",
-      "observability",
-      "cli",
-      "benchmarks/results/optimized.json",
-      "lifecycle",
-      "3,263.14 req/s",
-      "6.09 ms",
-      "8.41 ms",
       "/api/health",
-      "4,141.24 req/s",
-      "4.81 ms",
-      "7.55 ms",
-      "/api/users/:id?page=1",
-      "3,935.93 req/s",
-      "5.06 ms",
-      "8.17 ms",
-      "3,130.39 req/s",
-      "6.36 ms",
-      "9.92 ms",
-      "457,966.18 ops/s",
-      "2.0 µs",
+      "4.8073 ms",
+      "node:http",
+      "3,263.14 req/s",
       "0.002 ms",
-      "222,266.16 ops/s",
-      "4.3 µs",
-      "0.0043 ms",
-      "309,177.86 ops/s",
-      "3.1 µs",
-      "0.0031 ms",
-      "3,365,169.97 ops/s",
-      "0.1 µs",
-      "0.0001 ms",
-      "1,468,360.71 ops/s",
-      "0.5 µs",
-      "0.0005 ms",
-      "express",
-      "fastify",
-      "hono",
-      "nestjs",
-      "applicationstate",
-      "httpserverstate",
-      "createconfigurationsnapshot",
-      "defineprovider",
-      "definefeature",
-      "httperror",
-      "routecontext",
-      "definecontroller",
-      "composemiddleware",
-      "~standard",
-      "weakmap",
-      "adr-017",
-      "databaseregistry",
-      "@rovixjs-internal/logger-pino",
-      "x-request-id",
-      "traceparent",
-      "asynclocalstorage",
-      "rovix doctor"
+      "@rovixjs-internal/security",
+      "x-frame-options",
+      "resolveclientip",
+      "core kernel & di",
+      "http, routing & runtime",
+      "validation & security",
+      "database layer",
+      "telemetry & logging",
+      "tooling & scaffolding",
+      "strict",
+      "exactoptionalpropertytypes",
+      "@rovixjs-internal/*",
+      "0.0.0",
+      "@rovixjs/auth",
+      "@rovixjs/cache",
+      "@controller",
+      "@injectable"
     ],
     "sections": [
       {
-        "title": "1. What Is RovixJS?",
-        "text": "RovixJS is an independent, performance-oriented Node.js backend framework written in strict TypeScript with pure ECMAScript Modules (`ESM`, `NodeNext`). Every guide follows a structured developer learning model:"
+        "title": "What Is RovixJS?",
+        "text": "**RovixJS** is a modular, strict-TypeScript backend framework for Node.js (`>=20.19.0`, tested with `>=22.0.0`). It combines an explicit dependency-injection runtime (`@rovixjs-internal/core`), a radix-trie router and RF"
       },
       {
-        "text": "**Learn → Understand → Explore API → Practice → Build → Verify**"
+        "title": "Why RovixJS? Framework Philosophy",
+        "text": "Traditional Node.js frameworks often force a painful binary choice:"
       },
       {
-        "text": "RovixJS is intentionally **not**:"
+        "text": "RovixJS is engineered around five explicit principles:"
       },
       {
-        "title": "Core Identity & Design Priorities",
-        "text": "According to the canonical architecture specification (`ROVIXJS_MASTER_SPEC.md` and `AGENTS.md`), RovixJS prioritizes engineering trade-offs in strict order:"
+        "title": "Performance & Security Philosophy",
+        "text": "**Performance Without Microbenchmark Theater**: Static routes resolve from a flat exact-match table before parametric/wildcard radix traversal, routes compile once at startup instead of dynamically per request, and middl"
       },
       {
-        "text": "Every architectural choice reflects these priorities:"
+        "title": "High-Level Architecture at a Glance"
       },
       {
-        "title": "2. Publication Status Notice",
-        "text": "**Workspace Package Naming & Preview Status**: All 14 workspace packages are currently `\"version\": \"0.0.0\"` with `\"private\": true` under the `@rovixjs-internal/*` scope (plus unscoped `create-rovixjs`). Runnable examples"
+        "text": "Dive deeper in How RovixJS Works Internally."
       },
       {
-        "title": "3. Where Should I Start?"
+        "title": "When to Use RovixJS (and When Not To)"
       },
       {
-        "title": "4. Verified Package Ecosystem (14 Implemented Packages)"
+        "title": "Choose RovixJS when you want:",
+        "text": "Type-safe Node.js REST APIs or modular monoliths without decorator/reflection magic. • Flexibility to combine functional modules for lightweight endpoints with class controllers/repositories for complex domain services."
       },
       {
-        "title": "5. Observed Benchmark Evidence (`benchmarks/results/optimized.json`)",
-        "text": "The committed Phase 10 benchmark artifact (`benchmarks/results/optimized.json`, recorded on Node.js on Windows x64, 20 connections, 1,500 ms per HTTP test after 500 ms warmup) measures isolated microbenchmarks separately"
+        "title": "Do NOT choose RovixJS today if you need:",
+        "text": "**Public npm Registry Consumption Right Now**: Framework packages are currently private (`@rovixjs-internal/*`, `0.0.0`) inside the development workspace until public package publishing gates close. • **Built-in Auth, Ca"
       },
       {
-        "text": "No external framework (`Express`, `Fastify`, `Hono`, `NestJS`) raw benchmark dataset is committed or claimed here."
-      },
-      {
-        "title": "6. Seven Structured Learning Paths"
-      },
-      {
-        "title": "Path 1 — Getting Started",
-        "text": "**Package Identity & Status** — Understand private workspace packages vs intended public npm scope. • **Installation & Setup** — Verify Node.js prerequisites and scaffold locally with `create-rovixjs`."
-      },
-      {
-        "title": "Path 2 — Core Concepts",
-        "text": "**Application Lifecycle** — 6-state Core `ApplicationState`, 6-state `HttpServerState`, startup rollback, and **Worker & Graceful Drain Service**. • **Configuration Management** — `createConfigurationSnapshot`, immutable"
-      },
-      {
-        "title": "Path 3 — HTTP, Routing, Validation & Security",
-        "text": "**HTTP Contracts & Error Handling** — Response builders, query parsing, `HttpError` hierarchy, RFC 7807 Problem Details, and **Account Problem-Details API**. • **HTTP & Routing** — Dual radix tries, `RouteContext`, `defi"
-      },
-      {
-        "title": "Path 4 — Database Integration",
-        "text": "**Database Integration** — `ADR-017` native-client architecture, `DatabaseRegistry`, health checks, mock adapter, and **Persistent Notes Feature**. • **ORM/ODM Guides**: Drizzle ORM, Prisma ORM, and Mongoose ODM."
-      },
-      {
-        "title": "Path 5 — Observability & Logging",
-        "text": "**Logging & Error Correlation** — `@rovixjs-internal/logger-pino`, secret redaction, request loggers, and `X-Request-Id`. • **Observability, Tracing & Metrics** — W3C `traceparent`, `AsyncLocalStorage` spans, Prometheus "
-      },
-      {
-        "title": "Path 6 — CLI & Practical Tutorials",
-        "text": "**CLI & Generators** — Complete options, 8 generators, `rovix doctor`, generated file trees, and 5 step-by-step CLI tutorials. • **Production Patterns & Tutorials**: Users CRUD Tutorial, CRUD Patterns, Authentication & G"
-      },
-      {
-        "title": "Path 7 — Operations & API Reference",
-        "text": "**Testing Guide**, **Production Deployment**, **Troubleshooting Guide**, **Contributing & Architecture**, and **API Reference**."
+        "title": "Recommended Starting Paths",
+        "text": "**New to RovixJS?** Follow Installation & Workspace Setup -> Quickstart -> Project Structure. • **Choosing Your Style?** Read Functional Development, Class-Based Development, and Choosing Between Styles."
       }
     ]
   },
   {
     "slug": "package-identity",
     "title": "Package Identity & Status",
-    "section": "Getting Started",
+    "section": "Introduction",
     "description": "Canonical reference of all 14 RovixJS workspace packages (@rovixjs-internal/* and create-rovixjs), private 0.0.0 status, and planned public @rovixjs/* release model.",
     "keywords": [
       "packages",
@@ -885,6 +929,24 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "title": "9. Next Steps",
         "text": "Project Structure — Organize larger applications into config, features, controllers, and tests. • Application Lifecycle — Understand Core states vs Node HTTP server states and shutdown draining."
+      },
+      {
+        "title": "Understanding Generated Files, Scripts, and Common Beginner Mistakes"
+      },
+      {
+        "title": "What `create-rovixjs` Generates in the Minimal Starter"
+      },
+      {
+        "title": "Using `--` When Forwarding Flags Through `npm create`",
+        "text": "With `npm`, flags meant for `create-rovixjs` require an explicit `--` separator; `pnpm` and `yarn` accept flags directly:"
+      },
+      {
+        "title": "TypeScript vs. JavaScript Usage",
+        "text": "RovixJS targets TypeScript with strict settings (`strict: true`, `exactOptionalPropertyTypes: true`, `erasableSyntaxOnly: true`). While plain Node.js ESM JavaScript can import built `.js` entry points from `@rovixjs-inte"
+      },
+      {
+        "title": "Five Common Beginner Mistakes",
+        "text": "**Omitting `.js` in relative ESM TypeScript imports**: Under `\"moduleResolution\": \"NodeNext\"`, write `import { createApp } from \"./app.js\"`, even though the source file on disk is `src/app.ts`. • **Opening sockets inside"
       }
     ]
   },
@@ -901,71 +963,106 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "architecture"
     ],
     "symbols": [
-      "src/features/<feature>",
-      "controllers/",
-      "services/",
-      "repositories/",
-      "definefeature(...)",
-      "create-rovixjs",
-      "--starter",
       "--starter minimal",
+      "create-rovixjs <name> --starter minimal",
+      "base",
+      "minimal",
+      "package.json",
       "--starter database",
-      "src/database/",
-      "src/features/",
-      "erasablesyntaxonly: true",
-      ".js",
-      "src/config/app.config.ts",
-      "src/features/users/users.feature.ts",
-      "src/server.ts",
-      "buildapp()",
+      "--database drizzle",
+      "prisma",
+      "mongoose",
+      "create-rovixjs",
+      "greeting",
+      "users",
+      "--database prisma",
+      "prisma/schema.prisma",
+      "src/database/prisma.ts",
+      "src/features/users/users.service.ts",
+      "--database mongoose",
+      "src/database/models/user.model.ts",
+      "src/database/connection.ts",
+      "createmongoosefeature",
+      "createmodelfeature",
+      "src/features/<name>/",
+      "src/shared/",
+      "src/config.ts",
       "src/app.ts",
-      "app.listen()",
-      "app.handle(...)",
-      "configurationsnapshot",
+      "src/server.ts",
+      "*.routes.ts",
+      "routes (.routes.ts)",
+      "*.controller.ts",
+      "controllers (.controller.ts)",
+      "*.service.ts",
+      "services (.service.ts)",
+      "*.repository.ts",
+      "repositories (.repository.ts)",
+      "*.middleware.ts",
+      "middleware (.middleware.ts)",
+      "*.guard.ts",
+      "guards (.guard.ts)",
+      "*.validator.ts",
+      "validators (.validator.ts)",
+      "src/database/",
+      "database (src/database/)",
+      "tests/",
+      "*.test.ts",
+      "tests (tests/, .test.ts)",
+      "shared (src/shared/)",
+      "definefeature(...)",
+      "ordersfeature",
+      "billingfeature",
+      "exports",
+      "dependencies: [ordersfeature]",
+      "databasefeature",
+      "global: true",
+      "dependencies",
       "rovix generate"
     ],
     "sections": [
       {
-        "title": "1. Learn: Why Feature-Oriented Layout Exists",
-        "text": "RovixJS organizes backends by **domain feature** (`src/features/<feature>`) rather than sprawling global type folders (`controllers/`, `services/`, `repositories/`). Co-locating a feature's schema, service, controller/ro"
+        "title": "Minimal Starter (`--starter minimal`)",
+        "text": "Generated by `create-rovixjs <name> --starter minimal`:"
       },
       {
-        "title": "2. Understand: Minimal vs Database Starter Topology",
-        "text": "`create-rovixjs` produces one of two clean starting structures depending on `--starter`:"
+        "text": "Total files generated: **15 files** (`base` template + `minimal` template + `package.json`)."
       },
       {
-        "title": "Minimal Starter (`--starter minimal`)"
+        "title": "Database Starter (`--starter database`)",
+        "text": "When you pass `--starter database` with `--database drizzle`, `prisma`, or `mongoose`, `create-rovixjs` replaces the sample `greeting` feature with database wiring and a working `users` persistence feature:"
       },
       {
-        "title": "Scaled Feature & Database Layout (`--starter database` + Domain Features)",
-        "text": "As an application grows or uses `--starter database`, add `src/database/` and feature slices under `src/features/`:"
+        "title": "Drizzle ORM Variant (`--database drizzle`)"
       },
       {
-        "title": "3. Build & Verify: Multi-File Feature Wiring Example",
-        "text": "Below is a minimal three-file vertical slice matching this structure. Notice every class declares explicit fields (avoiding TypeScript parameter properties so code complies with `erasableSyntaxOnly: true` and Node native"
+        "title": "Prisma ORM Variant (`--database prisma`)",
+        "text": "Replaces Drizzle files with `prisma/schema.prisma`, `src/database/prisma.ts`, and Prisma-backed `src/features/users/users.service.ts`."
       },
       {
-        "text": "**File:** `src/config/app.config.ts`"
+        "title": "Mongoose ODM Variant (`--database mongoose`)",
+        "text": "Replaces SQL schema files with `src/database/models/user.model.ts` and `src/database/connection.ts` using `createMongooseFeature` and `createModelFeature`."
       },
       {
-        "text": "**File:** `src/features/users/users.feature.ts`"
+        "title": "Scaling Into Layered Feature Modules",
+        "text": "As your backend grows (either **Functional** or **Class-Based**), expand each folder under `src/features/<name>/` and reserve `src/shared/` strictly for truly cross-cutting helpers:"
       },
       {
-        "text": "**File:** `src/server.ts`"
+        "title": "Role of Every Directory and Layer"
       },
       {
-        "text": "Separating `buildApp()` inside `src/app.ts` from process socket binding (`app.listen()`) and signal trapping inside `src/server.ts` makes your tests much cleaner: Vitest can import `buildApp()` and invoke `app.handle(..."
+        "title": "Feature Boundaries & Encapsulation",
+        "text": "In RovixJS, a feature created with `defineFeature(...)` acts as an explicit DI encapsulation boundary:"
       },
       {
-        "title": "4. Next Steps",
-        "text": "Core Concepts (DI & Features) — Understand provider scopes, feature visibility, and test overrides. • Configuration — Deep dive into `ConfigurationSnapshot` and secret redaction."
+        "title": "Next Steps",
+        "text": "Learn the two first-class coding styles in Functional Development and Class-Based Development. • Scaffold additional modules quickly with `rovix generate`."
       }
     ]
   },
   {
     "slug": "framework-comparison",
     "title": "Framework Comparison",
-    "section": "Getting Started",
+    "section": "Introduction",
     "description": "Factual architectural comparison across Express, Fastify, NestJS, and RovixJS without unverified external benchmarks.",
     "keywords": [
       "comparison",
@@ -976,61 +1073,64 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "architecture"
     ],
     "symbols": [
-      "di & modularity",
+      "programming paradigms",
+      "typescript ergonomics",
       "routing engine",
+      "validation contract",
       "error format",
-      "database layer",
-      "lifecycle",
-      "module format",
-      "(req, res, next) => res.json(...)",
-      "(err, req, res, next)",
-      "(err, req, res, next) 4-arg error middleware",
-      "@injectable()",
+      "lifecycle & shutdown",
+      "ecosystem maturity",
+      "body-parser",
+      "__proto__",
+      "constructor",
+      "prototype",
+      "rollbacktimeoutms",
+      "sigint",
+      "sigterm",
+      "fastify-plugin",
+      "json schema",
+      "createtoken",
+      "definefeature",
+      "singleton",
+      "transient",
+      "request",
+      "fastify.decorate(...)",
+      "fast-json-stringify",
       "reflect-metadata",
-      "@injectable() + reflect-metadata",
-      "process.env.db_url",
-      "process.env.db_url read ad-hoc anywhere",
-      "experimentaldecorators",
       "emitdecoratormetadata",
-      "static readonly inject = [token] as const",
-      "defineprovider({ provide, useclass, inject })",
-      "rovix_core_provider_cycle",
-      "rovix_di_scope_violation",
-      "rovix_di_metadata_missing",
-      "rovix_feature_visibility_error",
-      "app.initialize()",
-      "ctx.container",
-      "context(container)",
+      "erasablesyntaxonly",
+      "token<t>",
+      "static readonly inject = [...]",
+      "@module",
       "benchmarks/results/optimized.json",
-      "benchmarks/results/latest.json",
-      "pnpm benchmark"
+      "autocannon",
+      "/api/health",
+      "createnodehttpapplication",
+      "rovixjs /api/health (createnodehttpapplication)",
+      "@rovixjs-internal/router"
     ],
     "sections": [
       {
-        "title": "1. Architectural Philosophy vs Other Node.js Frameworks",
-        "text": "RovixJS is an independent Node.js TypeScript backend framework designed to combine clear feature structure with low runtime overhead and zero decorator reflection. Rather than wrapping Express or copying NestJS decorator"
+        "title": "High-Level Feature Matrix"
       },
       {
-        "title": "2. Mental-Model Shifts When Migrating to RovixJS",
-        "text": "If you are arriving from Express, Fastify, or NestJS, four small shifts unlock idiomatic RovixJS code immediately:"
+        "title": "RovixJS vs Express",
+        "text": "Express remains ubiquitous for small scripts and legacy maintenance, but it leaves nearly every production concern to third-party glue:"
       },
       {
-        "title": "3. Why RovixJS Avoids Decorators and `reflect-metadata`",
-        "text": "Decorator metadata (`experimentalDecorators` + `emitDecoratorMetadata` + `reflect-metadata`) tightly couples runtime dependency resolution to compiler emission order, erases TypeScript interfaces at runtime, and relies o"
+        "title": "RovixJS vs Fastify",
+        "text": "Fastify and RovixJS both value explicit modular boundaries and upfront compilation:"
       },
       {
-        "text": "In RovixJS:"
+        "title": "RovixJS vs NestJS",
+        "text": "NestJS introduced structured enterprise architecture to Node.js, primarily via TypeScript decorators and reflection metadata:"
       },
       {
-        "title": "4. Benchmarks & Evidence Policy",
-        "text": "RovixJS publishes reproducible in-repo benchmark results in `benchmarks/results/optimized.json` and `benchmarks/results/latest.json` (run via `pnpm benchmark`). Because cross-framework microbenchmarks depend heavily on p"
+        "title": "Benchmark Transparency",
+        "text": "RovixJS does **not** publish cherry-picked microbenchmarks claiming artificial speeds. All published repository numbers come directly from `benchmarks/results/optimized.json` under the local workspace harness (`autocanno"
       },
       {
-        "text": "See Documentation Overview for the exact recorded RovixJS HTTP and microbenchmark figures."
-      },
-      {
-        "title": "5. Next Steps",
-        "text": "Getting Started — Run your first endpoints in minutes. • Core Concepts (DI & Features) — Explore token-based constructor injection in depth."
+        "text": "Always benchmark **your actual database queries, serialization payloads, and security middleware stack** on your target deployment hardware rather than relying on synthetic empty-handler numbers."
       }
     ]
   },
@@ -2459,8 +2559,15 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "409",
       "src/user.schemas.ts",
       "src/server.ts",
-      "error: no validated data found for this context.",
-      "assigning ctx.validated = ... crashes"
+      "schema[\"~standard\"].version === 1",
+      "zod@^3.24",
+      "zod/v4",
+      "zod (zod@^3.24 or zod/v4)",
+      "valibot@^1.0",
+      "valibot (valibot@^1.0)",
+      "arktype@^2.0",
+      "arktype (arktype@^2.0)",
+      "legacy joi / yup / custom classes"
     ],
     "sections": [
       {
@@ -2563,6 +2670,13 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**File:** `src/server.ts`"
+      },
+      {
+        "title": "7B. Third-Party Standard Schema Libraries (Zod, Valibot, ArkType)",
+        "text": "Because `@rovixjs-internal/validation` inspects the open **Standard Schema v1** (`schema[\"~standard\"].version === 1`) contract at runtime, any schema library exporting `~standard` works identically with `validateRequest`"
+      },
+      {
+        "title": "Verifying Any Schema at Startup with `isStandardSchema`"
       },
       {
         "title": "8. Common Mistakes & Troubleshooting"
@@ -2764,6 +2878,13 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "title": "6. Common Mistakes & Troubleshooting"
+      },
+      {
+        "title": "6B. Authentication, Authorization & Production Security Checklist",
+        "text": "RovixJS handles transport headers, CORS, CSRF, rate limiting, trusted proxy resolution, request size limits, and timeouts out of the box—while delegating session/JWT signing and user stores to your application guards:"
+      },
+      {
+        "text": "Replace `origin: \"*\"` with an explicit origin allowlist when `credentials: true`. • Keep `cookie.secure: true` on `csrf(...)` behind HTTPS termination (`resolveClientProtocol(ctx.request, trustProxy) === \"https\"`)."
       },
       {
         "title": "7. Next Steps",
@@ -3005,6 +3126,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "await app.shutdown()",
       "{ db, close: () => pool.end() }",
       "drizzle(pool)",
+      ", rovixjs generates matching driver imports, schema tables, and ",
+      "node-postgres",
+      "mysql2/promise",
       "23505",
       "23503",
       "400",
@@ -3042,6 +3166,22 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "title": "5. Practice, Transactions & Troubleshooting",
         "text": "**Practice**: Update `createDrizzleFeature` to return an async factory that rejects and set `optional: true`; verify `isDrizzleClientAvailable(getDrizzleToken)` handles degraded mode while `getDrizzleClient(container)` t"
+      },
+      {
+        "title": "5B. Dialect Configurations & Migration Workflow (PostgreSQL, MySQL, SQLite)",
+        "text": "When scaffolding with `create-rovixjs --starter database --database drizzle --dialect <postgresql|mysql|sqlite>`, RovixJS generates matching driver imports, schema tables, and `drizzle.config.ts`:"
+      },
+      {
+        "title": "PostgreSQL (`node-postgres` + `pg`)"
+      },
+      {
+        "title": "MySQL (`mysql2/promise`)"
+      },
+      {
+        "title": "SQLite (`better-sqlite3`)"
+      },
+      {
+        "title": "Step-by-Step Drizzle Kit Migrations"
       },
       {
         "title": "6. Next Steps",
@@ -3654,7 +3794,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "title": "7. Next Steps",
-        "text": "Installation & Setup — Review local tarball linking and `npm create` flag forwarding. • Testing Guide — Test generated controllers and services cleanly with Vitest."
+        "text": "CLI Code Generators (`rovix generate`) — Compare all 8 functional vs. class code templates and work through 6 hands-on CLI tutorials. • CLI Doctor Diagnostics (`rovix doctor`) — Inspect all 4 check categories, `--json` o"
       }
     ]
   },
@@ -3792,60 +3932,37 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "architecture"
     ],
     "symbols": [
-      "adr-029",
-      "adr-033",
-      "context",
-      "functional feature (context + functions)",
-      "class repository + service + controller",
-      "feature.context",
-      "feature.context(container)",
-      "compilefeatureroutes",
-      "\"request\"",
-      "\"singleton\"",
-      "\"transient\"",
-      "routecontext",
-      "object.create(base)",
-      "ctx.readjson()",
-      "ctx.getquery()",
-      "ctx.state",
-      "ctx.logger",
-      "readjsonbody(ctx.request)",
-      "\"get /\": \"list\"",
-      "src/features/reports/reports.feature.ts",
-      "repository -> service -> controller",
-      "private readonly",
-      "erasablesyntaxonly: true",
-      "defineprovider(...)",
-      "src/features/users/users.feature.ts",
-      "\"post /execute\"",
-      "reportsfeature",
-      "readjsonbody<{ queryname?: string }>(ctx.request)",
-      "billingfeature",
-      "dependencies: [usersfeature]",
-      "user_service_token"
+      "app.group",
+      "definecontroller",
+      "app.controller(def)",
+      "feature.routes",
+      "app.group(...)",
+      "@rovixjs-internal/validation",
+      "validaterequest",
+      "createvalidationmiddleware",
+      "httperror",
+      "notfounderror",
+      "conflicterror",
+      "validationerror",
+      "createhttperrorhandler"
     ],
     "sections": [
       {
-        "title": "1. Learn: Functional Context Slices vs Class Constructor DI",
-        "text": "RovixJS gives first-class parity to both architectural styles on the same precompiled DI container (`ADR-029`, `ADR-033`):"
+        "title": "Functional vs. Class CRUD Wiring Summary"
       },
       {
-        "text": "**Two Runtime Caveats with Functional `feature.context` Routes**: 1. `feature.context(container)` runs **once at startup** during `compileFeatureRoutes` — do not resolve `\"request\"`-scoped tokens there (resolve `\"singlet"
+        "title": "1. Functional Repository + Factory Route Group (`app.group`)"
       },
       {
-        "title": "2. Functional Pattern Example",
-        "text": "**File:** `src/features/reports/reports.feature.ts`"
+        "title": "2. Class-Based Controller + `defineController`"
       },
       {
-        "title": "3. Class Layered Pattern Example (`Repository -> Service -> Controller`)",
-        "text": "Every class declares explicit `private readonly` fields (compatible with `erasableSyntaxOnly: true`) and wires cleanly through unified `defineProvider(...)`:"
+        "title": "Key Rules to Remember Across Both Patterns",
+        "text": "**Always handle DI controller mounting cleanly**: Register controllers using `app.controller(def)` or `feature.routes` rather than inside `app.group(...)`. • **Never trust unvalidated payloads**: Pair JSON reading with `"
       },
       {
-        "text": "**File:** `src/features/users/users.feature.ts`"
-      },
-      {
-        "title": "4. Practice & Next Steps",
-        "text": "**Beginner Practice**: Add `\"POST /execute\"` to `reportsFeature` using `readJsonBody<{ queryName?: string }>(ctx.request)` safely without calling `ctx.readJson()`. • **Intermediate Practice**: Create a sibling `billingFe"
+        "title": "Continue Learning",
+        "text": "Complete Functional Track (with Users CRUD + Tests) • Complete Class-Based Track (with Users CRUD + Tests)"
       }
     ]
   },
@@ -4255,7 +4372,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "\"an unexpected error occurred.\"",
       "await app.shutdown()",
       "app.state === \"stopped\"",
-      "src/verify-prod.ts"
+      "src/verify-prod.ts",
+      "listening port & host",
+      "health probes",
+      "graceful shutdown",
+      "forwarded client ip",
+      "node:22-alpine",
+      "ratelimit(...)",
+      "[\"127.0.0.1\", \"10.0.0.0/8\"]"
     ],
     "sections": [
       {
@@ -4301,7 +4425,19 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "title": "7. Next Steps",
-        "text": "Troubleshooting Guide • Observability, Tracing & Metrics"
+        "text": "Troubleshooting Guide"
+      },
+      {
+        "title": "Verified Runtime Behavior vs. Recommended Infrastructure Templates"
+      },
+      {
+        "title": "Recommended Production Dockerfile (`node:22-alpine`)"
+      },
+      {
+        "title": "Recommended Nginx / Caddy Upstream Snippet"
+      },
+      {
+        "text": "Ensure `trustProxy` in `rateLimit(...)` lists only your reverse proxy's internal IP/CIDR (`[\"127.0.0.1\", \"10.0.0.0/8\"]`)."
       }
     ]
   },
@@ -4318,165 +4454,269 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "EADDRINUSE"
     ],
     "symbols": [
-      "@rovixjs-internal/core",
-      "providercycleerror",
-      "rovix_core_provider_cycle",
-      "app.initialize()",
-      "tokena -> tokenb -> tokena",
+      "err_module_not_found",
+      "cannot find package '@rovixjs/core'",
+      "\"private\": true",
+      "0.0.0",
+      "@rovixjs-internal/*",
+      "@rovixjs/*",
+      "package.json",
+      "node_modules/@rovixjs-internal",
+      "create-rovixjs",
+      "--package-scope @rovixjs-internal",
+      "rovixjs_public_packages",
+      "\"true\"",
+      "rovix doctor --json",
+      "npm create rovixjs@latest",
+      "--starter",
+      "--yes",
+      "--",
+      "npm create",
+      "npm",
+      "--dry-run",
+      "./app",
+      "tsconfig",
+      "\"module\": \"nodenext\"",
+      "\"moduleresolution\": \"nodenext\"",
+      ".js",
+      "from \"./users.service\"",
+      "import { usersservice } from \"./users.service.js\"",
+      ".ts",
+      "npm run typecheck",
+      "npm run build",
+      "node dist/server.js",
+      "syntaxerror",
+      "util.parseargs",
+      "< 20.19.0",
+      "node -v",
+      "20.19+",
+      "22+",
+      "rovix doctor",
+      "constructor(private readonly service: usersservice)",
+      "erasablesyntaxonly: true",
+      "constructor(private|public|protected ...)",
+      "constructor",
+      "tsc --noemit",
+      "defineprovider<mytype>({ ..., dispose(inst) { ... } })",
+      "providerdefinition[]",
+      "providerdefinition<unknown>",
+      "providerdefinition<myclient>",
+      "defineprovider<unknown>({ ... })",
+      "factory",
+      "as providerdefinition",
+      "definecontroller",
+      "classconstructor",
+      "userscontroller",
+      "constructor(service: usersservice)",
+      "@rovixjs-internal/router",
+      "new (...args: readonly unknown[]) => unknown",
+      "userscontroller as unknown as classconstructor",
+      "definecontroller(...)",
       "providermetadataerror",
       "rovix_di_metadata_missing",
-      "static readonly inject",
+      "static readonly inject = [...] as const",
       "inject: [...]",
       "defineprovider",
-      "static readonly inject = [dep_token] as const;",
-      "inject: [dep_token]",
+      "<classname>",
+      "static readonly inject = [dep_token_a] as const",
+      "await app.initialize()",
+      "featurevisibilityerror",
+      "rovix_feature_visibility_error",
+      " injects a token provided by feature ",
+      " without ",
+      " listing it in ",
+      " or ",
+      " declaring ",
+      "exports",
+      "dependencies",
+      "global: true",
+      "providercycleerror",
+      "rovix_core_provider_cycle",
+      "featurecycleerror",
+      "a -> b -> a",
       "providerscopeerror",
       "rovix_di_scope_violation",
       "\"singleton\"",
-      "\"request\"",
       "feature.context(container)",
-      "feature.context",
-      "compilefeatureroutes",
-      "scope: \"request\"",
-      "requestscopecontainer",
-      "featurevisibilityerror",
-      "rovix_feature_visibility_error",
-      "exports: [...]",
-      "dependencies: [...]",
-      "global: true",
+      "\"request\"",
+      "requestcontainer.get(token)",
       "provideroverrideerror",
       "rovix_di_override_forbidden",
       "final: true",
-      "@rovixjs-internal/node",
-      "lifecyclestateerror",
-      "rovix_core_invalid_lifecycle_state",
-      "app.get()",
-      "app.post()",
-      "app.use()",
-      "app.listen()",
-      "\"stopped\"",
-      "createapplication(...)",
-      "httpserverstartuperror",
-      "eaddrinuse",
-      "await app.listen(port)",
-      "port",
-      "port: 0",
-      "app.start()",
-      "\"running\"",
-      "await app.listen(port, host)",
-      "await app.initialize()",
-      "app.state === \"ready\" && app.server.state === \"listening\"",
-      "options.handler",
-      "options.bodyparser",
-      "options.observability",
-      "features[].routes",
-      "createnodehttpapplication",
-      "compileapprouter()",
-      "typeerror",
-      "ctx.readjson()",
-      "ctx.getquery()",
-      "ctx.state",
-      "ctx.logger",
-      "ctx.container",
-      "definefeature({ context, routes })",
-      "routecontext",
-      "object.create(base)",
-      "ctx.context",
-      "#body",
-      "#query",
-      "#state",
-      "#extra",
-      "readjsonbody(ctx.request)",
-      "@rovixjs-internal/http",
-      "app.post(...)",
-      "undefined",
-      "app.group()",
-      "this.service === undefined",
-      "app.group(\"/api\", (g) => g.controller(...))",
-      "providers",
-      "app.controller(controllerdef, { prefix: \"/api\" })",
-      "definefeature({ routes: { controller, ... } })",
-      "group.controller()",
-      "application.container",
-      "feature.routes",
-      "routes: (r) => { r.get(...) }",
-      "definefeature(...)",
-      "featureroutesmap",
-      "{ prefix?, controller?, routes: { \"method /path\": ... } }",
-      "createapplication({ routes })",
-      "app.controller(...)",
-      "routedefinitionerror",
-      "/static/*",
-      "/static/*filepath"
+      "overrides"
     ],
     "sections": [
       {
-        "title": "1. Dependency Injection & Feature Graph Errors (`@rovixjs-internal/core`)"
+        "title": "1. Installation & Workspace Resolution"
       },
       {
-        "title": "`ProviderCycleError` (`ROVIX_CORE_PROVIDER_CYCLE`)",
-        "text": "**Symptom**: Startup aborts inside `app.initialize()` listing a dependency loop (`TokenA -> TokenB -> TokenA`). • **Fix**: Break circular constructor dependencies by extracting shared collaboration logic into a third ser"
+        "title": "`ERR_MODULE_NOT_FOUND` or `Cannot find package '@rovixjs/core'`",
+        "text": "**Cause:** RovixJS workspace packages are currently `\"private\": true` at version `0.0.0` under `@rovixjs-internal/*` (not published to public npm under `@rovixjs/*`). • **Diagnosis:** Inspect `package.json` dependencies "
+      },
+      {
+        "title": "`npm create rovixjs@latest` ignores flags (`--starter`, `--yes`)",
+        "text": "**Cause:** Without `--`, `npm create` interprets flags for `npm` instead of passing them to `create-rovixjs`. • **Diagnosis:** Check whether prompts still appear interactively."
+      },
+      {
+        "text": "**Verification:** Add `--dry-run` first to print the planned files cleanly."
+      },
+      {
+        "title": "2. Node.js Runtime & ESM Module Resolution"
+      },
+      {
+        "title": "`ERR_MODULE_NOT_FOUND` importing `./app` in TypeScript",
+        "text": "**Cause:** Framework `tsconfig` uses `\"module\": \"NodeNext\"` and `\"moduleResolution\": \"NodeNext\"`, requiring explicit `.js` extensions on relative ESM imports. • **Diagnosis:** Search for extensionless relative imports (`"
+      },
+      {
+        "title": "Unsupported Node.js Version (`SyntaxError` or `util.parseArgs` gaps)",
+        "text": "**Cause:** Running on Node `< 20.19.0`. • **Diagnosis:** Run `node -v`."
+      },
+      {
+        "title": "3. TypeScript Strictness & Compiler Errors"
+      },
+      {
+        "title": "`TS1294: This syntax is not allowed when 'erasableSyntaxOnly' is enabled`",
+        "text": "**Cause:** Used TypeScript constructor parameter properties (`constructor(private readonly service: UsersService)`), enums with values, or parameter decorators disallowed by `erasableSyntaxOnly: true`. • **Diagnosis:** I"
+      },
+      {
+        "text": "**Verification:** Re-run `tsc --noEmit`."
+      },
+      {
+        "title": "`TS2322: Property 'inject' / ProviderDefinition contravariance on 'dispose'`",
+        "text": "**Cause:** Passing a concretely typed `defineProvider<MyType>({ ..., dispose(inst) { ... } })` into a heterologous `ProviderDefinition[]` array fails contravariant check against `ProviderDefinition<unknown>`. • **Diagnos"
+      },
+      {
+        "title": "`defineController` constructor parameter mismatch (`ClassConstructor`)",
+        "text": "**Cause:** `UsersController` expects typed arguments (`constructor(service: UsersService)`), whereas `@rovixjs-internal/router`'s `ClassConstructor` expects `new (...args: readonly unknown[]) => unknown`. • **Diagnosis:*"
+      },
+      {
+        "title": "4. Dependency Injection & Feature Visibility"
       },
       {
         "title": "`ProviderMetadataError` (`ROVIX_DI_METADATA_MISSING`)",
-        "text": "**Symptom**: Class takes constructor arguments without `static readonly inject` or explicit `inject: [...]` in `defineProvider`. • **Fix**: Add `static readonly inject = [DEP_TOKEN] as const;` to the class or pass `injec"
-      },
-      {
-        "title": "`ProviderScopeError` (`ROVIX_DI_SCOPE_VIOLATION`)",
-        "text": "**Symptom**: Either a `\"singleton\"` provider depends on a `\"request\"`-scoped provider, **or** `feature.context(container)` resolves a `\"request\"`-scoped token (because `feature.context` runs once at startup inside `compi"
+        "text": "**Cause:** Registered a class taking constructor arguments without declaring `static readonly inject = [...] as const` (or `inject: [...]` on `defineProvider`). • **Diagnosis:** Container initialization fails citing miss"
       },
       {
         "title": "`FeatureVisibilityError` (`ROVIX_FEATURE_VISIBILITY_ERROR`)",
-        "text": "**Symptom**: One feature consumes a token owned by another feature without exporting/importing it. • **Fix**: Add the token to the owning feature's `exports: [...]` array AND list the owning feature inside the consumer's"
+        "text": "**Cause:** Feature `A` injects a token provided by Feature `B` without `B` listing it in `exports` or `A` declaring `dependencies: [featureB]`. • **Diagnosis:** Inspect error message showing requesting feature and unexpo"
+      },
+      {
+        "title": "`ProviderCycleError` (`ROVIX_CORE_PROVIDER_CYCLE`) / `FeatureCycleError`",
+        "text": "**Cause:** Feature or provider dependency cycle (`A -> B -> A`). • **Solution:** Extract shared logic into a third foundational feature/provider consumed by both."
+      },
+      {
+        "title": "`ProviderScopeError` (`ROVIX_DI_SCOPE_VIOLATION`)",
+        "text": "**Cause:** A `\"singleton\"` provider (or `feature.context(container)` at startup) tried to inject a `\"request\"`-scoped token. • **Solution:** Move request-specific resolution inside handlers via `requestContainer.get(TOKE"
       },
       {
         "title": "`ProviderOverrideError` (`ROVIX_DI_OVERRIDE_FORBIDDEN`)",
-        "text": "**Symptom**: Attempted to override a provider marked `final: true`. • **Fix**: Remove `final: true` from replaceable test bindings."
+        "text": "**Cause:** Attempted to replace a provider marked `final: true` via `overrides`. • **Solution:** Remove `final: true` on providers intended to be swappable in tests."
       },
       {
-        "title": "2. Lifecycle & HTTP Server Errors (`@rovixjs-internal/core`, `@rovixjs-internal/node`)"
+        "title": "5. Application Lifecycle & State Transitions"
       },
       {
-        "title": "`LifecycleStateError` (`ROVIX_CORE_INVALID_LIFECYCLE_STATE`)",
-        "text": "**Cause 1**: Calling `app.get()`, `app.post()`, or `app.use()` after `app.initialize()` / `app.listen()`. • **Cause 2**: Calling `app.initialize()` or `app.listen()` again after `\"stopped\"`."
+        "title": "`LifecycleStateError` (`Cannot initialize ... stopped`) or confusion with `\"running\"`",
+        "text": "**Cause:** RovixJS `ApplicationState` uses `\"created\" | \"initializing\" | \"ready\" | \"shuttingDown\" | \"stopped\" | \"failed\"` (there is **no** `\"running\"` state and **no** `app.start()` method). Stopped applications cannot b"
       },
       {
-        "title": "`HttpServerStartupError` / `EADDRINUSE`",
-        "text": "**Symptom**: `await app.listen(port)` fails because another process holds the port. • **Fix**: Stop the conflicting process, adjust `PORT`, or pass `port: 0` in test suites so the OS picks a free ephemeral port."
+        "title": "6. Routing, Controllers & Middleware Execution"
       },
       {
-        "title": "Why `app.start()` and `\"running\"` State Do Not Exist",
-        "text": "RovixJS Core has **no** `app.start()` method and **no** `\"running\"` state. Call `await app.listen(port, host)` (or `await app.initialize()`) and verify `app.state === \"ready\" && app.server.state === \"listening\"`."
+        "title": "`TypeError: Cannot read private member #body/#query/#state` in `feature.context` route",
+        "text": "**Cause:** When a feature defines `context(container)` AND object-form `feature.routes`, the router wraps `DefaultHandlerContext` using `Object.create(baseContext)`, breaking private `#field` accessors (`ctx.readJson()`,"
       },
       {
-        "title": "Routes Ignored When Passing `options.handler`",
-        "text": "**Symptom**: `app.get()`, `app.use()`, `options.bodyParser`, `options.observability`, or `features[].routes` never run. • **Fix**: Omit `options.handler` on `createNodeHttpApplication` whenever you want the built-in rout"
+        "title": "Controller Dependencies Undefined When Mounted Inside `app.group(...)`",
+        "text": "**Cause:** Nested sub-group registries inside `app.group(prefix, g => g.controller(...))` do not propagate `application.container`. • **Solution:** Mount DI controllers via `app.controller(def, { prefix })` or inside `de"
       },
       {
-        "title": "3. Feature Contexts, Controllers & Routing Quirks"
+        "title": "`app.use(...)` / `app.get(...)` / `options.observability` Ignored!",
+        "text": "**Cause:** Passed custom `options.handler` to `createNodeHttpApplication({ handler })`, which bypasses internal `compileAppRouter()`. • **Solution:** Omit `options.handler` when using `app.*` routes, `bodyParser`, and `o"
       },
       {
-        "title": "`TypeError` Calling `ctx.readJson()` Inside Functional `feature.context` Routes",
-        "text": "**Symptom**: Calling `ctx.readJson()`, `ctx.getQuery()`, `ctx.state`, `ctx.logger`, or `ctx.container` throws a `TypeError` inside a functional handler under `defineFeature({ context, routes })`. • **Cause**: `compileFea"
+        "title": "`RouteConflictError` at Startup",
+        "text": "**Cause:** Registering conflicting dynamic segment names at the same depth (e.g., `/users/:id` and `/users/:userId`). • **Solution:** Standardize parameter names at each trie segment (`/users/:id`)."
       },
       {
-        "title": "Controller Dependencies `undefined` When Mounted Under `app.group()`",
-        "text": "**Symptom**: Controller action runs with missing injected service (`this.service === undefined`) when registered inside `app.group(\"/api\", (g) => g.controller(...))`. • **Fix**: Register DI controllers in `providers` and"
+        "title": "7. Body Parsing, Size Limits & Validation"
       },
       {
-        "title": "Callback `feature.routes` Functions Not Registered",
-        "text": "**Symptom**: Passing `routes: (r) => { r.get(...) }` inside `defineFeature(...)` mounts zero routes. • **Fix**: `compileFeatureRoutes` compiles declarative `FeatureRoutesMap` objects (`{ prefix?, controller?, routes: { \""
+        "title": "`413 PayloadTooLargeError` (`ROVIX_BODY_TOO_LARGE`)",
+        "text": "**Cause:** Body exceeded default `1_048_576` bytes (`1 MB`) or `10_485_760` bytes (`10 MB` multipart) / custom `maxBytes`. • **Solution:** Increase `maxBytes` / `maxTotalBytes` per upload route (`ctx.readMultipart({ maxF"
       },
       {
-        "title": "`RouteDefinitionError`: Catch-All Parameter Missing Name",
-        "text": "**Symptom**: Registering `/static/*` fails startup. • **Fix**: Name catch-all wildcards explicitly, e.g., `/static/*filepath`."
+        "title": "`415 UnsupportedMediaTypeError` (`ROVIX_MISSING_CONTENT_TYPE`)",
+        "text": "**Cause:** Request carries body without `Content-Type` header when `allowMissingContentType` is unset. • **Solution:** Send `Content-Type: application/json` (or explicitly opt in where legacy webhooks require it)."
       },
       {
-        "title": "4. Strict TypeScript Diagnostics & Fixes"
+        "title": "`400 ValidationError` (`ROVIX_VALIDATION_ERROR`) / missing `ctx.validated`",
+        "text": "**Cause:** Payload failed Standard Schema (`Zod`/`Valibot`/`ArkType`) or custom validation, OR forgot to include `createValidationMiddleware` before reading `getValidatedData(ctx)`. • **Solution:** Inspect RFC 7807 `inva"
       },
       {
-        "title": "5. CLI & Local Package Installation",
-        "text": "**`create-rovixjs` rejects `--template`, `--db`, `--pm`**: Use `--starter`, `--database`, `--dialect`, and `--package-manager`. See Installation & Setup. • **`npm install @rovixjs/core` returns 404**: Packages are curren"
+        "title": "8. Security Suite (CORS, CSRF, Rate Limit, Proxies)"
+      },
+      {
+        "title": "`TypeError: CORS misconfiguration: Wildcard origin ('*') cannot be used when credentials are true`",
+        "text": "**Solution:** Provide explicit allowed origin string, array, `RegExp`, or async validator callback alongside `credentials: true`."
+      },
+      {
+        "title": "`403 ROVIX_CSRF_INVALID` / `ROVIX_CSRF_MISSING` in Local HTTP Tests",
+        "text": "**Cause:** Default CSRF cookie sets `Secure` (`secure: true`), which plain `http://localhost` rejects, or client omitted cookie / `x-csrf-token` header. • **Solution:** Configure `csrf({ cookie: { secure: process.env.NOD"
+      },
+      {
+        "title": "`resolveClientIp` / Rate Limiter Groups All Users Behind Proxy",
+        "text": "**Cause:** Default `trustProxy` is `false` so Node ignores spoofable `X-Forwarded-For` headers. • **Solution:** Configure trusted proxy IPs/CIDRs (`trustProxy: [\"10.0.0.0/8\", \"127.0.0.1\"]`) or exact hop count behind your"
+      },
+      {
+        "title": "9. Database, ORMs (Drizzle / Prisma / Mongoose) & Transactions"
+      },
+      {
+        "title": "`DatabaseInitializationError` Redacted Message vs Real Cause",
+        "text": "**Cause:** RovixJS redacts credentials/URIs via `redactDatabaseError` before throwing `DatabaseInitializationError`. • **Diagnosis:** Inspect underlying `err.cause` safely in structured server logs (never return raw erro"
+      },
+      {
+        "title": "Drizzle SQL Dialect Driver Errors",
+        "text": "**Cause:** Mixing Postgres (`pg`) connection string or driver options with `mysql2` or `better-sqlite3` config. • **Solution:** Align `dialect` in `drizzle.config.ts` (`postgresql` | `mysql` | `sqlite`), installed driver"
+      },
+      {
+        "title": "Prisma `P2002` Unique Constraint or `P2025` Not Found Bubbles as HTTP `500`",
+        "text": "**Solution:** Map database constraint codes explicitly using Database Error Translation into `ConflictError` (409) or `NotFoundError` (404)."
+      },
+      {
+        "title": "Mongoose `session.withTransaction` Fails on Local MongoDB",
+        "text": "**Cause:** MongoDB ACID multi-document transactions require a **replica set** or sharded cluster (`rs.initiate()`), not standalone single-node `mongod`. • **Solution:** Initialize a single-node replica set in local Docke"
+      },
+      {
+        "title": "10. Logging, Observability, CLI, Build, Testing & Deployment"
+      },
+      {
+        "title": "Structured Secrets Leaked in Custom Logs",
+        "text": "**Cause:** Logged raw config snapshots (`app.configuration.get()`) or request headers instead of redacted forms. • **Solution:** Always log `config.redacted()`, configure `secretPaths` in `createConfigurationSnapshot`, a"
+      },
+      {
+        "title": "`observability()` TypeScript Error (`exactOptionalPropertyTypes`)",
+        "text": "**Cause:** Missing explicit request generic when combining `createNodeHttpApplication` and `observability(manager)`. • **Solution:** Pass `observability<{ readonly request: HttpRequest }>(manager)`."
+      },
+      {
+        "title": "`getActiveSpan(ctx)` Returns `undefined`",
+        "text": "**Solution:** Pass `observability(...)` in `createNodeHttpApplication` options (without overriding with bare `options.handler`) so telemetry middleware wraps requests before route dispatch."
+      },
+      {
+        "title": "High Memory Usage from Prometheus `/metrics`",
+        "text": "**Cause:** Using unbounded high-cardinality attributes (`userId`, full URL path with IDs, UUIDs) on `Counter` / `Histogram`. • **Solution:** Restrict attributes to bounded enums (`method`, `route` pattern, `status_code`)"
+      },
+      {
+        "title": "`rovix generate guard --style class` Fails `erasableSyntaxOnly` Check",
+        "text": "**Cause:** The built-in class template emitted by `packages/cli/src/generators/guard.ts` currently writes `constructor(private readonly options: ...)`. • **Diagnosis:** Running `tsc --noEmit` flags TS1294 on the newly ge"
+      },
+      {
+        "title": "Port Already In Use (`EADDRINUSE`) During Vitest Suites",
+        "text": "**Cause:** Tests hardcoded `port: 3000` instead of ephemeral port binding or failed to close apps cleanly in `afterEach`. • **Solution:** Always pass `port: 0` in tests (`app.listen(0, \"127.0.0.1\")`) or test routes purel"
+      },
+      {
+        "title": "Container Stops Prematurely Before Graceful Request Drain",
+        "text": "**Cause:** Kubernetes / Docker `SIGTERM` grace period is shorter than `shutdownTimeoutMs`, or process handler exits immediately via `process.exit(0)` before `await app.close(signal)` finishes. • **Solution:** Set `shutdo"
       }
     ]
   },
@@ -4580,174 +4820,5828 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "types"
     ],
     "symbols": [
-      "@rovixjs-internal/core",
-      "applicationstate",
-      "coreapplication<t>",
-      "createtoken<t>(description: string): token<t>",
-      "istoken(value)",
-      "tokenname(token)",
-      "defineprovider(options)",
-      "), value (",
-      "), factory (",
-      "), and alias (",
-      "). *(note: ",
-      ", ",
-      ", and ",
-      " do not exist. pass ",
-      " or cast ",
-      " in heterogeneous provider arrays under ",
-      "providerscope",
-      "\"singleton\" | \"request\" | \"transient\"",
-      "container",
-      "applicationcontainer",
-      "createrequestscope()",
-      "requestscopecontainer",
-      "dispose()",
-      " (uses ",
-      ", optional ",
-      " *(compiles declarative ",
-      " objects; skips callback-form functions; ",
-      "featureoverride",
-      "provideroverride",
-      "applicationoverride",
-      "providergraphbuilder",
-      "compiledprovidergraph",
-      "configurationsnapshot<t>",
-      ".get(): deepreadonly<t>",
-      ".redacted(): unknown",
-      ".tojson(): unknown",
-      "toredactedjson",
-      "rovixerror",
-      "lifecyclestateerror",
-      "applicationinitializationerror",
-      "applicationshutdownerror",
-      "configurationvalidationerror",
-      "configurationvalueerror",
-      "resourceregistrationerror",
-      "resourcecleanuptimeouterror",
-      "providermissingerror",
-      "providercycleerror",
-      "providerduplicateerror",
-      "providerscopeerror",
-      "providermetadataerror",
-      "provideroverrideerror",
-      "featurevisibilityerror",
-      "featurecycleerror",
-      "featureduplicateerror",
-      "featureactionerror",
-      "featureoverrideerror",
-      "@rovixjs-internal/http",
-      "composemiddleware(middleware, terminal): composedmiddleware",
-      "httpserverstate",
-      "resolvehttpserverconfiguration(input?)",
-      "defaulthttpserverconfiguration",
-      "parsequerystring(querystring)",
-      "httpresponse",
-      "httpresponse.json",
-      ".text",
-      ".html",
-      ".empty",
-      ".redirect",
-      "jsonresponse",
-      "json",
-      "textresponse",
-      "text",
-      "htmlresponse",
-      "html",
-      "emptyresponse",
-      "empty",
-      "redirectresponse",
-      "redirect",
-      "httperror",
-      " (",
-      "badrequesterror",
-      "400",
-      "unauthorizederror",
-      "401",
-      "forbiddenerror",
-      "403",
-      "notfounderror",
-      "404",
-      "methodnotallowederror",
-      "405"
+      "[core kernel & di](/docs/api-core)",
+      "[database & orm adapters](/docs/api-database)",
+      "[cli & project initializer](/docs/api-cli)",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "@rovixjs-internal/*",
+      ".d.ts",
+      "@rovixjs/*",
+      "0.0.0",
+      "@rovixjs/testing",
+      "@rovixjs/auth",
+      "@rovixjs/cache",
+      "@controller",
+      "@injectable",
+      "node scripts/generate-api-docs.mjs",
+      "node test/verify-docs-audit.mjs"
     ],
     "sections": [
       {
-        "title": "1. Core Engine (`@rovixjs-internal/core`) — 74 Exports",
-        "text": "**Application & Lifecycle**: • `createApplication<T>(options: ApplicationOptions<T>): CoreApplication<T>`"
+        "title": "Subsystem Reference Portals"
       },
       {
-        "title": "2. Transport-Neutral HTTP (`@rovixjs-internal/http`) — 92 Exports",
-        "text": "**Middleware & Server Config**: • `composeMiddleware(middleware, terminal): ComposedMiddleware`"
+        "title": "Complete 14-Package Symbol Inventory"
       },
       {
-        "title": "3. Radix Routing & Controllers (`@rovixjs-internal/router`) — 69 Exports",
-        "text": "**Router**: `createRouter(configure, options?: RouterOptions)`, `HttpRouter` (`handle`, `match`, `findAllowedMethods`, `routes`), `RouteRegistry` (`get`, `post`, `put`, `patch`, `delete`, `head`, `options`, `all`, `on`, "
+        "title": "Unimplemented & Planned Symbols Notice",
+        "text": "The following names do **not** exist in any `@rovixjs-internal/*` `.d.ts` declaration today and must not be imported:"
       },
       {
-        "title": "4. Node.js HTTP Adapter (`@rovixjs-internal/node`) — 104 Exports",
-        "text": "`createNodeHttpServer(options: NodeHttpServerOptions): NodeHttpServerAdapter` • `createNodeHttpApplication<T>(options?: NodeHttpApplicationOptions<T>): NodeHttpApplication<T>` (alias `createApplication`)"
+        "text": "Check live package parity anytime by running `node scripts/generate-api-docs.mjs` followed by `node test/verify-docs-audit.mjs`."
+      }
+    ]
+  },
+  {
+    "slug": "architecture-internals",
+    "title": "How RovixJS Works Internally",
+    "section": "Introduction",
+    "description": "Boot phases, DI graph compilation, radix trie construction, onion middleware composition, feature.context rules, and reverse disposal.",
+    "keywords": [
+      "internals",
+      "architecture",
+      "lifecycle",
+      "radix",
+      "compileAppRouter",
+      "feature.context"
+    ],
+    "symbols": [
+      "createnodehttpapplication",
+      "await app.initialize()",
+      "createnodehttpapplication(...)",
+      "core",
+      "configuration.input",
+      "configuration.validate",
+      "app.state",
+      "\"created\"",
+      "\"initializing\"",
+      "app.initialize()",
+      "\"ready\"",
+      "\"stopped\"",
+      "exports",
+      "global: true",
+      "overrides",
+      "initialize",
+      "dispose",
+      "rollbacktimeoutms",
+      "app.state = \"failed\"",
+      "node",
+      "router",
+      "options.handler",
+      "compileapprouter(container)",
+      "app.get/post/...",
+      "app.controller(...)",
+      "app.group(...)",
+      "feature.routes",
+      "app.listen(port, host)",
+      "node:http",
+      "app.server.state = \"listening\"",
+      "handler",
+      "createnodehttpapplication({ handler })",
+      "compileapprouter()",
+      "options.observability",
+      "options.bodyparser",
+      "app.use()",
+      "app.get()",
+      "create-rovixjs",
+      "createrouter(...)",
+      "@rovixjs-internal/core",
+      "features.ts",
+      "compilefeatureroutes",
+      "{ prefix, middleware, controller, routes: [...] }",
+      "routes: { routes: [...] }",
+      "app.get(...)",
+      "registerxroutes(routes)",
+      "feature.context",
+      "#private",
+      "feature",
+      "context(container)",
+      "routes",
+      "defaulthandlercontext",
+      "object.create(basecontext)",
+      "#fields",
+      "#body",
+      "#query",
+      "#state",
+      "#extra",
+      "object.create(base)",
+      "typeerror",
+      ") for methods like ",
+      ", ",
+      ", and ",
+      "readjsonbody(ctx.request)",
+      "@rovixjs-internal/http",
+      "ctx.request",
+      "new url(ctx.request.url, \"http://localhost\").searchparams",
+      "app.get/post(...)",
+      "definecontroller(...)",
+      "object.create",
+      "nodehttpserverimplementation",
+      "nodehttprequest",
+      "method",
+      "url",
+      "headers",
+      "body",
+      "signal",
+      "raw",
+      "incomingmessage",
+      "o(1)",
+      ":id",
+      "/*path",
+      "autohead",
+      "head",
+      "get",
+      "405 method not allowed",
+      "allow",
+      "404 not found",
+      "composemiddleware",
+      "observability"
+    ],
+    "sections": [
+      {
+        "title": "Architecture Overview",
+        "text": "RovixJS is intentionally split into focused layers where **core** knows nothing about Node.js sockets and **router/http** know nothing about your database or DI tokens unless wired together by `createNodeHttpApplication`"
       },
       {
-        "title": "5. Validation (`@rovixjs-internal/validation`) — 17 Exports",
-        "text": "`createValidationMiddleware(options: RequestValidationOptions)` (`{ body?, query?, params?, headers?, getBody? }`) • `getValidatedData<T = ValidatedRequestData>(context)`"
+        "title": "Phase 1: Application Boot & Feature Initialization",
+        "text": "When `await app.initialize()` is called on `createNodeHttpApplication(...)`:"
       },
       {
-        "title": "6. Security (`@rovixjs-internal/security`) — 31 Exports",
-        "text": "**Preset & Middleware**: `securityPreset`, `securityHeaders`, `compileSecurityHeaders`, `defaultSecurityHeaders`, `cors`, `csrf`, `generateCsrfToken`, `rateLimit`, `MemoryRateLimitStore`, `requestTimeout` *(no `securityP"
+        "text": "Validates feature dependencies and ensures exported tokens obey explicit `exports` visibility (unless `global: true`). • Registers all providers and detects duplicate tokens or unresolvable cycles deterministically."
       },
       {
-        "title": "7. Database Contracts & Adapters (`database`, `db-drizzle`, `db-prisma`, `db-mongoose`)"
+        "text": "**Singleton Eager Initialization & Hook Ordering**:"
       },
       {
-        "title": "`@rovixjs-internal/database` — 47 Exports",
-        "text": "`createDatabaseRegistry`, `DatabaseRegistry`, `createDatabaseFeature`, `defineDatabaseFeature`, `registerDatabaseConnection`, `createDatabaseConnection`, `createUnavailableConnection` • `createDatabaseHealthCheck`, `crea"
+        "text": "Resolves singletons in topological dependency order and runs provider `initialize` hooks followed by feature `initialize` hooks. • **Rollback Guarantee**: If any provider or feature `initialize` hook throws during startu"
       },
       {
-        "title": "`@rovixjs-internal/db-drizzle` — 15 Exports",
-        "text": "`createDrizzleAdapter`, `createDrizzleFeature`, `defineDrizzleFeature`, `createUnavailableDrizzleClient`, `getDrizzleClient`, `isDrizzleClientAvailable`, `getDrizzleToken`, `getDrizzleConnectionToken` (+ 7 TypeScript opt"
+        "text": "**Router Compilation (`node` + `router`)**:"
       },
       {
-        "title": "`@rovixjs-internal/db-prisma` — 15 Exports",
-        "text": "`createPrismaAdapter`, `createPrismaFeature`, `definePrismaFeature`, `createUnavailablePrismaClient`, `getPrismaClient`, `isPrismaClientAvailable`, `getPrismaToken`, `getPrismaConnectionToken` (+ 7 TypeScript option/inte"
+        "text": "Unless a custom `options.handler` is provided, `compileAppRouter(container)` collects routes registered via `app.get/post/...`, `app.controller(...)`, `app.group(...)`, and object-form `feature.routes`. • Builds an immut"
       },
       {
-        "title": "`@rovixjs-internal/db-mongoose` — 25 Exports",
-        "text": "`createMongooseAdapter`, `registerMongooseModel`, `registerMongooseModels`, `createMongooseFeature`, `defineMongooseFeature`, `createUnavailableMongooseClient`, `createUnavailableMongooseModel`, `getMongooseClient`, `get"
+        "text": "**Listening Transition (`node`)**:"
       },
       {
-        "title": "8. Logging & Observability (`logger-pino`, `observability`)"
+        "text": "When started via `app.listen(port, host)`, binds the underlying `node:http` server after core readiness succeeds (or waits/initializes first) and sets `app.server.state = \"listening\"`."
       },
       {
-        "title": "`@rovixjs-internal/logger-pino` — 29 Exports",
-        "text": "`createLogger`, `createLoggingFeature`, `requestLogger`, `getRequestLogger`, `hasRequestLogger`, `setRequestLogger`, `getLoggerToken`, `LOGGER_TOKEN`, `REQUEST_LOGGER_TOKEN` • Redaction & serializers: `DEFAULT_CENSOR`, `"
+        "text": "**Critical Bypass Behavior (`options.handler`)** Passing a custom `handler` function to `createNodeHttpApplication({ handler })` **replaces** internal `compileAppRouter()`. When you pass custom `handler`, `options.observ"
       },
       {
-        "title": "`@rovixjs-internal/observability` — 90 Exports",
-        "text": "Middleware & Feature: `observability`, `attachObservability`, `createObservabilityManager`, `createObservabilityFeature`, `OBSERVABILITY_TOKEN`, `TRACER_TOKEN`, `METRICS_TOKEN` *(under `exactOptionalPropertyTypes: true`,"
+        "title": "Phase 2: Route Compilation & Feature Context Rules",
+        "text": "Understanding two internal subtleties saves hours of debugging:"
       },
       {
-        "title": "9. CLI & Project Scaffolding (`cli`, `create-rovixjs`)"
+        "title": "1. Functional `feature.routes` vs Callback Form",
+        "text": "In `@rovixjs-internal/core` (`features.ts`), `compileFeatureRoutes` processes object-form route definitions:"
       },
       {
-        "title": "`@rovixjs-internal/cli` — 32 Exports",
-        "text": "`runCli`, `handleDoctorCommand`, `handleGenerateCommand`, `printMainHelp`, `printGenerateHelp`, `printDoctorHelp`, `getCliVersion`, `printCliVersion`, `runDoctor`, `runGenerator`, `generatorMap`, `generateController`, `g"
+        "title": "2. Why `feature.context` Mutates Prototype Lookup (`#private` Fields)",
+        "text": "When a functional `feature` defines `context(container)` **and** `routes` using object-form definitions, the router wraps the incoming `DefaultHandlerContext` using `Object.create(baseContext)` to attach your feature con"
       },
       {
-        "title": "`create-rovixjs` — 37 Exports",
-        "text": "`runCli`, `parseCliArguments`, `compileProjectPlan`, `printHelp`, `runInteractiveWizard`, `generateProject`, `getPackageScope`, `composePackageJson`, `composeTemplateFiles`, `renderTemplatesToDirectory`, `validateProject"
+        "text": "Because `DefaultHandlerContext` uses JavaScript private `#fields` (`#body`, `#query`, `#state`, `#extra`), calling prototype methods directly on an `Object.create(base)` wrapper throws a runtime `TypeError` (`Cannot read"
+      },
+      {
+        "text": "**Safe solutions:**"
+      },
+      {
+        "title": "Phase 3: Request Execution Pipeline",
+        "text": "For every HTTP request hitting a listening RovixJS server:"
+      },
+      {
+        "text": "If the path matches another HTTP method and `autoHead` is enabled, `HEAD` automatically maps to `GET` with response body stripped. • Otherwise, triggers `405 Method Not Allowed` (with `Allow` header when enabled) or `404"
+      },
+      {
+        "text": "**Onion Middleware Composition (`composeMiddleware`)**:"
+      },
+      {
+        "text": "Middleware runs sequentially from outermost (`observability`, `bodyParser`, `app.use(...)`) -> feature middleware -> controller middleware -> route middleware -> handler -> back out in reverse order. • Throwing an `HttpE"
+      },
+      {
+        "text": "**RFC 7807 Problem Details Boundary (`http`)**:"
+      },
+      {
+        "text": "Serializes errors into `application/problem+json; charset=utf-8` with correlation IDs, status codes, and environment-aware message/stack redaction."
+      },
+      {
+        "title": "Phase 4: Graceful Shutdown & Reverse Disposal",
+        "text": "When `app.shutdown()` or `app.close(signal)` runs:"
+      },
+      {
+        "title": "Next Steps",
+        "text": "Compare RovixJS architectural trade-offs against Express, Fastify, and NestJS in Framework Comparison. • Explore both Functional Development and Class-Based Development to see how these internals surface in your daily co"
+      }
+    ]
+  },
+  {
+    "slug": "functional-development",
+    "title": "Functional Development (Track A)",
+    "section": "Programming Styles",
+    "description": "Complete functional architecture track: factories, closures, functional features, middleware, guards, validators, repositories, testing, and Users CRUD API.",
+    "keywords": [
+      "functional",
+      "factories",
+      "feature.context",
+      "middleware",
+      "guards",
+      "users crud"
+    ],
+    "symbols": [
+      "this",
+      "object.freeze({ ... })",
+      "feature",
+      "routecontext",
+      "httpresponse",
+      "ctx.json(...)",
+      "ctx.empty(...)",
+      "defineprovider",
+      "dispose",
+      "createtoken<t>",
+      "factory",
+      "inject",
+      "definefeature",
+      "class",
+      "src/functional/feature-basics.ts",
+      "clockfeature",
+      "dependencies: [clockfeature]",
+      "clock_token",
+      "inject: [clock_token]",
+      "app.container?.get(clock_token)",
+      "registeruserroutes(app)",
+      "app.group",
+      "ctx.readjson()",
+      "ctx.getquery()",
+      "ctx.state",
+      "ctx.logger",
+      "ctx.container",
+      "defaulthandlercontext",
+      "context",
+      "feature.routes",
+      "feature.context",
+      "context(container)",
+      "routes",
+      "object.create(basecontext)",
+      "#body",
+      "#query",
+      "#state",
+      "#extra",
+      "#fields",
+      "typeerror",
+      "readjsonbody(ctx.request)",
+      "@rovixjs-internal/http",
+      "new url(ctx.request.url, \"http://localhost\").searchparams",
+      "app.get/post(...)",
+      "src/functional/context-routes.ts",
+      "feature.context(container)",
+      "\"singleton\"",
+      "\"transient\"",
+      "\"request\"",
+      "httpmiddleware<routecontext>",
+      "(value: unknown) => output",
+      "validationschema",
+      "validaterequest",
+      "createvalidationmiddleware",
+      "validaterequest(raw, parsecreatetaskinput)",
+      "createvalidationmiddleware({ body: parsecreatetaskinput })",
+      "compilevalidator",
+      "error",
+      "validationerror",
+      "databaseconnection",
+      "src/functional/user-repository-pattern.ts",
+      "createtoken",
+      "createuservalidator",
+      "updateuservalidator",
+      "get /api/users",
+      "get /api/users/:id",
+      "post /api/users",
+      "patch /api/users/:id",
+      "delete /api/users/:id",
+      "400",
+      "404",
+      "409",
+      "app.handle(req)",
+      "src/functional/users-api.ts",
+      "createusersservice(mockrepo)",
+      "src/functional/users-api.test.ts",
+      "src/features/users/",
+      "users.repository.ts",
+      "users.service.ts",
+      "users.validator.ts",
+      "users.routes.ts",
+      "users.feature.ts",
+      "exports: [...]",
+      "object.freeze",
+      "erasablesyntaxonly",
+      "defineprovider({ factory, inject })",
+      "app.group(...)",
+      "() => app.container!.get(...)",
+      "app.initialize()",
+      "static readonly inject"
+    ],
+    "sections": [
+      {
+        "title": "1. Functional Philosophy in RovixJS",
+        "text": "Functional RovixJS applications avoid class hierarchies, mutable `this` state, and reflection metadata in favor of:"
+      },
+      {
+        "title": "2. Functional Feature Definitions & Dependency Access",
+        "text": "In a functional codebase, `createToken<T>` + `defineProvider` (`factory` + `inject`) + `defineFeature` compose dependency graphs cleanly without writing a single `class`:"
+      },
+      {
+        "text": "**File:** `src/functional/feature-basics.ts`"
+      },
+      {
+        "text": "Consuming features depend on `clockFeature` via `dependencies: [clockFeature]` and resolve `CLOCK_TOKEN` through `inject: [CLOCK_TOKEN]` in downstream factories or via `app.container?.get(CLOCK_TOKEN)`."
+      },
+      {
+        "title": "3. Functional Route Handlers & Feature Context",
+        "text": "You can organize functional HTTP endpoints in two ways:"
+      },
+      {
+        "text": "**Critical Runtime Rule for `feature.context` Handlers** When a feature defines `context(container)` AND declares object-form `routes`, RovixJS wraps `RouteContext` with `Object.create(baseContext)`. Because internal `De"
+      },
+      {
+        "text": "Here is the safe `feature.context` pattern:"
+      },
+      {
+        "text": "**File:** `src/functional/context-routes.ts`"
+      },
+      {
+        "text": "Remember that `feature.context(container)` executes **once at application startup**, so it must only resolve `\"singleton\"` (or root `\"transient\"`) tokens—never `\"request\"`-scoped tokens."
+      },
+      {
+        "title": "4. Functional Middleware, Guards, and Validators",
+        "text": "In RovixJS, **middleware** (`HttpMiddleware<RouteContext>`), **guards**, and **validators** are all composable functions:"
+      },
+      {
+        "title": "Functional Middleware"
+      },
+      {
+        "title": "Functional Guard"
+      },
+      {
+        "title": "Functional Validator",
+        "text": "Functions taking `(value: unknown) => Output` (or objects implementing `ValidationSchema` or Standard Schema v1) plug directly into `validateRequest` or `createValidationMiddleware`:"
+      },
+      {
+        "text": "Wait—when calling `validateRequest(raw, parseCreateTaskInput)` inside a handler or `createValidationMiddleware({ body: parseCreateTaskInput })`, `compileValidator` wraps thrown `Error` / `ValidationError` cleanly into va"
+      },
+      {
+        "title": "5. Functional Database Integration & Repository Functions",
+        "text": "Instead of stateful classes, pass your Drizzle/Prisma/Mongoose client (or `DatabaseConnection`) into a factory returning pure data functions:"
+      },
+      {
+        "text": "**File:** `src/functional/user-repository-pattern.ts`"
+      },
+      {
+        "title": "6. Complete Runnable Example: Functional Users API",
+        "text": "Below is the complete **Users CRUD API** built in pure Functional style—covering:"
+      },
+      {
+        "text": "**File:** `src/functional/users-api.ts`"
+      },
+      {
+        "title": "7. Testing Functional Components & Scaling Large Apps"
+      },
+      {
+        "title": "Unit Testing Pure Factories",
+        "text": "Because `createUsersService(mockRepo)` has no framework wrapper or container dependency, you can test domain logic directly in milliseconds:"
+      },
+      {
+        "text": "**File:** `src/functional/users-api.test.ts`"
+      },
+      {
+        "title": "Organizing Large Functional Applications",
+        "text": "Keep each feature folder (`src/features/users/`) split into `users.repository.ts`, `users.service.ts`, `users.validator.ts`, `users.routes.ts`, and `users.feature.ts`. • Export only public **service tokens** via `exports"
+      },
+      {
+        "title": "8. Best Practices & Limitations of Functional Style"
+      },
+      {
+        "title": "Strengths",
+        "text": "Minimal syntactic noise (`Object.freeze` objects, zero `this` binding bugs, zero `erasableSyntaxOnly` constructor pitfalls). • Trivial unit testing without instantiating DI containers."
+      },
+      {
+        "title": "Limitations to Watch",
+        "text": "**Explicit Container Handoff for Dynamic Route Groups**: Functional route groups inside `app.group(...)` should capture a container getter (`() => app.container!.get(...)`) resolved when handlers run (after `app.initiali"
+      },
+      {
+        "title": "Next Steps",
+        "text": "Explore Class-Based Development (Track B) to compare the exact same Users API built with controllers, classes, and `static readonly inject`. • Read Choosing Between Functional & Class Styles for architecture recommendati"
+      }
+    ]
+  },
+  {
+    "slug": "class-based-development",
+    "title": "Class-Based Development (Track B)",
+    "section": "Programming Styles",
+    "description": "Complete class-based architecture track: controllers, services, repositories, static readonly inject, erasableSyntaxOnly rules, and Users CRUD API.",
+    "keywords": [
+      "class",
+      "controller",
+      "defineController",
+      "static readonly inject",
+      "erasableSyntaxOnly"
+    ],
+    "symbols": [
+      "list",
+      "getbyid",
+      "create",
+      "update",
+      "remove",
+      "static readonly inject",
+      "static readonly inject = [token_a, token_b] as const",
+      "erasablesyntaxonly",
+      "constructor(...)",
+      "constructor(private readonly x)",
+      "definecontroller",
+      "@get()",
+      "definecontroller({ controller, prefix, routes })",
+      "\"method /path\"",
+      "src/class-based/di-basics.ts",
+      "\"erasablesyntaxonly\": true",
+      "readonly #repo: ...;",
+      "private readonly repo: ...;",
+      "constructor(private readonly repo: ...)",
+      "defineprovider",
+      "userrepository",
+      "providers: [userrepository]",
+      "createtoken<iuserrepository>",
+      "\"singleton\"",
+      "app.initialize()",
+      "app.shutdown()",
+      "\"transient\"",
+      "get()",
+      "\"request\"",
+      "container.createrequestscope()",
+      "feature.context",
+      "providerscopeerror",
+      "@rovixjs-internal/router",
+      "app.group(\"/api\", (routes) => routes.controller(...))",
+      "application.container",
+      "app.controller(def, { prefix })",
+      "feature.routes",
+      "), where ",
+      "src/class-based/audit-controller.ts",
+      "nonemptyemailvalidator",
+      "{ validate(value) => validationresult }",
+      "validaterequest(payload, new nonemptyemailvalidator())",
+      "usersservice",
+      "userscontroller",
+      "definefeature",
+      "createuservalidator",
+      "patchuservalidator",
+      "validationschema",
+      "app.controller(...)",
+      "get /api/users",
+      "get /api/users/:id",
+      "post /api/users",
+      "patch /api/users/:id",
+      "delete /api/users/:id",
+      "app.handle(req)",
+      "src/class-based/users-api.ts",
+      "overrides",
+      "src/class-based/users-override.test.ts",
+      "new userscontroller(...)",
+      "new userscontroller(stubservice)",
+      "controller -> service -> repository",
+      "feature.routes.controller",
+      "user_repo_token",
+      "providermetadataerror",
+      "constructor(private readonly x: t)",
+      "mycontroller as unknown as classconstructor",
+      "...args: readonly unknown[]"
+    ],
+    "sections": [
+      {
+        "title": "1. Class-Based Philosophy in RovixJS",
+        "text": "Class-based modules appeal to developers who prefer cohesive object encapsulation, explicit method groups (`list`, `getById`, `create`, `update`, `remove`), and automatic constructor dependency wiring:"
+      },
+      {
+        "title": "2. Constructor Dependency Injection & `static readonly inject`",
+        "text": "Every injectable class lists its constructor dependencies in `static readonly inject`:"
+      },
+      {
+        "text": "**File:** `src/class-based/di-basics.ts`"
+      },
+      {
+        "text": "**Avoid TypeScript Parameter Properties** RovixJS compiles packages with `\"erasableSyntaxOnly\": true` so code works cleanly with native Node.js TypeScript execution and type stripping. Always declare properties (`readonl"
+      },
+      {
+        "title": "3. Tokens, `defineProvider`, Scopes & Feature Encapsulation",
+        "text": "When you want interface-driven loose coupling (e.g., swapping a Drizzle repository for an in-memory double in tests):"
+      },
+      {
+        "title": "4. Class Controllers, Middleware & Mounting Rules",
+        "text": "Use `defineController` from `@rovixjs-internal/router` to pair a controller class with a path prefix, middleware, and route action map."
+      },
+      {
+        "text": "**Controller Mounting & DI Container Visibility** `app.group(\"/api\", (routes) => routes.controller(...))` registers nested paths inside a sub-group registry that does **not** forward `application.container`. Always mount"
+      },
+      {
+        "text": "**File:** `src/class-based/audit-controller.ts`"
+      },
+      {
+        "title": "Class-Based Middleware, Guards & Validators",
+        "text": "Classes encapsulate reusable stateful or configurable policies without decorators:"
+      },
+      {
+        "text": "Wait—notice how `NonEmptyEmailValidator` implements `{ validate(value) => ValidationResult }` cleanly, plugging straight into `validateRequest(payload, new NonEmptyEmailValidator())` or `createValidationMiddleware({ body"
+      },
+      {
+        "title": "5. Complete Runnable Example: Class-Based Users API",
+        "text": "Compare this directly line-for-line against the Functional Development (Track A) Users API:"
+      },
+      {
+        "text": "**File:** `src/class-based/users-api.ts`"
+      },
+      {
+        "title": "6. Testing Class-Based Components & DI Overrides",
+        "text": "Because every dependency enters through `constructor(...)`, you can swap persistence layers globally using `overrides` without touching production code:"
+      },
+      {
+        "text": "**File:** `src/class-based/users-override.test.ts`"
+      },
+      {
+        "text": "Notice `new UsersController(...)` itself also stays directly unit-testable if you pass a stub `UsersService` directly to `new UsersController(stubService)`!"
+      },
+      {
+        "title": "7. Best Practices & Limitations of Class-Based Style"
+      },
+      {
+        "title": "Strengths",
+        "text": "Familiar MVC / service-repository hierarchy (`Controller -> Service -> Repository`) for medium-to-large backend teams. • Container automatically instantiates controllers registered via `app.controller(...)` or `feature.r"
+      },
+      {
+        "title": "Limitations to Watch",
+        "text": "**`static readonly inject` Discipline**: Omitting `static readonly inject` on a class with constructor parameters causes `ProviderMetadataError` at container startup. • **strict `erasableSyntaxOnly` Rules**: Avoid `const"
+      },
+      {
+        "title": "Next Steps",
+        "text": "Compare both tracks side-by-side in Choosing Between Functional & Class Styles. • Explore real PostgreSQL, MySQL, SQLite, and MongoDB adapters in Database Integration."
+      }
+    ]
+  },
+  {
+    "slug": "choosing-styles",
+    "title": "Choosing Between Styles (Track C)",
+    "section": "Programming Styles",
+    "description": "Side-by-side comparison of Functional vs Class-Based RovixJS development, performance parity, testing, team scaling, and hybrid architecture.",
+    "keywords": [
+      "comparison",
+      "functional vs class",
+      "hybrid",
+      "architecture decision",
+      "users api diff"
+    ],
+    "symbols": [
+      "route binding",
+      "service definition",
+      "di wiring",
+      "encapsulation",
+      "testing",
+      "typescript friction",
+      "method-level middleware",
+      "@rovixjs-internal/router",
+      "@rovixjs-internal/node",
+      "factory: (...) => createusersservice(...)",
+      "useclass: usersservice",
+      "scope: \"singleton\"",
+      "app.initialize()",
+      "composemiddleware",
+      "defaulthandlercontext",
+      "feature.context",
+      "routecontext",
+      "object.create",
+      "user_repo_token",
+      "users_service_token",
+      "definefeature({ name, providers, exports })",
+      "notfounderror",
+      "conflicterror",
+      "validationerror",
+      "createhttperrorhandler",
+      "application/problem+json",
+      "validaterequest(payload, validator)",
+      "@rovixjs-internal/validation",
+      "app.handle(req)",
+      "app.listen()",
+      "repository",
+      "service",
+      "validator",
+      "http wiring",
+      "readjsonbody(ctx.request)",
+      "orderscontroller",
+      "rovix generate controller",
+      "rovix generate service --style class",
+      "token<t>",
+      "createdrizzlefeature",
+      "createloggerfeature",
+      "global: true",
+      "ordersservice",
+      "orders_service_token",
+      "app.container!.get(orders_service_token)",
+      "orders/",
+      "createtoken<ordersservice>(...)",
+      "calculateinvoicetotal(...)",
+      "rovix generate <type> --style <functional|class>"
+    ],
+    "sections": [
+      {
+        "title": "1. Side-by-Side Comparison"
+      },
+      {
+        "title": "2. Performance & Runtime Parity",
+        "text": "Measurable throughput and routing performance are governed by the compiled radix trie (`@rovixjs-internal/router`) and Node transport (`@rovixjs-internal/node`), not by whether business logic lives inside a closure or a "
+      },
+      {
+        "title": "3. Side-by-Side Diff: Identical Users API",
+        "text": "Look closely at what **changed** and what **stayed identical** between the Functional Users API (Track A) and Class-Based Users API (Track B):"
+      },
+      {
+        "title": "What Remained Identical",
+        "text": "**Feature Boundary & DI Tokens**: Both export `USER_REPO_TOKEN` and `USERS_SERVICE_TOKEN` via `defineFeature({ name, providers, exports })`. • **Error Handling**: Both throw `NotFoundError` (404), `ConflictError` (409), "
+      },
+      {
+        "title": "What Changed"
+      },
+      {
+        "title": "4. When to Choose Each Style"
+      },
+      {
+        "title": "Prefer Functional Style When:",
+        "text": "Building **small-to-medium microservices**, webhooks, or edge-adjacent HTTP APIs where brevity shines. • Your team prefers **immutable factories**, closure state, and minimal syntactic ceremony."
+      },
+      {
+        "title": "Prefer Class-Based Style When:",
+        "text": "Migrating teams familiar with NestJS / Spring / Clean Architecture controller-service-repository layering. • Managing **large multi-feature domains** where grouping 6–12 related endpoints on a single `OrdersController` k"
+      },
+      {
+        "title": "5. Hybrid Architecture (Mixing Both Cleanly)",
+        "text": "Because DI visibility operates purely through typed `Token<T>` values, you **can mix styles without friction**:"
+      },
+      {
+        "title": "Rules for Clean Hybrid Codebases",
+        "text": "**Pick a default convention per feature** (`orders/` uses controllers OR functional route groups—avoid mixing both routing styles inside the same feature folder). • **Always bind dependencies via Tokens** (`createToken<O"
+      },
+      {
+        "title": "Next Steps",
+        "text": "Inspect how `rovix generate <type> --style <functional|class>` scaffolds both tracks in CLI Code Generators. • Deepen HTTP lifecycle mastery in HTTP & Routing."
+      }
+    ]
+  },
+  {
+    "slug": "cli-generators",
+    "title": "CLI Code Generators",
+    "section": "CLI & Tooling",
+    "description": "Complete reference for rovix generate across all 8 artifact types in both functional and class styles, flags, caveats, and 6 hands-on CLI tutorials.",
+    "keywords": [
+      "rovix generate",
+      "generators",
+      "controller",
+      "service",
+      "repository",
+      "guard",
+      "validator"
+    ],
+    "symbols": [
+      "feature",
+      "feature (f)",
+      "controller",
+      "controller (c)",
+      "route",
+      "rt",
+      "route (rt)",
+      "service",
+      "service (s)",
+      "repository",
+      "repository (r)",
+      "middleware",
+      "middleware (m)",
+      "guard",
+      "validator",
+      "validator (v)",
+      "--style",
+      "-s <functional|class>",
+      "--style, -s <functional|class>",
+      "--directory",
+      "-d <path>",
+      "--directory, -d <path>",
+      "--cwd <path>",
+      "--overwrite",
+      "--dry-run",
+      "--package-scope <scope>",
+      "--help",
+      "-h",
+      "--help, -h",
+      "@rovixjs-internal/cli",
+      "rovix g feature orders",
+      "--style functional",
+      "--style class",
+      "service --style functional",
+      "createordersservice(): ordersservice",
+      "findall",
+      "findbyid",
+      "create",
+      "service --style class",
+      "export class ordersservice",
+      "repository --style functional",
+      "createordersrepository(): ordersrepository",
+      "save",
+      "delete",
+      "repository --style class",
+      "export class ordersrepository",
+      "middleware --style functional",
+      "createordersmiddleware()",
+      "ordersmiddleware",
+      "readonly handle",
+      "validator --style functional",
+      "validateorders(value)",
+      "validationerror",
+      "ordersvalidator implements validationschema",
+      "guard --style functional",
+      "createordersguard(options)",
+      "ordersguard",
+      "guard --style class",
+      "erasablesyntaxonly",
+      "constructor(private readonly options: ...)",
+      "\"erasablesyntaxonly\": true",
+      "readonly #options",
+      "orders",
+      "invoices",
+      "rovix doctor --json",
+      ", ",
+      "create-rovixjs",
+      "--plan"
+    ],
+    "sections": [
+      {
+        "title": "Supported Generator Types & Default Destinations"
+      },
+      {
+        "title": "Generator CLI Flags"
+      },
+      {
+        "title": "Verified Functional vs. Class Generated Templates",
+        "text": "Every template below reflects live output emitted by `@rovixjs-internal/cli`:"
+      },
+      {
+        "title": "1. Feature (`rovix g feature orders`)"
+      },
+      {
+        "title": "2. Controller (`--style functional` vs `--style class`)"
+      },
+      {
+        "title": "3. Service & Repository (`--style functional` vs `--style class`)",
+        "text": "`service --style functional` emits `createOrdersService(): OrdersService` (`findAll`, `findById`, `create`). • `service --style class` emits `export class OrdersService` with identical async method signatures."
+      },
+      {
+        "title": "4. Middleware, Guard & Validator",
+        "text": "`middleware --style functional` returns `createOrdersMiddleware()`; `--style class` emits `OrdersMiddleware` with `readonly handle`. • `validator --style functional` emits `validateOrders(value)` throwing `ValidationErro"
+      },
+      {
+        "text": "**Known `guard --style class` `erasableSyntaxOnly` Caveat** The current built-in class guard template emits `constructor(private readonly options: ...)` (a TypeScript parameter property). If your project enables `\"erasab"
+      },
+      {
+        "title": "Six Practical CLI Tutorials"
+      },
+      {
+        "title": "Tutorial 1: Minimal API Creation (Non-Interactive)"
+      },
+      {
+        "title": "Tutorial 2: Database App Creation with Drizzle PostgreSQL"
+      },
+      {
+        "title": "Tutorial 3: Preview Any Scaffolding Plan Safely with `--dry-run`"
+      },
+      {
+        "text": "Inspects target directory validation and outputs exact file plan without creating files on disk."
+      },
+      {
+        "title": "Tutorial 4: Generate Functional Feature Stack (`orders`)"
+      },
+      {
+        "title": "Tutorial 5: Generate Class-Based Stack (`invoices`)"
+      },
+      {
+        "title": "Tutorial 6: Machine-Readable Workspace Audit (`rovix doctor --json`)"
+      },
+      {
+        "text": "Verify exit code `0`, `isHealthy: true`, matching package scopes, strict TypeScript config, and runtime floor in CI before running tests."
+      },
+      {
+        "title": "Next Steps",
+        "text": "Check diagnostic rule details in CLI Doctor Diagnostics. • Review `create-rovixjs` flags, symlink protection, and `--plan` schemas in Scaffolding with `create-rovixjs`."
+      }
+    ]
+  },
+  {
+    "slug": "cli-doctor",
+    "title": "CLI Doctor Diagnostics",
+    "section": "CLI & Tooling",
+    "description": "Run rovix doctor non-mutating health diagnostics across project root, dependency scopes, TypeScript strictness, templates, and Node runtime.",
+    "keywords": [
+      "rovix doctor",
+      "diagnostics",
+      "--json",
+      "tsconfig",
+      "scope consistency"
+    ],
+    "symbols": [
+      "--cwd <path>",
+      "--json",
+      "--help",
+      "-h",
+      "--help, -h",
+      "project",
+      "dependencies",
+      "configuration",
+      "structure",
+      "runtime",
+      "rovix doctor --cwd ./my-app --json",
+      "create-rovixjs",
+      "rovix doctor --json",
+      "tsconfig.json",
+      "--cwd",
+      "package.json",
+      "\"file\""
+    ],
+    "sections": [
+      {
+        "title": "Command Usage & Options"
+      },
+      {
+        "title": "Diagnostic Categories"
+      },
+      {
+        "title": "Live Sample `--json` Report",
+        "text": "Running `rovix doctor --cwd ./my-app --json` on a freshly scaffolded `create-rovixjs` project outputs:"
+      },
+      {
+        "title": "CI Usage & Common Caveats",
+        "text": "**Zero Side Effects**: Safe to run in CI pipelines (`rovix doctor --json`) to catch accidental scope mixing or relaxed `tsconfig.json` flags before build steps run. • **Project Root Walk-Up Behavior**: If `--cwd` points "
+      },
+      {
+        "title": "Next Steps",
+        "text": "Learn every code generator template in CLI Code Generators. • Review full CLI initialization options in Scaffolding with `create-rovixjs`."
+      }
+    ]
+  },
+  {
+    "slug": "tutorial-hub",
+    "title": "Practical Tutorial Hub",
+    "section": "Tutorials",
+    "description": "Progressive Beginner, Intermediate, and Advanced tutorial roadmap from Hello World to full multi-feature production REST services.",
+    "keywords": [
+      "tutorials",
+      "curriculum",
+      "beginner",
+      "intermediate",
+      "advanced",
+      "projects"
+    ],
+    "symbols": [
+      "1. first steps & hello world api",
+      "2. middleware & request validation",
+      "3. functional vs. class users api",
+      "4. database-backed users crud api",
+      "5. authentication & rbac guards",
+      "6. pagination, filtering & sorting",
+      "7. database error translation",
+      "8. multi-feature e-commerce orders api",
+      "9. production-ready modular api",
+      "10. cli codegen & diagnostics flow",
+      "@rovixjs-internal/*",
+      "src/",
+      "npm run typecheck",
+      "npm run test",
+      "node --import tsx src/server.ts",
+      "test/test-docs-examples.mjs"
+    ],
+    "sections": [
+      {
+        "title": "Learning Roadmap"
+      },
+      {
+        "title": "Level 1 — Beginner Track",
+        "text": "Build foundational confidence with HTTP handlers, middleware execution order, configuration, and in-memory CRUD:"
+      },
+      {
+        "title": "Level 2 — Intermediate Track",
+        "text": "Connect real databases, implement access control, paginate cleanly, and handle domain transactions:"
+      },
+      {
+        "title": "Level 3 — Advanced & Production Track",
+        "text": "Harden services for Kubernetes, CI verification, metrics scraping, and zero-downtime deploys:"
+      },
+      {
+        "title": "How to Run Every Tutorial Locally",
+        "text": "Because workspace packages currently use `@rovixjs-internal/*` (see Package Identity), scaffold a clean sandbox project first:"
+      },
+      {
+        "text": "Then place each tutorial's files inside `src/` and run `npm run typecheck` + `npm run test` (or `node --import tsx src/server.ts`). Every code block in these tutorials that imports `@rovixjs-internal/*` directly is conti"
+      }
+    ]
+  },
+  {
+    "slug": "beginner-projects",
+    "title": "Beginner Progressive Projects",
+    "section": "Tutorials",
+    "description": "Step-by-step beginner projects: Hello World parameters endpoint and validated Task Management API with middleware and assertions.",
+    "keywords": [
+      "beginner",
+      "hello world",
+      "tasks api",
+      "middleware",
+      "validation",
+      "tutorial"
+    ],
+    "symbols": [
+      "createnodehttpapplication",
+      "ctx.getparam",
+      "ctx.getquery",
+      "src/hello-api.ts",
+      "get /hello/rovix?excited=true",
+      "200 ok",
+      "{ \"greeting\": \"hello, rovix!\" }",
+      "@rovixjs-internal/validation",
+      "validaterequest",
+      "400 bad request",
+      "404 not found",
+      "createhttperrorhandler",
+      "x-request-id",
+      "src/tasks.store.ts",
+      "src/tasks.validator.ts",
+      "src/server.ts",
+      "ctx.readjson()",
+      "post",
+      "http: { handlerequesterror }",
+      "badrequesterror",
+      "400",
+      "rovix_invalid_json",
+      "res.headers",
+      "object.freeze({ ...(res.headers ?? {}), ... })"
+    ],
+    "sections": [
+      {
+        "title": "Project 1: Hello World & Route Parameters (10 min)"
+      },
+      {
+        "title": "Learning Objectives",
+        "text": "Create a `createNodeHttpApplication` server bound to an ephemeral port (`0`). • Read path parameters (`ctx.getParam`) and query parameters (`ctx.getQuery`)."
+      },
+      {
+        "title": "Complete Runnable File (`src/hello-api.ts`)"
+      },
+      {
+        "title": "Expected Console & API Response",
+        "text": "`GET /hello/rovix?excited=true` -> `200 OK` `{ \"greeting\": \"HELLO, ROVIX!\" }`"
+      },
+      {
+        "title": "Project 2: Middleware & Validated Tasks API (25 min)"
+      },
+      {
+        "title": "Learning Objectives",
+        "text": "Build an end-to-end **Task Management API** supporting create, list, toggle completion, and delete. • Enforce request validation using `@rovixjs-internal/validation` (`validateRequest`)."
+      },
+      {
+        "title": "Project Directory Layout"
+      },
+      {
+        "title": "Complete Source Files",
+        "text": "**File:** `src/tasks.store.ts`"
+      },
+      {
+        "text": "**File:** `src/tasks.validator.ts`"
+      },
+      {
+        "text": "**File:** `src/server.ts`"
+      },
+      {
+        "title": "Common Beginner Mistakes to Avoid",
+        "text": "Calling `ctx.readJson()` inside `POST` routes without error handling? When `http: { handleRequestError }` is wired, invalid JSON throws `BadRequestError` automatically (`400`, `ROVIX_INVALID_JSON`). • Mutating frozen `re"
+      },
+      {
+        "title": "Next Steps",
+        "text": "Compare how the same CRUD resource scales with Dependency Injection in Functional Development and Class-Based Development. • Continue to Level 2: Database-Backed Users CRUD."
+      }
+    ]
+  },
+  {
+    "slug": "ecommerce-api-tutorial",
+    "title": "E-Commerce Orders API Tutorial",
+    "section": "Tutorials",
+    "description": "Intermediate multi-feature Catalog + Orders API using feature visibility boundaries, stock reservation conflicts, and app.handle integration tests.",
+    "keywords": [
+      "ecommerce",
+      "orders",
+      "catalog",
+      "feature dependencies",
+      "intermediate",
+      "transactions"
+    ],
+    "symbols": [
+      "src/catalog.feature.ts",
+      "src/orders.feature.ts",
+      "src/main.ts",
+      "inmemorycatalogservice.reservestock",
+      "update ... where stock >= $qty",
+      "db.transaction(async (tx) => ...)",
+      "prisma.$transaction(async (tx) => ...)",
+      "catalog_port_token",
+      "dependencies: [databasefeature]"
+    ],
+    "sections": [
+      {
+        "title": "Directory Layout"
+      },
+      {
+        "title": "Complete Source Files",
+        "text": "**File:** `src/catalog.feature.ts`"
+      },
+      {
+        "text": "**File:** `src/orders.feature.ts`"
+      },
+      {
+        "text": "**File:** `src/main.ts`"
+      },
+      {
+        "title": "Swapping In-Memory Storage for Real SQL Transactions",
+        "text": "To persist orders with PostgreSQL/Drizzle or Prisma, replace `InMemoryCatalogService.reserveStock` with an atomic conditional `UPDATE ... WHERE stock >= $qty` inside `db.transaction(async (tx) => ...)` (Drizzle) or `pris"
+      },
+      {
+        "title": "Next Steps",
+        "text": "Progress to Production-Ready Modular REST API for observability, security hardening, and deployment readiness."
+      }
+    ]
+  },
+  {
+    "slug": "production-api-tutorial",
+    "title": "Production-Ready REST API",
+    "section": "Tutorials",
+    "description": "Advanced capstone combining redacted configuration, Pino logging, OpenTelemetry tracing, Prometheus /metrics, securityPreset, and database probes.",
+    "keywords": [
+      "production api",
+      "advanced",
+      "observability",
+      "metrics",
+      "security",
+      "health ready"
+    ],
+    "symbols": [
+      "src/production-server.ts",
+      "createdrizzlefeature",
+      "createprismafeature",
+      "createmongoosefeature",
+      "sigint",
+      "sigterm",
+      "src/server.ts",
+      "await app.close(signal)",
+      "shutdowntimeoutms"
+    ],
+    "sections": [
+      {
+        "title": "Complete Runnable Application (`src/production-server.ts`)"
+      },
+      {
+        "title": "Production Hardening Checklist",
+        "text": "Replace mock database adapter with `createDrizzleFeature`, `createPrismaFeature`, or `createMongooseFeature`. • Trap `SIGINT` / `SIGTERM` in `src/server.ts` with `await app.close(signal)`."
+      },
+      {
+        "title": "Next Steps",
+        "text": "Deploy cleanly with Docker, Nginx, and Kubernetes probes in Production Deployment. • Explore every exported symbol across all 14 packages in the API Reference."
+      }
+    ]
+  },
+  {
+    "slug": "api-core",
+    "title": "API Reference — Core Kernel & DI",
+    "section": "API Reference",
+    "description": "Complete AST-verified symbol reference for @rovixjs-internal/core: createApplication, tokens, providers, features, configuration, lifecycle errors.",
+    "keywords": [
+      "api",
+      "@rovixjs-internal/core",
+      "createApplication",
+      "createToken",
+      "defineFeature"
+    ],
+    "symbols": [
+      "@rovixjs-internal/core",
+      "aliasprovider",
+      "applicationcontainer",
+      "applicationinitializationcontext",
+      "applicationinitializationerror",
+      "applicationoptions",
+      "applicationoverride",
+      "applicationshutdownerror",
+      "applicationstate",
+      "classconstructor",
+      "classprovider",
+      "cleanupfailure",
+      "compiledfeatureroute",
+      "compiledprovidergraph",
+      "compilefeatureroutes",
+      "configurationdefinition",
+      "configurationpath",
+      "configurationpathsegment",
+      "configurationsnapshot",
+      "configurationvalidationerror",
+      "configurationvalueerror",
+      "container",
+      "coreapplication",
+      "corelogevent",
+      "corelogger",
+      "createapplication",
+      "createconfigurationsnapshot",
+      "createtoken",
+      "deepreadonly",
+      "definealiasprovideroptions",
+      "defineclassprovideroptions",
+      "definefactoryprovideroptions",
+      "definefeature",
+      "defineprovider",
+      "defineprovideroptions",
+      "definevalueprovideroptions",
+      "diagnosticcontextvalue",
+      "disposableresource",
+      "factoryprovider",
+      "featureactionerror",
+      "featurecycleerror",
+      "featuredefinition",
+      "featureduplicateerror",
+      "featurehandlercontext",
+      "featureoverride",
+      "featureoverrideerror",
+      "featureroutesdefinition",
+      "featureroutesmap",
+      "featurevisibilityerror",
+      "graphbuilderoptions",
+      "islifecycletransitionallowed",
+      "istoken",
+      "lifecyclestateerror",
+      "providerbase",
+      "providercycleerror",
+      "providerdefinition",
+      "providerduplicateerror",
+      "providergraphbuilder",
+      "providerlifecycle",
+      "providermetadataerror",
+      "providermissingerror",
+      "provideroverride",
+      "provideroverrideerror",
+      "providerscope",
+      "providerscopeerror",
+      "providertoken",
+      "requestscopecontainer",
+      "resourcecleanuptimeouterror",
+      "resourceregistrationerror",
+      "rovixdiagnostic",
+      "rovixerror",
+      "rovixerrorcategory",
+      "token",
+      "tokenname",
+      "valueprovider",
+      "interface",
+      "final",
+      "kind",
+      "useexisting",
+      "createrequestscope",
+      "configuration",
+      "registerresource",
+      "routes",
+      "class",
+      "features",
+      "initialize",
+      "logger",
+      "overrides",
+      "providers",
+      "rollbacktimeoutms"
+    ],
+    "sections": [
+      {
+        "title": "Packages Covered"
+      },
+      {
+        "title": "`@rovixjs-internal/core`",
+        "text": "Application container, feature boundaries, configuration snapshots, provider lifecycle, and typed runtime errors. Total AST-verified exports: **74**."
+      },
+      {
+        "title": "`AliasProvider`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ApplicationContainer`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ApplicationInitializationContext`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ApplicationInitializationError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ApplicationOptions`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ApplicationOverride`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ApplicationShutdownError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ApplicationState`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ClassConstructor`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ClassProvider`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`CleanupFailure`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`CompiledFeatureRoute`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`CompiledProviderGraph`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`compileFeatureRoutes`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`ConfigurationDefinition`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ConfigurationPath`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ConfigurationPathSegment`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ConfigurationSnapshot`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ConfigurationValidationError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ConfigurationValueError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`Container`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`CoreApplication`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`CoreLogEvent`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`CoreLogger`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented • **Description:** Minimal structured boundary implemented by Pino or another logger adapter. It intentionally does not define a ful"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`createApplication`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `function` · **Status:** Implemented • **Description:** Create an isolated RovixJS application with feature and provider support."
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createConfigurationSnapshot`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createToken`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`DeepReadonly`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`DefineAliasProviderOptions`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DefineClassProviderOptions`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DefineFactoryProviderOptions`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`defineFeature`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`defineProvider`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`DefineProviderOptions`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`DefineValueProviderOptions`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DiagnosticContextValue`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`DisposableResource`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`FactoryProvider`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`FeatureActionError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`FeatureCycleError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`FeatureDefinition`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`FeatureDuplicateError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`FeatureHandlerContext`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`FeatureOverride`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`FeatureOverrideError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`FeatureRoutesDefinition`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`FeatureRoutesMap`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`FeatureVisibilityError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`GraphBuilderOptions`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`isLifecycleTransitionAllowed`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isToken`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`LifecycleStateError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProviderBase`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ProviderCycleError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProviderDefinition`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProviderDuplicateError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProviderGraphBuilder`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProviderLifecycle`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ProviderMetadataError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProviderMissingError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProviderOverride`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProviderOverrideError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProviderScope`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProviderScopeError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProviderToken`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`RequestScopeContainer`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ResourceCleanupTimeoutError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ResourceRegistrationError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`RovixDiagnostic`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`RovixError`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `class` · **Status:** Implemented • **Description:** The small common base for core failures. Error messages and diagnostic context must contain metadata only, never conf"
+      },
+      {
+        "title": "`RovixErrorCategory`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`Token`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`tokenName`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`ValueProvider`",
+        "text": "**Package:** `@rovixjs-internal/core` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      }
+    ]
+  },
+  {
+    "slug": "api-http-router",
+    "title": "API Reference — HTTP, Router & Node",
+    "section": "API Reference",
+    "description": "Complete AST-verified symbol reference for @rovixjs-internal/http, @rovixjs-internal/router, and @rovixjs-internal/node (265 exports).",
+    "keywords": [
+      "api",
+      "http",
+      "router",
+      "node",
+      "createRouter",
+      "createHttpErrorHandler",
+      "defineController"
+    ],
+    "symbols": [
+      "@rovixjs-internal/http",
+      "@rovixjs-internal/router",
+      "@rovixjs-internal/node",
+      "badrequesterror",
+      "bodyparser",
+      "bodyparseroptions",
+      "bodyreaderoptions",
+      "composedmiddleware",
+      "composemiddleware",
+      "conflicterror",
+      "createbodyparsermiddleware",
+      "createhttperrorhandler",
+      "createhttperrorhandleroptions",
+      "default_max_body_bytes",
+      "default_max_fields",
+      "default_max_fields_size",
+      "default_max_file_size",
+      "default_max_files",
+      "default_max_multipart_bytes",
+      "defaulthttpserverconfiguration",
+      "empty",
+      "emptyresponse",
+      "errorlogevent",
+      "forbiddenerror",
+      "getcachedbody",
+      "getstatustitle",
+      "html",
+      "htmlresponse",
+      "httpadaptererror",
+      "httperror",
+      "httperrorhandler",
+      "httperroroptions",
+      "httphandler",
+      "httpmiddleware",
+      "httprequest",
+      "httprequestheadervalue",
+      "httpresponse",
+      "httpresponseerror",
+      "httpresponseheadervalue",
+      "httpresponseinit",
+      "httpserveradapter",
+      "httpserveraddress",
+      "httpserverconfiguration",
+      "httpserverconfigurationerror",
+      "httpserverconfigurationinput",
+      "httpservershutdownerror",
+      "httpserverstartuperror",
+      "httpserverstate",
+      "httpserverstateerror",
+      "internalservererror",
+      "isjsonmediatype",
+      "ismultipartmediatype",
+      "istextmediatype",
+      "isurlencodedmediatype",
+      "json",
+      "jsonbodyoptions",
+      "jsonresponse",
+      "methodnotallowederror",
+      "middlewarecontinuationerror",
+      "middlewarecontinuationfailure",
+      "middlewarenext",
+      "multipartbodyoptions",
+      "multipartdata",
+      "multipartfile",
+      "multipartoptions",
+      "notfounderror",
+      "parsebodyoptions",
+      "parsedmediatype",
+      "parsemediatype",
+      "parsemultipartbuffer",
+      "parsequerystring",
+      "parserequestbody",
+      "payloadtoolargeerror",
+      "problemdetails",
+      "readbodybuffer",
+      "readjsonbody",
+      "readmultipartbody",
+      "readtextbody",
+      "readurlencodedbody",
+      "redirect",
+      "redirectresponse",
+      "requesttimeouterror",
+      "resolvehttpserverconfiguration",
+      "sanitizefilename",
+      "serviceunavailableerror",
+      "setcachedbody",
+      "text",
+      "textbodyoptions",
+      "textresponse",
+      "toomanyrequestserror"
+    ],
+    "sections": [
+      {
+        "title": "Packages Covered"
+      },
+      {
+        "title": "`@rovixjs-internal/http`",
+        "text": "HTTP request/response primitives, RFC 7807 Problem Details errors, middleware composer, and multipart/JSON/urlencoded parsers. Total AST-verified exports: **92**."
+      },
+      {
+        "title": "`BadRequestError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`bodyParser`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`BodyParserOptions`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`BodyReaderOptions`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ComposedMiddleware`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`composeMiddleware`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`ConflictError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`createBodyParserMiddleware`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createHttpErrorHandler`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`CreateHttpErrorHandlerOptions`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DEFAULT_MAX_BODY_BYTES`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_FIELDS`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_FIELDS_SIZE`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_FILE_SIZE`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_FILES`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_MULTIPART_BYTES`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`defaultHttpServerConfiguration`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`empty`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`emptyResponse`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`ErrorLogEvent`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ForbiddenError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`getCachedBody`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getStatusTitle`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`html`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`htmlResponse`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`HttpAdapterError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpErrorHandler`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpErrorOptions`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`HttpHandler`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpMiddleware`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpRequest`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`HttpRequestHeaderValue`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpResponse`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpResponseError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpResponseHeaderValue`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpResponseInit`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`HttpServerAdapter`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`HttpServerAddress`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`HttpServerConfiguration`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`HttpServerConfigurationError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpServerConfigurationInput`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`HttpServerShutdownError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpServerStartupError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpServerState`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpServerStateError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`InternalServerError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`isJsonMediaType`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isMultipartMediaType`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isTextMediaType`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isUrlEncodedMediaType`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`json`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`JsonBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`jsonResponse`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`MethodNotAllowedError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`MiddlewareContinuationError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`MiddlewareContinuationFailure`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`MiddlewareNext`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`MultipartBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "title": "`MultipartData`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MultipartFile`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MultipartOptions`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`NotFoundError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ParseBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ParsedMediaType`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`parseMediaType`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`parseMultipartBuffer`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`parseQueryString`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`parseRequestBody`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`PayloadTooLargeError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProblemDetails`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`readBodyBuffer`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`readJsonBody`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`readMultipartBody`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`readTextBody`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`readUrlEncodedBody`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`redirect`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`redirectResponse`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`RequestTimeoutError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`resolveHttpServerConfiguration`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`sanitizeFilename`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`ServiceUnavailableError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`setCachedBody`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`text`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`TextBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`textResponse`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`TooManyRequestsError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`UnauthorizedError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`UnprocessableEntityError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`UnsupportedMediaTypeError`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`UrlEncodedBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`validateMultipartBoundary`",
+        "text": "**Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`@rovixjs-internal/router`",
+        "text": "Radix-trie HTTP router, controller registration, route groups, parameters, and RouteContext helpers. Total AST-verified exports: **69**."
+      },
+      {
+        "title": "`bodyParser`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`BodyParserOptions`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`BodyReaderOptions`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ClassConstructor`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`CONTROLLER_DEFINITION_BRAND`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`ControllerActionDefinition`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ControllerActionMap`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ControllerActionOptions`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ControllerDefinition`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ControllerOptions`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`createBodyParserMiddleware`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createRouter`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`DEFAULT_MAX_BODY_BYTES`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_FIELDS`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_FIELDS_SIZE`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_FILE_SIZE`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_FILES`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_MULTIPART_BYTES`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DefaultHandlerContext`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`defineController`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`ExtractParamNames`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ExtractRouteParams`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`getCachedBody`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`HandlerContext`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpRouter`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`isJsonMediaType`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isMultipartMediaType`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isTextMediaType`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isUrlEncodedMediaType`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`JsonBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MultipartBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "title": "`MultipartData`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MultipartFile`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MultipartOptions`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ParseBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ParsedMediaType`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`parseMediaType`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`parseMultipartBuffer`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`parseRequestBody`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`readBodyBuffer`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`readJsonBody`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`readMultipartBody`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`readTextBody`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`readUrlEncodedBody`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`registerController`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`RouteConflictError`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteContext`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteDefinitionError`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteGroupOptions`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`RouteHandler`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteInfo`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`RouteMatch`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`RouteMetadata`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteMethodNotAllowedHandler`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteMiddleware`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteParameters`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteParameterValue`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteRegistrationOptions`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`RouteRegistry`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteRequestTargetError`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouterError`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouterOptions`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`sanitizeFilename`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`setCachedBody`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`STANDARD_HTTP_METHODS`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`StandardHttpMethod`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`TextBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`UrlEncodedBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`validateMultipartBoundary`",
+        "text": "**Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`@rovixjs-internal/node`",
+        "text": "Native Node.js HTTP server adapter and unified createNodeHttpApplication runtime. Total AST-verified exports: **104**."
+      },
+      {
+        "title": "`BadRequestError`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`bodyParser`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`BodyParserOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`BodyReaderOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ClassConstructor`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ConflictError`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ControllerActionDefinition`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ControllerActionMap`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ControllerActionOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ControllerDefinition`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ControllerOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`createApplication`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`createBodyParserMiddleware`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createHttpErrorHandler`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`CreateHttpErrorHandlerOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`createNodeHttpApplication`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createNodeHttpServer`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createRouter`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`DEFAULT_MAX_BODY_BYTES`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_FIELDS`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_FIELDS_SIZE`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_FILE_SIZE`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_FILES`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_MAX_MULTIPART_BYTES`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`defineController`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`empty`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`emptyResponse`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`ErrorLogEvent`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ExtractParamNames`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ExtractRouteParams`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ForbiddenError`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`getCachedBody`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getStatusTitle`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`HandlerContext`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`html`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`htmlResponse`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`HttpError`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpErrorOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`HttpResponse`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`HttpResponseInit`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`HttpRouter`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`InternalServerError`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`isJsonMediaType`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isMultipartMediaType`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isTextMediaType`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isUrlEncodedMediaType`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`json`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`JsonBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`jsonResponse`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`MethodNotAllowedError`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`MultipartBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "title": "`MultipartData`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MultipartFile`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MultipartOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`NodeHttpApplication`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "title": "`NodeHttpApplicationHttpOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`NodeHttpApplicationOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`NodeHttpErrorHandler`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`NodeHttpHandler`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`NodeHttpRequest`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`NodeHttpServerAdapter`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`NodeHttpServerOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`NotFoundError`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ParseBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ParsedMediaType`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`parseMediaType`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`parseMultipartBuffer`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`parseQueryString`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`parseRequestBody`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`PayloadTooLargeError`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProblemDetails`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`readBodyBuffer`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`readJsonBody`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`readMultipartBody`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`readTextBody`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`readUrlEncodedBody`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`redirect`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`redirectResponse`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`registerController`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`RequestTimeoutError`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteContext`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteGroupOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`RouteHandler`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteInfo`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`RouteMatch`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`RouteMetadata`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteMiddleware`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteParameters`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteParameterValue`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouteRegistrationOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`RouteRegistry`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "title": "`RouterOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`sanitizeFilename`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`ServiceUnavailableError`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`setCachedBody`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`text`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`TextBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`textResponse`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`TooManyRequestsError`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`UnauthorizedError`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`UnprocessableEntityError`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`UnsupportedMediaTypeError`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`UrlEncodedBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`validateMultipartBoundary`",
+        "text": "**Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      }
+    ]
+  },
+  {
+    "slug": "api-validation-security",
+    "title": "API Reference — Validation & Security",
+    "section": "API Reference",
+    "description": "Complete AST-verified symbol reference for @rovixjs-internal/validation and @rovixjs-internal/security (48 exports).",
+    "keywords": [
+      "api",
+      "validation",
+      "security",
+      "createValidationMiddleware",
+      "securityPreset",
+      "rateLimit"
+    ],
+    "symbols": [
+      "@rovixjs-internal/validation",
+      "@rovixjs-internal/security",
+      "compilevalidator",
+      "createvalidationmiddleware",
+      "getvalidateddata",
+      "isstandardschema",
+      "requestvalidationoptions",
+      "schemavalidator",
+      "standardschemav1",
+      "standardschemav1issue",
+      "standardschemav1result",
+      "validatedcontext",
+      "validatedrequestdata",
+      "validaterequest",
+      "validationerror",
+      "validationissue",
+      "validationresult",
+      "validationschema",
+      "validatorfunction",
+      "function",
+      "validator",
+      "options",
+      "context",
+      "value",
+      "interface",
+      "body",
+      "getbody",
+      "headers",
+      "params",
+      "query",
+      "type",
+      "\"~standard\"",
+      "message",
+      "path",
+      "class",
+      "code",
+      "validate",
+      "compileproxytrust",
+      "compilesecurityheaders",
+      "contentsecuritypolicyoptions",
+      "cors",
+      "corsoptions",
+      "corsorigin",
+      "csrf",
+      "csrfcookieoptions",
+      "csrfoptions",
+      "defaultmaxbodybytes",
+      "defaultsecurityheaders",
+      "generatecsrftoken",
+      "memoryratelimitstore",
+      "proxytrustconfig",
+      "proxytrustoptions",
+      "ratelimit",
+      "ratelimitoptions",
+      "ratelimitresult",
+      "ratelimitstore",
+      "readbody",
+      "readbodyoptions",
+      "readjsonbody",
+      "readtextbody",
+      "requesttimeout",
+      "resolveclientip",
+      "resolveclientprotocol",
+      "securityheaders",
+      "securityheadersoptions",
+      "securitypreset",
+      "securitypresetoptions",
+      "stricttransportsecurityoptions",
+      "config",
+      "directives",
+      "reportonly",
+      "allowedheaders",
+      "credentials",
+      "exposedheaders",
+      "maxage",
+      "methods",
+      "origin",
+      "domain",
+      "httponly",
+      "name",
+      "samesite",
+      "secure",
+      "cookie",
+      "gettoken",
+      "ignoredmethods",
+      "const",
+      "trustproxy",
+      "keygenerator",
+      "maxrequests",
+      "skip"
+    ],
+    "sections": [
+      {
+        "title": "Packages Covered"
+      },
+      {
+        "title": "`@rovixjs-internal/validation`",
+        "text": "Standard Schema v1 compiler, validation middleware, getValidatedData, and ValidationError. Total AST-verified exports: **17**."
+      },
+      {
+        "title": "`compileValidator`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createValidationMiddleware`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getValidatedData`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isStandardSchema`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`RequestValidationOptions`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`SchemaValidator`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`StandardSchemaV1`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`StandardSchemaV1Issue`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`StandardSchemaV1Result`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ValidatedContext`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ValidatedRequestData`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`validateRequest`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`ValidationError`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ValidationIssue`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ValidationResult`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ValidationSchema`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ValidatorFunction`",
+        "text": "**Package:** `@rovixjs-internal/validation` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`@rovixjs-internal/security`",
+        "text": "Defense-in-depth securityPreset, CSP/HSTS headers, CORS, CSRF, rate limiting, and proxy trust utilities. Total AST-verified exports: **31**."
+      },
+      {
+        "title": "`compileProxyTrust`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`compileSecurityHeaders`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`ContentSecurityPolicyOptions`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`cors`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`CorsOptions`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`CorsOrigin`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`csrf`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`CsrfCookieOptions`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`CsrfOptions`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`defaultMaxBodyBytes`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`defaultSecurityHeaders`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`generateCsrfToken`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`MemoryRateLimitStore`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProxyTrustConfig`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProxyTrustOptions`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`rateLimit`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`RateLimitOptions`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`RateLimitResult`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`RateLimitStore`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`readBody`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`ReadBodyOptions`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`readJsonBody`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`readTextBody`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`requestTimeout`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`resolveClientIp`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`resolveClientProtocol`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`securityHeaders`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`SecurityHeadersOptions`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`securityPreset`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`SecurityPresetOptions`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`StrictTransportSecurityOptions`",
+        "text": "**Package:** `@rovixjs-internal/security` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      }
+    ]
+  },
+  {
+    "slug": "api-database",
+    "title": "API Reference — Database & ORM Adapters",
+    "section": "API Reference",
+    "description": "Complete AST-verified symbol reference for database, db-drizzle, db-prisma, and db-mongoose (102 exports).",
+    "keywords": [
+      "api",
+      "database",
+      "db-drizzle",
+      "db-prisma",
+      "db-mongoose",
+      "DatabaseRegistry"
+    ],
+    "symbols": [
+      "@rovixjs-internal/database",
+      "@rovixjs-internal/db-drizzle",
+      "@rovixjs-internal/db-prisma",
+      "@rovixjs-internal/db-mongoose",
+      "aggregatedatabasehealth",
+      "cleardatabasetokencache",
+      "createdatabaseconnection",
+      "createdatabaseconnectionoptions",
+      "createdatabasefeature",
+      "createdatabasehealthcheck",
+      "createdatabasehealthchecker",
+      "createdatabaseregistry",
+      "createdatabasetoken",
+      "createmockdatabaseadapter",
+      "createunavailableconnection",
+      "createunavailableconnectionoptions",
+      "databaseadapter",
+      "databaseconnection",
+      "databaseconnectionerror",
+      "databaseconnectionoptions",
+      "databasedisposalerror",
+      "databaseduplicateconnectionerror",
+      "databaseerror",
+      "databaseerroroptions",
+      "databasefeatureoptions",
+      "databasehealthcheck",
+      "databasehealthchecker",
+      "databasehealthstatus",
+      "databasehealthstatustype",
+      "databaseinitializationerror",
+      "databasekind",
+      "databaselifecyclestate",
+      "databasenotfounderror",
+      "databaseregistration",
+      "databaseregistry",
+      "databasetransactional",
+      "databasetransactioncontext",
+      "definedatabasefeature",
+      "getdatabaseconnectiontoken",
+      "getdatabasetoken",
+      "isolationlevel",
+      "mockdatabaseadapter",
+      "mockdatabaseadapteroptions",
+      "mockdatabaseclient",
+      "normalizeconnectionname",
+      "redactdatabaseerror",
+      "redactdatabasesecrets",
+      "redactdatabaseurl",
+      "registerdatabaseconnection",
+      "registerdatabaseconnectionoptions",
+      "transactionoptions",
+      "interface",
+      "connections",
+      "healthyconnections",
+      "status",
+      "timestamp",
+      "totalconnections",
+      "function",
+      "options",
+      "client",
+      "close",
+      "initialstate",
+      "kind",
+      "name",
+      "ping",
+      "connection",
+      "adapteroptions",
+      "adaptername",
+      "cause",
+      "connect",
+      "state",
+      "class",
+      "connecttimeoutms",
+      "disconnecttimeoutms",
+      "optional",
+      "url",
+      "code",
+      "connectionname",
+      "diagnostic",
+      "adapter",
+      "connectiontoken",
+      "global",
+      "token",
+      "check",
+      "checkall",
+      "details",
+      "error",
+      "latencyms",
+      "message",
+      "type"
+    ],
+    "sections": [
+      {
+        "title": "Packages Covered"
+      },
+      {
+        "title": "`@rovixjs-internal/database`",
+        "text": "DatabaseRegistry, DatabaseAdapter contracts, health checks, mock adapter, and credential redaction. Total AST-verified exports: **47**."
+      },
+      {
+        "title": "`AggregateDatabaseHealth`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`clearDatabaseTokenCache`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`createDatabaseConnection`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`CreateDatabaseConnectionOptions`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`createDatabaseFeature`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createDatabaseHealthCheck`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createDatabaseHealthChecker`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createDatabaseRegistry`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`createDatabaseToken`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createMockDatabaseAdapter`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createUnavailableConnection`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`CreateUnavailableConnectionOptions`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DatabaseAdapter`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DatabaseConnection`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DatabaseConnectionError`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`DatabaseConnectionOptions`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DatabaseDisposalError`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`DatabaseDuplicateConnectionError`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`DatabaseError`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`DatabaseErrorOptions`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DatabaseFeatureOptions`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DatabaseHealthCheck`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DatabaseHealthChecker`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DatabaseHealthStatus`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DatabaseHealthStatusType`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`DatabaseInitializationError`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`DatabaseKind`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`DatabaseLifecycleState`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`DatabaseNotFoundError`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`DatabaseRegistration`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DatabaseRegistry`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`DatabaseTransactional`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DatabaseTransactionContext`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`defineDatabaseFeature`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`getDatabaseConnectionToken`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getDatabaseToken`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`IsolationLevel`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`MockDatabaseAdapter`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MockDatabaseAdapterOptions`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MockDatabaseClient`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`normalizeConnectionName`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`redactDatabaseError`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`redactDatabaseSecrets`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`redactDatabaseUrl`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`registerDatabaseConnection`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`RegisterDatabaseConnectionOptions`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`TransactionOptions`",
+        "text": "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`@rovixjs-internal/db-drizzle`",
+        "text": "Drizzle ORM lifecycle adapter, connection pools, and transaction integration. Total AST-verified exports: **15**."
+      },
+      {
+        "title": "`createDrizzleAdapter`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createDrizzleFeature`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createUnavailableDrizzleClient`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`defineDrizzleFeature`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DrizzleAdapterOptions`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DrizzleConnectionOptions`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DrizzleDatabaseFactory`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`DrizzleDatabaseLike`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DrizzleFeatureOptions`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DrizzleInstanceDescriptor`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DrizzleSource`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`getDrizzleClient`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getDrizzleConnectionToken`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getDrizzleToken`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isDrizzleClientAvailable`",
+        "text": "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`@rovixjs-internal/db-prisma`",
+        "text": "Prisma client lifecycle adapter, interactive transactions, and feature bindings. Total AST-verified exports: **15**."
+      },
+      {
+        "title": "`createPrismaAdapter`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createPrismaFeature`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createUnavailablePrismaClient`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`definePrismaFeature`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`getPrismaClient`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getPrismaConnectionToken`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getPrismaToken`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isPrismaClientAvailable`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`PrismaAdapterOptions`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`PrismaClientConstructor`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`PrismaClientFactory`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`PrismaClientLike`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`PrismaClientSource`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`PrismaConnectionOptions`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`PrismaFeatureOptions`",
+        "text": "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`@rovixjs-internal/db-mongoose`",
+        "text": "Mongoose ODM connection registry, model features, and health diagnostics. Total AST-verified exports: **25**."
+      },
+      {
+        "title": "`createMongooseAdapter`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createMongooseFeature`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createUnavailableMongooseClient`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createUnavailableMongooseModel`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`defineMongooseFeature`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`getMongooseClient`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getMongooseConnectionToken`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getMongooseModel`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getMongooseModelToken`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getMongooseToken`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isMongooseClientAvailable`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isMongooseModelAvailable`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`MongooseAdapterOptions`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MongooseClientSessionLike`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MongooseConnectionFactory`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`MongooseConnectionLike`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MongooseConnectionOptions`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MongooseFeatureOptions`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MongooseInstanceDescriptor`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MongooseModelDefinition`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MongooseModelLike`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MongooseSchemaLike`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`MongooseSource`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`registerMongooseModel`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`registerMongooseModels`",
+        "text": "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      }
+    ]
+  },
+  {
+    "slug": "api-observability-logging",
+    "title": "API Reference — Logging & Observability",
+    "section": "API Reference",
+    "description": "Complete AST-verified symbol reference for @rovixjs-internal/logger-pino and @rovixjs-internal/observability (119 exports).",
+    "keywords": [
+      "api",
+      "logger-pino",
+      "observability",
+      "Tracer",
+      "MetricsRegistry",
+      "formatPrometheus"
+    ],
+    "symbols": [
+      "@rovixjs-internal/logger-pino",
+      "@rovixjs-internal/observability",
+      "childloggeroptions",
+      "createerrorserializer",
+      "createlogger",
+      "createloggingfeature",
+      "default_censor",
+      "default_redact_paths",
+      "frameworkerrorserializer",
+      "getloggertoken",
+      "getrequestlogger",
+      "hasrequestlogger",
+      "logbindings",
+      "logfn",
+      "logger",
+      "logger_token",
+      "loggeroptions",
+      "loggingfeatureoptions",
+      "loglevel",
+      "logserializer",
+      "prettyoptions",
+      "redactionoptions",
+      "redactsecrets",
+      "request_logger_token",
+      "requestlogger",
+      "requestloggeroptions",
+      "requestserializer",
+      "resolvedredaction",
+      "resolveredaction",
+      "responseserializer",
+      "setrequestlogger",
+      "interface",
+      "level",
+      "redact",
+      "serializers",
+      "function",
+      "options",
+      "const",
+      "name",
+      "context",
+      "type",
+      "raw",
+      "trace",
+      "debug",
+      "info",
+      "warn",
+      "error",
+      "fatal",
+      "child",
+      "flush",
+      "ascorelogger",
+      "base",
+      "destination",
+      "enabled",
+      "formatters",
+      "messagekey",
+      "pinoinstance",
+      "pretty",
+      "timestamp",
+      "global",
+      "colorize",
+      "errorlikeobjectkeys",
+      "hideobject",
+      "ignore",
+      "minimumlevel",
+      "singleline",
+      "sync",
+      "translatetime",
+      "censor",
+      "paths",
+      "remove",
+      "text",
+      "customerrormessage",
+      "customloglevel",
+      "customprops",
+      "customsuccessmessage",
+      "generaterequestid",
+      "headername",
+      "includeresponseheaders",
+      "req",
+      "res",
+      "always_off",
+      "always_on",
+      "alwaysoffsampler",
+      "alwaysonsampler",
+      "applicationwithuse",
+      "attachobservability",
+      "batchspanprocessor",
+      "batchspanprocessoroptions",
+      "consolemetricexporter"
+    ],
+    "sections": [
+      {
+        "title": "Packages Covered"
+      },
+      {
+        "title": "`@rovixjs-internal/logger-pino`",
+        "text": "Structured Pino logger wrapper, secret key redaction, serializers, and requestLogger middleware. Total AST-verified exports: **29**."
+      },
+      {
+        "title": "`ChildLoggerOptions`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`createErrorSerializer`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`createLogger`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createLoggingFeature`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`DEFAULT_CENSOR`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_REDACT_PATHS`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`frameworkErrorSerializer`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`getLoggerToken`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getRequestLogger`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`hasRequestLogger`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`LogBindings`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`LogFn`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "title": "`Logger`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`LOGGER_TOKEN`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`LoggerOptions`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`LoggingFeatureOptions`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`LogLevel`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`LogSerializer`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`PrettyOptions`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`RedactionOptions`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`redactSecrets`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`REQUEST_LOGGER_TOKEN`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`requestLogger`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`RequestLoggerOptions`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`requestSerializer`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`ResolvedRedaction`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`resolveRedaction`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`responseSerializer`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`setRequestLogger`",
+        "text": "**Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`@rovixjs-internal/observability`",
+        "text": "Tracer, W3C propagation, samplers, MetricsRegistry, cardinality capping, and Prometheus handler. Total AST-verified exports: **90**."
+      },
+      {
+        "title": "`ALWAYS_OFF`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`ALWAYS_ON`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`AlwaysOffSampler`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented • **Description:** Sampler that never samples any trace or span."
+      },
+      {
+        "title": "`AlwaysOnSampler`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented • **Description:** Sampler that always samples every trace and span."
+      },
+      {
+        "title": "`ApplicationWithUse`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`attachObservability`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Attaches observability to an application via its .use() method."
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`BatchSpanProcessor`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented • **Description:** Batch span processor that buffers completed spans and flushes them in batches."
+      },
+      {
+        "title": "`BatchSpanProcessorOptions`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ConsoleMetricExporter`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented • **Description:** Console metric exporter for local development."
+      },
+      {
+        "title": "`ConsoleSpanExporter`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented • **Description:** Console span exporter for local development."
+      },
+      {
+        "title": "`Counter`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`CounterValueSnapshot`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`createObservabilityFeature`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createObservabilityManager`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createPrometheusMetricsHandler`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Creates an HTTP route handler that exposes metrics in Prometheus text format."
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createRootTraceContext`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Creates a fresh root TraceContext."
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`DEFAULT_REDACT_HEADERS`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`DEFAULT_REDACT_QUERY_KEYS`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`disableAsyncLocalStorage`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`enableAsyncLocalStorage`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Opt-in AsyncLocalStorage configuration."
+      },
+      {
+        "title": "`formatPrometheus`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Formats metrics in the standard Prometheus text exposition format (version 0.0.4)."
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`Gauge`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`generateSpanId`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Generates a valid 8-byte (16 hex characters) span ID."
+      },
+      {
+        "title": "`generateTraceId`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Generates a valid 16-byte (32 hex characters) trace ID."
+      },
+      {
+        "title": "`getActiveSpan`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getCurrentSpan`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`getCurrentTraceContext`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`getMetricsRegistry`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getTraceContext`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`hasActiveSpan`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`Histogram`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`HistogramBucketSnapshot`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`HistogramOptions`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`HistogramValueSnapshot`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`InMemoryMetricExporter`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented • **Description:** In-memory metric exporter for testing."
+      },
+      {
+        "title": "`InMemorySpanExporter`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented • **Description:** In-memory span exporter for testing and diagnostics."
+      },
+      {
+        "title": "`isAsyncLocalStorageEnabled`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`isValidSpanId`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Validates a span ID."
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`isValidTraceId`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Validates a trace ID."
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`MetricAttributes`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`MetricAttributeValue`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`MetricExporter`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MetricOptions`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`METRICS_TOKEN`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`MetricSnapshot`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MetricsRegistry`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`MetricsRegistryOptions`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`MetricType`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`observability`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Observability middleware for RovixJS HTTP request lifecycle."
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`OBSERVABILITY_TOKEN`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`ObservabilityFeatureOptions`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ObservabilityManager`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ObservabilityOptions`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`PARENT_BASED`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`ParentBasedSampler`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented • **Description:** Sampler that honors the parent's sampling decision if present, otherwise falls back to a root sampler (defau"
+      },
+      {
+        "title": "`parseTraceParent`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Parses a W3C traceparent header value. Format: {version}-{traceId}-{parentSpanId}-{traceFlags} Returns un"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`parseTraceState`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Parses and sanitizes a W3C tracestate header value."
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`ReadableSpan`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`redactSecretsInString`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Redacts database URLs and bearer tokens in strings (e.g. error messages)."
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`runWithSpan`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`Sampler`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`SamplingDecision`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`SamplingResult`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`sanitizeHeaders`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Redacts sensitive headers from a header record."
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`sanitizeQueryString`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Sanitizes and redacts sensitive query parameters from a URL query string."
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`sanitizeUrl`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Sanitizes a URL path and query, redacting basic auth and sensitive query parameters."
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`serializeTraceParent`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented • **Description:** Serializes a TraceContext to a W3C traceparent header string."
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`setActiveSpan`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`setMetricsRegistry`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`setTraceContext`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`SimpleSpanProcessor`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented • **Description:** Simple span processor that synchronously forwards completed spans to an exporter."
+      },
+      {
+        "title": "`Span`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`SpanAttributes`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`SpanAttributeValue`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`SpanEvent`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`SpanExporter`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`SpanImpl`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`SpanKind`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`SpanOptions`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`SpanProcessor`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`SpanStatus`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`SpanStatusCode`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`TRACE_FLAGS_NONE`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`TRACE_FLAGS_SAMPLED`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented • **Description:** OpenTelemetry and W3C Trace Context compatible contracts and types."
+      },
+      {
+        "title": "`TraceContext`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`TraceIdRatioBasedSampler`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented • **Description:** Sampler that deterministically samples a fraction of traces based on traceId."
+      },
+      {
+        "title": "`Tracer`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented"
+      },
+      {
+        "title": "`TRACER_TOKEN`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`TracerOptions`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`UpDownCounter`",
+        "text": "**Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      }
+    ]
+  },
+  {
+    "slug": "api-cli",
+    "title": "API Reference — CLI & Project Initializer",
+    "section": "API Reference",
+    "description": "Complete AST-verified symbol reference for @rovixjs-internal/cli and create-rovixjs (69 exports).",
+    "keywords": [
+      "api",
+      "cli",
+      "create-rovixjs",
+      "compileProjectPlan",
+      "parseCliArguments"
+    ],
+    "symbols": [
+      "@rovixjs-internal/cli",
+      "create-rovixjs",
+      "clicommand",
+      "doctorcategory",
+      "doctordiagnostic",
+      "doctordiagnosticstatus",
+      "doctorreport",
+      "findprojectroot",
+      "generatecontroller",
+      "generatedfile",
+      "generatefeature",
+      "generateguard",
+      "generatemiddleware",
+      "generateoptions",
+      "generaterepository",
+      "generateresult",
+      "generateroute",
+      "generateservice",
+      "generatevalidator",
+      "generatormap",
+      "generatortype",
+      "getcliversion",
+      "handledoctorcommand",
+      "handlegeneratecommand",
+      "printcliversion",
+      "printdoctorhelp",
+      "printgeneratehelp",
+      "printmainhelp",
+      "programmingstyle",
+      "projectcontext",
+      "resolveprojectcontext",
+      "runcli",
+      "rundoctor",
+      "rungenerator",
+      "type",
+      "interface",
+      "category",
+      "file",
+      "message",
+      "remediation",
+      "status",
+      "title",
+      "diagnostics",
+      "errorcount",
+      "infocount",
+      "ishealthy",
+      "passcount",
+      "projectroot",
+      "warncount",
+      "function",
+      "startdir",
+      "options",
+      "content",
+      "path",
+      "directory",
+      "dryrun",
+      "name",
+      "overwrite",
+      "packagescope",
+      "style",
+      "error",
+      "files",
+      "skippedfiles",
+      "success",
+      "writtenfiles",
+      "const",
+      "argv",
+      "hastypescript",
+      "packagejson",
+      "packagejsonpath",
+      "targetdir",
+      "clioptions",
+      "colors",
+      "compileprojectplan",
+      "composepackagejson",
+      "composetemplatefiles",
+      "createstagingsession",
+      "databasetype",
+      "detectpackagemanager",
+      "directoryevaluation",
+      "evaluatedestinationdirectory",
+      "generateproject",
+      "getpackagescope",
+      "gitresult",
+      "initializegitrepository",
+      "installresult",
+      "packagemanager",
+      "parsecliarguments",
+      "printhelp",
+      "printplansummary"
+    ],
+    "sections": [
+      {
+        "title": "Packages Covered"
+      },
+      {
+        "title": "`@rovixjs-internal/cli`",
+        "text": "Programmatic CLI runner, generator templates, and project doctor checkers. Total AST-verified exports: **32**."
+      },
+      {
+        "title": "`CliCommand`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`DoctorCategory`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`DoctorDiagnostic`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`DoctorDiagnosticStatus`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`DoctorReport`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`findProjectRoot`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`generateController`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`GeneratedFile`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`generateFeature`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`generateGuard`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`generateMiddleware`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`GenerateOptions`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`generateRepository`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`GenerateResult`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`generateRoute`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`generateService`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`generateValidator`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`generatorMap`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`GeneratorType`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`getCliVersion`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`handleDoctorCommand`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`handleGenerateCommand`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`printCliVersion`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`printDoctorHelp`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`printGenerateHelp`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`printMainHelp`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProgrammingStyle`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProjectContext`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`resolveProjectContext`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`runCli`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`runDoctor`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`runGenerator`",
+        "text": "**Package:** `@rovixjs-internal/cli` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`create-rovixjs`",
+        "text": "Programmatic project initializer, CLI plan parser, wizard prompts, templates, and safe staging. Total AST-verified exports: **37**."
+      },
+      {
+        "title": "`CliOptions`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`colors`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `const` · **Status:** Implemented"
+      },
+      {
+        "title": "`compileProjectPlan`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`composePackageJson`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`composeTemplateFiles`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`createStagingSession`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`DatabaseType`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`detectPackageManager`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`DirectoryEvaluation`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`evaluateDestinationDirectory`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`generateProject`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`getPackageScope`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`GitResult`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`initializeGitRepository`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`InstallResult`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`PackageManager`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`parseCliArguments`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`printHelp`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`printPlanSummary`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`printSuccessSummary`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`printWelcomeBanner`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "title": "`ProjectPlan`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`ProjectScaffoldResult`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`renderTemplatesToDirectory`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`resolveProjectPath`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`runCli`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`runInteractiveWizard`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`runPackageManagerInstall`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`SqlDialect`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`StagingSession`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`StarterType`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`TemplateFile`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`TemplateGenerator`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `type` · **Status:** Implemented"
+      },
+      {
+        "title": "`validateProjectName`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`validateSymlinkBoundary`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
+      },
+      {
+        "title": "`ValidationResult`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `interface` · **Status:** Implemented"
+      },
+      {
+        "text": "**Members:**"
+      },
+      {
+        "title": "`verifyStagingIntegrity`",
+        "text": "**Package:** `create-rovixjs` · **Kind:** `function` · **Status:** Implemented"
+      },
+      {
+        "text": "**Parameters:**"
       }
     ]
   }
 ];
 
-export function searchDocs(query: string): SearchResult[] {
+export type SearchCategory = "all" | "guides" | "styles" | "tutorials" | "api" | "cli" | "troubleshooting";
+
+function matchesSearchCategory(doc: SearchDocEntry, category: SearchCategory): boolean {
+  if (category === "all") return true;
+  if (category === "styles") return doc.section === "Programming Styles";
+  if (category === "tutorials") return doc.section === "Tutorials";
+  if (category === "api") return doc.section === "API Reference";
+  if (category === "cli") return doc.section === "CLI & Tooling";
+  if (category === "troubleshooting") return doc.slug === "troubleshooting";
+  return (
+    doc.section !== "Programming Styles" &&
+    doc.section !== "Tutorials" &&
+    doc.section !== "API Reference" &&
+    doc.section !== "CLI & Tooling"
+  );
+}
+
+export function searchDocs(query: string, category: SearchCategory = "all"): SearchResult[] {
   if (!query || query.trim().length === 0) return [];
   const q = query.toLowerCase().trim();
   const terms = q.split(/\s+/).filter(Boolean);
   const scored: { result: SearchResult; score: number }[] = [];
 
   for (const doc of DOCS_SEARCH_INDEX) {
+    if (!matchesSearchCategory(doc, category)) continue;
     const titleLow = doc.title.toLowerCase();
     const sectionLow = doc.section.toLowerCase();
     const descLow = doc.description.toLowerCase();

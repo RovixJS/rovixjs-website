@@ -4,7 +4,7 @@ import type { DocItem } from "../types.js";
 const doc: DocItem = {
   "slug": "package-identity",
   "title": "Package Identity & Status",
-  "section": "Getting Started",
+  "section": "Introduction",
   "description": "Canonical reference of all 14 RovixJS workspace packages (@rovixjs-internal/* and create-rovixjs), private 0.0.0 status, and planned public @rovixjs/* release model.",
   "keywords": [
     "packages",

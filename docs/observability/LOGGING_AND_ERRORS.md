@@ -1,9 +1,9 @@
 # Logging & Error Correlation
 
-**Framework Packages:** `@rovixjs-internal/logger-pino`, `@rovixjs-internal/http`  
-**Audience:** Backend Developers, SREs  
-**Level:** Beginner to Intermediate  
-**Prerequisites:** [HTTP Contracts & Error Handling](../http-routing/HTTP_AND_ERROR_HANDLING.md), [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md)  
+**Framework Packages:** `@rovixjs-internal/logger-pino`, `@rovixjs-internal/http`
+**Audience:** Backend Developers, SREs
+**Level:** Beginner to Intermediate
+**Prerequisites:** [HTTP Contracts & Error Handling](../http-routing/HTTP_AND_ERROR_HANDLING.md), [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md)
 **Related Guides:** [Observability, Tracing & Metrics](./OBSERVABILITY_METRICS.md), [Database Error Translation](../tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md)
 
 ---

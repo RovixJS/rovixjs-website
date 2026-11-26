@@ -1,9 +1,9 @@
 # Database Integration & Multi-Connection Registry (`ADR-017`)
 
-**Framework Package:** `@rovixjs-internal/database` (`packages/database/src/*`)  
-**Audience:** Backend Developers, Architects  
-**Level:** Intermediate  
-**Prerequisites:** [Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md), [Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md)  
+**Framework Package:** `@rovixjs-internal/database` (`packages/database/src/*`)
+**Audience:** Backend Developers, Architects
+**Level:** Intermediate
+**Prerequisites:** [Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md), [Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md)
 **Related Guides:** [Drizzle ORM](./DRIZZLE_ORM.md), [Prisma ORM](./PRISMA_ORM.md), [Mongoose ODM](./MONGOOSE_ODM.md), [Database Error Translation](../tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md)
 
 ---

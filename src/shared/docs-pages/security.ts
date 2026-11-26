@@ -103,6 +103,11 @@ const doc: DocItem = {
       "level": 2
     },
     {
+      "id": "6b-authentication-authorization-&-production-security-checklist",
+      "text": "6B. Authentication, Authorization & Production Security Checklist",
+      "level": 2
+    },
+    {
       "id": "7-next-steps",
       "text": "7. Next Steps",
       "level": 2
@@ -349,6 +354,25 @@ const doc: DocItem = {
           ]
         ]
       }
+    },
+    {
+      "title": "6B. Authentication, Authorization & Production Security Checklist",
+      "text": "RovixJS handles transport headers, CORS, CSRF, rate limiting, trusted proxy resolution, request size limits, and timeouts out of the box—while delegating session/JWT signing and user stores to your application guards:",
+      "list": [
+        "**JWT / Bearer Token Guards**: Implement verification middleware checking `ctx.getHeader(\"authorization\")` (`UnauthorizedError` on missing/expired token) and attaching caller claims to `ctx.state[\"auth\"]`. Always enforce RBAC permissions via explicit route guards (`ForbiddenError` on insufficient role) rather than hiding links on the client. See the full walkthrough in [Authentication & RBAC Guide](/docs/authentication-guide).",
+        "**Edge WAF / Reverse Proxy vs. Node Boundary**: Terminate TLS and block bulk L7 attacks at Cloudflare / Nginx / Envoy when possible, set `trustProxy` explicitly to your upstream subnet CIDRs (never `true` on directly exposed sockets), and keep `@rovixjs-internal/security` enabled inside Node as defense-in-depth (`cors`, `securityHeaders`, `rateLimit`, `csrf`).",
+        "**Pre-Launch Security Checklist**:"
+      ]
+    },
+    {
+      "list": [
+        "Replace `origin: \"*\"` with an explicit origin allowlist when `credentials: true`.",
+        "Keep `cookie.secure: true` on `csrf(...)` behind HTTPS termination (`resolveClientProtocol(ctx.request, trustProxy) === \"https\"`).",
+        "Enable `contentSecurityPolicy` and `strictTransportSecurity` explicitly in `securityPreset({ headers })`.",
+        "Configure `secretPaths` in `createConfigurationSnapshot` and Pino logger `redact` keys (`authorization`, `cookie`, `password`, `*.token`).",
+        "Bound body size limits (`maxBytes: 1_048_576`) and request timeouts (`requestTimeout(15_000)`)."
+      ],
+      "listOrdered": true
     },
     {
       "title": "7. Next Steps",

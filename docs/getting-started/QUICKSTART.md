@@ -1,9 +1,9 @@
 # Getting Started with RovixJS
 
-**Framework Packages:** `@rovixjs-internal/node`, `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/core`  
-**Audience:** Complete Beginners & Backend Developers  
-**Level:** Beginner  
-**Prerequisites:** Node.js `>= 18.3.0` (verified on `v20`–`v24`), TypeScript 5+ (`ESM`, `"type": "module"`), local workspace packages or packed `.packages/*.tgz` tarballs ([Package Identity](./PACKAGE_IDENTITY.md))  
+**Framework Packages:** `@rovixjs-internal/node`, `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/core`
+**Audience:** Complete Beginners & Backend Developers
+**Level:** Beginner
+**Prerequisites:** Node.js `>= 18.3.0` (verified on `v20`–`v24`), TypeScript 5+ (`ESM`, `"type": "module"`), local workspace packages or packed `.packages/*.tgz` tarballs ([Package Identity](./PACKAGE_IDENTITY.md))
 **Related Guides:** [Installation & Setup](./INSTALLATION.md), [Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md), [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md)
 
 ---
@@ -448,3 +448,40 @@ Expected responses:
 - [Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md) — Understand Core states vs Node HTTP server states and shutdown draining.
 - [HTTP Contracts & Error Handling](../http-routing/HTTP_AND_ERROR_HANDLING.md) — Explore `HttpResponse` helpers and custom RFC 7807 errors.
 - [CLI & Generators](../cli/CLI_AND_GENERATORS.md) — Scaffold production starters and domain modules automatically.
+
+---
+
+## Understanding Generated Files, Scripts, and Common Beginner Mistakes
+
+### What `create-rovixjs` Generates in the Minimal Starter
+
+| File | Purpose |
+| --- | --- |
+| `src/config.ts` | Loads environment variables (`PORT`, `HOST`, `NODE_ENV`, `CORS_ORIGIN`) and validates them upfront |
+| `src/app.ts` | Pure factory constructing `createNodeHttpApplication` (no listening socket opened at import time) |
+| `src/server.ts` | Process bootstrap calling `await app.listen()` and registering `SIGINT`/`SIGTERM` shutdown hooks |
+| `src/features/health/` | `/health/live` and `/health/ready` endpoints plus isolated health tests |
+| `src/features/greeting/` | Starter `/api/greeting` feature demonstrating service injection + tests |
+| `vitest.config.ts`, `tsconfig.json` | Strict ESM TypeScript configuration (`NodeNext`, `strict: true`) and test runner defaults |
+
+### Using `--` When Forwarding Flags Through `npm create`
+
+With `npm`, flags meant for `create-rovixjs` require an explicit `--` separator; `pnpm` and `yarn` accept flags directly:
+
+```bash
+npm create rovixjs@latest my-api -- --starter minimal --no-install
+pnpm create rovixjs my-api --starter minimal --no-install
+yarn create rovixjs my-api --starter minimal --no-install
+```
+
+### TypeScript vs. JavaScript Usage
+
+RovixJS targets TypeScript with strict settings (`strict: true`, `exactOptionalPropertyTypes: true`, `erasableSyntaxOnly: true`). While plain Node.js ESM JavaScript can import built `.js` entry points from `@rovixjs-internal/*`, you lose compile-time `Token<T>` checking and validated context inference, and generator templates (`create-rovixjs`, `rovix generate`) emit `.ts` files exclusively.
+
+### Five Common Beginner Mistakes
+
+1. **Omitting `.js` in relative ESM TypeScript imports**: Under `"moduleResolution": "NodeNext"`, write `import { createApp } from "./app.js"`, even though the source file on disk is `src/app.ts`.
+2. **Opening sockets inside `src/app.ts`**: Keep `app.listen()` strictly inside `src/server.ts` so Vitest and `app.handle(req)` can boot `createApp()` cleanly on `port: 0`.
+3. **Mixing `options.handler` with `app.get()`**: Passing a custom `handler` to `createNodeHttpApplication({ handler })` replaces the internal router (`options.observability`, `options.bodyParser`, and `app.get(...)` are bypassed unless wired manually).
+4. **Calling `ctx.readJson()` inside a `feature.context` route**: Use `readJsonBody(ctx.request)` from `@rovixjs-internal/http` when `feature.context` is attached (see [Functional Development](../programming-styles/FUNCTIONAL_DEVELOPMENT.md)).
+5. **Checking `"running"` or calling nonexistent start helpers**: Use `await app.listen()` / `await app.initialize()` and check `app.state === "ready"` plus `app.server.state === "listening"`.

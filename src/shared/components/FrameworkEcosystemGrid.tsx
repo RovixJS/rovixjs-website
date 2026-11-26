@@ -231,7 +231,7 @@ export function FrameworkEcosystemGrid() {
                     <Icon className="w-5 h-5" />
                   </div>
                   <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#F8F6F2] dark:bg-[#1E2128] text-[#858A93] dark:text-[#777D88] border border-[#EAE7E1] dark:border-[#3B3F49]">
-                    {pkg.version}
+                    {pkg.version} · Private
                   </span>
                 </div>
 
@@ -262,9 +262,9 @@ export function FrameworkEcosystemGrid() {
               <div className="pt-4 border-t border-[#EAE7E1] dark:border-[#30343E] space-y-2.5">
                 <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#FAF9F6] dark:bg-[#1E2128] border border-[#EAE7E1] dark:border-[#30343E] font-mono text-xs text-[#181A1F] dark:text-[#F5F2ED]">
                   <span className="truncate text-[11px] text-[#D95D39] dark:text-[#E47755]">
-                    $ {pkg.install}
+                    {pkg.name.replace("@rovixjs/", "@rovixjs-internal/")} (0.0.0)
                   </span>
-                  <CopyButton text={pkg.install} />
+                  <CopyButton text={pkg.name.replace("@rovixjs/", "@rovixjs-internal/")} />
                 </div>
 
                 <Link

@@ -1,9 +1,9 @@
 # Application Lifecycle & Node HTTP Server Lifecycle
 
-**Framework Packages:** `@rovixjs-internal/core` (`packages/core/src/lifecycle.ts`, `application.ts`), `@rovixjs-internal/http`, `@rovixjs-internal/node`  
-**Audience:** Backend Developers, SREs, Platform Engineers  
-**Level:** Beginner to Intermediate  
-**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md)  
+**Framework Packages:** `@rovixjs-internal/core` (`packages/core/src/lifecycle.ts`, `application.ts`), `@rovixjs-internal/http`, `@rovixjs-internal/node`
+**Audience:** Backend Developers, SREs, Platform Engineers
+**Level:** Beginner to Intermediate
+**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md)
 **Related Guides:** [Configuration](./CONFIGURATION.md), [Core Concepts (DI & Features)](./DEPENDENCY_INJECTION.md), [Production Deployment](../operations/DEPLOYMENT.md)
 
 ---

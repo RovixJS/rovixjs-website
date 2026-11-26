@@ -1,9 +1,9 @@
 # Database Domain Error Translation & RFC 7807 Details Guide
 
-**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/database`, `@rovixjs-internal/db-drizzle`, `@rovixjs-internal/logger-pino`  
-**Audience:** Backend Developers, SREs  
-**Level:** Intermediate  
-**Prerequisites:** [Database Integration](../database/DATABASE_INTEGRATION.md), [Logging & Error Correlation](../observability/LOGGING_AND_ERRORS.md)  
+**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/database`, `@rovixjs-internal/db-drizzle`, `@rovixjs-internal/logger-pino`
+**Audience:** Backend Developers, SREs
+**Level:** Intermediate
+**Prerequisites:** [Database Integration](../database/DATABASE_INTEGRATION.md), [Logging & Error Correlation](../observability/LOGGING_AND_ERRORS.md)
 **Related Guides:** [Complete Users CRUD Tutorial](./CRUD_TUTORIAL.md)
 
 ---

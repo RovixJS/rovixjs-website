@@ -119,6 +119,31 @@ const doc: DocItem = {
       "id": "9-next-steps",
       "text": "9. Next Steps",
       "level": 2
+    },
+    {
+      "id": "understanding-generated-files-scripts-and-common-beginner-mistakes",
+      "text": "Understanding Generated Files, Scripts, and Common Beginner Mistakes",
+      "level": 2
+    },
+    {
+      "id": "what-create-rovixjs-generates-in-the-minimal-starter",
+      "text": "What `create-rovixjs` Generates in the Minimal Starter",
+      "level": 3
+    },
+    {
+      "id": "using-when-forwarding-flags-through-npm-create",
+      "text": "Using `--` When Forwarding Flags Through `npm create`",
+      "level": 3
+    },
+    {
+      "id": "typescript-vs-javascript-usage",
+      "text": "TypeScript vs. JavaScript Usage",
+      "level": 3
+    },
+    {
+      "id": "five-common-beginner-mistakes",
+      "text": "Five Common Beginner Mistakes",
+      "level": 3
     }
   ],
   "sections": [
@@ -521,6 +546,75 @@ const doc: DocItem = {
         "[HTTP Contracts & Error Handling](/docs/http-and-error-handling) — Explore `HttpResponse` helpers and custom RFC 7807 errors.",
         "[CLI & Generators](/docs/cli) — Scaffold production starters and domain modules automatically."
       ]
+    },
+    {
+      "title": "Understanding Generated Files, Scripts, and Common Beginner Mistakes"
+    },
+    {
+      "title": "What `create-rovixjs` Generates in the Minimal Starter",
+      "headingLevel": 3,
+      "table": {
+        "headers": [
+          "File",
+          "Purpose"
+        ],
+        "rows": [
+          [
+            "`src/config.ts`",
+            "Loads environment variables (`PORT`, `HOST`, `NODE_ENV`, `CORS_ORIGIN`) and validates them upfront"
+          ],
+          [
+            "`src/app.ts`",
+            "Pure factory constructing `createNodeHttpApplication` (no listening socket opened at import time)"
+          ],
+          [
+            "`src/server.ts`",
+            "Process bootstrap calling `await app.listen()` and registering `SIGINT`/`SIGTERM` shutdown hooks"
+          ],
+          [
+            "`src/features/health/`",
+            "`/health/live` and `/health/ready` endpoints plus isolated health tests"
+          ],
+          [
+            "`src/features/greeting/`",
+            "Starter `/api/greeting` feature demonstrating service injection + tests"
+          ],
+          [
+            "`vitest.config.ts`, `tsconfig.json`",
+            "Strict ESM TypeScript configuration (`NodeNext`, `strict: true`) and test runner defaults"
+          ]
+        ]
+      }
+    },
+    {
+      "title": "Using `--` When Forwarding Flags Through `npm create`",
+      "headingLevel": 3,
+      "text": "With `npm`, flags meant for `create-rovixjs` require an explicit `--` separator; `pnpm` and `yarn` accept flags directly:",
+      "code": {
+        "id": "getting-started-code-14",
+        "language": "bash",
+        "content": "npm create rovixjs@latest my-api -- --starter minimal --no-install\npnpm create rovixjs my-api --starter minimal --no-install\nyarn create rovixjs my-api --starter minimal --no-install",
+        "executable": false,
+        "verificationType": "none",
+        "verificationNotes": "Shell/curl workflow command"
+      }
+    },
+    {
+      "title": "TypeScript vs. JavaScript Usage",
+      "headingLevel": 3,
+      "text": "RovixJS targets TypeScript with strict settings (`strict: true`, `exactOptionalPropertyTypes: true`, `erasableSyntaxOnly: true`). While plain Node.js ESM JavaScript can import built `.js` entry points from `@rovixjs-internal/*`, you lose compile-time `Token<T>` checking and validated context inference, and generator templates (`create-rovixjs`, `rovix generate`) emit `.ts` files exclusively."
+    },
+    {
+      "title": "Five Common Beginner Mistakes",
+      "headingLevel": 3,
+      "list": [
+        "**Omitting `.js` in relative ESM TypeScript imports**: Under `\"moduleResolution\": \"NodeNext\"`, write `import { createApp } from \"./app.js\"`, even though the source file on disk is `src/app.ts`.",
+        "**Opening sockets inside `src/app.ts`**: Keep `app.listen()` strictly inside `src/server.ts` so Vitest and `app.handle(req)` can boot `createApp()` cleanly on `port: 0`.",
+        "**Mixing `options.handler` with `app.get()`**: Passing a custom `handler` to `createNodeHttpApplication({ handler })` replaces the internal router (`options.observability`, `options.bodyParser`, and `app.get(...)` are bypassed unless wired manually).",
+        "**Calling `ctx.readJson()` inside a `feature.context` route**: Use `readJsonBody(ctx.request)` from `@rovixjs-internal/http` when `feature.context` is attached (see [Functional Development](/docs/functional-development)).",
+        "**Checking `\"running\"` or calling nonexistent start helpers**: Use `await app.listen()` / `await app.initialize()` and check `app.state === \"ready\"` plus `app.server.state === \"listening\"`."
+      ],
+      "listOrdered": true
     }
   ]
 };

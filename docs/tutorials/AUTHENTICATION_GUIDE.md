@@ -1,9 +1,9 @@
 # Authentication & Role-Based Authorization Guards
 
-**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/security`, `@rovixjs-internal/node`  
-**Audience:** Backend Developers, Security Engineers  
-**Level:** Intermediate  
-**Prerequisites:** [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md), [Security Suite](../security/SECURITY.md)  
+**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/security`, `@rovixjs-internal/node`
+**Audience:** Backend Developers, Security Engineers
+**Level:** Intermediate
+**Prerequisites:** [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md), [Security Suite](../security/SECURITY.md)
 **Related Guides:** [Logging & Error Correlation](../observability/LOGGING_AND_ERRORS.md), [Complete Users CRUD Tutorial](./CRUD_TUTORIAL.md)
 
 ---

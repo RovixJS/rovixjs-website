@@ -31,6 +31,22 @@ import doc27 from "./docs-pages/deployment.js";
 import doc28 from "./docs-pages/troubleshooting.js";
 import doc29 from "./docs-pages/contributing.js";
 import doc30 from "./docs-pages/api-reference.js";
+import doc31 from "./docs-pages/architecture-internals.js";
+import doc32 from "./docs-pages/functional-development.js";
+import doc33 from "./docs-pages/class-based-development.js";
+import doc34 from "./docs-pages/choosing-styles.js";
+import doc35 from "./docs-pages/cli-generators.js";
+import doc36 from "./docs-pages/cli-doctor.js";
+import doc37 from "./docs-pages/tutorial-hub.js";
+import doc38 from "./docs-pages/beginner-projects.js";
+import doc39 from "./docs-pages/ecommerce-api-tutorial.js";
+import doc40 from "./docs-pages/production-api-tutorial.js";
+import doc41 from "./docs-pages/api-core.js";
+import doc42 from "./docs-pages/api-http-router.js";
+import doc43 from "./docs-pages/api-validation-security.js";
+import doc44 from "./docs-pages/api-database.js";
+import doc45 from "./docs-pages/api-observability-logging.js";
+import doc46 from "./docs-pages/api-cli.js";
 
 export const DOCS_DATA: DocItem[] = [
   doc0,
@@ -64,6 +80,22 @@ export const DOCS_DATA: DocItem[] = [
   doc28,
   doc29,
   doc30,
+  doc31,
+  doc32,
+  doc33,
+  doc34,
+  doc35,
+  doc36,
+  doc37,
+  doc38,
+  doc39,
+  doc40,
+  doc41,
+  doc42,
+  doc43,
+  doc44,
+  doc45,
+  doc46,
 ];
 
-export { ALL_DOCS_SUMMARY, searchDocs, type SearchResult } from "./docs-index.js";
+export { ALL_DOCS_SUMMARY, searchDocs, type SearchCategory, type SearchResult } from "./docs-index.js";

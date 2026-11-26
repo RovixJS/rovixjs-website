@@ -1,7 +1,7 @@
 # Contributing & Architecture Boundaries
 
-**Authority:** `AGENTS.md`, `ROVIXJS_MASTER_SPEC.md`, `docs/architecture/DECISIONS.md`  
-**Audience:** Framework Contributors & Documentation Maintainers  
+**Authority:** `AGENTS.md`, `ROVIXJS_MASTER_SPEC.md`, `docs/architecture/DECISIONS.md`
+**Audience:** Framework Contributors & Documentation Maintainers
 **Related Guides:** [Package Identity & Status](../getting-started/PACKAGE_IDENTITY.md), [Testing Guide](./TESTING.md), [Troubleshooting Guide](./TROUBLESHOOTING.md)
 
 ---

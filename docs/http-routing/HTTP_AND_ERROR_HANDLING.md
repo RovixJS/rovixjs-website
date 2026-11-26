@@ -1,9 +1,9 @@
 # HTTP Contracts & Error Handling
 
-**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/node`  
-**Audience:** Backend Developers  
-**Level:** Beginner to Intermediate  
-**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md)  
+**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/node`
+**Audience:** Backend Developers
+**Level:** Beginner to Intermediate
+**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md)
 **Related Guides:** [HTTP & Routing](./HTTP_AND_ROUTING.md), [Request Body Parsing](./REQUEST_BODY_PARSING.md), [Validation & Standard Schema](../validation/VALIDATION.md)
 
 ---
