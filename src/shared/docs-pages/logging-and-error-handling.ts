@@ -17,167 +17,162 @@ const doc: DocItem = {
   "status": "stable",
   "headings": [
     {
-      "id": "1-what-is-this-&-why-does-it-exist",
-      "text": "1. What Is This & Why Does It Exist?",
+      "id": "1-learn-coordinated-client-errors-&-server-telemetry",
+      "text": "1. Learn: Coordinated Client Errors & Server Telemetry",
       "level": 2
     },
     {
-      "id": "2-typed-http-errors-@rovixjshttp-&-rfc-7807-format",
-      "text": "2. Typed HTTP Errors (`@rovixjs/http`) & RFC 7807 Format",
+      "id": "2-quick-start-per-request-child-loggers-&-redaction",
+      "text": "2. Quick Start: Per-Request Child Loggers & Redaction",
       "level": 2
     },
     {
-      "id": "actual-problem-details-payload-shape-packageshttpsrcerrorsts",
-      "text": "Actual Problem Details Payload Shape (`packages/http/src/errors.ts`)",
+      "id": "3-explore-api-@rovixjs-internallogger-pino-&-error-correlation",
+      "text": "3. Explore API: `@rovixjs-internal/logger-pino` & Error Correlation",
+      "level": 2
+    },
+    {
+      "id": "logger-factory-middleware-&-di-feature",
+      "text": "Logger Factory, Middleware & DI Feature",
       "level": 3
     },
     {
-      "id": "3-structured-pino-logging-@rovixjslogger-pino",
-      "text": "3. Structured Pino Logging (`@rovixjs/logger-pino`)",
+      "id": "correlating-rfc-7807-errors-with-server-logs",
+      "text": "Correlating RFC 7807 Errors with Server Logs",
+      "level": 3
+    },
+    {
+      "id": "4-practice-redaction-&-di-feature-logging",
+      "text": "4. Practice: Redaction & DI Feature Logging",
       "level": 2
     },
     {
-      "id": "4-next-steps",
-      "text": "4. Next Steps",
+      "id": "5-common-mistakes-&-troubleshooting",
+      "text": "5. Common Mistakes & Troubleshooting",
+      "level": 2
+    },
+    {
+      "id": "6-next-steps",
+      "text": "6. Next Steps",
       "level": 2
     }
   ],
   "sections": [
     {
-      "title": "1. What Is This & Why Does It Exist?",
-      "text": "Production backends require two coordinated capabilities when failures happen:",
+      "title": "1. Learn: Coordinated Client Errors & Server Telemetry",
+      "text": "Production backends need two coordinated signals whenever work succeeds or fails:",
       "list": [
-        "**Sanitized Client Responses (`@rovixjs/http`)**: Return predictable RFC 7807 Problem Details (`application/problem+json`) with typed HTTP status codes while hiding internal stack traces, SQL strings, and secrets in production.",
-        "**Structured Server Telemetry (`@rovixjs/logger-pino`)**: Emit fast JSON logs bound to per-request correlation IDs (`x-request-id` / `x-correlation-id`), serializing root `{ cause }` diagnostics safely with built-in credential redaction."
-      ]
+        "**Sanitized Client Error Responses (`@rovixjs-internal/http`)**: Return predictable RFC 7807 Problem Details (`application/problem+json`) with typed HTTP status codes while hiding stack traces, SQL strings, and credentials in production.",
+        "**Structured JSON Server Logs (`@rovixjs-internal/logger-pino`)**: Emit Pino logs bound to `x-request-id` / `x-correlation-id` and W3C `traceId` / `spanId`, automatically redacting passwords, bearer tokens, cookies, and authorization headers (`ADR-035`)."
+      ],
+      "listOrdered": true
     },
     {
-      "title": "2. Typed HTTP Errors (`@rovixjs/http`) & RFC 7807 Format",
-      "text": "All 13 HTTP exception classes extend `HttpError`:",
-      "table": {
-        "headers": [
-          "Error Class",
-          "Status",
-          "Default `code`",
-          "Default Client Detail Exposure"
-        ],
-        "rows": [
-          [
-            "`BadRequestError`",
-            "`400`",
-            "`ROVIX_HTTP_BAD_REQUEST`",
-            "Exposed (`expose: true`)"
-          ],
-          [
-            "`UnauthorizedError`",
-            "`401`",
-            "`ROVIX_HTTP_UNAUTHORIZED`",
-            "Exposed"
-          ],
-          [
-            "`ForbiddenError`",
-            "`403`",
-            "`ROVIX_HTTP_FORBIDDEN`",
-            "Exposed"
-          ],
-          [
-            "`NotFoundError`",
-            "`404`",
-            "`ROVIX_HTTP_NOT_FOUND`",
-            "Exposed"
-          ],
-          [
-            "`MethodNotAllowedError`",
-            "`405`",
-            "`ROVIX_HTTP_METHOD_NOT_ALLOWED`",
-            "Exposed"
-          ],
-          [
-            "`RequestTimeoutError`",
-            "`408`",
-            "`ROVIX_HTTP_REQUEST_TIMEOUT`",
-            "Exposed"
-          ],
-          [
-            "`ConflictError`",
-            "`409`",
-            "`ROVIX_HTTP_CONFLICT`",
-            "Exposed"
-          ],
-          [
-            "`PayloadTooLargeError`",
-            "`413`",
-            "`ROVIX_HTTP_PAYLOAD_TOO_LARGE`",
-            "Exposed"
-          ],
-          [
-            "`UnsupportedMediaTypeError`",
-            "`415`",
-            "`ROVIX_HTTP_UNSUPPORTED_MEDIA_TYPE`",
-            "Exposed"
-          ],
-          [
-            "`UnprocessableEntityError`",
-            "`422`",
-            "`ROVIX_HTTP_UNPROCESSABLE_ENTITY`",
-            "Exposed"
-          ],
-          [
-            "`TooManyRequestsError`",
-            "`429`",
-            "`ROVIX_HTTP_TOO_MANY_REQUESTS`",
-            "Exposed"
-          ],
-          [
-            "`InternalServerError`",
-            "`500`",
-            "`ROVIX_HTTP_INTERNAL_SERVER_ERROR`",
-            "Hidden in production (`expose: false` when `>= 500`)"
-          ],
-          [
-            "`ServiceUnavailableError`",
-            "`503`",
-            "`ROVIX_HTTP_SERVICE_UNAVAILABLE`",
-            "Hidden in production (`expose: false` when `>= 500`)"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "Actual Problem Details Payload Shape (`packages/http/src/errors.ts`)",
-      "text": "`createHttpErrorHandler({ environment, logger? })` formats thrown errors with `type` anchored at `https://rovixjs.dev/errors/${statusCode}`:",
-      "code": {
-        "id": "logging-and-error-handling-code-1",
-        "language": "json",
-        "content": "{\n  \"type\": \"https://rovixjs.dev/errors/404\",\n  \"title\": \"Not Found\",\n  \"status\": 404,\n  \"detail\": \"User '42' was not found.\",\n  \"instance\": \"/api/users/42\",\n  \"code\": \"ROVIX_HTTP_NOT_FOUND\",\n  \"correlationId\": \"b6b8d0c7-2b5c-414b-9e87-96b4d3f22b44\"\n}",
-        "executable": false,
-        "verificationType": "none"
-      }
-    },
-    {
-      "text": "In `\"production\"` (`environment: \"production\"`), any `5xx` or unhandled non-`HttpError` returns `\"Internal Server Error\"` (`status: 500`, generic message) with **zero** internal stack trace or root cause leakage to HTTP clients, while delivering structured `ErrorLogEvent` details (`{ correlationId, error, level, message, request }`) to your `logger` callback."
-    },
-    {
-      "title": "3. Structured Pino Logging (`@rovixjs/logger-pino`)",
       "callout": {
         "type": "important",
-        "text": "**`createLoggingFeature` Option Shape**: Pass logger configuration (`level`, `redact`, `pretty`, `name`) inside the nested **`options`** object (`LoggingFeatureOptions = { name?, global?, logger?, options?: LoggerOptions }`). Also remember `pino` (and optional `pino-pretty`) must be installed in your application's dependencies."
-      },
+        "text": "**`pino` Optional Peer Note**: `@rovixjs-internal/logger-pino` delegates formatting to `pino` (and optional `pino-pretty` in development) when installed, and ships strict redaction/serializer contracts cleanly in TypeScript."
+      }
+    },
+    {
+      "title": "2. Quick Start: Per-Request Child Loggers & Redaction",
+      "text": "**File:** `src/logger-quickstart.ts`",
       "code": {
-        "id": "logging-and-error-handling-code-2",
+        "id": "logging-and-error-handling-code-1",
         "language": "typescript",
-        "filename": "logging-and-error-handling-2.ts",
-        "content": "import { createNodeHttpApplication } from \"@rovixjs/node\";\nimport { createHttpErrorHandler, NotFoundError } from \"@rovixjs/http\";\nimport {\n  createLogger,\n  createLoggingFeature,\n  requestLogger,\n  getRequestLogger,\n  LOGGER_TOKEN,\n} from \"@rovixjs/logger-pino\";\n\nconst rootLogger = createLogger({\n  name: \"billing-api\",\n  level: \"info\",\n  redact: [\"req.headers.authorization\", \"password\", \"token\"],\n});\n\nexport const app = createNodeHttpApplication({\n  // Integrates Core lifecycle log events + flushes logger on app.shutdown()\n  logger: rootLogger.asCoreLogger(),\n  features: [\n    createLoggingFeature({\n      logger: rootLogger,\n    }),\n  ],\n  http: {\n    handleRequestError: createHttpErrorHandler({\n      logger: (event) => {\n        rootLogger.error(\n          { err: event.error, correlationId: event.correlationId, level: event.level },\n          event.message,\n        );\n      },\n    }),\n  },\n  routes: (r) => {\n    r.use(requestLogger({ logger: rootLogger }));\n\n    r.get(\"/api/users/:id\", (ctx) => {\n      const log = getRequestLogger(ctx);\n      const id = ctx.getParam(\"id\");\n      log.info({ userId: id }, \"Looking up user\");\n      if (id === \"missing\") {\n        throw new NotFoundError(\"User not found\");\n      }\n      return ctx.json({ id });\n    });\n  },\n});\n\nvoid LOGGER_TOKEN;",
+        "filename": "src/logger-quickstart.ts",
+        "content": "import { Writable } from \"node:stream\";\nimport { createLogger, getRequestLogger, requestLogger } from \"@rovixjs-internal/logger-pino\";\nimport { createApplication } from \"@rovixjs-internal/node\";\n\nconst entries: string[] = [];\nconst destination = new Writable({\n  write(chunk: Buffer, _enc, cb) {\n    entries.push(chunk.toString(\"utf8\").trim());\n    cb();\n  },\n});\n\nconst logger = createLogger({\n  destination,\n  level: \"info\",\n  name: \"quickstart-api\",\n});\n\nconst app = createApplication({ logger: logger.asCoreLogger() });\napp.use(requestLogger({ logger }));\n\napp.get(\"/users/:id\", (ctx) => {\n  const reqLog = getRequestLogger(ctx);\n  reqLog.info({ userId: ctx.getParam(\"id\"), authorization: \"Bearer should-redact\" }, \"User read\");\n  return ctx.json({ id: ctx.getParam(\"id\") });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nawait fetch(`http://${addr.host}:${String(addr.port)}/users/42`);\nawait app.shutdown();\nawait logger.flush();\n\nconsole.log(\"Captured log records:\", entries.length);\nconsole.log(\"Last entry:\", entries.at(-1));",
         "executable": true,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
       }
     },
     {
-      "title": "4. Next Steps",
+      "title": "3. Explore API: `@rovixjs-internal/logger-pino` & Error Correlation"
+    },
+    {
+      "title": "Logger Factory, Middleware & DI Feature",
+      "headingLevel": 3,
       "list": [
-        "[Observability, Tracing & Metrics](/docs/observability) — Correlate W3C `traceId`/`spanId` automatically into request loggers.",
-        "[Database Error Translation](/docs/database-error-translation-guide) — Map constraint violations to `ConflictError` / `BadRequestError` while logging root causes."
+        "**`createLogger(options?)`**: Creates a Pino-backed `Logger` (`trace`, `debug`, `info`, `warn`, `error`, `fatal`, `child()`, `flush()`, `asCoreLogger()`). Deep path redaction is enabled automatically (`DEFAULT_REDACT_PATHS`, censor `\"[REDACTED]\"`).",
+        "**`requestLogger(options?)`**: Global middleware propagating or generating `x-request-id`, attaching a child logger with `{ reqId, traceId, spanId }`, logging completion/error duration, and storing the logger in a `WeakMap`.",
+        "**`getRequestLogger(ctx)` / `hasRequestLogger(ctx)` / `setRequestLogger(ctx, logger)`**: Safe `WeakMap`-backed typed accessors (prefer over `ctx.logger`, which is typed `unknown`). Throws if `requestLogger()` did not execute.",
+        "**`createLoggingFeature(options?)`**: Registers `LOGGER_TOKEN` / `getLoggerToken(name)` (`singleton`) and `REQUEST_LOGGER_TOKEN` (`request`) inside a Core feature (`LoggingFeatureOptions = { name?, global?, logger?, options?: LoggerOptions }`) with automatic `flush()` on shutdown.",
+        "**Core Bridge (`logger.asCoreLogger()`)**: Call `.asCoreLogger()` when passing a logger to `createApplication({ logger })` or `createHttpErrorHandler`.",
+        "**Redaction & Serializers**: `DEFAULT_CENSOR`, `DEFAULT_REDACT_PATHS`, `resolveRedaction`, `redactSecrets(text)`, `createErrorSerializer`, `frameworkErrorSerializer`, `requestSerializer`, `responseSerializer`."
+      ]
+    },
+    {
+      "title": "Correlating RFC 7807 Errors with Server Logs",
+      "headingLevel": 3,
+      "text": "**File:** `src/correlated-logging.ts`",
+      "code": {
+        "id": "logging-and-error-handling-code-2",
+        "language": "typescript",
+        "filename": "src/correlated-logging.ts",
+        "content": "import { createNodeHttpApplication } from \"@rovixjs-internal/node\";\nimport { createHttpErrorHandler, NotFoundError } from \"@rovixjs-internal/http\";\nimport {\n  createLogger,\n  createLoggingFeature,\n  requestLogger,\n  getRequestLogger,\n  LOGGER_TOKEN,\n} from \"@rovixjs-internal/logger-pino\";\n\nconst rootLogger = createLogger({\n  name: \"billing-api\",\n  level: \"info\",\n  redact: [\"req.headers.authorization\", \"password\", \"token\"],\n});\n\nexport const app = createNodeHttpApplication({\n  logger: rootLogger.asCoreLogger(),\n  features: [\n    createLoggingFeature({\n      logger: rootLogger,\n    }),\n  ],\n  http: {\n    handleRequestError: createHttpErrorHandler({\n      logger: (event) => {\n        rootLogger.error(\n          { err: event.error, correlationId: event.correlationId, level: event.level },\n          event.message,\n        );\n      },\n    }),\n  },\n  routes: (r) => {\n    r.use(requestLogger({ logger: rootLogger }));\n\n    r.get(\"/api/users/:id\", (ctx) => {\n      const log = getRequestLogger(ctx);\n      const id = ctx.getParam(\"id\");\n      log.info({ userId: id }, \"Looking up user\");\n      if (id === \"missing\") {\n        throw new NotFoundError(\"User not found\");\n      }\n      return ctx.json({ id });\n    });\n  },\n});\n\nvoid LOGGER_TOKEN;",
+        "executable": true,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+      }
+    },
+    {
+      "title": "4. Practice: Redaction & DI Feature Logging",
+      "list": [
+        "**Beginner**: Verify `redactSecrets(\"postgres://user:my-pass@host/db authorization=Bearer tok\")` replaces secrets with `\"[REDACTED]\"`.",
+        "**Intermediate**: Wire `createLoggingFeature({ options: { level: \"debug\", name: \"worker\" } })` into a Core app, resolve `LOGGER_TOKEN`, log an event, and shut down cleanly."
+      ]
+    },
+    {
+      "details": {
+        "summary": "Practice Solution (src/exercises/ex-logging.ts)",
+        "sections": [
+          {
+            "text": "**File:** `src/exercises/ex-logging.ts`",
+            "code": {
+              "id": "logging-and-error-handling-code-3",
+              "language": "typescript",
+              "filename": "src/exercises/ex-logging.ts",
+              "content": "import { createApplication } from \"@rovixjs-internal/core\";\nimport { LOGGER_TOKEN, createLoggingFeature, redactSecrets } from \"@rovixjs-internal/logger-pino\";\n\nconsole.log(redactSecrets(\"Authorization: Bearer topsecret\"));\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createLoggingFeature({ options: { level: \"debug\", name: \"worker\" } })],\n});\n\nawait app.initialize();\napp.container!.get(LOGGER_TOKEN).info(\"Worker initialized via DI\");\nawait app.shutdown();",
+              "executable": true,
+              "verificationType": "compile",
+              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "title": "5. Common Mistakes & Troubleshooting",
+      "table": {
+        "headers": [
+          "Symptom",
+          "Cause",
+          "Solution"
+        ],
+        "rows": [
+          [
+            "`Error: No request-scoped logger found`",
+            "Called `getRequestLogger(ctx)` without running `requestLogger`",
+            "Mount `app.use(requestLogger({ logger }))` globally before routes."
+          ],
+          [
+            "Log entries missing `traceId` / `spanId`",
+            "`requestLogger()` mounted before `observability()`",
+            "Pass `observability: observability<{ readonly request: HttpRequest }>(manager)` in `createApplication` options so tracing initializes first."
+          ],
+          [
+            "Type error passing `createLogger()` into `ApplicationOptions.logger`",
+            "`Logger` interface differs slightly from `CoreLogger`",
+            "Call `logger.asCoreLogger()` when assigning `ApplicationOptions.logger`."
+          ]
+        ]
+      }
+    },
+    {
+      "title": "6. Next Steps",
+      "list": [
+        "[Observability, Tracing & Metrics](/docs/observability) — Correlate W3C spans and Prometheus metrics automatically.",
+        "[Database Error Translation](/docs/database-error-translation-guide) — Map constraint violations to `ConflictError` while logging causes securely."
       ]
     }
   ]

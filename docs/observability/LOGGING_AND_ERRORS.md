@@ -1,77 +1,93 @@
-# Logging & Error Handling
+# Logging & Error Correlation
 
-**Framework Packages:** `@rovixjs/http` (`packages/http/src/errors.ts`), `@rovixjs/logger-pino` (`packages/logger-pino/src/*`)  
+**Framework Packages:** `@rovixjs-internal/logger-pino`, `@rovixjs-internal/http`  
 **Audience:** Backend Developers, SREs  
 **Level:** Beginner to Intermediate  
-**Prerequisites:** [HTTP Server & Dual Radix Routing](../http-routing/HTTP_AND_ROUTING.md)  
+**Prerequisites:** [HTTP Contracts & Error Handling](../http-routing/HTTP_AND_ERROR_HANDLING.md), [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md)  
 **Related Guides:** [Observability, Tracing & Metrics](./OBSERVABILITY_METRICS.md), [Database Error Translation](../tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md)
 
 ---
 
-## 1. What Is This & Why Does It Exist?
+## 1. Learn: Coordinated Client Errors & Server Telemetry
 
-Production backends require two coordinated capabilities when failures happen:
+Production backends need two coordinated signals whenever work succeeds or fails:
 
-1. **Sanitized Client Responses (`@rovixjs/http`)**: Return predictable RFC 7807 Problem Details (`application/problem+json`) with typed HTTP status codes while hiding internal stack traces, SQL strings, and secrets in production.
-2. **Structured Server Telemetry (`@rovixjs/logger-pino`)**: Emit fast JSON logs bound to per-request correlation IDs (`x-request-id` / `x-correlation-id`), serializing root `{ cause }` diagnostics safely with built-in credential redaction.
-
----
-
-## 2. Typed HTTP Errors (`@rovixjs/http`) & RFC 7807 Format
-
-All 13 HTTP exception classes extend `HttpError`:
-
-| Error Class | Status | Default `code` | Default Client Detail Exposure |
-| :--- | :--- | :--- | :--- |
-| `BadRequestError` | `400` | `ROVIX_HTTP_BAD_REQUEST` | Exposed (`expose: true`) |
-| `UnauthorizedError` | `401` | `ROVIX_HTTP_UNAUTHORIZED` | Exposed |
-| `ForbiddenError` | `403` | `ROVIX_HTTP_FORBIDDEN` | Exposed |
-| `NotFoundError` | `404` | `ROVIX_HTTP_NOT_FOUND` | Exposed |
-| `MethodNotAllowedError` | `405` | `ROVIX_HTTP_METHOD_NOT_ALLOWED` | Exposed |
-| `RequestTimeoutError` | `408` | `ROVIX_HTTP_REQUEST_TIMEOUT` | Exposed |
-| `ConflictError` | `409` | `ROVIX_HTTP_CONFLICT` | Exposed |
-| `PayloadTooLargeError` | `413` | `ROVIX_HTTP_PAYLOAD_TOO_LARGE` | Exposed |
-| `UnsupportedMediaTypeError` | `415` | `ROVIX_HTTP_UNSUPPORTED_MEDIA_TYPE` | Exposed |
-| `UnprocessableEntityError` | `422` | `ROVIX_HTTP_UNPROCESSABLE_ENTITY` | Exposed |
-| `TooManyRequestsError` | `429` | `ROVIX_HTTP_TOO_MANY_REQUESTS` | Exposed |
-| `InternalServerError` | `500` | `ROVIX_HTTP_INTERNAL_SERVER_ERROR` | Hidden in production (`expose: false` when `>= 500`) |
-| `ServiceUnavailableError` | `503` | `ROVIX_HTTP_SERVICE_UNAVAILABLE` | Hidden in production (`expose: false` when `>= 500`) |
-
-### Actual Problem Details Payload Shape (`packages/http/src/errors.ts`)
-
-`createHttpErrorHandler({ environment, logger? })` formats thrown errors with `type` anchored at `https://rovixjs.dev/errors/${statusCode}`:
-
-```json
-{
-  "type": "https://rovixjs.dev/errors/404",
-  "title": "Not Found",
-  "status": 404,
-  "detail": "User '42' was not found.",
-  "instance": "/api/users/42",
-  "code": "ROVIX_HTTP_NOT_FOUND",
-  "correlationId": "b6b8d0c7-2b5c-414b-9e87-96b4d3f22b44"
-}
-```
-
-In `"production"` (`environment: "production"`), any `5xx` or unhandled non-`HttpError` returns `"Internal Server Error"` (`status: 500`, generic message) with **zero** internal stack trace or root cause leakage to HTTP clients, while delivering structured `ErrorLogEvent` details (`{ correlationId, error, level, message, request }`) to your `logger` callback.
-
----
-
-## 3. Structured Pino Logging (`@rovixjs/logger-pino`)
+1. **Sanitized Client Error Responses (`@rovixjs-internal/http`)**: Return predictable RFC 7807 Problem Details (`application/problem+json`) with typed HTTP status codes while hiding stack traces, SQL strings, and credentials in production.
+2. **Structured JSON Server Logs (`@rovixjs-internal/logger-pino`)**: Emit Pino logs bound to `x-request-id` / `x-correlation-id` and W3C `traceId` / `spanId`, automatically redacting passwords, bearer tokens, cookies, and authorization headers (`ADR-035`).
 
 > [!IMPORTANT]
-> **`createLoggingFeature` Option Shape**: Pass logger configuration (`level`, `redact`, `pretty`, `name`) inside the nested **`options`** object (`LoggingFeatureOptions = { name?, global?, logger?, options?: LoggerOptions }`). Also remember `pino` (and optional `pino-pretty`) must be installed in your application's dependencies.
+> **`pino` Optional Peer Note**: `@rovixjs-internal/logger-pino` delegates formatting to `pino` (and optional `pino-pretty` in development) when installed, and ships strict redaction/serializer contracts cleanly in TypeScript.
 
-```typescript
-import { createNodeHttpApplication } from "@rovixjs/node";
-import { createHttpErrorHandler, NotFoundError } from "@rovixjs/http";
+---
+
+## 2. Quick Start: Per-Request Child Loggers & Redaction
+
+**File:** `src/logger-quickstart.ts`
+
+```ts
+import { Writable } from "node:stream";
+import { createLogger, getRequestLogger, requestLogger } from "@rovixjs-internal/logger-pino";
+import { createApplication } from "@rovixjs-internal/node";
+
+const entries: string[] = [];
+const destination = new Writable({
+  write(chunk: Buffer, _enc, cb) {
+    entries.push(chunk.toString("utf8").trim());
+    cb();
+  },
+});
+
+const logger = createLogger({
+  destination,
+  level: "info",
+  name: "quickstart-api",
+});
+
+const app = createApplication({ logger: logger.asCoreLogger() });
+app.use(requestLogger({ logger }));
+
+app.get("/users/:id", (ctx) => {
+  const reqLog = getRequestLogger(ctx);
+  reqLog.info({ userId: ctx.getParam("id"), authorization: "Bearer should-redact" }, "User read");
+  return ctx.json({ id: ctx.getParam("id") });
+});
+
+const addr = await app.listen(0, "127.0.0.1");
+await fetch(`http://${addr.host}:${String(addr.port)}/users/42`);
+await app.shutdown();
+await logger.flush();
+
+console.log("Captured log records:", entries.length);
+console.log("Last entry:", entries.at(-1));
+```
+
+---
+
+## 3. Explore API: `@rovixjs-internal/logger-pino` & Error Correlation
+
+### Logger Factory, Middleware & DI Feature
+
+- **`createLogger(options?)`**: Creates a Pino-backed `Logger` (`trace`, `debug`, `info`, `warn`, `error`, `fatal`, `child()`, `flush()`, `asCoreLogger()`). Deep path redaction is enabled automatically (`DEFAULT_REDACT_PATHS`, censor `"[REDACTED]"`).
+- **`requestLogger(options?)`**: Global middleware propagating or generating `x-request-id`, attaching a child logger with `{ reqId, traceId, spanId }`, logging completion/error duration, and storing the logger in a `WeakMap`.
+- **`getRequestLogger(ctx)` / `hasRequestLogger(ctx)` / `setRequestLogger(ctx, logger)`**: Safe `WeakMap`-backed typed accessors (prefer over `ctx.logger`, which is typed `unknown`). Throws if `requestLogger()` did not execute.
+- **`createLoggingFeature(options?)`**: Registers `LOGGER_TOKEN` / `getLoggerToken(name)` (`singleton`) and `REQUEST_LOGGER_TOKEN` (`request`) inside a Core feature (`LoggingFeatureOptions = { name?, global?, logger?, options?: LoggerOptions }`) with automatic `flush()` on shutdown.
+- **Core Bridge (`logger.asCoreLogger()`)**: Call `.asCoreLogger()` when passing a logger to `createApplication({ logger })` or `createHttpErrorHandler`.
+- **Redaction & Serializers**: `DEFAULT_CENSOR`, `DEFAULT_REDACT_PATHS`, `resolveRedaction`, `redactSecrets(text)`, `createErrorSerializer`, `frameworkErrorSerializer`, `requestSerializer`, `responseSerializer`.
+
+### Correlating RFC 7807 Errors with Server Logs
+
+**File:** `src/correlated-logging.ts`
+
+```ts
+import { createNodeHttpApplication } from "@rovixjs-internal/node";
+import { createHttpErrorHandler, NotFoundError } from "@rovixjs-internal/http";
 import {
   createLogger,
   createLoggingFeature,
   requestLogger,
   getRequestLogger,
   LOGGER_TOKEN,
-} from "@rovixjs/logger-pino";
+} from "@rovixjs-internal/logger-pino";
 
 const rootLogger = createLogger({
   name: "billing-api",
@@ -80,7 +96,6 @@ const rootLogger = createLogger({
 });
 
 export const app = createNodeHttpApplication({
-  // Integrates Core lifecycle log events + flushes logger on app.shutdown()
   logger: rootLogger.asCoreLogger(),
   features: [
     createLoggingFeature({
@@ -117,7 +132,47 @@ void LOGGER_TOKEN;
 
 ---
 
-## 4. Next Steps
+## 4. Practice: Redaction & DI Feature Logging
 
-- [Observability, Tracing & Metrics](./OBSERVABILITY_METRICS.md) — Correlate W3C `traceId`/`spanId` automatically into request loggers.
-- [Database Error Translation](../tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md) — Map constraint violations to `ConflictError` / `BadRequestError` while logging root causes.
+- **Beginner**: Verify `redactSecrets("postgres://user:my-pass@host/db authorization=Bearer tok")` replaces secrets with `"[REDACTED]"`.
+- **Intermediate**: Wire `createLoggingFeature({ options: { level: "debug", name: "worker" } })` into a Core app, resolve `LOGGER_TOKEN`, log an event, and shut down cleanly.
+
+<details>
+<summary>Practice Solution (<code>src/exercises/ex-logging.ts</code>)</summary>
+
+**File:** `src/exercises/ex-logging.ts`
+
+```ts
+import { createApplication } from "@rovixjs-internal/core";
+import { LOGGER_TOKEN, createLoggingFeature, redactSecrets } from "@rovixjs-internal/logger-pino";
+
+console.log(redactSecrets("Authorization: Bearer topsecret"));
+
+const app = createApplication({
+  configuration: { input: {}, validate: (v) => v },
+  features: [createLoggingFeature({ options: { level: "debug", name: "worker" } })],
+});
+
+await app.initialize();
+app.container!.get(LOGGER_TOKEN).info("Worker initialized via DI");
+await app.shutdown();
+```
+
+</details>
+
+---
+
+## 5. Common Mistakes & Troubleshooting
+
+| Symptom | Cause | Solution |
+| :--- | :--- | :--- |
+| `Error: No request-scoped logger found` | Called `getRequestLogger(ctx)` without running `requestLogger` | Mount `app.use(requestLogger({ logger }))` globally before routes. |
+| Log entries missing `traceId` / `spanId` | `requestLogger()` mounted before `observability()` | Pass `observability: observability<{ readonly request: HttpRequest }>(manager)` in `createApplication` options so tracing initializes first. |
+| Type error passing `createLogger()` into `ApplicationOptions.logger` | `Logger` interface differs slightly from `CoreLogger` | Call `logger.asCoreLogger()` when assigning `ApplicationOptions.logger`. |
+
+---
+
+## 6. Next Steps
+
+- [Observability, Tracing & Metrics](./OBSERVABILITY_METRICS.md) — Correlate W3C spans and Prometheus metrics automatically.
+- [Database Error Translation](../tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md) — Map constraint violations to `ConflictError` while logging causes securely.

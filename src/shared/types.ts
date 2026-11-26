@@ -68,6 +68,7 @@ export interface DocSectionCode {
 
 export interface DocSectionContent {
   title?: string;
+  headingLevel?: 2 | 3 | 4;
   text?: string;
   code?: DocSectionCode;
   callout?: {
@@ -79,6 +80,11 @@ export interface DocSectionContent {
     rows: string[][];
   };
   list?: string[];
+  listOrdered?: boolean;
+  details?: {
+    summary: string;
+    sections: DocSectionContent[];
+  };
 }
 
 export interface DocItem {

@@ -15,6 +15,10 @@ interface ParsedDocSection {
     readonly expectedOutput?: string;
     readonly verificationNotes?: string;
   };
+  readonly details?: {
+    readonly summary: string;
+    readonly sections: readonly ParsedDocSection[];
+  };
 }
 
 interface ParsedDocItem {
@@ -51,51 +55,59 @@ export function discoverAllDocumentationExamples(rootDir = process.cwd()): Examp
     const fullPath = path.resolve(rootDir, relativeMdFile);
     const sourceText = fs.existsSync(fullPath) ? fs.readFileSync(fullPath, "utf8") : "";
 
-    for (let sIdx = 0; sIdx < doc.sections.length; sIdx++) {
-      const sec = doc.sections[sIdx]!;
-      if (!sec.code) continue;
+    function visitSections(sectionsList: readonly ParsedDocSection[], parentTitle?: string) {
+      for (let sIdx = 0; sIdx < sectionsList.length; sIdx++) {
+        const sec = sectionsList[sIdx]!;
+        const effectiveTitle = sec.title || parentTitle || `Section ${sIdx + 1}`;
+        if (sec.code) {
+          const firstLine = sec.code.content.split(/\r?\n/)[0] ?? "";
+          const line = sourceText ? findCodeIdLine(sourceText, firstLine) : 1;
+          const example: DiscoveredExample = {
+            id: sec.code.id,
+            source: {
+              file: relativeMdFile,
+              line,
+              docSlug: doc.slug,
+              docTitle: doc.title,
+              sectionIndex: sIdx,
+              sectionTitle: effectiveTitle,
+            },
+            language: sec.code.language,
+            filename: sec.code.filename,
+            content: sec.code.content,
+            executable: Boolean(sec.code.executable),
+            verificationType: sec.code.verificationType,
+            expectedOutput: sec.code.expectedOutput,
+            verificationNotes: sec.code.verificationNotes,
+          };
 
-      const firstLine = sec.code.content.split(/\r?\n/)[0] ?? "";
-      const line = sourceText ? findCodeIdLine(sourceText, firstLine) : 1;
-      const example: DiscoveredExample = {
-        id: sec.code.id,
-        source: {
-          file: relativeMdFile,
-          line,
-          docSlug: doc.slug,
-          docTitle: doc.title,
-          sectionIndex: sIdx,
-          sectionTitle: sec.title || `Section ${sIdx + 1}`,
-        },
-        language: sec.code.language,
-        filename: sec.code.filename,
-        content: sec.code.content,
-        executable: Boolean(sec.code.executable),
-        verificationType: sec.code.verificationType,
-        expectedOutput: sec.code.expectedOutput,
-        verificationNotes: sec.code.verificationNotes,
-      };
-
-      all.push(example);
-      switch (example.verificationType) {
-        case "execute":
-          executable.push(example);
-          break;
-        case "compile":
-          compileOnly.push(example);
-          break;
-        case "fixture":
-          fixture.push(example);
-          break;
-        case "cli":
-          cli.push(example);
-          break;
-        case "none":
-        default:
-          nonExecutable.push(example);
-          break;
+          all.push(example);
+          switch (example.verificationType) {
+            case "execute":
+              executable.push(example);
+              break;
+            case "compile":
+              compileOnly.push(example);
+              break;
+            case "fixture":
+              fixture.push(example);
+              break;
+            case "cli":
+              cli.push(example);
+              break;
+            case "none":
+            default:
+              nonExecutable.push(example);
+              break;
+          }
+        }
+        if (sec.details?.sections) {
+          visitSections(sec.details.sections, `${effectiveTitle} (${sec.details.summary})`);
+        }
       }
     }
+
+    visitSections(doc.sections);
   }
 
   return {

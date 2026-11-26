@@ -11,6 +11,7 @@ export const DOCS_LOADERS: Record<string, () => Promise<{ default: DocItem }>> =
   "core-concepts": () => import("./docs-pages/core-concepts.js"),
   "application-lifecycle": () => import("./docs-pages/application-lifecycle.js"),
   "configuration": () => import("./docs-pages/configuration.js"),
+  "http-and-error-handling": () => import("./docs-pages/http-and-error-handling.js"),
   "http-and-routing": () => import("./docs-pages/http-and-routing.js"),
   "request-body-parsing": () => import("./docs-pages/request-body-parsing.js"),
   "validation": () => import("./docs-pages/validation.js"),

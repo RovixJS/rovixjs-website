@@ -1,58 +1,62 @@
-# HTTP Server & Dual Radix Routing
+# HTTP and Routing
 
-**Framework Packages:** `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/node`  
+**Framework Packages:** `@rovixjs-internal/router`, `@rovixjs-internal/http`, `@rovixjs-internal/node`  
 **Audience:** Backend Developers  
 **Level:** Beginner to Intermediate  
-**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md), [Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md)  
-**Related Guides:** [Request Body Parsing](./REQUEST_BODY_PARSING.md), [Validation](../validation/VALIDATION.md), [Security Suite](../security/SECURITY.md)
+**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md), [HTTP Contracts & Error Handling](./HTTP_AND_ERROR_HANDLING.md)  
+**Related Guides:** [Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md), [Request Body Parsing](./REQUEST_BODY_PARSING.md), [Validation](../validation/VALIDATION.md)
 
 ---
 
-## 1. What Is This & Why Does It Exist?
+## 1. Learn: Precompiled Radix Routing & Guarded Middleware
 
-HTTP transport, request routing, and middleware pipelines form the request hot path of every backend service. RovixJS splits them across three focused packages:
+**RovixJS** resolves incoming URLs using **method-specific precompiled radix tries** (`@rovixjs-internal/router`) and executes **guarded middleware pipelines** (`composeMiddleware`, `ADR-028`). All route paths, parameter validators, structural conflicts, and middleware chains are compiled once at startup before traffic arrives — so request dispatch executes zero dynamic regex scanning or sorting on hot paths.
 
-- `@rovixjs/http`: Transport-neutral `HttpRequest`, `HttpResponse`, `composeMiddleware()`, response builders (`jsonResponse`, `textResponse`, `htmlResponse`, `emptyResponse`, `redirectResponse`), body parsers, and `createHttpErrorHandler()`.
-- `@rovixjs/router`: Precompiled method-specific radix-tree router (`createRouter`), parameter inference (`ExtractRouteParams`), `defineController` / `registerController`, and `DefaultHandlerContext`.
-- `@rovixjs/node`: Dependency-free `node:http` server adapter (`createNodeHttpServer`) and unified application builder (`createNodeHttpApplication` / `createApplication`).
+Use this guide to master route registration, URL parameters and catch-alls, route groups, DI class controllers (`defineController` / `registerController`), middleware ordering, and automatic `405 Method Not Allowed`, `HEAD`, and `OPTIONS` handling.
 
 ---
 
-## 2. How Routing Works Internally
+## 2. Understand: Radix Precedence & Middleware Order
 
-When `createRouter(configure, options)` or `createNodeHttpApplication()` initializes, routes are compiled into **method-specific tries** (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS`) with strict deterministic precedence (independent of registration order):
+### Radix-Trie Precedence
+
+When matching a request pathname for a given HTTP method, RovixJS evaluates segments in deterministic order:
+
+1. **Static segments** (`/users/profile`) — highest precedence
+2. **Named parameters** (`/users/:id`) — decoded cleanly (skipping `decodeURIComponent` when `%` is absent)
+3. **Catch-all wildcards** (`/assets/*filepath`) — lowest precedence, captures remaining path
+
+Structural conflicts (for example registering both `GET /users/:id` and `GET /users/:userId`) fail eagerly at startup with `RouteConflictError` (`ROVIX_ROUTER_CONFLICT`).
+
+### Middleware Execution Order
+
+Global middleware registered via `use(...)` wraps `group(...)` middleware, which wraps route-level `options.middleware`, which wraps the terminal handler:
 
 ```text
-Incoming Request URL (normalized once, % decoding validated)
-  │
-  ├──▶ 1. Static segment match (/api/health)          [Highest priority]
-  ├──▶ 2. Single dynamic parameter (/api/users/:id)   [Secondary priority]
-  └──▶ 3. Terminal catch-all (/static/*filepath)      [Fallback priority]
+global mw ──► group mw ──► route mw ──► handler(ctx)
+   ▲              ▲           ▲            │
+   └──────────────┴───────────┴────────────┘  (async unwind / error catching)
 ```
 
-### Measured Router Benchmark Evidence (`benchmarks/results/optimized.json`)
-
-In isolated in-memory microbenchmarks (excluding TCP/socket I/O, recorded on Node.js Windows x64), compiled trie lookup measured:
-- Static route lookup (`/api/v1/static/resource-10`): `457,966.18 ops/s` (`0.002 ms` / ~`2.0 µs` mean).
-- Single-parameter lookup (`/api/v1/entities-5/item_999`): `222,266.16 ops/s` (`0.0043 ms` / ~`4.3 µs` mean).
-- Full live TCP HTTP `GET /api/health` roundtrip (20 concurrent connections): `4,141.24 req/s` (`4.81 ms` mean latency).
+Calling `next()` more than once or calling `next()` after the middleware function resolves throws `MiddlewareContinuationError`. Returning an `HttpResponse` without calling `next()` cleanly short-circuits downstream execution.
 
 ---
 
-## 3. Handler Signatures & `HandlerContext` (`RouteContext`)
+## 3. Quick Start
 
-Every route handler in RovixJS takes a **single** `context` argument (`ctx`) and returns an `HttpResponse` (or `Promise<HttpResponse>`). Middleware takes **two** arguments `(ctx, next)`:
+**File:** `src/routing-quickstart.ts`
 
-```typescript
-import { createNodeHttpApplication } from "@rovixjs/node";
-import { NotFoundError, type HttpMiddleware } from "@rovixjs/http";
-import type { NodeHttpRequest } from "@rovixjs/node";
-import type { RouteContext } from "@rovixjs/router";
+```ts
+import { createApplication } from "@rovixjs-internal/node";
 
-const timingMiddleware: HttpMiddleware<RouteContext<NodeHttpRequest>> = async (ctx, next) => {
-  const start = performance.now();
+const app = createApplication({
+  router: { methodNotAllowed: true },
+});
+
+app.use(async (_ctx, next) => {
+  const started = performance.now();
   const response = await next();
-  const durationMs = (performance.now() - start).toFixed(2);
+  const durationMs = (performance.now() - started).toFixed(2);
   return {
     ...response,
     headers: {
@@ -60,120 +64,498 @@ const timingMiddleware: HttpMiddleware<RouteContext<NodeHttpRequest>> = async (c
       "x-response-time": `${durationMs}ms`,
     },
   };
-};
-
-export const app = createNodeHttpApplication({
-  routes: (r) => {
-    // App-level middleware wraps matched, 405, and 404 handlers
-    r.use(timingMiddleware);
-
-    // 1. Static route
-    r.get("/api/health", (ctx) => ctx.json({ status: "ok" }));
-
-    // 2. Dynamic route parameter + query accessors
-    r.get("/api/users/:userId", (ctx) => {
-      const userId = ctx.getParam("userId"); // Type-safe inferred key "userId"
-      const includeRoles = ctx.getQuery("include") === "roles";
-      const tags = ctx.getQueryAll("tag");
-      return ctx.json({ userId, includeRoles, tags });
-    });
-
-    // 3. Catch-all parameter (MUST have a parameter name, e.g. *filepath)
-    r.get("/files/*filepath", (ctx) => {
-      const filepath = ctx.getParam("filepath") ?? "";
-      return ctx.text(`Requested path: ${filepath}`);
-    });
-
-    // 4. Nested Route Groups: r.group(prefix, options?, configure)
-    r.group("/api/v1", { middleware: [timingMiddleware] }, (v1) => {
-      v1.post("/items", async (ctx) => {
-        const body = await ctx.readJson<Record<string, unknown>>();
-        return ctx.json({ created: true, body }, 201);
-      });
-
-      v1.get("/items/:id", (ctx) => {
-        const id = ctx.params["id"];
-        if (id === "missing") {
-          throw new NotFoundError("Item not found.");
-        }
-        return ctx.json({ id });
-      });
-    });
-  },
 });
+
+app.group("/api/v1", (v1) => {
+  v1.get("/items/:category/*slug", (ctx) => {
+    return ctx.json({
+      category: ctx.getParam("category"),
+      slug: ctx.getParam("slug"),
+      filter: ctx.getQuery("filter") ?? null,
+    });
+  });
+});
+
+const addr = await app.listen(0, "127.0.0.1");
+const res = await fetch(
+  `http://${addr.host}:${String(addr.port)}/api/v1/items/books/ts/handbook?filter=new`,
+);
+console.log(res.status, res.headers.get("x-response-time"), await res.json());
+await app.shutdown();
 ```
 
-### Important Path & Router Options (`RouterOptions`)
-
-- **Catch-all syntax**: Always name wildcard parameters (`*path`, `*filepath`, `*rest`) matching `/^[A-Za-z_][A-Za-z0-9_]*$/u`. A bare `*` throws `RouteDefinitionError`.
-- **`autoHead`**: `createNodeHttpApplication` sets `autoHead: options.router?.autoHead ?? true` by default (answering `HEAD` requests by invoking matching `GET` routes with response body stripped). Standalone `createRouter()` defaults `autoHead` to `false` unless `{ autoHead: true }` is passed.
-- **`autoOptions`**: Opt-in `{ autoOptions: true }` automatically responds `204 No Content` with a sorted `Allow` header when methods exist on a path. Explicit `OPTIONS` routes always take precedence.
-- **`methodNotAllowed`**: `{ methodNotAllowed: true }` (or a custom handler `(ctx, allowedMethods) => HttpResponse`) returns `405 Method Not Allowed` with `Allow` header instead of `404` when a path matches another HTTP verb.
-- **`trailingSlash`**: `"ignore"` (default, `/users` and `/users/` match equivalently without redirect) or `"strict"`.
-
 ---
 
-## 4. Context & Response Reference
+## 4. Explore API: Router, Controllers & Middleware Composition
 
-### Context Properties & Helpers (`DefaultHandlerContext`)
+### `createRouter` (`@rovixjs-internal/router` / `@rovixjs-internal/node`)
 
-- `ctx.request` — Underlying `NodeHttpRequest` (`method`, `url`, `headers`, `body`, `signal`, `raw`).
-- `ctx.params` — Frozen null-prototype parameter dictionary (single percent-decoding).
-- `ctx.query` / `ctx.queryString` — Parsed query dictionary and raw percent-encoded query string.
-- `ctx.getParam(name)`, `ctx.getQuery(name)`, `ctx.getQueryAll(name)`, `ctx.getHeader(name)`.
-- `ctx.state` — Per-request null-prototype mutable dictionary (`Record<string, unknown>`).
-- `ctx.container` / `ctx.logger` — Application DI container and request logger (when configured).
-- `ctx.json(data, init?)`, `ctx.text(text, init?)`, `ctx.html(html, init?)`, `ctx.empty(init?)`, `ctx.redirect(location, init?)`. *(Standalone equivalents `jsonResponse`, `textResponse`, `htmlResponse`, `emptyResponse`, `redirectResponse`, plus short aliases `json`, `text`, `html`, `empty`, `redirect` are exported from `@rovixjs/http` and re-exported by `@rovixjs/node`.)*
+Creates a standalone precompiled router without opening a network socket — ideal for custom adapters and ultra-fast unit tests.
 
----
+```ts
+export function createRouter<TRequest extends HttpRequest = HttpRequest>(
+  configure: (routes: RouteRegistry<TRequest>) => void,
+  options?: RouterOptions<TRequest>,
+): HttpRouter<TRequest>;
+```
 
-## 5. Class Controllers (`defineController` & `registerController`)
+- **Key Options (`RouterOptions<TRequest>`)**:
+  - `trailingSlash` (`"ignore" | "strict"`, default: `"ignore"`): Whether `/users` and `/users/` normalize to the same trie node.
+  - `autoHead` (`boolean`, default in `createRouter`: `false`; default in `createNodeHttpApplication`: `true`): Automatically maps `HEAD` to `GET` handlers while stripping body bytes at transport level.
+  - `autoOptions` (`boolean`, default: `false`): Responds `204 No Content` with `allow` header for `OPTIONS` requests matching known paths.
+  - `methodNotAllowed` (`boolean | RouteMethodNotAllowedHandler`, default: `false`): Returns `405` with `allow` header when path matches another method instead of `404`.
+  - `notFound` (`RouteHandler`, optional): Custom `404` handler (wrapped by global middleware).
+  - `container` (`unknown`, optional): DI container forwarded to `RouteContext.container` and controller instantiation.
+  - `logger` (`unknown`, optional): Logger forwarded onto `RouteContext.logger`.
+- **Throws**: `RouteDefinitionError`, `RouteConflictError`.
 
-```typescript
-import { createNodeHttpApplication, defineController } from "@rovixjs/node";
-import type { NodeHttpRequest } from "@rovixjs/node";
-import type { RouteContext } from "@rovixjs/router";
+### `defineController` & `registerController` (`@rovixjs-internal/router` / `@rovixjs-internal/node`)
 
-export class OrdersController {
-  static readonly prefix = "/api/orders";
-  static readonly routes = {
-    "GET /": "list",
-    "GET /:orderId": "getOne",
-  } as const;
+`defineController` binds a plain/DI class controller or route callback into `RouteRegistry`; `registerController` mounts a `ControllerDefinition`, controller class, instance, or callback onto a registry (resolving class constructors from `options.container` when registered in DI, or via zero-arg `new controllerClass()` otherwise):
 
-  async list(ctx: RouteContext<NodeHttpRequest>) {
-    return ctx.json({ orders: [], page: ctx.getQuery("page") ?? "1" });
+```ts
+export function defineController<TRequest extends HttpRequest = HttpRequest>(
+  definition:
+    | {
+        readonly controller?: ClassConstructor | undefined;
+        readonly middleware?: readonly RouteMiddleware<TRequest>[] | undefined;
+        readonly name?: string | undefined;
+        readonly prefix?: string | undefined;
+        readonly routes:
+          ControllerActionMap<TRequest> | ((routes: RouteRegistry<TRequest>) => void);
+      }
+    | ((routes: RouteRegistry<TRequest>) => void),
+): ControllerDefinition<TRequest>;
+
+export function registerController<TRequest extends HttpRequest = HttpRequest>(
+  routes: RouteRegistry<TRequest>,
+  controller:
+    | ControllerDefinition<TRequest>
+    | ClassConstructor
+    | object
+    | ((routes: RouteRegistry<TRequest>) => void),
+  options?: ControllerOptions<TRequest>,
+): void;
+```
+
+- **TypeScript & DI Wiring Notes**:
+  - `@rovixjs-internal/router` defines `ClassConstructor<T> = new (...args: readonly unknown[]) => T`, so classes whose constructors take typed DI parameters require `MyController as unknown as ClassConstructor` under strict `functionTypes`.
+  - Register DI-injected controllers via `providers` + `app.controller(def, { prefix })` (or `defineFeature({ routes: { controller, ... } })`). Calling `.controller()` inside `app.group(...)` does **not** forward `application.container` in nested group helpers.
+  - `@rovixjs-internal/router` does not re-export `HttpRequest`; import `HttpRequest` from `@rovixjs-internal/http` or `NodeHttpRequest` from `@rovixjs-internal/node`.
+
+### Independent Class Controller Example
+
+**File:** `src/controllers/health.controller.ts`
+
+```ts
+import { createToken } from "@rovixjs-internal/core";
+import { defineController, type ClassConstructor, type RouteContext } from "@rovixjs-internal/node";
+
+export interface HealthChecker {
+  check(): { readonly ok: boolean; readonly region: string };
+}
+
+export const HEALTH_CHECKER_TOKEN = createToken<HealthChecker>("HealthChecker");
+
+export class HealthController {
+  static readonly inject = [HEALTH_CHECKER_TOKEN] as const;
+  private readonly checker: HealthChecker;
+
+  constructor(checker: HealthChecker) {
+    this.checker = checker;
   }
 
-  async getOne(ctx: RouteContext<NodeHttpRequest>) {
-    return ctx.json({ orderId: ctx.params["orderId"] });
+  live(ctx: RouteContext) {
+    return ctx.json(this.checker.check());
   }
 }
 
-export const ordersDef = defineController({
-  prefix: "/api/reports",
-  routes: (r) => {
-    r.get("/daily", (ctx) => ctx.json({ ok: true }));
+export const healthController = defineController({
+  name: "health",
+  prefix: "/health",
+  controller: HealthController as unknown as ClassConstructor,
+  routes: {
+    "GET /live": "live",
   },
 });
+```
 
-const app = createNodeHttpApplication();
-app.controller(OrdersController);
-app.controller(ordersDef);
+### `composeMiddleware` (`@rovixjs-internal/http`)
+
+Composes an ordered array of `HttpMiddleware<TContext, TResult>` around a terminal handler with single-call `next()` enforcement (`MiddlewareContinuationError`):
+
+```ts
+export function composeMiddleware<TContext, TResult = HttpResponse>(
+  middleware: readonly HttpMiddleware<TContext, TResult>[],
+  terminal: (context: TContext) => Promise<TResult> | TResult,
+): ComposedMiddleware<TContext, TResult>;
+```
+
+- **File:** `src/compose-demo.ts`
+
+```ts
+import { composeMiddleware, textResponse, type HttpResponse } from "@rovixjs-internal/http";
+
+interface MiniContext {
+  readonly path: string;
+}
+
+const pipeline = composeMiddleware<MiniContext, HttpResponse>(
+  [
+    async (_ctx, next) => {
+      const res = await next();
+      return { ...res, headers: { ...(res.headers ?? {}), "x-pipeline": "composed" } };
+    },
+  ],
+  (ctx) => textResponse(`ok:${ctx.path}`),
+);
+
+const output = await pipeline({ path: "/demo" });
+console.log(output.statusCode, output.headers?.["x-pipeline"], output.body);
+```
+
+Calling `next()` more than once or after returning throws `MiddlewareContinuationError` (`reason: "repeated" | "inactive"`).
+
+---
+
+## 5. Class Reference: `RouteContext` & `HttpRouter`
+
+Every route handler and middleware receives a frozen single-argument `RouteContext<TRequest, TParams>` backed by `DefaultHandlerContext`:
+
+| Property / Method | Signature / Type | Behavior & Purpose |
+| :--- | :--- | :--- |
+| `method`, `pathname`, `url` | `string` | Normalized uppercase method, decoded pathname, and full request target URL. |
+| `params` | `Readonly<TParams>` | Frozen null-prototype route params extracted by the radix trie. |
+| `query`, `queryString` | `Readonly<Record<string, string \| readonly string[]>>`, `string` | Parsed frozen query dictionary and raw query substring. |
+| `headers` | `TRequest["headers"]` | Incoming request headers dictionary. |
+| `state` | `Record<string, unknown>` | Mutable per-request bag scoped cleanly to one request execution. |
+| `metadata`, `route` | `RouteMetadata`, `RouteInfo \| undefined` | Frozen per-route metadata and descriptor (`id`, `methods`, `path`). |
+| `signal`, `raw`, `container` | `AbortSignal`, `unknown`, `unknown` | Disconnect abort signal, underlying raw request, and DI container. |
+| `getHeader(name)` | `(name: string) => string \| undefined` | Case-insensitive header lookup (joins array headers with `, `). |
+| `getParam(name)` | `<K>(name: K) => TParams[K]` | Reads a decoded route parameter (`undefined` if missing). |
+| `getQuery(name)` | `(name: string) => string \| undefined` | Reads first/single value for a query key. |
+| `getQueryAll(name)` | `(name: string) => readonly string[]` | Always returns a readonly string array (empty array if absent). |
+| `json`, `text`, `html`, `empty`, `redirect` | `(data, init?) => HttpResponse` | Response builders setting `content-type` and safe normalized headers. |
+| `readJson`, `readText`, `readMultipart`, `readUrlEncoded`, `readBody`, `parseBody` | `Promise<...>` | Streaming body readers respecting cache populated by `bodyParser: true`. |
+
+### `HttpRouter` Methods (`createRouter` return value)
+
+- `match(method, url)`: Pure lookup returning `RouteMatch | undefined` (params, pathname, queryString, route info) without running middleware.
+- `findAllowedMethods(url)`: Returns sorted array of registered HTTP methods for the URL path.
+- `handle(request)`: Executes middleware, `405` / `autoHead` / `autoOptions` / `404` negotiation, and returns `Promise<HttpResponse>`.
+- `routes`: Readonly snapshot of compiled `RouteInfo[]` sorted deterministically.
+
+---
+
+## 6. Practical Examples
+
+### Example 1: Guarding a Route Group with Middleware Short-Circuiting
+
+**File:** `src/middleware-guard.ts`
+
+```ts
+import { UnauthorizedError, type RouteContext, type RouteMiddleware } from "@rovixjs-internal/node";
+
+export const requireApiKey: RouteMiddleware = async (ctx: RouteContext, next) => {
+  const key = ctx.getHeader("x-api-key");
+  if (key !== "dev-secret") {
+    throw new UnauthorizedError("Missing or invalid API key.");
+  }
+  ctx.state["caller"] = "internal-tool";
+  return next();
+};
+```
+
+### Example 2: Inspecting Route Precedence with `router.match()`
+
+**File:** `src/routing-precedence.ts`
+
+```ts
+import type { HttpRequest } from "@rovixjs-internal/http";
+import { createRouter } from "@rovixjs-internal/router";
+
+const router = createRouter<HttpRequest>((routes) => {
+  routes.get("/files/*rest", (ctx) =>
+    ctx.json({ matched: "catchAll", rest: ctx.getParam("rest") }),
+  );
+  routes.get("/files/:id", (ctx) => ctx.json({ matched: "param", id: ctx.getParam("id") }));
+  routes.get("/files/readme", (ctx) => ctx.json({ matched: "static" }));
+});
+
+console.log(router.match("GET", "/files/readme")?.route.path); // "/files/readme"
+console.log(router.match("GET", "/files/42")?.route.path); // "/files/:id"
+console.log(router.match("GET", "/files/a/b.txt")?.route.path); // "/files/*rest"
 ```
 
 ---
 
-## 6. Common Mistakes to Avoid
+## 7. Practice: Progressive Exercises
 
-- **Two-argument handlers `(req, ctx)`**: Handlers receive **only** `(ctx)`.
-- **Bare `*` catch-all**: Write `/static/*filepath`, not `/static/*`.
-- **Passing an object to `r.group`**: `r.group(prefix, optionsOrCallback, callback?)` expects a string `prefix` as its first argument.
-- **Unvalidated URL percent-encoding**: Malformed percent sequences (`%ZZ`), encoded path separators (`%2F`), fragments (`#`), and control characters are rejected with `400 Bad Request` before entering your handlers.
+### Exercise 1 (Beginner): Query Multi-Value Filtering
+
+- **Objective**: Use `ctx.getQueryAll` and `ctx.getQuery`.
+- **Requirements**:
+  1. Register `GET /search` returning `{ q: ctx.getQuery("q") ?? "", tags: ctx.getQueryAll("tag") }`.
+  2. Call `router.handle(...)` with URL `"/search?q=rovix&tag=node&tag=esm"`.
+  3. Confirm `tags` evaluates to `["node", "esm"]`.
+- **Suggested File**: `src/exercises/ex1-query.ts`
+
+### Exercise 2 (Intermediate): Route Conflict & 405 Detection
+
+- **Objective**: Observe eager startup conflict detection and `405` negotiation.
+- **Requirements**:
+  1. Verify `createRouter` rejects `/users/:id` + `/users/:name` immediately with `RouteConflictError`.
+  2. Create a router with `methodNotAllowed: true` and `GET /ping`, dispatch `POST /ping`, and inspect `405` + `allow: "GET"`.
+- **Suggested File**: `src/exercises/ex2-conflicts-405.ts`
+
+<details>
+<summary>Solutions for Exercises 1 and 2</summary>
+
+**File:** `src/exercises/ex1-query.ts`
+
+```ts
+import type { HttpRequest } from "@rovixjs-internal/http";
+import { createRouter } from "@rovixjs-internal/router";
+
+const router = createRouter<HttpRequest>((routes) => {
+  routes.get("/search", (ctx) =>
+    ctx.json({
+      q: ctx.getQuery("q") ?? "",
+      tags: ctx.getQueryAll("tag"),
+    }),
+  );
+});
+
+const res = await router.handle({
+  body: (async function* () {})(),
+  headers: {},
+  method: "GET",
+  signal: new AbortController().signal,
+  url: "/search?q=rovix&tag=node&tag=esm",
+});
+
+console.log(res.statusCode, res.body);
+```
+
+**File:** `src/exercises/ex2-conflicts-405.ts`
+
+```ts
+import { RouteConflictError, createRouter } from "@rovixjs-internal/router";
+import type { HttpRequest } from "@rovixjs-internal/http";
+
+try {
+  createRouter<HttpRequest>((routes) => {
+    routes.get("/users/:id", (ctx) => ctx.text("a"));
+    routes.get("/users/:name", (ctx) => ctx.text("b"));
+  });
+} catch (error) {
+  console.log("Conflict caught at startup:", error instanceof RouteConflictError);
+}
+
+const strictRouter = createRouter<HttpRequest>(
+  (routes) => {
+    routes.get("/ping", (ctx) => ctx.text("pong"));
+  },
+  { methodNotAllowed: true },
+);
+
+const res405 = await strictRouter.handle({
+  body: (async function* () {})(),
+  headers: {},
+  method: "POST",
+  signal: new AbortController().signal,
+  url: "/ping",
+});
+
+console.log(res405.statusCode, res405.headers?.["allow"]);
+```
+
+</details>
 
 ---
 
-## 7. Next Steps
+## 8. Build: Product Catalog REST API Mini-Project
 
-- [Request Body Parsing](./REQUEST_BODY_PARSING.md) — Stream, cache, and limit JSON, text, URL-encoded, and multipart payloads.
-- [Validation & Standard Schema](../validation/VALIDATION.md) — Validate bodies, queries, params, and headers safely.
+### Objective
+
+Combine global middleware header enrichment, a DI-injected `ProductsController` bound via `defineController` and `app.controller(..., { prefix })`, query filtering, JSON creation, and `methodNotAllowed: true`.
+
+### Directory Structure
+
+```text
+product-catalog/
+└── src/
+    ├── products.controller.ts
+    └── server.ts
+```
+
+### Complete Source Files
+
+**File:** `src/products.controller.ts`
+
+```ts
+import { createToken } from "@rovixjs-internal/core";
+import {
+  NotFoundError,
+  defineController,
+  type ClassConstructor,
+  type RouteContext,
+} from "@rovixjs-internal/node";
+
+export interface Product {
+  readonly id: string;
+  readonly name: string;
+  readonly priceCents: number;
+}
+
+export class ProductCatalog {
+  readonly #items = new Map<string, Product>([
+    ["p-1", { id: "p-1", name: "Mechanical Keyboard", priceCents: 12900 }],
+    ["p-2", { id: "p-2", name: "USB-C Dock", priceCents: 8900 }],
+  ]);
+
+  list(maxPriceCents?: number): readonly Product[] {
+    const all = Array.from(this.#items.values());
+    if (maxPriceCents === undefined) {
+      return all;
+    }
+    return all.filter((item) => item.priceCents <= maxPriceCents);
+  }
+
+  findById(id: string): Product {
+    const product = this.#items.get(id);
+    if (product === undefined) {
+      throw new NotFoundError(`Product "${id}" was not found.`);
+    }
+    return product;
+  }
+
+  create(name: string, priceCents: number): Product {
+    const id = `p-${String(this.#items.size + 1)}`;
+    const product: Product = { id, name, priceCents };
+    this.#items.set(id, product);
+    return product;
+  }
+}
+
+export const PRODUCT_CATALOG_TOKEN = createToken<ProductCatalog>("ProductCatalog");
+
+export class ProductsController {
+  static readonly inject = [PRODUCT_CATALOG_TOKEN] as const;
+  private readonly catalog: ProductCatalog;
+
+  constructor(catalog: ProductCatalog) {
+    this.catalog = catalog;
+  }
+
+  list(ctx: RouteContext) {
+    const rawMax = ctx.getQuery("maxPriceCents");
+    const max = rawMax !== undefined ? Number(rawMax) : undefined;
+    const validMax = max !== undefined && Number.isFinite(max) ? max : undefined;
+    return ctx.json({ items: this.catalog.list(validMax) });
+  }
+
+  getOne(ctx: RouteContext) {
+    const id = ctx.getParam("id") ?? "";
+    return ctx.json(this.catalog.findById(id));
+  }
+
+  async create(ctx: RouteContext) {
+    const body = await ctx.readJson<{ name?: string; priceCents?: number }>();
+    const created = this.catalog.create(body?.name ?? "Unnamed Item", body?.priceCents ?? 0);
+    return ctx.json(created, 201);
+  }
+}
+
+export const productsController = defineController({
+  name: "products",
+  prefix: "/products",
+  controller: ProductsController as unknown as ClassConstructor,
+  routes: {
+    "GET /": "list",
+    "GET /:id": "getOne",
+    "POST /": "create",
+  },
+});
+```
+
+**File:** `src/server.ts`
+
+```ts
+import { defineProvider, type ProviderDefinition } from "@rovixjs-internal/core";
+import { createApplication } from "@rovixjs-internal/node";
+import {
+  PRODUCT_CATALOG_TOKEN,
+  ProductCatalog,
+  ProductsController,
+  productsController,
+} from "./products.controller.js";
+
+const app = createApplication({
+  bodyParser: true,
+  router: { methodNotAllowed: true },
+  providers: [
+    defineProvider({
+      provide: PRODUCT_CATALOG_TOKEN,
+      useClass: ProductCatalog,
+    }) as ProviderDefinition,
+    defineProvider({
+      provide: ProductsController,
+      useClass: ProductsController,
+      inject: [PRODUCT_CATALOG_TOKEN],
+    }) as ProviderDefinition,
+  ],
+});
+
+app.use(async (_ctx, next) => {
+  const res = await next();
+  return {
+    ...res,
+    headers: { ...(res.headers ?? {}), "x-catalog-version": "v1" },
+  };
+});
+
+app.controller(productsController, { prefix: "/api" });
+
+const addr = await app.listen(0, "127.0.0.1");
+const baseUrl = `http://${addr.host}:${String(addr.port)}`;
+
+try {
+  const listRes = await fetch(`${baseUrl}/api/products?maxPriceCents=10000`);
+  const createRes = await fetch(`${baseUrl}/api/products`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name: "Trackpad", priceCents: 7500 }),
+  });
+  const badMethod = await fetch(`${baseUrl}/api/products`, { method: "DELETE" });
+
+  console.log(
+    "Filtered list:",
+    listRes.status,
+    listRes.headers.get("x-catalog-version"),
+    await listRes.json(),
+  );
+  console.log("Created:", createRes.status, await createRes.json());
+  console.log("DELETE /api/products ->", badMethod.status, badMethod.headers.get("allow"));
+} finally {
+  await app.shutdown();
+}
+```
+
+---
+
+## 9. Common Mistakes & Troubleshooting
+
+| Symptom | Likely Cause | Solution |
+| :--- | :--- | :--- |
+| `MiddlewareContinuationError` during request | Middleware called `await next()` more than once or in a background timer | Invoke `next()` at most once inside the middleware execution span. |
+| Controller action `this` dependency is `undefined` | Controller missing from `providers` or mounted via `group.controller()` without `container` | Register controller class in `providers` and mount via `app.controller(def, { prefix })` or `defineFeature({ routes })`. |
+| Feature or app routes skipped when passing `handler` | Passed custom `options.handler` alongside `app.get(...)` or `features` | Omit `options.handler` when using the built-in router. |
+
+---
+
+## 10. Next Steps
+
+- [HTTP Contracts & Error Handling](./HTTP_AND_ERROR_HANDLING.md) — Explore response builders and custom RFC 7807 errors.
+- [Request Body Parsing](./REQUEST_BODY_PARSING.md) — Read JSON, text, URL-encoded, and multipart payloads with streaming limits.
+- [Validation & Standard Schema](../validation/VALIDATION.md) — Validate `params`, `query`, `headers`, and `body` automatically.

@@ -21,13 +21,61 @@ const VIRTUAL_VITEST_PKG = JSON.stringify({
 const VIRTUAL_VITEST_STUB = `
 export declare function describe(name: string, fn: () => void): void;
 export declare function it(name: string, fn: () => void | Promise<void>): void;
+export declare function test(name: string, fn: () => void | Promise<void>): void;
 export declare function beforeAll(fn: () => void | Promise<void>): void;
 export declare function afterAll(fn: () => void | Promise<void>): void;
-export declare function expect<T>(value: T): {
+export declare function beforeEach(fn: () => void | Promise<void>): void;
+export declare function afterEach(fn: () => void | Promise<void>): void;
+export interface ExpectChain {
   toBe(expected: unknown): void;
   toEqual(expected: unknown): void;
+  toStrictEqual(expected: unknown): void;
+  toContain(expected: unknown): void;
+  toMatch(expected: string | RegExp): void;
+  toMatchObject(expected: Record<string, unknown>): void;
+  toBeDefined(): void;
+  toBeUndefined(): void;
+  toBeNull(): void;
+  toBeTruthy(): void;
+  toBeFalsy(): void;
+  toHaveLength(expected: number): void;
+  toBeGreaterThan(expected: number): void;
+  toBeGreaterThanOrEqual(expected: number): void;
+  toThrow(expected?: unknown): void;
+  readonly not: ExpectChain;
+  readonly resolves: ExpectChain;
+  readonly rejects: ExpectChain;
+}
+export declare const expect: (<T>(value: T) => ExpectChain) & {
+  objectContaining(obj: Record<string, unknown>): unknown;
+  any(ctor: unknown): unknown;
 };
 `;
+
+function compileProjectBatch(
+  batchId: string,
+  label: string,
+  entries: { relPath: string; content: string }[],
+  rootDir: string,
+): CompilationResult {
+  const files: Record<string, string> = {};
+  for (const item of entries) {
+    files[item.relPath] = item.content;
+  }
+  if (entries.some((e) => /from\s+["']vitest["']/.test(e.content))) {
+    const baseDir = entries[0]?.relPath.startsWith("virtual-examples/single/")
+      ? "virtual-examples/single"
+      : entries[0]?.relPath.split("/").slice(0, 2).join("/") || "virtual-examples/single";
+    files[`${baseDir}/node_modules/vitest/package.json`] = VIRTUAL_VITEST_PKG;
+    files[`${baseDir}/node_modules/vitest/index.d.ts`] = VIRTUAL_VITEST_STUB;
+  }
+  const res = compileVirtualProject(files, rootDir);
+  return {
+    ...res,
+    id: batchId,
+    filename: label,
+  };
+}
 
 function compileMarkdownProjects(
   examples: readonly DiscoveredExample[],
@@ -36,7 +84,6 @@ function compileMarkdownProjects(
   const results: CompilationResult[] = [];
   const tsExamples = examples.filter((e) => e.verificationType === "compile");
 
-  // Multi-file virtual projects where snippets across a chapter form interconnected files
   const multiFileSlugs = new Map<string, string[]>([
     ["project-structure", ["src/config/app.config.ts", "src/features/users/users.feature.ts", "src/server.ts"]],
     [
@@ -59,39 +106,67 @@ function compileMarkdownProjects(
   }
 
   for (const [slug, group] of bySlug.entries()) {
+    const explicitNamed = group.filter((g) => g.filename && g.filename.includes("/"));
     const fileMap = multiFileSlugs.get(slug);
-    if (fileMap && group.length === fileMap.length) {
-      const files: Record<string, string> = {};
-      group.forEach((ex, idx) => {
-        files[`virtual-examples/${slug}/${fileMap[idx]}`] = ex.content;
-      });
-      if (group.some((g) => /from\s+["']vitest["']/.test(g.content))) {
-        files[`virtual-examples/${slug}/node_modules/vitest/package.json`] = VIRTUAL_VITEST_PKG;
-        files[`virtual-examples/${slug}/node_modules/vitest/index.d.ts`] = VIRTUAL_VITEST_STUB;
-      }
-      const res = compileVirtualProject(files, rootDir);
-      results.push({
-        ...res,
-        id: `project:${slug}`,
-        filename: `docs/${slug} (${group.length} files)`,
-      });
-    } else {
-      for (const ex of group) {
-        const files: Record<string, string> = {
-          [`virtual-examples/single/${ex.id}.ts`]: ex.content,
-        };
-        if (/from\s+["']vitest["']/.test(ex.content)) {
-          files["virtual-examples/single/node_modules/vitest/package.json"] = VIRTUAL_VITEST_PKG;
-          files["virtual-examples/single/node_modules/vitest/index.d.ts"] = VIRTUAL_VITEST_STUB;
+
+    if (fileMap && group.length === fileMap.length && explicitNamed.length === 0) {
+      results.push(
+        compileProjectBatch(
+          `project:${slug}`,
+          `docs/${slug} (${group.length} files)`,
+          group.map((ex, idx) => ({
+            relPath: `virtual-examples/${slug}/${fileMap[idx]}`,
+            content: ex.content,
+          })),
+          rootDir,
+        ),
+      );
+      continue;
+    }
+
+    // Group project-scoped relative paths (e.g. src/... or tests/...) into non-colliding multi-file virtual projects;
+    // compile standalone blocks individually.
+    let projectBatchIdx = 0;
+    let currentProject = new Map<string, DiscoveredExample>();
+
+    const flushProjectBatch = () => {
+      if (currentProject.size === 0) return;
+      projectBatchIdx++;
+      const batchSuffix = projectBatchIdx === 1 ? "" : `-batch-${projectBatchIdx}`;
+      const batchEntries = Array.from(currentProject.entries()).map(([relFile, ex]) => ({
+        relPath: `virtual-examples/${slug}${batchSuffix}/${relFile}`,
+        content: ex.content,
+      }));
+      results.push(
+        compileProjectBatch(
+          `project:${slug}${batchSuffix}`,
+          `docs/${slug} (${batchEntries.length} files)`,
+          batchEntries,
+          rootDir,
+        ),
+      );
+      currentProject = new Map();
+    };
+
+    for (const ex of group) {
+      if (ex.filename && ex.filename.includes("/")) {
+        const cleanRel = ex.filename.replace(/^\.?\//, "");
+        if (currentProject.has(cleanRel)) {
+          flushProjectBatch();
         }
-        const res = compileVirtualProject(files, rootDir);
-        results.push({
-          ...res,
-          id: ex.id,
-          filename: `${ex.source.file}#L${ex.source.line}`,
-        });
+        currentProject.set(cleanRel, ex);
+      } else {
+        results.push(
+          compileProjectBatch(
+            ex.id,
+            `${ex.source.file}#L${ex.source.line}`,
+            [{ relPath: `virtual-examples/single/${ex.id}.ts`, content: ex.content }],
+            rootDir,
+          ),
+        );
       }
     }
+    flushProjectBatch();
   }
 
   return results;

@@ -9,27 +9,28 @@ import doc5 from "./docs-pages/framework-comparison.js";
 import doc6 from "./docs-pages/core-concepts.js";
 import doc7 from "./docs-pages/application-lifecycle.js";
 import doc8 from "./docs-pages/configuration.js";
-import doc9 from "./docs-pages/http-and-routing.js";
-import doc10 from "./docs-pages/request-body-parsing.js";
-import doc11 from "./docs-pages/validation.js";
-import doc12 from "./docs-pages/security.js";
-import doc13 from "./docs-pages/database-integration.js";
-import doc14 from "./docs-pages/drizzle-orm.js";
-import doc15 from "./docs-pages/prisma-orm.js";
-import doc16 from "./docs-pages/mongoose-odm.js";
-import doc17 from "./docs-pages/logging-and-error-handling.js";
-import doc18 from "./docs-pages/observability.js";
-import doc19 from "./docs-pages/cli.js";
-import doc20 from "./docs-pages/crud-tutorial.js";
-import doc21 from "./docs-pages/crud-patterns.js";
-import doc22 from "./docs-pages/authentication-guide.js";
-import doc23 from "./docs-pages/pagination-guide.js";
-import doc24 from "./docs-pages/database-error-translation-guide.js";
-import doc25 from "./docs-pages/testing.js";
-import doc26 from "./docs-pages/deployment.js";
-import doc27 from "./docs-pages/troubleshooting.js";
-import doc28 from "./docs-pages/contributing.js";
-import doc29 from "./docs-pages/api-reference.js";
+import doc9 from "./docs-pages/http-and-error-handling.js";
+import doc10 from "./docs-pages/http-and-routing.js";
+import doc11 from "./docs-pages/request-body-parsing.js";
+import doc12 from "./docs-pages/validation.js";
+import doc13 from "./docs-pages/security.js";
+import doc14 from "./docs-pages/database-integration.js";
+import doc15 from "./docs-pages/drizzle-orm.js";
+import doc16 from "./docs-pages/prisma-orm.js";
+import doc17 from "./docs-pages/mongoose-odm.js";
+import doc18 from "./docs-pages/logging-and-error-handling.js";
+import doc19 from "./docs-pages/observability.js";
+import doc20 from "./docs-pages/cli.js";
+import doc21 from "./docs-pages/crud-tutorial.js";
+import doc22 from "./docs-pages/crud-patterns.js";
+import doc23 from "./docs-pages/authentication-guide.js";
+import doc24 from "./docs-pages/pagination-guide.js";
+import doc25 from "./docs-pages/database-error-translation-guide.js";
+import doc26 from "./docs-pages/testing.js";
+import doc27 from "./docs-pages/deployment.js";
+import doc28 from "./docs-pages/troubleshooting.js";
+import doc29 from "./docs-pages/contributing.js";
+import doc30 from "./docs-pages/api-reference.js";
 
 export const DOCS_DATA: DocItem[] = [
   doc0,
@@ -62,6 +63,7 @@ export const DOCS_DATA: DocItem[] = [
   doc27,
   doc28,
   doc29,
+  doc30,
 ];
 
 export { ALL_DOCS_SUMMARY, searchDocs, type SearchResult } from "./docs-index.js";

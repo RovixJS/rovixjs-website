@@ -86,7 +86,7 @@ const PACKAGES: EcosystemPackage[] = [
     description:
       "Standard Schema v1 compliant validation middleware with first-class Zod, TypeBox, and Valibot support for typed request validation.",
     install: "pnpm add @rovixjs/validation",
-    docSlug: "logging-and-error-handling",
+    docSlug: "validation",
     icon: ShieldIcon,
     tags: ["Standard Schema V1", "Zod", "Compile-Time Types"],
   },
@@ -108,7 +108,7 @@ const PACKAGES: EcosystemPackage[] = [
     description:
       "Zero-dependency W3C distributed tracing, OpenTelemetry semantic conventions, and Prometheus /metrics text exposition.",
     install: "pnpm add @rovixjs/observability",
-    docSlug: "logging-and-error-handling",
+    docSlug: "observability",
     icon: ZapIcon,
     tags: ["W3C Trace Context", "Prometheus", "OpenTelemetry"],
   },

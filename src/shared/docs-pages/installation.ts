@@ -19,66 +19,75 @@ const doc: DocItem = {
   "status": "stable",
   "headings": [
     {
-      "id": "1-what-is-this-&-why-does-it-exist",
-      "text": "1. What Is This & Why Does It Exist?",
+      "id": "1-learn-why-create-rovixjs-exists",
+      "text": "1. Learn: Why `create-rovixjs` Exists",
       "level": 2
     },
     {
-      "id": "2-publication-status-&-how-to-run-today",
-      "text": "2. Publication Status & How to Run Today",
+      "id": "2-publication-status-&-running-locally-today",
+      "text": "2. Publication Status & Running Locally Today",
       "level": 2
     },
     {
-      "id": "option-a-run-from-the-local-rovixjs-monorepo",
-      "text": "Option A: Run from the Local RovixJS Monorepo",
+      "id": "option-a-run-from-a-local-rovixjs-monorepo-checkout",
+      "text": "Option A: Run from a Local RovixJS Monorepo Checkout",
       "level": 3
     },
     {
-      "id": "option-b-intended-public-cli-invocation-after-publication",
-      "text": "Option B: Intended Public CLI Invocation (After Publication)",
+      "id": "option-b-intended-public-registry-invocation-after-release",
+      "text": "Option B: Intended Public Registry Invocation (After Release)",
       "level": 3
     },
     {
-      "id": "3-exact-supported-cli-flags-&-options-create-rovixjs",
-      "text": "3. Exact Supported CLI Flags & Options (`create-rovixjs`)",
+      "id": "3-explore-api-exact-supported-create-rovixjs-flags",
+      "text": "3. Explore API: Exact Supported `create-rovixjs` Flags",
       "level": 2
     },
     {
-      "id": "4-verified-cli-examples",
-      "text": "4. Verified CLI Examples",
+      "id": "4-verified-cli-command-recipes",
+      "text": "4. Verified CLI Command Recipes",
       "level": 2
     },
     {
-      "id": "5-interactive-wizard-prompts",
-      "text": "5. Interactive Wizard Prompts",
+      "id": "5-understand-interactive-wizard-&-safety-guarantees",
+      "text": "5. Understand: Interactive Wizard & Safety Guarantees",
       "level": 2
     },
     {
-      "id": "6-transactional-staging-&-existing-directory-policy",
-      "text": "6. Transactional Staging & Existing Directory Policy",
-      "level": 2
+      "id": "interactive-prompt-sequence",
+      "text": "Interactive Prompt Sequence",
+      "level": 3
     },
     {
-      "id": "7-next-steps",
-      "text": "7. Next Steps",
+      "id": "transactional-staging-&-existing-directory-policy",
+      "text": "Transactional Staging & Existing Directory Policy",
+      "level": 3
+    },
+    {
+      "id": "6-next-steps",
+      "text": "6. Next Steps",
       "level": 2
     }
   ],
   "sections": [
     {
-      "title": "1. What Is This & Why Does It Exist?",
-      "text": "`create-rovixjs` is the official project initializer for RovixJS. Instead of assembling `tsconfig.json`, ESM module resolution, Vitest setup, health endpoints, database wiring, and lifecycle shutdown boilerplate by hand, `create-rovixjs` validates your options and scaffolds a complete runnable TypeScript project atomically using parent-filesystem staging."
+      "title": "1. Learn: Why `create-rovixjs` Exists",
+      "text": "Instead of configuring TypeScript `NodeNext` ESM resolution, strict compiler flags, starter health probes, configuration redaction, database adapters, and Vitest test scripts by hand, `create-rovixjs` validates your choices and scaffolds a ready-to-run TypeScript project safely using atomic parent-filesystem staging."
     },
     {
-      "title": "2. Publication Status & How to Run Today",
+      "text": "`create-rovixjs` requires **zero runtime npm dependencies** (`node:*` built-ins only), including Node's native `util.parseArgs` (`Node.js >= 18.3.0`)."
+    },
+    {
+      "title": "2. Publication Status & Running Locally Today",
       "callout": {
         "type": "important",
-        "text": "RovixJS packages (`0.0.0`, `private: true`) are **not yet published on the public npm registry**. Running `npx create-rovixjs@latest` against `registry.npmjs.org` will not succeed until public release. See [Package Identity & Status](/docs/package-identity)."
+        "text": "RovixJS packages (`0.0.0`, `private: true`) are **not yet published on the public npm registry**. Running `npx create-rovixjs@latest` against `registry.npmjs.org` will not resolve until public release. See [Package Identity & Status](/docs/package-identity)."
       }
     },
     {
-      "title": "Option A: Run from the Local RovixJS Monorepo",
-      "text": "Clone and build the framework monorepo, then invoke `create-rovixjs` directly via Node.js:",
+      "title": "Option A: Run from a Local RovixJS Monorepo Checkout",
+      "headingLevel": 3,
+      "text": "Clone and build the framework monorepo, then execute the compiled CLI directly with `node`:",
       "code": {
         "id": "installation-code-1",
         "language": "bash",
@@ -89,22 +98,29 @@ const doc: DocItem = {
       }
     },
     {
-      "text": "Because packages are currently unpublished, passing `--skip-install` lets you link or install packed tarballs (`.packages/*.tgz`) from the local workspace before running `npm run typecheck` and `npm test`."
+      "text": "Passing `--skip-install` scaffolds `package.json`, `tsconfig.json`, and `src/` without querying npm for unpublished packages. You can then install packed workspace `.tgz` tarballs generated by `pnpm --filter \"./packages/*\" pack --pack-destination ./tarballs` or link local workspace packages before running `npm run typecheck` and `npm test`."
     },
     {
-      "title": "Option B: Intended Public CLI Invocation (After Publication)",
+      "title": "Option B: Intended Public Registry Invocation (After Release)",
+      "headingLevel": 3,
       "text": "Once `create-rovixjs` and `@rovixjs/*` are published to npm:",
       "code": {
         "id": "installation-code-2",
         "language": "bash",
-        "content": "# Interactive wizard\nnpx create-rovixjs@latest my-app",
+        "content": "# Interactive wizard\nnpx create-rovixjs@latest my-app\n\n# Using npm create (note `--` flag forwarding separator for npm!)\nnpm create rovixjs@latest my-app -- --starter minimal --yes",
         "executable": false,
         "verificationType": "cli",
         "verificationNotes": "Verified against live CLI parser and help output"
       }
     },
     {
-      "title": "3. Exact Supported CLI Flags & Options (`create-rovixjs`)",
+      "callout": {
+        "type": "tip",
+        "text": "**Passing Flags Through `npm create`**: When invoking via `npm create`, you must insert `--` before CLI flags (for example `npm create rovixjs@latest my-app -- --starter database --yes`), otherwise `npm` consumes `--starter` instead of forwarding it to `create-rovixjs`."
+      }
+    },
+    {
+      "title": "3. Explore API: Exact Supported `create-rovixjs` Flags",
       "text": "All flags below are verified against `packages/create-rovixjs/src/args.ts` and `create-rovixjs --help`:",
       "table": {
         "headers": [
@@ -200,15 +216,17 @@ const doc: DocItem = {
             "Print `create-rovixjs` version (`0.0.0`) and exit `0`"
           ]
         ]
-      },
-      "callout": {
-        "type": "warning",
-        "text": "Legacy or unimplemented flags such as `--template`, `--db`, and `--pm` are **not supported** by `create-rovixjs`. Unknown flags fail parsing instead of silently falling back."
       }
     },
     {
-      "title": "4. Verified CLI Examples",
-      "text": "All 12 examples below match `packages/create-rovixjs/src/args.ts` and `packages/create-rovixjs/src/wizard.ts` (replace `create-rovixjs` with `node packages/create-rovixjs/bin/create-rovixjs.js` when running directly inside a local monorepo checkout):",
+      "callout": {
+        "type": "warning",
+        "text": "Legacy or shortened aliases such as `--template`, `--db`, and `--pm` are **not supported** by `create-rovixjs`. Unknown flags fail parsing immediately with exit code `1` instead of silently falling back."
+      }
+    },
+    {
+      "title": "4. Verified CLI Command Recipes",
+      "text": "All examples below match `packages/create-rovixjs/src/args.ts` and `packages/create-rovixjs/src/wizard.ts` (replace `create-rovixjs` with `node /path/to/rovixjs/packages/create-rovixjs/bin/create-rovixjs.js` inside a local monorepo checkout):",
       "code": {
         "id": "installation-code-3",
         "language": "bash",
@@ -229,32 +247,39 @@ const doc: DocItem = {
       }
     },
     {
-      "title": "5. Interactive Wizard Prompts",
-      "text": "When invoked without `--yes` or `--plan`, the interactive wizard prompts in sequence (`packages/create-rovixjs/src/wizard.ts`):",
+      "title": "5. Understand: Interactive Wizard & Safety Guarantees"
+    },
+    {
+      "title": "Interactive Prompt Sequence",
+      "headingLevel": 3,
+      "text": "When invoked without `--yes` or `--plan` in a TTY terminal, `create-rovixjs` prompts step-by-step:",
       "list": [
-        "**Project name** (if not supplied as positional arg; validated against npm naming & Windows reserved-name rules).",
+        "**Project name** (validated against npm naming rules and Windows reserved device names).",
         "**Starter type**: `minimal` or `database`.",
-        "**Database ORM** (only when `database` is chosen): `prisma`, `drizzle`, or `mongoose`.",
-        "**SQL dialect** (only when `prisma` or `drizzle` is chosen): `postgresql`, `mysql`, or `sqlite`.",
+        "**Database ORM** (when `database` is chosen): `prisma`, `drizzle`, or `mongoose`.",
+        "**SQL dialect** (when `prisma` or `drizzle` is chosen): `postgresql`, `mysql`, or `sqlite`.",
         "**Package manager**: `pnpm`, `npm`, or `yarn`.",
-        "**Dependency installation & Git initialization**: confirm install (`yes`/`no`) and git init (`yes`/`no`)."
+        "**Dependency installation & Git initialization**: confirm install and `git init`."
+      ],
+      "listOrdered": true
+    },
+    {
+      "title": "Transactional Staging & Existing Directory Policy",
+      "headingLevel": 3,
+      "text": "To protect existing workspaces and avoid half-written projects:",
+      "list": [
+        "**Target does not exist**: Created atomically via staging.",
+        "**Target exists and is empty**: Allowed after canonical path and symlink safety checks.",
+        "**Target exists and is non-empty**: Immediately aborts with exit code `1` without overwriting any files.",
+        "**Atomic staging**: Templates are written into a sibling `.rovixjs-staging-<hex>` directory on the same filesystem volume, verified before move/rename, and automatically deleted on interruption (`SIGINT`/`SIGTERM`) or error."
       ]
     },
     {
-      "title": "6. Transactional Staging & Existing Directory Policy",
-      "text": "To protect existing work and prevent partial scaffolds:",
+      "title": "6. Next Steps",
       "list": [
-        "**Does not exist**: Created safely.",
-        "**Exists and empty**: Allowed after canonical path and symlink boundary checks.",
-        "**Exists and non-empty**: Immediately aborts without overwriting files.",
-        "**Atomic staging**: Templates are rendered in a sibling staging directory `.rovixjs-staging-<8hex>` on the same filesystem volume, verified (`package.json`/`tsconfig.json` integrity), and published cleanly. On interruption (`SIGINT`/`SIGTERM`) or error, the staging folder is removed automatically."
-      ]
-    },
-    {
-      "title": "7. Next Steps",
-      "list": [
-        "[Getting Started](/docs/getting-started) — Explore the generated entry points and boot your first server.",
-        "[CLI & Generators](/docs/cli) — Scaffold routes, services, features, and run `rovix doctor`."
+        "[Getting Started](/docs/getting-started) — Write your first HTTP server and complete interactive exercises.",
+        "[Project Structure](/docs/project-structure) — Inspect the Minimal and Database starter file trees.",
+        "[CLI & Generators](/docs/cli) — Follow 5 guided CLI tutorials and generate features with `rovix generate`."
       ]
     }
   ]

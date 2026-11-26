@@ -245,6 +245,7 @@ try {
   console.log("\n[8B] New Documentation Pages Navigation");
   for (const checkPage of [
     { slug: "package-identity", title: "Package Identity & Status" },
+    { slug: "http-and-error-handling", title: "HTTP Contracts & Error Handling" },
     { slug: "validation", title: "Validation & Standard Schema" },
     { slug: "observability", title: "Observability, Tracing & Metrics" },
     { slug: "api-reference", title: "API Reference" },
@@ -260,6 +261,45 @@ try {
       assert.strictEqual(result.overflow, false);
     });
   }
+
+  // 8C. Interactive Collapsible <details>, Ordered Lists & Symbol Search
+  console.log("\n[8C] Learning UX: Ordered Lists, Interactive <details>, & Symbol Search");
+  await page.goto(`${BASE_URL}/docs/getting-started`, { waitUntil: "networkidle0" });
+  await it("Renders ordered lists and opens collapsible <details> exercise solutions", async () => {
+    const initial = await page.evaluate(() => {
+      const olCount = document.querySelectorAll("article ol, main ol").length;
+      const details = document.querySelector("details");
+      return { olCount, hasDetails: Boolean(details), initiallyOpen: details?.open ?? false };
+    });
+    assert(initial.olCount >= 1, "Expected rendered ordered list <ol>");
+    assert(initial.hasDetails, "Expected collapsible <details> block for exercise solutions");
+    assert.strictEqual(initial.initiallyOpen, false);
+
+    await page.click("details > summary");
+    const expanded = await page.evaluate(() => {
+      const details = document.querySelector("details");
+      return {
+        isOpen: details?.open ?? false,
+        codeCount: details?.querySelectorAll(".code-block-container").length ?? 0,
+      };
+    });
+    assert.strictEqual(expanded.isOpen, true, "<details> opened on summary click");
+    assert(expanded.codeCount >= 2, "Expected exercise solution code blocks inside <details>");
+  });
+
+  await page.type('input[placeholder*="Search documentation"]', "createHttpErrorHandler");
+  await page.waitForSelector("#docs-search-opt-http-and-error-handling button", { timeout: 4000 });
+  await it("API symbol search locates HTTP Contracts & Error Handling", async () => {
+    const opt = await page.$("#docs-search-opt-http-and-error-handling button");
+    assert(opt, "Search must find http-and-error-handling by exported symbol");
+    await opt.click();
+    await page.waitForFunction(
+      () => window.location.pathname === "/docs/http-and-error-handling",
+      { timeout: 4000 },
+    );
+    const h1 = await page.evaluate(() => document.querySelector("h1")?.textContent);
+    assert.strictEqual(h1, "HTTP Contracts & Error Handling");
+  });
 
   // 9. Mobile Responsive Layout & Menu Navigation (375x667)
   console.log("\n[9] Mobile Responsive Layout & Navigation (375x667)");

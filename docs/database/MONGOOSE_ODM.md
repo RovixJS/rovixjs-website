@@ -1,50 +1,167 @@
 # Mongoose ODM Integration Guide
 
-**Framework Package:** `@rovixjs/db-mongoose` (`packages/db-mongoose/src/*`)  
+**Framework Package:** `@rovixjs-internal/db-mongoose` (`packages/db-mongoose/src/*`)  
 **Audience:** Backend Developers  
 **Level:** Beginner to Intermediate  
-**Prerequisites:** [Database Integration](./DATABASE_INTEGRATION.md), familiarity with MongoDB & Mongoose (`mongoose` >= 7.0 or >= 8.0 optional peer)  
+**Prerequisites:** [Database Integration](./DATABASE_INTEGRATION.md), familiarity with MongoDB & Mongoose (`mongoose`)  
 **Related Guides:** [Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md), [Testing Guide](../operations/TESTING.md)
 
 ---
 
-## 1. What Is This & Why Does It Exist?
+## 1. Learn: Isolated Mongoose Connections (`ADR-031`)
 
-Standard Mongoose usage often relies on the global `mongoose.connect()` singleton, which leaks connections across parallel test suites and prevents connecting cleanly to two distinct MongoDB databases in one process.
+Standard Mongoose usage often calls the global `mongoose.connect()` singleton, leaking shared connection state across parallel test suites and preventing multi-database isolation.
 
-`@rovixjs/db-mongoose` binds **isolated Mongoose `Connection` instances** (`mongoose.createConnection()`) and per-model DI tokens into Core's application container (`ADR-031`), disposing connections automatically during `app.shutdown()`.
+`@rovixjs-internal/db-mongoose` creates **isolated Mongoose `Connection` instances** (`mongoose.createConnection()`) and binds per-model DI tokens into Core's application container, closing connections automatically during `app.shutdown()`.
+
+> [!NOTE]
+> **Optional Peer Dependency**: Production MongoDB persistence requires installing `mongoose` and running MongoDB. Structural doubles matching `MongooseConnectionLike` allow zero-database local testing.
 
 ---
 
-## 2. Exact Verified Contracts (`@rovixjs/db-mongoose`)
+## 2. Explore API: Verified Contracts (`@rovixjs-internal/db-mongoose`)
 
 | Export | Signature / Purpose |
 | :--- | :--- |
-| `createMongooseFeature(options)` (`defineMongooseFeature`) | Registers connection + client + each entry in `models: readonly MongooseModelDefinition[]` inside a Core `FeatureDefinition`. Notice **no `connectionString` option exists** — pass **`uri`** (or **`connection`**). |
-| `getMongooseToken(name = "default")` | Returns DI token for the isolated Mongoose `Connection`. *(No built-in `MONGOOSE_TOKEN` constant is exported.)* |
-| `getMongooseModelToken(modelName, connName = "default")` | Returns DI token for a registered model (`MongooseModelDefinition` `{ name, schema, collection?, token? }`). |
-| `getMongooseClient(container, name)` / `getMongooseModel(container, modelName, connName)` | Container resolution helpers that throw `DatabaseConnectionError` when `optional: true` startup failed. |
-| `registerMongooseModel(connection, def)` / `registerMongooseModels(connection, defs)` | Attaches or retrieves compiled models safely on an isolated `Connection` without model-overwrite errors. |
+| `createMongooseFeature(options)` (`defineMongooseFeature`) | Registers connection + client + `models: readonly MongooseModelDefinition[]` inside a global Core feature. Pass **`uri`** (or **`connection`**) — never `connectionString`. |
+| `getMongooseToken(name = "default")` | Returns DI token for the isolated `Connection`. *(No built-in `MONGOOSE_TOKEN` constant exists.)* |
+| `getMongooseConnectionToken(name = "default")` | Returns `Token<DatabaseConnection<...>>` for health pings. |
+| `getMongooseModelToken(modelName, connName = "default")` | Returns DI token for a registered model (`{ name, schema, collection?, token? }`). |
+| `getMongooseClient(container, name)` / `getMongooseModel(container, modelName, connName)` | Resolution helpers throwing `DatabaseConnectionError` if `optional: true` startup failed. |
+| `registerMongooseModel(connection, def)` / `registerMongooseModels(connection, defs)` | Safely registers or reuses models on a connection without Mongoose model-overwrite crashes. |
+| `isMongooseClientAvailable` / `isMongooseModelAvailable` | Availability type guards checking connected state vs unavailable proxies. |
 
 ---
 
-## 3. Complete Mongoose Feature & Model Injection Example
+## 3. Quick Start (With `mongoose` Peer)
 
-`models` **must be an array** of `MongooseModelDefinition` objects `{ name, schema, collection?, token? }`:
+**File:** `src/mongoose-quickstart.example.ts`
 
-```typescript
+```ts
+import mongoose, { Schema, type HydratedDocument, type Model } from "mongoose";
+import { createMongooseFeature, getMongooseModelToken } from "@rovixjs-internal/db-mongoose";
+import { createApplication } from "@rovixjs-internal/node";
+
+interface UserDoc {
+  readonly email: string;
+}
+
+const UserSchema = new Schema<UserDoc>({
+  email: { type: String, required: true, unique: true },
+});
+
+const USER_MODEL_TOKEN = getMongooseModelToken<Model<HydratedDocument<UserDoc>>>("User", "default");
+
+const mongoFeature = createMongooseFeature({
+  name: "default",
+  connection: (opts) =>
+    mongoose.createConnection(
+      opts?.uri ?? process.env["MONGODB_URI"] ?? "mongodb://127.0.0.1:27017/rovix",
+    ),
+  models: [{ name: "User", schema: UserSchema }],
+});
+
+const app = createApplication({ features: [mongoFeature] });
+
+app.get("/users", async (ctx) => {
+  const UserModel = app.container!.get(USER_MODEL_TOKEN);
+  const users = await UserModel.find().lean();
+  return ctx.json({ users });
+});
+
+const addr = await app.listen(0, "127.0.0.1");
+console.log(`Listening on http://${addr.host}:${String(addr.port)}`);
+await app.shutdown();
+```
+
+---
+
+## 4. Runnable Structural Examples (Zero External MongoDB Required)
+
+### Example 1: Structural Model Resolution via `getMongooseModel()`
+
+**File:** `src/mongoose-structural.ts`
+
+```ts
+import { defineFeature, type FeatureHandlerContext } from "@rovixjs-internal/core";
+import {
+  createMongooseFeature,
+  getMongooseModel,
+  isMongooseClientAvailable,
+  isMongooseModelAvailable,
+  type MongooseConnectionLike,
+  type MongooseModelLike,
+} from "@rovixjs-internal/db-mongoose";
+import { createApplication, type NodeHttpRequest, type RouteContext } from "@rovixjs-internal/node";
+
+interface ActivityModel extends MongooseModelLike {
+  count(): number;
+}
+
+const registeredModels: Record<string, MongooseModelLike> = {};
+const fakeConnection: MongooseConnectionLike = {
+  models: registeredModels,
+  readyState: 1,
+  async close() {
+    // Closed on shutdown
+  },
+  model(name: string) {
+    const model: ActivityModel = {
+      modelName: name,
+      count: () => 3,
+    };
+    registeredModels[name] = model;
+    return model;
+  },
+};
+
+const mongoFeature = createMongooseFeature({
+  name: "default",
+  connection: fakeConnection,
+  models: [{ name: "Activity", schema: { event: String } }],
+});
+
+const activityFeature = defineFeature<{ readonly Activity: ActivityModel }>({
+  name: "activity",
+  dependencies: [mongoFeature],
+  context: (c) => ({ Activity: getMongooseModel<ActivityModel>(c, "Activity", "default") }),
+  routes: {
+    routes: {
+      "GET /activities/count": (
+        ctx: FeatureHandlerContext<
+          { readonly Activity: ActivityModel },
+          RouteContext<NodeHttpRequest>
+        >,
+      ) => {
+        return ctx.json({
+          clientOk: isMongooseClientAvailable(fakeConnection),
+          modelOk: isMongooseModelAvailable(ctx.context.Activity),
+          count: ctx.context.Activity.count(),
+        });
+      },
+    },
+  },
+});
+
+const app = createApplication({ features: [mongoFeature, activityFeature] });
+const addr = await app.listen(0, "127.0.0.1");
+const res = await fetch(`http://${addr.host}:${String(addr.port)}/activities/count`);
+console.log(res.status, await res.json());
+await app.shutdown();
+```
+
+### Example 2: Injecting Model & Connection Tokens in Services
+
+**File:** `src/mongoose-service-di.ts`
+
+```ts
 import {
   createMongooseFeature,
   getMongooseModelToken,
   getMongooseToken,
   type MongooseConnectionLike,
   type MongooseModelLike,
-} from "@rovixjs/db-mongoose";
-import { createNodeHttpApplication } from "@rovixjs/node";
-
-// In a real app with mongoose installed:
-// import mongoose from "mongoose";
-// const UserSchema = new mongoose.Schema({ email: { type: String, required: true } });
+} from "@rovixjs-internal/db-mongoose";
 
 const EXAMPLE_SCHEMA = { paths: ["email"] };
 export const MONGO_CONN_TOKEN = getMongooseToken("primary");
@@ -52,19 +169,19 @@ export const USER_MODEL_TOKEN = getMongooseModelToken("User", "primary");
 
 export class AccountsService {
   static readonly inject = [USER_MODEL_TOKEN, MONGO_CONN_TOKEN] as const;
+  private readonly userModel: MongooseModelLike;
+  private readonly connection: MongooseConnectionLike;
 
-  constructor(
-    private readonly userModel: MongooseModelLike,
-    private readonly connection: MongooseConnectionLike,
-  ) {}
+  constructor(userModel: MongooseModelLike, connection: MongooseConnectionLike) {
+    this.userModel = userModel;
+    this.connection = connection;
+  }
 
   async listUsers() {
     return (await this.userModel.find?.({})) ?? [];
   }
 }
 
-// Pass `uri` for live MongoDB (dynamic import of "mongoose"),
-// OR pass a `connection` instance / factory for custom/test connections:
 export function createMongoAppFeature(customConnection?: MongooseConnectionLike) {
   return createMongooseFeature({
     name: "primary",
@@ -81,19 +198,18 @@ export function createMongoAppFeature(customConnection?: MongooseConnectionLike)
     ],
   });
 }
-
-void createNodeHttpApplication;
 ```
 
 ---
 
-## 4. Transactions & Replica Sets
+## 5. Transactions, Replica Sets & Troubleshooting
 
-Multi-document MongoDB transactions (`await session.withTransaction(...)` via `connection.startSession()`) require a **MongoDB Replica Set** (single standalone `mongod` instances do not support transactions). Check connection readiness and handle `session.endSession()` in a `finally` block.
+- **Transactions**: Multi-document MongoDB transactions (`await session.withTransaction(...)` via `connection.startSession()`) require a **MongoDB Replica Set** (standalone single-node `mongod` instances reject transactions). Always call `session.endSession()` inside `finally`.
+- **Troubleshooting**: If model queries time out during boot or runtime, verify `MONGODB_URI` points to an active MongoDB instance or pass `optional: true` and check `isMongooseModelAvailable`.
 
 ---
 
-## 5. Next Steps
+## 6. Next Steps
 
 - [Database Integration](./DATABASE_INTEGRATION.md) — Health check aggregation across multiple connections.
 - [Testing Guide](../operations/TESTING.md) — Test Mongoose services deterministically using isolated connection instances.

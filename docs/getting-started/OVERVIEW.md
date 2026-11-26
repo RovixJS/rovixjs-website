@@ -1,8 +1,8 @@
 # Documentation Overview
 
 **Applies To:** All 14 RovixJS packages (`@rovixjs-internal/*` / intended `@rovixjs/*`, `create-rovixjs`)  
-**Audience:** Backend Engineers, Architects, Technical Evaluators  
-**Level:** Beginner  
+**Audience:** Complete Beginners, Backend Engineers, Architects, Evaluators  
+**Level:** Beginner to Advanced  
 **Prerequisites:** Basic TypeScript & Node.js HTTP familiarity  
 **Related Guides:** [Installation & Setup](./INSTALLATION.md), [Getting Started](./QUICKSTART.md), [Package Identity & Status](./PACKAGE_IDENTITY.md)
 
@@ -10,7 +10,9 @@
 
 ## 1. What Is RovixJS?
 
-RovixJS is an independent, performance-oriented Node.js backend framework written in strict TypeScript with pure ECMAScript Modules (`ESM`, `NodeNext`).
+RovixJS is an independent, performance-oriented Node.js backend framework written in strict TypeScript with pure ECMAScript Modules (`ESM`, `NodeNext`). Every guide follows a structured developer learning model:
+
+**Learn → Understand → Explore API → Practice → Build → Verify**
 
 RovixJS is intentionally **not**:
 
@@ -24,11 +26,11 @@ According to the canonical architecture specification (`ROVIXJS_MASTER_SPEC.md` 
 
 $$\text{Performance} > \text{Security} > \text{Developer Experience} > \text{Scalability} > \text{Maintainability} > \text{Reliability}$$
 
-Every feature reflects these priorities:
+Every architectural choice reflects these priorities:
 
 - **Function-First Hybrid Programming**: Write concise functional route handlers (`(ctx) => ctx.json(...)`) and feature context slices, or use plain TypeScript classes with constructor injection — both compile onto the exact same precomputed DI graph.
 - **Explicit Constructor DI Without Reflection**: Declare dependencies with `static readonly inject = [TOKEN] as const` or `defineProvider({ provide, useClass, inject })`. Invalid cycles, missing metadata, or scope violations fail fast at startup before accepting HTTP traffic.
-- **Transport-Neutral HTTP Contracts**: `@rovixjs/core`, `@rovixjs/http`, and `@rovixjs/router` contain zero Node.js socket code or external runtime dependencies; `@rovixjs/node` bridges Node's built-in `node:http` server cleanly into Core's resource manager.
+- **Transport-Neutral HTTP Contracts**: `@rovixjs-internal/core`, `@rovixjs-internal/http`, and `@rovixjs-internal/router` contain zero Node.js socket code or external runtime dependencies; `@rovixjs-internal/node` bridges Node's built-in `node:http` server cleanly into Core's resource manager.
 - **Strong Defensive Defaults**: Streaming body limits (`PayloadTooLargeError`), prototype-pollution guards (`Object.create(null)`), RFC 7807 Problem Details formatting, CIDR proxy-trust validation, timing-safe CSRF, and secret redaction.
 
 ---
@@ -36,11 +38,26 @@ Every feature reflects these priorities:
 ## 2. Publication Status Notice
 
 > [!NOTE]
-> **Preview & Private Workspace Status**: All 14 workspace packages are currently `"version": "0.0.0"` with `"private": true` under the `@rovixjs-internal/*` scope (plus `create-rovixjs`). Public `@rovixjs/*` npm publishing is planned, not yet live. See [Package Identity & Status](./PACKAGE_IDENTITY.md) before running install commands.
+> **Workspace Package Naming & Preview Status**: All 14 workspace packages are currently `"version": "0.0.0"` with `"private": true` under the `@rovixjs-internal/*` scope (plus unscoped `create-rovixjs`). Runnable examples on this website use `@rovixjs-internal/*` directly so every TypeScript module compiles and executes cleanly against the workspace tarballs, matching the default `create-rovixjs` scaffold scope. Public `@rovixjs/*` npm publishing is planned, not yet live — see [Package Identity & Status](./PACKAGE_IDENTITY.md).
 
 ---
 
-## 3. Verified Package Ecosystem (14 Implemented Packages)
+## 3. Where Should I Start?
+
+| If you want to... | Start here |
+| :--- | :--- |
+| Run your first RovixJS HTTP server in 5 minutes | [Getting Started](./QUICKSTART.md) |
+| Scaffold a new project locally with `create-rovixjs` | [Installation & Setup](./INSTALLATION.md) and [CLI & Generators](../cli/CLI_AND_GENERATORS.md) |
+| Understand HTTP responses, query parsing, and Problem Details | [HTTP Contracts & Error Handling](../http-routing/HTTP_AND_ERROR_HANDLING.md) |
+| Understand routes, params, controllers, and middleware | [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md) |
+| Organize features with Dependency Injection and Scopes | [Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md) |
+| Build validated, security-hardened JSON APIs | [Validation](../validation/VALIDATION.md) and [Security Suite](../security/SECURITY.md) |
+| Connect Drizzle, Prisma, or Mongoose cleanly | [Database Integration](../database/DATABASE_INTEGRATION.md) |
+| Look up every exported symbol across all 14 packages | [API Reference](../api-reference/API_REFERENCE.md) |
+
+---
+
+## 4. Verified Package Ecosystem (14 Implemented Packages)
 
 | Package (`@rovixjs-internal/*`) | Role | Key Exported Primitives |
 | :--- | :--- | :--- |
@@ -53,7 +70,7 @@ Every feature reflects these priorities:
 | `database` | Shared adapter/connection contracts, registry, health checks | `DatabaseRegistry`, `createDatabaseHealthChecker`, `createDatabaseFeature`, `redactDatabaseUrl` |
 | `db-drizzle` | Drizzle ORM lifecycle adapter & DI tokens | `createDrizzleAdapter`, `createDrizzleFeature`, `getDrizzleToken`, `getDrizzleClient` |
 | `db-prisma` | Prisma Client lifecycle adapter & DI tokens | `createPrismaAdapter`, `createPrismaFeature`, `getPrismaToken`, `getPrismaClient` |
-| `db-mongoose` | Mongoose connection & model adapter & tokens | `createMongooseAdapter`, `createMongooseFeature`, `getMongooseToken`, `getMongooseModelToken` |
+| `db-mongoose` | Mongoose connection & model adapter & tokens | `createMongooseAdapter`, `createMongooseFeature`, `getMongooseToken`, `getMongooseModel` |
 | `logger-pino` | Pino wrapper, redaction, serializers, request logger | `createLogger`, `requestLogger`, `createLoggingFeature`, `LOGGER_TOKEN`, `REQUEST_LOGGER_TOKEN` |
 | `observability` | W3C trace context, spans, Prometheus metrics, middleware | `observability`, `createObservabilityManager`, `createObservabilityFeature`, `formatPrometheus` |
 | `cli` | Local `rovix` code generator & project diagnostics | `runCli`, 8 generators (`route`, `controller`, `service`, `repository`, `middleware`, `guard`, `validator`, `feature`), `doctor` |
@@ -61,7 +78,7 @@ Every feature reflects these priorities:
 
 ---
 
-## 4. Observed Benchmark Evidence (`benchmarks/results/optimized.json`)
+## 5. Observed Benchmark Evidence (`benchmarks/results/optimized.json`)
 
 The committed Phase 10 benchmark artifact (`benchmarks/results/optimized.json`, recorded on Node.js on Windows x64, 20 connections, 1,500 ms per HTTP test after 500 ms warmup) measures isolated microbenchmarks separately from live local TCP HTTP runs:
 
@@ -81,13 +98,45 @@ No external framework (`Express`, `Fastify`, `Hono`, `NestJS`) raw benchmark dat
 
 ---
 
-## 5. Learning Path
+## 6. Seven Structured Learning Paths
 
-1. **[Package Identity & Status](./PACKAGE_IDENTITY.md)** — Understand private vs planned npm scopes.
-2. **[Installation & Setup](./INSTALLATION.md)** — Scaffold locally with `create-rovixjs`.
-3. **[Getting Started](./QUICKSTART.md)** — Build and test your first server.
-4. **[Project Structure](./PROJECT_STRUCTURE.md)** — Feature-first application layout.
-5. **[Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md)** and **[Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md)**.
-6. **[HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md)**, **[Request Body Parsing](../http-routing/REQUEST_BODY_PARSING.md)**, **[Validation](../validation/VALIDATION.md)**, and **[Security Suite](../security/SECURITY.md)**.
-7. **[Database Integration](../database/DATABASE_INTEGRATION.md)** and **[Complete Users CRUD Tutorial](../tutorials/CRUD_TUTORIAL.md)**.
-8. **[Testing](../operations/TESTING.md)**, **[Production Deployment](../operations/DEPLOYMENT.md)**, and **[API Reference](../api-reference/API_REFERENCE.md)**.
+### Path 1 — Getting Started
+
+1. **[Package Identity & Status](./PACKAGE_IDENTITY.md)** — Understand private workspace packages vs intended public npm scope.
+2. **[Installation & Setup](./INSTALLATION.md)** — Verify Node.js prerequisites and scaffold locally with `create-rovixjs`.
+3. **[Getting Started](./QUICKSTART.md)** — Build your first endpoints and complete the **Greeting and Health API** mini-project.
+4. **[Project Structure](./PROJECT_STRUCTURE.md)** — Feature-oriented directory topology for minimal and database apps.
+5. **[Framework Comparison](./FRAMEWORK_COMPARISON.md)** — Architectural comparison and mental-model shifts from Express, Fastify, or NestJS.
+
+### Path 2 — Core Concepts
+
+1. **[Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md)** — 6-state Core `ApplicationState`, 6-state `HttpServerState`, startup rollback, and **Worker & Graceful Drain Service**.
+2. **[Configuration Management](../core-concepts/CONFIGURATION.md)** — `createConfigurationSnapshot`, immutable deep freezes, and **Secret-Safe Service Configuration Pipeline**.
+3. **[Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md)** — Tokens, `defineProvider`, scopes, `defineFeature`, overrides, and **Notification & Billing Feature Suite**.
+
+### Path 3 — HTTP, Routing, Validation & Security
+
+1. **[HTTP Contracts & Error Handling](../http-routing/HTTP_AND_ERROR_HANDLING.md)** — Response builders, query parsing, `HttpError` hierarchy, RFC 7807 Problem Details, and **Account Problem-Details API**.
+2. **[HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md)** — Dual radix tries, `RouteContext`, `defineController`, `composeMiddleware`, and **Product Catalog REST API**.
+3. **[Request Body Parsing](../http-routing/REQUEST_BODY_PARSING.md)** — Streaming parsers, size limits, multipart uploads, and **Upload & Webhook Intake Endpoint**.
+4. **[Validation & Standard Schema](../validation/VALIDATION.md)** — Standard Schema v1 (`~standard`) & custom validators, `WeakMap` storage, and **Validated Registration API**.
+5. **[Security Suite](../security/SECURITY.md)** — Trust boundaries, security headers, CORS, CSRF, CIDR proxy trust, rate limiting, and **Hardened Public Gateway API**.
+
+### Path 4 — Database Integration
+
+1. **[Database Integration](../database/DATABASE_INTEGRATION.md)** — `ADR-017` native-client architecture, `DatabaseRegistry`, health checks, mock adapter, and **Persistent Notes Feature**.
+2. **ORM/ODM Guides**: [Drizzle ORM](../database/DRIZZLE_ORM.md), [Prisma ORM](../database/PRISMA_ORM.md), and [Mongoose ODM](../database/MONGOOSE_ODM.md).
+
+### Path 5 — Observability & Logging
+
+1. **[Logging & Error Correlation](../observability/LOGGING_AND_ERRORS.md)** — `@rovixjs-internal/logger-pino`, secret redaction, request loggers, and `X-Request-Id`.
+2. **[Observability, Tracing & Metrics](../observability/OBSERVABILITY_METRICS.md)** — W3C `traceparent`, `AsyncLocalStorage` spans, Prometheus exposition, and **Monitored Order Checkout API**.
+
+### Path 6 — CLI & Practical Tutorials
+
+1. **[CLI & Generators](../cli/CLI_AND_GENERATORS.md)** — Complete options, 8 generators, `rovix doctor`, generated file trees, and 5 step-by-step CLI tutorials.
+2. **Production Patterns & Tutorials**: [Users CRUD Tutorial](../tutorials/CRUD_TUTORIAL.md), [CRUD Patterns](../tutorials/CRUD_PATTERNS.md), [Authentication & Guards](../tutorials/AUTHENTICATION_GUIDE.md), [Pagination & Filtering](../tutorials/PAGINATION_GUIDE.md), [Database Error Translation](../tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md).
+
+### Path 7 — Operations & API Reference
+
+1. **[Testing Guide](../operations/TESTING.md)**, **[Production Deployment](../operations/DEPLOYMENT.md)**, **[Troubleshooting Guide](../operations/TROUBLESHOOTING.md)**, **[Contributing & Architecture](../operations/CONTRIBUTING.md)**, and **[API Reference](../api-reference/API_REFERENCE.md)**.
