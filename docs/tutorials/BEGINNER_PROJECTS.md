@@ -10,7 +10,7 @@ This guided progression takes you from a zero-dependency **Hello World server** 
 
 ## Project 1: Hello World & Route Parameters (10 min)
 
-### Learning Objectives
+### Project 1: Learning Objectives
 - Create a `createNodeHttpApplication` server bound to an ephemeral port (`0`).
 - Read path parameters (`ctx.getParam`) and query parameters (`ctx.getQuery`).
 - Return JSON payloads with explicit status codes and shut down gracefully.
@@ -53,7 +53,7 @@ try {
 
 ## Project 2: Middleware & Validated Tasks API (25 min)
 
-### Learning Objectives
+### Project 2: Learning Objectives
 - Build an end-to-end **Task Management API** supporting create, list, toggle completion, and delete.
 - Enforce request validation using `@rovixjs-internal/validation` (`validateRequest`).
 - Return standards-compliant RFC 7807 `400 Bad Request` and `404 Not Found` errors via `createHttpErrorHandler`.
@@ -239,4 +239,4 @@ try {
 ## Next Steps
 
 - Compare how the same CRUD resource scales with Dependency Injection in [Functional Development](../programming-styles/FUNCTIONAL_DEVELOPMENT.md) and [Class-Based Development](../programming-styles/CLASS_BASED_DEVELOPMENT.md).
-- Continue to [Level 2: Database-Backed Users CRUD](./CRUD_TUTORIAL.md).
+- Continue to [Level 2: Complete Users CRUD Tutorial](./CRUD_TUTORIAL.md).

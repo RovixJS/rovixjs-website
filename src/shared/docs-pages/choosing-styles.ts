@@ -89,7 +89,7 @@ const doc: DocItem = {
           [
             "**Service Definition**",
             "`createUsersService(repo)` returning frozen object literal",
-            "`class UsersService` with `static readonly inject = [USER_REPO_TOKEN]`"
+            "`class UsersService` with `static readonly inject = [USER_REPOSITORY_TOKEN]`"
           ],
           [
             "**DI Wiring**",
@@ -136,7 +136,7 @@ const doc: DocItem = {
       "title": "What Remained Identical",
       "headingLevel": 3,
       "list": [
-        "**Feature Boundary & DI Tokens**: Both export `USER_REPO_TOKEN` and `USERS_SERVICE_TOKEN` via `defineFeature({ name, providers, exports })`.",
+        "**Feature Boundary & DI Tokens**: Both declare `USER_REPOSITORY_TOKEN` internally and export `USERS_SERVICE_TOKEN` via `defineFeature({ name, providers, exports: [USERS_SERVICE_TOKEN] })`.",
         "**Error Handling**: Both throw `NotFoundError` (404), `ConflictError` (409), and `ValidationError` (400), serialized by `createHttpErrorHandler` into identical RFC 7807 `application/problem+json`.",
         "**Validation Engine**: Both call `validateRequest(payload, validator)` from `@rovixjs-internal/validation`.",
         "**Testing Surface**: Both execute in-memory via `app.handle(req)` and live TCP via `app.listen()`."
@@ -161,7 +161,7 @@ const doc: DocItem = {
           [
             "**Service**",
             "`createUsersService(repo)`",
-            "`class UsersService` + `static readonly inject = [USER_REPO_TOKEN]`"
+            "`class UsersService` + `static readonly inject = [USER_REPOSITORY_TOKEN]`"
           ],
           [
             "**Validator**",
@@ -201,7 +201,7 @@ const doc: DocItem = {
       "title": "5. Hybrid Architecture (Mixing Both Cleanly)",
       "text": "Because DI visibility operates purely through typed `Token<T>` values, you **can mix styles without friction**:",
       "list": [
-        "**Example 1**: Infrastructure features (functional database factories like `createDrizzleFeature`, functional logger `createLoggerFeature`) exported as `global: true` tokens -> injected into **class-based controllers and services**.",
+        "**Example 1**: Infrastructure features (functional database factories like `createDrizzleFeature`, functional logger `createLoggingFeature`) exported as `global: true` tokens -> injected into **class-based controllers and services**.",
         "**Example 2**: A **class-based `OrdersService`** exported under `ORDERS_SERVICE_TOKEN` -> consumed inside a **functional webhook route group** via `app.container!.get(ORDERS_SERVICE_TOKEN)`."
       ]
     },

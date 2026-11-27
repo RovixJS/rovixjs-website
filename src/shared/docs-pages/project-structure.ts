@@ -70,7 +70,9 @@ const doc: DocItem = {
         "language": "text",
         "content": "my-minimal-app/\n├── package.json                               # \"type\": \"module\", dev/build/start/test/typecheck scripts\n├── tsconfig.json                              # strict: true, NodeNext module resolution\n├── vitest.config.ts                           # Vitest runner configuration for feature & integration tests\n├── .gitignore\n├── .prettierrc\n├── .env.example                               # PORT, HOST, CORS_ORIGIN, NODE_ENV\n├── README.md\n├── src/\n│   ├── config.ts                              # Typed configuration loader & validation rules\n│   ├── app.ts                                 # Application factory wiring router, security, observability & features\n│   ├── server.ts                              # Process entrypoint calling app.listen() & SIGINT/SIGTERM shutdown\n│   └── features/\n│       ├── health/\n│       │   ├── health.feature.ts              # /health/live and /health/ready endpoints\n│       │   └── health.test.ts                 # Feature health probe tests\n│       └── greeting/\n│           ├── greeting.feature.ts            # Sample /api/greeting feature with service DI\n│           └── greeting.test.ts               # Greeting feature tests\n└── tests/\n    └── app.test.ts                            # End-to-end HTTP integration test on an ephemeral port",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "non-code-artifact",
+        "verificationNotes": "Configuration, template, diagram, or terminal output illustration"
       }
     },
     {
@@ -88,7 +90,9 @@ const doc: DocItem = {
         "language": "text",
         "content": "my-drizzle-app/\n├── drizzle.config.ts                          # Drizzle Kit schema & migration directory config\n├── package.json                               # Includes db:generate, db:migrate, db:studio scripts\n├── tsconfig.json\n├── vitest.config.ts\n├── .gitignore\n├── .prettierrc\n├── .env.example                               # Includes DATABASE_URL\n├── README.md\n├── src/\n│   ├── config.ts\n│   ├── app.ts                                 # Wires databaseFeature, healthFeature, usersFeature + router\n│   ├── server.ts\n│   ├── database/\n│   │   ├── schema.ts                          # Dialect-specific Drizzle schema (pg / mysql / sqlite)\n│   │   └── connection.ts                      # DatabaseRegistry + createDrizzleFeature(...)\n│   └── features/\n│       ├── health/\n│       │   └── health.feature.ts              # Readiness check verifies database health\n│       └── users/\n│           ├── users.service.ts               # Drizzle query repository/service logic\n│           └── users.feature.ts               # Users feature registration & routes\n└── tests/\n    └── app.test.ts",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "non-code-artifact",
+        "verificationNotes": "Configuration, template, diagram, or terminal output illustration"
       }
     },
     {
@@ -109,7 +113,9 @@ const doc: DocItem = {
         "language": "text",
         "content": "src/\n├── config.ts                                  # Environment loading, Zod/manual validation & secretPaths\n├── app.ts                                     # Assembles createNodeHttpApplication(...)\n├── server.ts                                  # Bootstraps process signals & server.listen()\n├── database/                                  # Shared DB registry, schema/models, migrations\n├── shared/\n│   ├── errors/                                # Domain-specific HttpError subclasses\n│   ├── middleware/                            # Cross-feature auth, request-id, rate-limit rules\n│   ├── guards/                                # Reusable permission & policy checks\n│   └── utils/                                 # Pure helpers (dates, formatting, IDs)\n└── features/\n    └── orders/                                # Self-contained feature module\n        ├── orders.controller.ts               # Class controller (Class-Based) OR routes helper (Functional)\n        ├── orders.routes.ts                   # Route table definitions & prefix grouping\n        ├── orders.service.ts                  # Pure business rules & transaction orchestration\n        ├── orders.repository.ts               # Database queries isolated from HTTP types\n        ├── orders.validator.ts                # Standard Schema (Zod/Valibot/ArkType) or ValidationSchema rules\n        ├── orders.guard.ts                    # Authorization & resource ownership checks\n        ├── orders.feature.ts                  # defineFeature({ name, dependencies, providers, exports })\n        └── orders.test.ts                     # Unit + in-memory app.handle(req) tests",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "non-code-artifact",
+        "verificationNotes": "Configuration, template, diagram, or terminal output illustration"
       }
     },
     {

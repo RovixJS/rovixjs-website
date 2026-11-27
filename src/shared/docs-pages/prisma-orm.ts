@@ -111,8 +111,9 @@ const doc: DocItem = {
         "filename": "src/prisma-quickstart.example.ts",
         "content": "import { PrismaClient } from \"@prisma/client\";\nimport { createPrismaFeature, getPrismaToken } from \"@rovixjs-internal/db-prisma\";\nimport { createApplication } from \"@rovixjs-internal/node\";\n\nconst PRIMARY_PRISMA_TOKEN = getPrismaToken<PrismaClient>(\"default\");\n\nconst prismaFeature = createPrismaFeature({\n  client: () => new PrismaClient(),\n  name: \"default\",\n});\n\nconst app = createApplication({ features: [prismaFeature] });\n\napp.get(\"/health/db\", async (ctx) => {\n  const prisma = app.container!.get(PRIMARY_PRISMA_TOKEN);\n  await prisma.$queryRawUnsafe(\"SELECT 1\");\n  return ctx.json({ status: \"ok\" });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconsole.log(`Listening on http://${addr.host}:${String(addr.port)}`);\nawait app.shutdown();",
         "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Requires optional peer dependencies (e.g., zod, drizzle-orm, pg, @prisma/client, mongoose, or pino)"
+        "verificationType": "compile",
+        "requiresExternal": true,
+        "verificationNotes": "Compile-verified TypeScript snippet using installed/structural peer definitions"
       }
     },
     {
@@ -128,8 +129,8 @@ const doc: DocItem = {
         "filename": "src/prisma-structural.ts",
         "content": "import { defineFeature, type FeatureHandlerContext } from \"@rovixjs-internal/core\";\nimport {\n  createPrismaFeature,\n  getPrismaClient,\n  isPrismaClientAvailable,\n  type PrismaClientLike,\n} from \"@rovixjs-internal/db-prisma\";\nimport { createApplication, type NodeHttpRequest, type RouteContext } from \"@rovixjs-internal/node\";\n\nclass InMemoryPrisma implements PrismaClientLike {\n  connected = false;\n  async $connect() {\n    this.connected = true;\n  }\n  async $disconnect() {\n    this.connected = false;\n  }\n  async $queryRawUnsafe() {\n    return [{ ok: 1 }];\n  }\n}\n\nconst dbFeature = createPrismaFeature({ client: InMemoryPrisma, name: \"default\" });\n\nconst statusFeature = defineFeature<{ readonly prisma: InMemoryPrisma }>({\n  name: \"status\",\n  dependencies: [dbFeature],\n  context: (c) => ({ prisma: getPrismaClient<InMemoryPrisma>(c, \"default\") }),\n  routes: {\n    routes: {\n      \"GET /prisma-check\": (\n        ctx: FeatureHandlerContext<\n          { readonly prisma: InMemoryPrisma },\n          RouteContext<NodeHttpRequest>\n        >,\n      ) => {\n        return ctx.json({\n          available: isPrismaClientAvailable(ctx.context.prisma),\n          connected: ctx.context.prisma.connected,\n        });\n      },\n    },\n  },\n});\n\nconst app = createApplication({ features: [dbFeature, statusFeature] });\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst res = await fetch(`http://${addr.host}:${String(addr.port)}/prisma-check`);\nconsole.log(res.status, await res.json());\nawait app.shutdown();",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {
@@ -141,9 +142,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/prisma-service-di.ts",
         "content": "import { defineProvider, type ProviderDefinition } from \"@rovixjs-internal/core\";\nimport { createPrismaFeature, getPrismaToken, type PrismaClientLike } from \"@rovixjs-internal/db-prisma\";\nimport { createNodeHttpApplication } from \"@rovixjs-internal/node\";\n\nexport const PRISMA_PRIMARY = getPrismaToken<PrismaClientLike>(\"primary\");\n\nclass ExamplePrismaClient implements PrismaClientLike {\n  async $connect() {}\n  async $disconnect() {}\n  async $queryRawUnsafe(_query: string, ..._values: readonly unknown[]) {\n    return [{ ok: 1 }];\n  }\n}\n\nexport class UsersService {\n  static readonly inject = [PRISMA_PRIMARY] as const;\n  private readonly prisma: PrismaClientLike;\n\n  constructor(prisma: PrismaClientLike) {\n    this.prisma = prisma;\n  }\n\n  async pingDatabase(): Promise<unknown> {\n    return this.prisma.$queryRawUnsafe?.(\"SELECT 1\");\n  }\n}\n\nexport const app = createNodeHttpApplication({\n  features: [\n    createPrismaFeature<PrismaClientLike>({\n      name: \"primary\",\n      token: PRISMA_PRIMARY,\n      client: ExamplePrismaClient,\n      options: {\n        url: process.env[\"DATABASE_URL\"],\n        log: [\"warn\", \"error\"],\n      },\n    }),\n  ],\n  providers: [\n    defineProvider({\n      provide: UsersService,\n      inject: [PRISMA_PRIMARY],\n      useClass: UsersService,\n    }) as ProviderDefinition,\n  ],\n  routes: (r) => {\n    r.get(\"/api/prisma-ping\", async (ctx) => {\n      const users = app.container?.get(UsersService);\n      return ctx.json({ ok: true, result: await users?.pingDatabase() });\n    });\n  },\n});",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {

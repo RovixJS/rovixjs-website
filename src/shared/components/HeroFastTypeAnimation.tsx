@@ -231,28 +231,28 @@ export const userProvider = defineProvider({
     language: "bash",
     icon: TerminalIcon,
     tag: "CLI & Diagnostics",
-    code: `# 1. Scaffold full production database application in seconds
-pnpm create rovixjs billing-service --starter database --database drizzle --yes
+    code: `# 1. Scaffold database starter locally (pre-release @rovixjs-internal/*)
+node packages/create-rovixjs/bin/create-rovixjs.js billing-service --starter database --database drizzle --skip-install --yes
 
 # 2. Dual-style code generators (Class & Functional)
 pnpm exec rovix generate controller users --style class
 pnpm exec rovix generate service users --style class
 pnpm exec rovix generate repository users --style class
 
-# 3. Environment & package diagnostics with credential masking
+# 3. Environment & strict TypeScript diagnostics
 pnpm exec rovix doctor`,
     terminalOutput: {
       command: "pnpm exec rovix doctor",
       logs: [
-        "✓ 14/14 monorepo packages verified",
-        "✓ Database adapter: @rovixjs/db-drizzle (PostgreSQL pool)",
-        "✓ Credentials masked: [REDACTED_SECRET]",
+        "PASS [rovix.typescript] Strict tsconfig checks passed",
+        "PASS [rovix.dependencies] Installed @rovixjs-internal/* dependencies look valid",
+        "PASS [rovix.entrypoint] Found src/server.ts (isHealthy: true)",
       ],
       benchmarkResult: {
         method: "DOCTOR",
-        route: "Health: PASS",
+        route: "18 pass / 1 info / 0 err",
         status: 200,
-        latency: "14.2 ms execution",
+        latency: "isHealthy: true",
       },
     },
   },

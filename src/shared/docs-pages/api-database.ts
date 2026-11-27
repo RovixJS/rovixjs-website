@@ -558,7 +558,9 @@ const doc: DocItem = {
       "table": {
         "headers": [
           "Package",
-          "AST Exports",
+          "Canonical",
+          "Re-exports",
+          "Total AST",
           "Status",
           "Role"
         ],
@@ -566,11 +568,15 @@ const doc: DocItem = {
           [
             "`@rovixjs-internal/database`",
             "47",
+            "0",
+            "47",
             "Implemented",
             "DatabaseRegistry, DatabaseAdapter contracts, health checks, mock adapter, and credential redaction."
           ],
           [
             "`@rovixjs-internal/db-drizzle`",
+            "15",
+            "0",
             "15",
             "Implemented",
             "Drizzle ORM lifecycle adapter, connection pools, and transaction integration."
@@ -578,11 +584,15 @@ const doc: DocItem = {
           [
             "`@rovixjs-internal/db-prisma`",
             "15",
+            "0",
+            "15",
             "Implemented",
             "Prisma client lifecycle adapter, interactive transactions, and feature bindings."
           ],
           [
             "`@rovixjs-internal/db-mongoose`",
+            "25",
+            "0",
             "25",
             "Implemented",
             "Mongoose ODM connection registry, model features, and health diagnostics."
@@ -592,248 +602,296 @@ const doc: DocItem = {
     },
     {
       "title": "`@rovixjs-internal/database`",
-      "text": "DatabaseRegistry, DatabaseAdapter contracts, health checks, mock adapter, and credential redaction. Total AST-verified exports: **47**.",
+      "text": "DatabaseRegistry, DatabaseAdapter contracts, health checks, mock adapter, and credential redaction. Total AST-verified exports: **47** (**47** canonical, **0** re-exports).",
       "table": {
         "headers": [
           "Symbol",
           "Kind",
+          "Stability",
           "Summary"
         ],
         "rows": [
           [
-            "`AggregateDatabaseHealth`",
+            "[`AggregateDatabaseHealth`](#aggregatedatabasehealth)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Frozen summary shape returned by DatabaseHealthChecker.checkAll()."
           ],
           [
-            "`clearDatabaseTokenCache`",
+            "[`clearDatabaseTokenCache`](#cleardatabasetokencache)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Clears the module-level client and connection DI token caches."
           ],
           [
-            "`createDatabaseConnection`",
+            "[`createDatabaseConnection`](#createdatabaseconnection)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Constructs a stateful DatabaseConnection wrapper around a native client with coalesced close() and safe ping() normalization."
           ],
           [
-            "`CreateDatabaseConnectionOptions`",
+            "[`CreateDatabaseConnectionOptions`](#createdatabaseconnectionoptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Configuration interface passed to createDatabaseConnection."
           ],
           [
-            "`createDatabaseFeature`",
+            "[`createDatabaseFeature`](#createdatabasefeature)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Creates a Core FeatureDefinition registering singleton connection and client providers for any DatabaseAdapter."
           ],
           [
-            "`createDatabaseHealthCheck`",
+            "[`createDatabaseHealthCheck`](#createdatabasehealthcheck)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Adapts a single DatabaseConnection into a frozen DatabaseHealthCheck object."
           ],
           [
-            "`createDatabaseHealthChecker`",
+            "[`createDatabaseHealthChecker`](#createdatabasehealthchecker)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Builds a multi-connection health aggregator supporting single-connection check() and parallel checkAll()."
           ],
           [
-            "`createDatabaseRegistry`",
+            "[`createDatabaseRegistry`](#createdatabaseregistry)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Factory function instantiating a new isolated DatabaseRegistry."
           ],
           [
-            "`createDatabaseToken`",
+            "[`createDatabaseToken`](#createdatabasetoken)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Creates a brand-new uncached DI Token for a database client without reading or mutating the shared token cache."
           ],
           [
-            "`createMockDatabaseAdapter`",
+            "[`createMockDatabaseAdapter`](#createmockdatabaseadapter)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Creates an in-memory DatabaseAdapter test double with call counters, recorded SQL queries, delays, and failure injection."
           ],
           [
-            "`createUnavailableConnection`",
+            "[`createUnavailableConnection`](#createunavailableconnection)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Creates a frozen degraded-mode DatabaseConnection placeholder when an optional connection fails startup."
           ],
           [
-            "`CreateUnavailableConnectionOptions`",
+            "[`CreateUnavailableConnectionOptions`](#createunavailableconnectionoptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Configuration interface passed to createUnavailableConnection."
           ],
           [
-            "`DatabaseAdapter`",
+            "[`DatabaseAdapter`](#databaseadapter)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Defines the contract for ORM/driver adapters that establish typed DatabaseConnection instances."
           ],
           [
-            "`DatabaseConnection`",
+            "[`DatabaseConnection`](#databaseconnection)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Represents an active or degraded database connection wrapping a native ORM/driver client with lifecycle controls."
           ],
           [
-            "`DatabaseConnectionError`",
+            "[`DatabaseConnectionError`](#databaseconnectionerror)",
             "`class`",
-            "Exported class from `@rovixjs-internal/database`."
+            "Public",
+            "DatabaseError subclass representing connection establishment, abort, or unavailable client access failures."
           ],
           [
-            "`DatabaseConnectionOptions`",
+            "[`DatabaseConnectionOptions`](#databaseconnectionoptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Base connection configuration contract shared across database adapters and feature helpers."
           ],
           [
-            "`DatabaseDisposalError`",
+            "[`DatabaseDisposalError`](#databasedisposalerror)",
             "`class`",
-            "Exported class from `@rovixjs-internal/database`."
+            "Public",
+            "DatabaseError subclass thrown when closing a DatabaseConnection fails."
           ],
           [
-            "`DatabaseDuplicateConnectionError`",
+            "[`DatabaseDuplicateConnectionError`](#databaseduplicateconnectionerror)",
             "`class`",
-            "Exported class from `@rovixjs-internal/database`."
+            "Public",
+            "DatabaseError subclass thrown when registering two connections with the same normalized name in DatabaseRegistry."
           ],
           [
-            "`DatabaseError`",
+            "[`DatabaseError`](#databaseerror)",
             "`class`",
-            "Exported class from `@rovixjs-internal/database`."
+            "Public",
+            "Base error class for database subsystem failures with automatic message secret redaction and structured diagnostics."
           ],
           [
-            "`DatabaseErrorOptions`",
+            "[`DatabaseErrorOptions`](#databaseerroroptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Constructor options interface for DatabaseError."
           ],
           [
-            "`DatabaseFeatureOptions`",
+            "[`DatabaseFeatureOptions`](#databasefeatureoptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Configuration interface for createDatabaseFeature and defineDatabaseFeature."
           ],
           [
-            "`DatabaseHealthCheck`",
+            "[`DatabaseHealthCheck`](#databasehealthcheck)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Single-connection health probe interface compatible with application health aggregation."
           ],
           [
-            "`DatabaseHealthChecker`",
+            "[`DatabaseHealthChecker`](#databasehealthchecker)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Interface for checking individual named database connections or all connections together."
           ],
           [
-            "`DatabaseHealthStatus`",
+            "[`DatabaseHealthStatus`](#databasehealthstatus)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Structured immutable health report returned by connection.ping() and health checkers."
           ],
           [
-            "`DatabaseHealthStatusType`",
+            "[`DatabaseHealthStatusType`](#databasehealthstatustype)",
             "`type`",
-            "Exported type from `@rovixjs-internal/database`."
+            "Public",
+            "Union type of normalized database health states."
           ],
           [
-            "`DatabaseInitializationError`",
+            "[`DatabaseInitializationError`](#databaseinitializationerror)",
             "`class`",
-            "Exported class from `@rovixjs-internal/database`."
+            "Public",
+            "DatabaseError subclass thrown when required database initialization or model/adapter setup fails."
           ],
           [
-            "`DatabaseKind`",
+            "[`DatabaseKind`](#databasekind)",
             "`type`",
-            "Exported type from `@rovixjs-internal/database`."
+            "Public",
+            "Discriminant union identifying the database family for an adapter or connection."
           ],
           [
-            "`DatabaseLifecycleState`",
+            "[`DatabaseLifecycleState`](#databaselifecyclestate)",
             "`type`",
-            "Exported type from `@rovixjs-internal/database`."
+            "Public",
+            "Union type modeling the connection lifecycle state machine."
           ],
           [
-            "`DatabaseNotFoundError`",
+            "[`DatabaseNotFoundError`](#databasenotfounderror)",
             "`class`",
-            "Exported class from `@rovixjs-internal/database`."
+            "Public",
+            "DatabaseError subclass thrown when looking up an unregistered connection name in DatabaseRegistry or DatabaseHealthChecker."
           ],
           [
-            "`DatabaseRegistration`",
+            "[`DatabaseRegistration`](#databaseregistration)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Entry specification passed to DatabaseRegistry.register()."
           ],
           [
-            "`DatabaseRegistry`",
+            "[`DatabaseRegistry`](#databaseregistry)",
             "`class`",
-            "Exported class from `@rovixjs-internal/database`."
+            "Public",
+            "Isolated registry for composing multiple named DatabaseAdapter registrations into a single Core FeatureDefinition."
           ],
           [
-            "`DatabaseTransactional`",
+            "[`DatabaseTransactional`](#databasetransactional)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Optional capability interface for clients or services supporting scoped async transactions."
           ],
           [
-            "`DatabaseTransactionContext`",
+            "[`DatabaseTransactionContext`](#databasetransactioncontext)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Contract describing an object holding an active native transaction client."
           ],
           [
-            "`defineDatabaseFeature`",
+            "[`defineDatabaseFeature`](#definedatabasefeature)",
             "`const`",
-            "Exported const from `@rovixjs-internal/database`."
+            "Public",
+            "Reference alias for createDatabaseFeature matching Core's define* naming convention."
           ],
           [
-            "`getDatabaseConnectionToken`",
+            "[`getDatabaseConnectionToken`](#getdatabaseconnectiontoken)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Returns a memoized DI Token for the DatabaseConnection wrapper of a named connection."
           ],
           [
-            "`getDatabaseToken`",
+            "[`getDatabaseToken`](#getdatabasetoken)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Returns a memoized DI Token for the native client of a named database connection."
           ],
           [
-            "`IsolationLevel`",
+            "[`IsolationLevel`](#isolationlevel)",
             "`type`",
-            "Exported type from `@rovixjs-internal/database`."
+            "Public",
+            "Union of standard SQL/database transaction isolation levels."
           ],
           [
-            "`MockDatabaseAdapter`",
+            "[`MockDatabaseAdapter`](#mockdatabaseadapter)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Extended DatabaseAdapter interface exposing test inspection getters for connection, close, and ping invocations."
           ],
           [
-            "`MockDatabaseAdapterOptions`",
+            "[`MockDatabaseAdapterOptions`](#mockdatabaseadapteroptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Configuration and fault-injection options for createMockDatabaseAdapter()."
           ],
           [
-            "`MockDatabaseClient`",
+            "[`MockDatabaseClient`](#mockdatabaseclient)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Default in-memory mock SQL client shape produced by createMockDatabaseAdapter."
           ],
           [
-            "`normalizeConnectionName`",
+            "[`normalizeConnectionName`](#normalizeconnectionname)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Validates and normalizes a database connection identifier."
           ],
           [
-            "`redactDatabaseError`",
+            "[`redactDatabaseError`](#redactdatabaseerror)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Normalizes an unknown thrown value into a single redacted error message string."
           ],
           [
-            "`redactDatabaseSecrets`",
+            "[`redactDatabaseSecrets`](#redactdatabasesecrets)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Scrubs inline URI passwords, sensitive query parameters, and key=value credential pairs from text."
           ],
           [
-            "`redactDatabaseUrl`",
+            "[`redactDatabaseUrl`](#redactdatabaseurl)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Optional-safe wrapper around redactDatabaseSecrets for database connection URLs."
           ],
           [
-            "`registerDatabaseConnection`",
+            "[`registerDatabaseConnection`](#registerdatabaseconnection)",
             "`function`",
-            "Exported function from `@rovixjs-internal/database`."
+            "Public",
+            "Imperatively connects a DatabaseAdapter and registers its close() hook with a Core resource cleanup callback."
           ],
           [
-            "`RegisterDatabaseConnectionOptions`",
+            "[`RegisterDatabaseConnectionOptions`](#registerdatabaseconnectionoptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Configuration interface for imperative registerDatabaseConnection()."
           ],
           [
-            "`TransactionOptions`",
+            "[`TransactionOptions`](#transactionoptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/database`."
+            "Public",
+            "Configuration options contract for executing a database transaction."
           ]
         ]
       }
@@ -842,7 +900,11 @@ const doc: DocItem = {
       "title": "`AggregateDatabaseHealth`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import type { AggregateDatabaseHealth } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Frozen summary shape returned by DatabaseHealthChecker.checkAll().",
+        "**Behavior & Lifecycle:** Contains frozen connections array, healthyConnections count, overall status, timestamp, and totalConnections.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
         "id": "api-database-code-1",
@@ -851,7 +913,8 @@ const doc: DocItem = {
         "content": "export interface AggregateDatabaseHealth {\n    readonly connections: readonly DatabaseHealthStatus[];\n    readonly healthyConnections: number;\n    readonly status: DatabaseHealthStatusType;\n    readonly timestamp: number;\n    readonly totalConnections: number;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -860,42 +923,56 @@ const doc: DocItem = {
         "headers": [
           "Member",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
             "`connections`",
             "Required",
-            "`readonly DatabaseHealthStatus[]`"
+            "`readonly DatabaseHealthStatus[]`",
+            "—"
           ],
           [
             "`healthyConnections`",
             "Required",
-            "`number`"
+            "`number`",
+            "—"
           ],
           [
             "`status`",
             "Required",
-            "`DatabaseHealthStatusType`"
+            "`DatabaseHealthStatusType`",
+            "—"
           ],
           [
             "`timestamp`",
             "Required",
-            "`number`"
+            "`number`",
+            "—"
           ],
           [
             "`totalConnections`",
             "Required",
-            "`number`"
+            "`number`",
+            "—"
           ]
         ]
       }
     },
     {
+      "text": "**Related APIs:** [`DatabaseHealthChecker`](#databasehealthchecker) · [`createDatabaseHealthChecker`](#createdatabasehealthchecker) · [`DatabaseHealthStatus`](#databasehealthstatus)"
+    },
+    {
       "title": "`clearDatabaseTokenCache`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import { clearDatabaseTokenCache } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Clears the module-level client and connection DI token caches.",
+        "**Behavior & Lifecycle:** Calls clear() on both clientTokenCache and connectionTokenCache Maps so subsequent getDatabaseToken/getDatabaseConnectionToken calls mint fresh Token instances.",
+        "**Returns:** void",
+        "**Errors & Edge Cases:** Never throws."
       ],
       "code": {
         "id": "api-database-code-2",
@@ -904,14 +981,23 @@ const doc: DocItem = {
         "content": "export declare function clearDatabaseTokenCache(): void;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
+    },
+    {
+      "text": "**Related APIs:** [`getDatabaseToken`](#getdatabasetoken) · [`getDatabaseConnectionToken`](#getdatabaseconnectiontoken) · [`createDatabaseToken`](#createdatabasetoken)"
     },
     {
       "title": "`createDatabaseConnection`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import { createDatabaseConnection } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Constructs a stateful DatabaseConnection wrapper around a native client with coalesced close() and safe ping() normalization.",
+        "**Behavior & Lifecycle:** Defaults initialState to 'connected'. Coalesces concurrent close(signal?) calls via a cached closePromise; skips closing if already 'disconnected'; transitions through 'disconnecting' to 'disconnected' or 'failed'. In ping(signal?), returns 'unavailable' if state is 'disconnected' or 'failed', 'unhealthy' ('AbortError') if signal aborted, 'healthy' default if no custom ping, or runs options.ping(signal) with secret redaction on message and catch-all conversion to 'unhealthy'.",
+        "**Returns:** DatabaseConnection<TClient> with live getters for client, kind, name, and state.",
+        "**Errors & Edge Cases:** Throws TypeError/DatabaseError during construction if options.name fails normalizeConnectionName; close() rejects with DatabaseDisposalError (redacted cause) and transitions state to 'failed' if options.close throws."
       ],
       "code": {
         "id": "api-database-code-3",
@@ -920,7 +1006,8 @@ const doc: DocItem = {
         "content": "export declare function createDatabaseConnection<TClient>(options: CreateDatabaseConnectionOptions<TClient>): DatabaseConnection<TClient>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -929,22 +1016,31 @@ const doc: DocItem = {
         "headers": [
           "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
             "`options`",
             "Required",
-            "`CreateDatabaseConnectionOptions<TClient>`"
+            "`CreateDatabaseConnectionOptions<TClient>`",
+            "CreateDatabaseConnectionOptions providing client, close, kind, name, optional initialState, and optional ping."
           ]
         ]
       }
     },
     {
+      "text": "**Related APIs:** [`CreateDatabaseConnectionOptions`](#createdatabaseconnectionoptions) · [`createUnavailableConnection`](#createunavailableconnection) · [`DatabaseDisposalError`](#databasedisposalerror)"
+    },
+    {
       "title": "`CreateDatabaseConnectionOptions`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import type { CreateDatabaseConnectionOptions } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Configuration interface passed to createDatabaseConnection.",
+        "**Behavior & Lifecycle:** Requires client, close callback, kind, and name; supports optional initialState and ping callback.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
         "id": "api-database-code-4",
@@ -953,7 +1049,8 @@ const doc: DocItem = {
         "content": "export interface CreateDatabaseConnectionOptions<TClient> {\n    readonly client: TClient;\n    readonly close: (signal?: AbortSignal) => Promise<void> | void;\n    readonly initialState?: DatabaseLifecycleState | undefined;\n    readonly kind: DatabaseKind;\n    readonly name: string;\n    readonly ping?: ((signal?: AbortSignal) => Promise<DatabaseHealthStatus> | DatabaseHealthStatus) | undefined;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -962,47 +1059,62 @@ const doc: DocItem = {
         "headers": [
           "Member",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
             "`client`",
             "Required",
-            "`TClient`"
+            "`TClient`",
+            "—"
           ],
           [
             "`close`",
             "Required",
-            "`(signal?: AbortSignal) => Promise<void> | void`"
+            "`(signal?: AbortSignal) => Promise<void> | void`",
+            "—"
           ],
           [
             "`initialState`",
             "Optional",
-            "`DatabaseLifecycleState | undefined`"
+            "`DatabaseLifecycleState | undefined`",
+            "—"
           ],
           [
             "`kind`",
             "Required",
-            "`DatabaseKind`"
+            "`DatabaseKind`",
+            "—"
           ],
           [
             "`name`",
             "Required",
-            "`string`"
+            "`string`",
+            "—"
           ],
           [
             "`ping`",
             "Optional",
-            "`((signal?: AbortSignal) => Promise<DatabaseHealthStatus> | DatabaseHealthStatus) | undefined`"
+            "`((signal?: AbortSignal) => Promise<DatabaseHealthStatus> | DatabaseHealthStatus) | undefined`",
+            "—"
           ]
         ]
       }
     },
     {
+      "text": "**Related APIs:** [`createDatabaseConnection`](#createdatabaseconnection) · [`DatabaseConnection`](#databaseconnection) · [`DatabaseHealthStatus`](#databasehealthstatus)"
+    },
+    {
       "title": "`createDatabaseFeature`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import { createDatabaseFeature } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Creates a Core FeatureDefinition registering singleton connection and client providers for any DatabaseAdapter.",
+        "**Behavior & Lifecycle:** Normalizes name (options.name ?? options.options.name ?? 'default'). Connection provider calls adapter.connect({ ...options.options, name: connectionName }) and disposes via conn.close(signal); if optional (options.optional === true || options.options.optional === true), catches errors into createUnavailableConnection (so clientToken resolves to undefined). Client provider injects connectionToken and returns conn.client.",
+        "**Returns:** FeatureDefinition named 'database:<connectionName>' exporting clientToken and connectionToken.",
+        "**Errors & Edge Cases:** Throws synchronously on invalid connection name; at initialization throws DatabaseInitializationError (with redacted cause) if connection fails and optional is not true."
       ],
       "code": {
         "id": "api-database-code-5",
@@ -1011,7 +1123,8 @@ const doc: DocItem = {
         "content": "export declare function createDatabaseFeature<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(options: DatabaseFeatureOptions<TClient, TOptions>): FeatureDefinition;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -1020,22 +1133,32 @@ const doc: DocItem = {
         "headers": [
           "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
             "`options`",
             "Required",
-            "`DatabaseFeatureOptions<TClient, TOptions>`"
+            "`DatabaseFeatureOptions<TClient, TOptions>`",
+            "DatabaseFeatureOptions specifying adapter, options, optional name, optional flag, global flag (default true), and custom token/connectionToken."
           ]
         ]
       }
     },
     {
+      "text": "**Related APIs:** [`defineDatabaseFeature`](#definedatabasefeature) · [`DatabaseFeatureOptions`](#databasefeatureoptions) · [`DatabaseRegistry`](#databaseregistry)"
+    },
+    {
       "title": "`createDatabaseHealthCheck`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import { createDatabaseHealthCheck } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Adapts a single DatabaseConnection into a frozen DatabaseHealthCheck object.",
+        "**Behavior & Lifecycle:** Delegates directly without catching or modifying connection.ping() results.",
+        "**Returns:** Frozen DatabaseHealthCheck exposing name and check(signal?) delegating to connection.ping(signal).",
+        "**Errors & Edge Cases:** Does not throw synchronously; propagates whatever connection.ping(signal) returns or rejects with."
       ],
       "code": {
         "id": "api-database-code-6",
@@ -1044,7 +1167,8 @@ const doc: DocItem = {
         "content": "export declare function createDatabaseHealthCheck(connection: DatabaseConnection): DatabaseHealthCheck;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -1053,22 +1177,32 @@ const doc: DocItem = {
         "headers": [
           "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
             "`connection`",
             "Required",
-            "`DatabaseConnection`"
+            "`DatabaseConnection`",
+            "DatabaseConnection instance to probe."
           ]
         ]
       }
     },
     {
+      "text": "**Related APIs:** [`DatabaseHealthCheck`](#databasehealthcheck) · [`createDatabaseHealthChecker`](#createdatabasehealthchecker) · [`DatabaseConnection`](#databaseconnection)"
+    },
+    {
       "title": "`createDatabaseHealthChecker`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import { createDatabaseHealthChecker } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Builds a multi-connection health aggregator supporting single-connection check() and parallel checkAll().",
+        "**Behavior & Lifecycle:** Indexes connections in a Map by conn.name for check() (last entry wins on duplicate names) while checkAll() pings every element of the connections array via Promise.all. Aggregate status is 'healthy' if empty or all healthy, 'unhealthy' if any item is 'unhealthy', or 'degraded' if any item is 'unavailable' or 'degraded'.",
+        "**Returns:** Frozen DatabaseHealthChecker with check(name?, signal?) and checkAll(signal?).",
+        "**Errors & Edge Cases:** check() throws TypeError/DatabaseError if name is invalid and throws DatabaseNotFoundError if the normalized name is absent from the connection Map."
       ],
       "code": {
         "id": "api-database-code-7",
@@ -1077,7 +1211,8 @@ const doc: DocItem = {
         "content": "export declare function createDatabaseHealthChecker(connections: readonly DatabaseConnection[]): DatabaseHealthChecker;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -1086,113 +1221,91 @@ const doc: DocItem = {
         "headers": [
           "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
             "`connections`",
             "Required",
-            "`readonly DatabaseConnection[]`"
+            "`readonly DatabaseConnection[]`",
+            "Readonly array of DatabaseConnection instances to monitor."
           ]
         ]
       }
+    },
+    {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-8",
+        "language": "typescript",
+        "filename": "api-database-8.ts",
+        "content": "import { createApplication } from \"@rovixjs-internal/core\";\nimport {\n  createDatabaseFeature,\n  createDatabaseHealthChecker,\n  createMockDatabaseAdapter,\n  getDatabaseConnectionToken,\n} from \"@rovixjs-internal/database\";\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createDatabaseFeature({ adapter: createMockDatabaseAdapter(), name: \"main\", options: {} })],\n});\nawait app.initialize();\nconst conn = app.container!.get(getDatabaseConnectionToken(\"main\"));\nconst report = await createDatabaseHealthChecker([conn]).checkAll();\nconsole.log(report.status);\nawait app.shutdown();",
+        "executable": true,
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
+      }
+    },
+    {
+      "text": "**Related APIs:** [`DatabaseHealthChecker`](#databasehealthchecker) · [`AggregateDatabaseHealth`](#aggregatedatabasehealth) · [`DatabaseNotFoundError`](#databasenotfounderror)"
     },
     {
       "title": "`createDatabaseRegistry`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-8",
-        "language": "typescript",
-        "filename": "api-database-8.ts",
-        "content": "export declare function createDatabaseRegistry(): DatabaseRegistry;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "title": "`createDatabaseToken`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import { createDatabaseRegistry } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Factory function instantiating a new isolated DatabaseRegistry.",
+        "**Behavior & Lifecycle:** Provides isolated per-application multi-connection registration without global state.",
+        "**Returns:** A new empty DatabaseRegistry instance.",
+        "**Errors & Edge Cases:** Never throws."
       ],
       "code": {
         "id": "api-database-code-9",
         "language": "typescript",
         "filename": "api-database-9.ts",
-        "content": "export declare function createDatabaseToken<TClient = unknown>(name?: string): Token<TClient>;",
+        "content": "export declare function createDatabaseRegistry(): DatabaseRegistry;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`name`",
-            "Optional",
-            "`string`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`createMockDatabaseAdapter`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
-      ],
+      "text": "**Example:**",
       "code": {
         "id": "api-database-code-10",
         "language": "typescript",
         "filename": "api-database-10.ts",
-        "content": "export declare function createMockDatabaseAdapter<TClient = MockDatabaseClient, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(adapterOptions?: MockDatabaseAdapterOptions<TClient>): MockDatabaseAdapter<TClient, TOptions>;",
+        "content": "import { createDatabaseRegistry, createMockDatabaseAdapter } from \"@rovixjs-internal/database\";\n\nconst dbFeature = createDatabaseRegistry()\n  .register({ name: \"primary\", adapter: createMockDatabaseAdapter(), options: {} })\n  .toFeature({ global: true });\nvoid dbFeature;",
         "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`adapterOptions`",
-            "Optional",
-            "`MockDatabaseAdapterOptions<TClient>`"
-          ]
-        ]
-      }
+      "text": "**Related APIs:** [`DatabaseRegistry`](#databaseregistry) · [`DatabaseRegistration`](#databaseregistration)"
     },
     {
-      "title": "`createUnavailableConnection`",
+      "title": "`createDatabaseToken`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import { createDatabaseToken } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Creates a brand-new uncached DI Token for a database client without reading or mutating the shared token cache.",
+        "**Behavior & Lifecycle:** Calls normalizeConnectionName(name) and delegates to Core createToken(); unlike getDatabaseToken, repeated calls with the same name return distinct object identities.",
+        "**Returns:** A newly created frozen Token<TClient> with description 'database.client.<normalized>'.",
+        "**Errors & Edge Cases:** Throws TypeError if name is not a string; throws DatabaseError (code 'INVALID_CONNECTION_NAME') if empty or invalid format."
       ],
       "code": {
         "id": "api-database-code-11",
         "language": "typescript",
         "filename": "api-database-11.ts",
-        "content": "export declare function createUnavailableConnection<TClient = unknown>(options: CreateUnavailableConnectionOptions): DatabaseConnection<TClient>;",
+        "content": "export declare function createDatabaseToken<TClient = unknown>(name?: string): Token<TClient>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -1201,196 +1314,202 @@ const doc: DocItem = {
         "headers": [
           "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`options`",
-            "Required",
-            "`CreateUnavailableConnectionOptions`"
+            "`name`",
+            "Optional",
+            "`string`",
+            "Connection name (defaults to 'default'), validated and trimmed via normalizeConnectionName."
           ]
         ]
       }
     },
     {
-      "title": "`CreateUnavailableConnectionOptions`",
+      "text": "**Related APIs:** [`getDatabaseToken`](#getdatabasetoken) · [`normalizeConnectionName`](#normalizeconnectionname) · [`clearDatabaseTokenCache`](#cleardatabasetokencache)"
+    },
+    {
+      "title": "`createMockDatabaseAdapter`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { createMockDatabaseAdapter } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Creates an in-memory DatabaseAdapter test double with call counters, recorded SQL queries, delays, and failure injection.",
+        "**Behavior & Lifecycle:** Default MockDatabaseClient records query(sql) strings and resolves { rowCount: 1, rows: [{ result: 1 }] }. connect() waits connectDelayMs if > 0 and delegates lifecycle to createDatabaseConnection; close() increments closeCalls; ping() waits pingDelayMs if > 0 and returns latencyMs 1.",
+        "**Returns:** MockDatabaseAdapter<TClient, TOptions> tracking connectCalls, closeCalls, pingCalls, and lastConnectedOptions.",
+        "**Errors & Edge Cases:** connect() throws DatabaseConnectionError if signal?.aborted === true or shouldFailConnect === true (or throws custom connectError); close() rejects with closeError or Error when shouldFailClose === true (wrapped by createDatabaseConnection into DatabaseDisposalError); ping() throws pingError or Error when shouldFailPing === true (converted by createDatabaseConnection to status 'unhealthy')."
       ],
       "code": {
         "id": "api-database-code-12",
         "language": "typescript",
         "filename": "api-database-12.ts",
-        "content": "export interface CreateUnavailableConnectionOptions {\n    readonly adapterName?: string | undefined;\n    readonly cause?: unknown;\n    readonly kind: DatabaseKind;\n    readonly name: string;\n}",
+        "content": "export declare function createMockDatabaseAdapter<TClient = MockDatabaseClient, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(adapterOptions?: MockDatabaseAdapterOptions<TClient>): MockDatabaseAdapter<TClient, TOptions>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`adapterName`",
+            "`adapterOptions`",
             "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`cause`",
-            "Optional",
-            "`unknown`"
-          ],
-          [
-            "`kind`",
-            "Required",
-            "`DatabaseKind`"
-          ],
-          [
-            "`name`",
-            "Required",
-            "`string`"
+            "`MockDatabaseAdapterOptions<TClient>`",
+            "Optional MockDatabaseAdapterOptions (defaults to {}) configuring name ('mock'), kind ('sql'), custom client, delays, and failure flags/errors."
           ]
         ]
       }
     },
     {
-      "title": "`DatabaseAdapter`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
-      ],
+      "text": "**Example:**",
       "code": {
         "id": "api-database-code-13",
         "language": "typescript",
         "filename": "api-database-13.ts",
-        "content": "export interface DatabaseAdapter<TClient = unknown, TOptions = DatabaseConnectionOptions> {\n    readonly kind: DatabaseKind;\n    readonly name: string;\n    connect(options: TOptions, signal?: AbortSignal): Promise<DatabaseConnection<TClient>>;\n}",
+        "content": "import { createMockDatabaseAdapter } from \"@rovixjs-internal/database\";\n\nconst adapter = createMockDatabaseAdapter({ name: \"test-db\" });\nconst conn = await adapter.connect({});\nawait conn.client.query(\"SELECT 1\");\nawait conn.close();",
         "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
-      "text": "**Members:**",
-      "table": {
-        "headers": [
-          "Member",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`kind`",
-            "Required",
-            "`DatabaseKind`"
-          ],
-          [
-            "`name`",
-            "Required",
-            "`string`"
-          ],
-          [
-            "`connect`",
-            "Required",
-            "`Promise<DatabaseConnection<TClient>>`"
-          ]
-        ]
-      }
+      "text": "**Related APIs:** [`MockDatabaseAdapter`](#mockdatabaseadapter) · [`MockDatabaseAdapterOptions`](#mockdatabaseadapteroptions) · [`MockDatabaseClient`](#mockdatabaseclient)"
     },
     {
-      "title": "`DatabaseConnection`",
+      "title": "`createUnavailableConnection`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { createUnavailableConnection } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Creates a frozen degraded-mode DatabaseConnection placeholder when an optional connection fails startup.",
+        "**Behavior & Lifecycle:** Normalizes options.name and redacts options.cause via redactDatabaseError; ping() resolves to frozen status with error 'ConnectionUnavailable', latencyMs 0, and current timestamp.",
+        "**Returns:** Frozen DatabaseConnection<TClient> with state 'failed', client as undefined, no-op close(), and ping() resolving to status 'unavailable'.",
+        "**Errors & Edge Cases:** Throws TypeError or DatabaseError if options.name fails normalizeConnectionName."
       ],
       "code": {
         "id": "api-database-code-14",
         "language": "typescript",
         "filename": "api-database-14.ts",
-        "content": "export interface DatabaseConnection<TClient = unknown> {\n    readonly client: TClient;\n    readonly kind: DatabaseKind;\n    readonly name: string;\n    readonly state: DatabaseLifecycleState;\n    close(signal?: AbortSignal): Promise<void>;\n    ping(signal?: AbortSignal): Promise<DatabaseHealthStatus>;\n}",
+        "content": "export declare function createUnavailableConnection<TClient = unknown>(options: CreateUnavailableConnectionOptions): DatabaseConnection<TClient>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`client`",
+            "`options`",
             "Required",
-            "`TClient`"
-          ],
-          [
-            "`kind`",
-            "Required",
-            "`DatabaseKind`"
-          ],
-          [
-            "`name`",
-            "Required",
-            "`string`"
-          ],
-          [
-            "`state`",
-            "Required",
-            "`DatabaseLifecycleState`"
-          ],
-          [
-            "`close`",
-            "Required",
-            "`Promise<void>`"
-          ],
-          [
-            "`ping`",
-            "Required",
-            "`Promise<DatabaseHealthStatus>`"
+            "`CreateUnavailableConnectionOptions`",
+            "CreateUnavailableConnectionOptions specifying kind, name, optional cause, and optional unused adapterName."
           ]
         ]
       }
     },
     {
-      "title": "`DatabaseConnectionError`",
+      "text": "**Related APIs:** [`CreateUnavailableConnectionOptions`](#createunavailableconnectionoptions) · [`createDatabaseConnection`](#createdatabaseconnection) · [`createDatabaseFeature`](#createdatabasefeature)"
+    },
+    {
+      "title": "`CreateUnavailableConnectionOptions`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `class` · **Status:** Implemented"
+        "**Import:** `import type { CreateUnavailableConnectionOptions } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Configuration interface passed to createUnavailableConnection.",
+        "**Behavior & Lifecycle:** Requires kind and name, with optional cause and adapterName (adapterName is currently ignored in implementation).",
+        "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
         "id": "api-database-code-15",
         "language": "typescript",
         "filename": "api-database-15.ts",
-        "content": "export declare class DatabaseConnectionError extends DatabaseError {\n    constructor(message: string, options?: Omit<DatabaseErrorOptions, \"code\">);\n}",
+        "content": "export interface CreateUnavailableConnectionOptions {\n    readonly adapterName?: string | undefined;\n    readonly cause?: unknown;\n    readonly kind: DatabaseKind;\n    readonly name: string;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`DatabaseConnectionOptions`",
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`adapterName`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`cause`",
+            "Optional",
+            "`unknown`",
+            "—"
+          ],
+          [
+            "`kind`",
+            "Required",
+            "`DatabaseKind`",
+            "—"
+          ],
+          [
+            "`name`",
+            "Required",
+            "`string`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createUnavailableConnection`](#createunavailableconnection) · [`DatabaseKind`](#databasekind)"
+    },
+    {
+      "title": "`DatabaseAdapter`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import type { DatabaseAdapter } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Defines the contract for ORM/driver adapters that establish typed DatabaseConnection instances.",
+        "**Behavior & Lifecycle:** Exposes readonly kind ('sql' | 'mongodb' | 'custom') and name, plus connect(options, signal?) returning Promise<DatabaseConnection<TClient>>.",
+        "**Errors & Edge Cases:** Implementations typically throw DatabaseConnectionError or DatabaseInitializationError on startup failure or signal abort."
       ],
       "code": {
         "id": "api-database-code-16",
         "language": "typescript",
         "filename": "api-database-16.ts",
-        "content": "export interface DatabaseConnectionOptions {\n    readonly connectTimeoutMs?: number | undefined;\n    readonly disconnectTimeoutMs?: number | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly url?: string | undefined;\n}",
+        "content": "export interface DatabaseAdapter<TClient = unknown, TOptions = DatabaseConnectionOptions> {\n    readonly kind: DatabaseKind;\n    readonly name: string;\n    connect(options: TOptions, signal?: AbortSignal): Promise<DatabaseConnection<TClient>>;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -1399,210 +1518,359 @@ const doc: DocItem = {
         "headers": [
           "Member",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`connectTimeoutMs`",
-            "Optional",
-            "`number | undefined`"
-          ],
-          [
-            "`disconnectTimeoutMs`",
-            "Optional",
-            "`number | undefined`"
+            "`kind`",
+            "Required",
+            "`DatabaseKind`",
+            "—"
           ],
           [
             "`name`",
-            "Optional",
-            "`string | undefined`"
+            "Required",
+            "`string`",
+            "—"
           ],
           [
-            "`optional`",
-            "Optional",
-            "`boolean | undefined`"
-          ],
-          [
-            "`url`",
-            "Optional",
-            "`string | undefined`"
+            "`connect`",
+            "Required",
+            "`(options: TOptions, signal?: AbortSignal) => Promise<DatabaseConnection<TClient>>`",
+            "—"
           ]
         ]
       }
     },
     {
-      "title": "`DatabaseDisposalError`",
+      "text": "**Related APIs:** [`DatabaseConnection`](#databaseconnection) · [`DatabaseConnectionOptions`](#databaseconnectionoptions) · [`createMockDatabaseAdapter`](#createmockdatabaseadapter)"
+    },
+    {
+      "title": "`DatabaseConnection`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `class` · **Status:** Implemented"
+        "**Import:** `import type { DatabaseConnection } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Represents an active or degraded database connection wrapping a native ORM/driver client with lifecycle controls.",
+        "**Behavior & Lifecycle:** Exposes client, kind, name, state ('disconnected' | 'connecting' | 'connected' | 'disconnecting' | 'failed'), close(signal?), and ping(signal?).",
+        "**Errors & Edge Cases:** close(signal?) throws DatabaseDisposalError on teardown failure when implemented via createDatabaseConnection."
       ],
       "code": {
         "id": "api-database-code-17",
         "language": "typescript",
         "filename": "api-database-17.ts",
-        "content": "export declare class DatabaseDisposalError extends DatabaseError {\n    constructor(message: string, options?: Omit<DatabaseErrorOptions, \"code\">);\n}",
+        "content": "export interface DatabaseConnection<TClient = unknown> {\n    readonly client: TClient;\n    readonly kind: DatabaseKind;\n    readonly name: string;\n    readonly state: DatabaseLifecycleState;\n    close(signal?: AbortSignal): Promise<void>;\n    ping(signal?: AbortSignal): Promise<DatabaseHealthStatus>;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`DatabaseDuplicateConnectionError`",
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`client`",
+            "Required",
+            "`TClient`",
+            "—"
+          ],
+          [
+            "`kind`",
+            "Required",
+            "`DatabaseKind`",
+            "—"
+          ],
+          [
+            "`name`",
+            "Required",
+            "`string`",
+            "—"
+          ],
+          [
+            "`state`",
+            "Required",
+            "`DatabaseLifecycleState`",
+            "—"
+          ],
+          [
+            "`close`",
+            "Required",
+            "`(signal?: AbortSignal) => Promise<void>`",
+            "—"
+          ],
+          [
+            "`ping`",
+            "Required",
+            "`(signal?: AbortSignal) => Promise<DatabaseHealthStatus>`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createDatabaseConnection`](#createdatabaseconnection) · [`createUnavailableConnection`](#createunavailableconnection) · [`DatabaseLifecycleState`](#databaselifecyclestate)"
+    },
+    {
+      "title": "`DatabaseConnectionError`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `class` · **Status:** Implemented"
+        "**Import:** `import { DatabaseConnectionError } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** DatabaseError subclass representing connection establishment, abort, or unavailable client access failures.",
+        "**Behavior & Lifecycle:** Fixes error code to 'DATABASE_CONNECTION_ERROR' and inherits toDiagnostic() from DatabaseError.",
+        "**Errors & Edge Cases:** Constructs an Error instance with code 'DATABASE_CONNECTION_ERROR'."
       ],
       "code": {
         "id": "api-database-code-18",
         "language": "typescript",
         "filename": "api-database-18.ts",
-        "content": "export declare class DatabaseDuplicateConnectionError extends DatabaseError {\n    constructor(connectionName: string);\n}",
+        "content": "export declare class DatabaseConnectionError extends DatabaseError {\n    constructor(message: string, options?: Omit<DatabaseErrorOptions, \"code\">);\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`DatabaseError`",
+      "text": "**Constructor Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`message`",
+            "Required",
+            "`string`",
+            "Error message redacted via DatabaseError constructor."
+          ],
+          [
+            "`options`",
+            "Optional",
+            "`Omit<DatabaseErrorOptions, \"code\">`",
+            "Optional Omit<DatabaseErrorOptions, 'code'> providing cause, connectionName, or diagnostic."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`DatabaseError`](#databaseerror) · [`DatabaseInitializationError`](#databaseinitializationerror) · [`createUnavailableConnection`](#createunavailableconnection)"
+    },
+    {
+      "title": "`DatabaseConnectionOptions`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `class` · **Status:** Implemented"
+        "**Import:** `import type { DatabaseConnectionOptions } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Base connection configuration contract shared across database adapters and feature helpers.",
+        "**Behavior & Lifecycle:** Supports optional name, url, optional degraded-startup flag, connectTimeoutMs, and disconnectTimeoutMs; core adapters do not internally enforce timeout timers beyond AbortSignal.",
+        "**Errors & Edge Cases:** Invalid name values fail when passed through normalizeConnectionName."
       ],
       "code": {
         "id": "api-database-code-19",
         "language": "typescript",
         "filename": "api-database-19.ts",
-        "content": "export declare class DatabaseError extends Error {\n    readonly code: string;\n    readonly connectionName?: string | undefined;\n    readonly diagnostic?: Readonly<Record<string, unknown>> | undefined;\n    constructor(message: string, options?: DatabaseErrorOptions);\n    toDiagnostic(): Readonly<Record<string, unknown>>;\n}",
+        "content": "export interface DatabaseConnectionOptions {\n    readonly connectTimeoutMs?: number | undefined;\n    readonly disconnectTimeoutMs?: number | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly url?: string | undefined;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`DatabaseErrorOptions`",
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`connectTimeoutMs`",
+            "Optional",
+            "`number | undefined`",
+            "—"
+          ],
+          [
+            "`disconnectTimeoutMs`",
+            "Optional",
+            "`number | undefined`",
+            "—"
+          ],
+          [
+            "`name`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`optional`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
+          ],
+          [
+            "`url`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`DatabaseAdapter`](#databaseadapter) · [`createDatabaseFeature`](#createdatabasefeature) · [`normalizeConnectionName`](#normalizeconnectionname)"
+    },
+    {
+      "title": "`DatabaseDisposalError`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { DatabaseDisposalError } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** DatabaseError subclass thrown when closing a DatabaseConnection fails.",
+        "**Behavior & Lifecycle:** Fixes error code to 'DATABASE_DISPOSAL_ERROR'.",
+        "**Errors & Edge Cases:** Constructs an Error instance with code 'DATABASE_DISPOSAL_ERROR'."
       ],
       "code": {
         "id": "api-database-code-20",
         "language": "typescript",
         "filename": "api-database-20.ts",
-        "content": "export interface DatabaseErrorOptions {\n    readonly cause?: unknown;\n    readonly code?: string | undefined;\n    readonly connectionName?: string | undefined;\n    readonly diagnostic?: Readonly<Record<string, unknown>> | undefined;\n}",
+        "content": "export declare class DatabaseDisposalError extends DatabaseError {\n    constructor(message: string, options?: Omit<DatabaseErrorOptions, \"code\">);\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Constructor Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`cause`",
-            "Optional",
-            "`unknown`"
+            "`message`",
+            "Required",
+            "`string`",
+            "Error message redacted via DatabaseError constructor."
           ],
           [
-            "`code`",
+            "`options`",
             "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`connectionName`",
-            "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`diagnostic`",
-            "Optional",
-            "`Readonly<Record<string, unknown>> | undefined`"
+            "`Omit<DatabaseErrorOptions, \"code\">`",
+            "Optional Omit<DatabaseErrorOptions, 'code'> providing cause, connectionName, or diagnostic."
           ]
         ]
       }
     },
     {
-      "title": "`DatabaseFeatureOptions`",
+      "text": "**Related APIs:** [`DatabaseError`](#databaseerror) · [`createDatabaseConnection`](#createdatabaseconnection)"
+    },
+    {
+      "title": "`DatabaseDuplicateConnectionError`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { DatabaseDuplicateConnectionError } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** DatabaseError subclass thrown when registering two connections with the same normalized name in DatabaseRegistry.",
+        "**Behavior & Lifecycle:** Formats message `Database connection \"<connectionName>\" is already registered.` with code 'DATABASE_DUPLICATE_CONNECTION'.",
+        "**Errors & Edge Cases:** Constructs an Error instance with code 'DATABASE_DUPLICATE_CONNECTION'."
       ],
       "code": {
         "id": "api-database-code-21",
         "language": "typescript",
         "filename": "api-database-21.ts",
-        "content": "export interface DatabaseFeatureOptions<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions> {\n    readonly adapter: DatabaseAdapter<TClient, TOptions>;\n    readonly connectionToken?: Token<DatabaseConnection<TClient>> | undefined;\n    readonly global?: boolean | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options: TOptions;\n    readonly token?: Token<TClient> | undefined;\n}",
+        "content": "export declare class DatabaseDuplicateConnectionError extends DatabaseError {\n    constructor(connectionName: string);\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Constructor Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`adapter`",
+            "`connectionName`",
             "Required",
-            "`DatabaseAdapter<TClient, TOptions>`"
-          ],
-          [
-            "`connectionToken`",
-            "Optional",
-            "`Token<DatabaseConnection<TClient>> | undefined`"
-          ],
-          [
-            "`global`",
-            "Optional",
-            "`boolean | undefined`"
-          ],
-          [
-            "`name`",
-            "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`optional`",
-            "Optional",
-            "`boolean | undefined`"
-          ],
-          [
-            "`options`",
-            "Required",
-            "`TOptions`"
-          ],
-          [
-            "`token`",
-            "Optional",
-            "`Token<TClient> | undefined`"
+            "`string`",
+            "Normalized connection name that collided."
           ]
         ]
       }
     },
     {
-      "title": "`DatabaseHealthCheck`",
+      "text": "**Related APIs:** [`DatabaseError`](#databaseerror) · [`DatabaseRegistry`](#databaseregistry) · [`DatabaseNotFoundError`](#databasenotfounderror)"
+    },
+    {
+      "title": "`DatabaseError`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { DatabaseError } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Base error class for database subsystem failures with automatic message secret redaction and structured diagnostics.",
+        "**Behavior & Lifecycle:** Sets this.name = new.target.name, forwards { cause } only when options.cause !== undefined, freezes a shallow copy of options.diagnostic (diagnostic keys/values are NOT auto-redacted), and provides toDiagnostic().",
+        "**Errors & Edge Cases:** Base Error subclass; if message is non-string at runtime redactDatabaseSecrets coerces it to empty string."
       ],
       "code": {
         "id": "api-database-code-22",
         "language": "typescript",
         "filename": "api-database-22.ts",
-        "content": "export interface DatabaseHealthCheck {\n    readonly name: string;\n    check(signal?: AbortSignal): Promise<DatabaseHealthStatus>;\n}",
+        "content": "export declare class DatabaseError extends Error {\n    readonly code: string;\n    readonly connectionName?: string | undefined;\n    readonly diagnostic?: Readonly<Record<string, unknown>> | undefined;\n    constructor(message: string, options?: DatabaseErrorOptions);\n    toDiagnostic(): Readonly<Record<string, unknown>>;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Constructor Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`message`",
+            "Required",
+            "`string`",
+            "Error message string; redacted immediately via redactDatabaseSecrets before calling Error constructor."
+          ],
+          [
+            "`options`",
+            "Optional",
+            "`DatabaseErrorOptions`",
+            "Optional DatabaseErrorOptions with cause, code (defaults to 'DATABASE_ERROR'), connectionName, and diagnostic record."
+          ]
+        ]
       }
     },
     {
@@ -1610,37 +1878,60 @@ const doc: DocItem = {
       "table": {
         "headers": [
           "Member",
-          "Required",
-          "Type"
+          "Kind",
+          "Type / Signature",
+          "Description"
         ],
         "rows": [
           [
-            "`name`",
-            "Required",
-            "`string`"
+            "`code`",
+            "readonly property (required)",
+            "`string`",
+            "—"
           ],
           [
-            "`check`",
-            "Required",
-            "`Promise<DatabaseHealthStatus>`"
+            "`connectionName`",
+            "readonly property (optional)",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`diagnostic`",
+            "readonly property (optional)",
+            "`Readonly<Record<string, unknown>> | undefined`",
+            "—"
+          ],
+          [
+            "`toDiagnostic`",
+            "method",
+            "`toDiagnostic(): Readonly<Record<string, unknown>>`",
+            "—"
           ]
         ]
       }
     },
     {
-      "title": "`DatabaseHealthChecker`",
+      "text": "**Related APIs:** [`DatabaseErrorOptions`](#databaseerroroptions) · [`redactDatabaseSecrets`](#redactdatabasesecrets) · [`DatabaseConnectionError`](#databaseconnectionerror)"
+    },
+    {
+      "title": "`DatabaseErrorOptions`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import type { DatabaseErrorOptions } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Constructor options interface for DatabaseError.",
+        "**Behavior & Lifecycle:** Allows cause, code, connectionName, and diagnostic metadata object.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
         "id": "api-database-code-23",
         "language": "typescript",
         "filename": "api-database-23.ts",
-        "content": "export interface DatabaseHealthChecker {\n    check(name?: string, signal?: AbortSignal): Promise<DatabaseHealthStatus>;\n    checkAll(signal?: AbortSignal): Promise<AggregateDatabaseHealth>;\n}",
+        "content": "export interface DatabaseErrorOptions {\n    readonly cause?: unknown;\n    readonly code?: string | undefined;\n    readonly connectionName?: string | undefined;\n    readonly diagnostic?: Readonly<Record<string, unknown>> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -1649,36 +1940,59 @@ const doc: DocItem = {
         "headers": [
           "Member",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`check`",
-            "Required",
-            "`Promise<DatabaseHealthStatus>`"
+            "`cause`",
+            "Optional",
+            "`unknown`",
+            "—"
           ],
           [
-            "`checkAll`",
-            "Required",
-            "`Promise<AggregateDatabaseHealth>`"
+            "`code`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`connectionName`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`diagnostic`",
+            "Optional",
+            "`Readonly<Record<string, unknown>> | undefined`",
+            "—"
           ]
         ]
       }
     },
     {
-      "title": "`DatabaseHealthStatus`",
+      "text": "**Related APIs:** [`DatabaseError`](#databaseerror) · [`DatabaseConnectionError`](#databaseconnectionerror) · [`DatabaseInitializationError`](#databaseinitializationerror)"
+    },
+    {
+      "title": "`DatabaseFeatureOptions`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import type { DatabaseFeatureOptions } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Configuration interface for createDatabaseFeature and defineDatabaseFeature.",
+        "**Behavior & Lifecycle:** Accepts adapter, options, optional name, optional flag, global (defaults true), token, and connectionToken.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
         "id": "api-database-code-24",
         "language": "typescript",
         "filename": "api-database-24.ts",
-        "content": "export interface DatabaseHealthStatus {\n    readonly details?: Readonly<Record<string, unknown>> | undefined;\n    readonly error?: string | undefined;\n    readonly latencyMs: number;\n    readonly message?: string | undefined;\n    readonly name: string;\n    readonly status: DatabaseHealthStatusType;\n    readonly timestamp: number;\n}",
+        "content": "export interface DatabaseFeatureOptions<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions> {\n    readonly adapter: DatabaseAdapter<TClient, TOptions>;\n    readonly connectionToken?: Token<DatabaseConnection<TClient>> | undefined;\n    readonly global?: boolean | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options: TOptions;\n    readonly token?: Token<TClient> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -1687,248 +2001,418 @@ const doc: DocItem = {
         "headers": [
           "Member",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`details`",
-            "Optional",
-            "`Readonly<Record<string, unknown>> | undefined`"
-          ],
-          [
-            "`error`",
-            "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`latencyMs`",
+            "`adapter`",
             "Required",
-            "`number`"
+            "`DatabaseAdapter<TClient, TOptions>`",
+            "—"
           ],
           [
-            "`message`",
+            "`connectionToken`",
             "Optional",
-            "`string | undefined`"
+            "`Token<DatabaseConnection<TClient>> | undefined`",
+            "—"
+          ],
+          [
+            "`global`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
           ],
           [
             "`name`",
-            "Required",
-            "`string`"
+            "Optional",
+            "`string | undefined`",
+            "—"
           ],
           [
-            "`status`",
-            "Required",
-            "`DatabaseHealthStatusType`"
+            "`optional`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
           ],
           [
-            "`timestamp`",
+            "`options`",
             "Required",
-            "`number`"
+            "`TOptions`",
+            "—"
+          ],
+          [
+            "`token`",
+            "Optional",
+            "`Token<TClient> | undefined`",
+            "—"
           ]
         ]
       }
     },
     {
-      "title": "`DatabaseHealthStatusType`",
+      "text": "**Related APIs:** [`createDatabaseFeature`](#createdatabasefeature) · [`DatabaseAdapter`](#databaseadapter) · [`DatabaseConnectionOptions`](#databaseconnectionoptions)"
+    },
+    {
+      "title": "`DatabaseHealthCheck`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `type` · **Status:** Implemented"
+        "**Import:** `import type { DatabaseHealthCheck } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Single-connection health probe interface compatible with application health aggregation.",
+        "**Behavior & Lifecycle:** Exposes readonly name and check(signal?) returning Promise<DatabaseHealthStatus>.",
+        "**Errors & Edge Cases:** None defined on the interface; createDatabaseHealthCheck delegates to connection.ping(signal)."
       ],
       "code": {
         "id": "api-database-code-25",
         "language": "typescript",
         "filename": "api-database-25.ts",
-        "content": "export type DatabaseHealthStatusType = \"healthy\" | \"unhealthy\" | \"unavailable\" | \"degraded\";",
+        "content": "export interface DatabaseHealthCheck {\n    readonly name: string;\n    check(signal?: AbortSignal): Promise<DatabaseHealthStatus>;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`DatabaseInitializationError`",
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`name`",
+            "Required",
+            "`string`",
+            "—"
+          ],
+          [
+            "`check`",
+            "Required",
+            "`(signal?: AbortSignal) => Promise<DatabaseHealthStatus>`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createDatabaseHealthCheck`](#createdatabasehealthcheck) · [`DatabaseHealthStatus`](#databasehealthstatus) · [`DatabaseHealthChecker`](#databasehealthchecker)"
+    },
+    {
+      "title": "`DatabaseHealthChecker`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `class` · **Status:** Implemented"
+        "**Import:** `import type { DatabaseHealthChecker } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Interface for checking individual named database connections or all connections together.",
+        "**Behavior & Lifecycle:** Defines check(name?, signal?) and checkAll(signal?).",
+        "**Errors & Edge Cases:** Implementations may throw DatabaseNotFoundError when check() targets an unknown name."
       ],
       "code": {
         "id": "api-database-code-26",
         "language": "typescript",
         "filename": "api-database-26.ts",
-        "content": "export declare class DatabaseInitializationError extends DatabaseError {\n    constructor(message: string, options?: Omit<DatabaseErrorOptions, \"code\">);\n}",
+        "content": "export interface DatabaseHealthChecker {\n    check(name?: string, signal?: AbortSignal): Promise<DatabaseHealthStatus>;\n    checkAll(signal?: AbortSignal): Promise<AggregateDatabaseHealth>;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`DatabaseKind`",
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`check`",
+            "Required",
+            "`(name?: string, signal?: AbortSignal) => Promise<DatabaseHealthStatus>`",
+            "—"
+          ],
+          [
+            "`checkAll`",
+            "Required",
+            "`(signal?: AbortSignal) => Promise<AggregateDatabaseHealth>`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createDatabaseHealthChecker`](#createdatabasehealthchecker) · [`AggregateDatabaseHealth`](#aggregatedatabasehealth) · [`DatabaseHealthStatus`](#databasehealthstatus)"
+    },
+    {
+      "title": "`DatabaseHealthStatus`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `type` · **Status:** Implemented"
+        "**Import:** `import type { DatabaseHealthStatus } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Structured immutable health report returned by connection.ping() and health checkers.",
+        "**Behavior & Lifecycle:** Contains name, status, latencyMs, timestamp, and optional details, error, and message fields.",
+        "**Errors & Edge Cases:** Message strings returned through createDatabaseConnection.ping() are passed through redactDatabaseSecrets."
       ],
       "code": {
         "id": "api-database-code-27",
         "language": "typescript",
         "filename": "api-database-27.ts",
-        "content": "export type DatabaseKind = \"sql\" | \"mongodb\" | \"custom\";",
+        "content": "export interface DatabaseHealthStatus {\n    readonly details?: Readonly<Record<string, unknown>> | undefined;\n    readonly error?: string | undefined;\n    readonly latencyMs: number;\n    readonly message?: string | undefined;\n    readonly name: string;\n    readonly status: DatabaseHealthStatusType;\n    readonly timestamp: number;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`DatabaseLifecycleState`",
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`details`",
+            "Optional",
+            "`Readonly<Record<string, unknown>> | undefined`",
+            "—"
+          ],
+          [
+            "`error`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`latencyMs`",
+            "Required",
+            "`number`",
+            "—"
+          ],
+          [
+            "`message`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`name`",
+            "Required",
+            "`string`",
+            "—"
+          ],
+          [
+            "`status`",
+            "Required",
+            "`DatabaseHealthStatusType`",
+            "—"
+          ],
+          [
+            "`timestamp`",
+            "Required",
+            "`number`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`DatabaseHealthStatusType`](#databasehealthstatustype) · [`createDatabaseHealthCheck`](#createdatabasehealthcheck) · [`createDatabaseHealthChecker`](#createdatabasehealthchecker)"
+    },
+    {
+      "title": "`DatabaseHealthStatusType`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `type` · **Status:** Implemented"
+        "**Import:** `import type { DatabaseHealthStatusType } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Union type of normalized database health states.",
+        "**Behavior & Lifecycle:** Permits 'healthy', 'unhealthy', 'unavailable', or 'degraded'.",
+        "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
         "id": "api-database-code-28",
         "language": "typescript",
         "filename": "api-database-28.ts",
-        "content": "export type DatabaseLifecycleState = \"disconnected\" | \"connecting\" | \"connected\" | \"disconnecting\" | \"failed\";",
+        "content": "export type DatabaseHealthStatusType = \"healthy\" | \"unhealthy\" | \"unavailable\" | \"degraded\";",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`DatabaseNotFoundError`",
+      "text": "**Related APIs:** [`DatabaseHealthStatus`](#databasehealthstatus) · [`AggregateDatabaseHealth`](#aggregatedatabasehealth) · [`createDatabaseHealthChecker`](#createdatabasehealthchecker)"
+    },
+    {
+      "title": "`DatabaseInitializationError`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `class` · **Status:** Implemented"
+        "**Import:** `import { DatabaseInitializationError } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** DatabaseError subclass thrown when required database initialization or model/adapter setup fails.",
+        "**Behavior & Lifecycle:** Fixes error code to 'DATABASE_INITIALIZATION_ERROR'.",
+        "**Errors & Edge Cases:** Constructs an Error instance with code 'DATABASE_INITIALIZATION_ERROR'."
       ],
       "code": {
         "id": "api-database-code-29",
         "language": "typescript",
         "filename": "api-database-29.ts",
-        "content": "export declare class DatabaseNotFoundError extends DatabaseError {\n    constructor(connectionName: string);\n}",
+        "content": "export declare class DatabaseInitializationError extends DatabaseError {\n    constructor(message: string, options?: Omit<DatabaseErrorOptions, \"code\">);\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`DatabaseRegistration`",
+      "text": "**Constructor Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`message`",
+            "Required",
+            "`string`",
+            "Error message redacted via DatabaseError constructor."
+          ],
+          [
+            "`options`",
+            "Optional",
+            "`Omit<DatabaseErrorOptions, \"code\">`",
+            "Optional Omit<DatabaseErrorOptions, 'code'> providing cause, connectionName, or diagnostic."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`DatabaseError`](#databaseerror) · [`createDatabaseFeature`](#createdatabasefeature) · [`registerDatabaseConnection`](#registerdatabaseconnection)"
+    },
+    {
+      "title": "`DatabaseKind`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import type { DatabaseKind } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Discriminant union identifying the database family for an adapter or connection.",
+        "**Behavior & Lifecycle:** Permits 'sql', 'mongodb', or 'custom'.",
+        "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
         "id": "api-database-code-30",
         "language": "typescript",
         "filename": "api-database-30.ts",
-        "content": "export interface DatabaseRegistration<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions> {\n    readonly adapter: DatabaseAdapter<TClient, TOptions>;\n    readonly connectionToken?: Token<DatabaseConnection<TClient>> | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options: TOptions;\n    readonly token?: Token<TClient> | undefined;\n}",
+        "content": "export type DatabaseKind = \"sql\" | \"mongodb\" | \"custom\";",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
-      "table": {
-        "headers": [
-          "Member",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`adapter`",
-            "Required",
-            "`DatabaseAdapter<TClient, TOptions>`"
-          ],
-          [
-            "`connectionToken`",
-            "Optional",
-            "`Token<DatabaseConnection<TClient>> | undefined`"
-          ],
-          [
-            "`name`",
-            "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`optional`",
-            "Optional",
-            "`boolean | undefined`"
-          ],
-          [
-            "`options`",
-            "Required",
-            "`TOptions`"
-          ],
-          [
-            "`token`",
-            "Optional",
-            "`Token<TClient> | undefined`"
-          ]
-        ]
-      }
+      "text": "**Related APIs:** [`DatabaseAdapter`](#databaseadapter) · [`DatabaseConnection`](#databaseconnection) · [`CreateDatabaseConnectionOptions`](#createdatabaseconnectionoptions)"
     },
     {
-      "title": "`DatabaseRegistry`",
+      "title": "`DatabaseLifecycleState`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `class` · **Status:** Implemented"
+        "**Import:** `import type { DatabaseLifecycleState } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Union type modeling the connection lifecycle state machine.",
+        "**Behavior & Lifecycle:** Permits 'disconnected', 'connecting', 'connected', 'disconnecting', and 'failed'.",
+        "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
         "id": "api-database-code-31",
         "language": "typescript",
         "filename": "api-database-31.ts",
-        "content": "export declare class DatabaseRegistry {\n    #private;\n    register<TClient, TOptions extends DatabaseConnectionOptions>(registration: DatabaseRegistration<TClient, TOptions>): this;\n    has(name: string): boolean;\n    get<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(name: string): DatabaseRegistration<TClient, TOptions>;\n    getNames(): readonly string[];\n    clear(): void;\n    toFeature(options?: {\n        readonly global?: boolean;\n        readonly name?: string;\n    }): FeatureDefinition;\n}",
+        "content": "export type DatabaseLifecycleState = \"disconnected\" | \"connecting\" | \"connected\" | \"disconnecting\" | \"failed\";",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`DatabaseTransactional`",
+      "text": "**Related APIs:** [`DatabaseConnection`](#databaseconnection) · [`createDatabaseConnection`](#createdatabaseconnection) · [`createUnavailableConnection`](#createunavailableconnection)"
+    },
+    {
+      "title": "`DatabaseNotFoundError`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { DatabaseNotFoundError } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** DatabaseError subclass thrown when looking up an unregistered connection name in DatabaseRegistry or DatabaseHealthChecker.",
+        "**Behavior & Lifecycle:** Formats message `Database connection \"<connectionName>\" was not found.` with code 'DATABASE_NOT_FOUND'.",
+        "**Errors & Edge Cases:** Constructs an Error instance with code 'DATABASE_NOT_FOUND'."
       ],
       "code": {
         "id": "api-database-code-32",
         "language": "typescript",
         "filename": "api-database-32.ts",
-        "content": "export interface DatabaseTransactional<TClient = unknown, TResult = unknown> {\n    transaction<R = TResult>(handler: (tx: TClient) => Promise<R>, options?: TransactionOptions): Promise<R>;\n}",
+        "content": "export declare class DatabaseNotFoundError extends DatabaseError {\n    constructor(connectionName: string);\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Constructor Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`transaction`",
+            "`connectionName`",
             "Required",
-            "`Promise<R>`"
+            "`string`",
+            "Normalized connection name that could not be found."
           ]
         ]
       }
     },
     {
-      "title": "`DatabaseTransactionContext`",
+      "text": "**Related APIs:** [`DatabaseError`](#databaseerror) · [`DatabaseRegistry`](#databaseregistry) · [`createDatabaseHealthChecker`](#createdatabasehealthchecker)"
+    },
+    {
+      "title": "`DatabaseRegistration`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import type { DatabaseRegistration } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Entry specification passed to DatabaseRegistry.register().",
+        "**Behavior & Lifecycle:** Pairs an adapter and options with optional name, optional flag, and custom client/connection DI tokens.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
         "id": "api-database-code-33",
         "language": "typescript",
         "filename": "api-database-33.ts",
-        "content": "export interface DatabaseTransactionContext<TTransactionClient = unknown> {\n    readonly transaction: TTransactionClient;\n}",
+        "content": "export interface DatabaseRegistration<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions> {\n    readonly adapter: DatabaseAdapter<TClient, TOptions>;\n    readonly connectionToken?: Token<DatabaseConnection<TClient>> | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options: TOptions;\n    readonly token?: Token<TClient> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -1937,526 +2421,144 @@ const doc: DocItem = {
         "headers": [
           "Member",
           "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`transaction`",
-            "Required",
-            "`TTransactionClient`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`defineDatabaseFeature`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `const` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-34",
-        "language": "typescript",
-        "filename": "api-database-34.ts",
-        "content": "export declare const defineDatabaseFeature: typeof createDatabaseFeature;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "title": "`getDatabaseConnectionToken`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-35",
-        "language": "typescript",
-        "filename": "api-database-35.ts",
-        "content": "export declare function getDatabaseConnectionToken<TClient = unknown>(name?: string): Token<DatabaseConnection<TClient>>;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`name`",
-            "Optional",
-            "`string`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`getDatabaseToken`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-36",
-        "language": "typescript",
-        "filename": "api-database-36.ts",
-        "content": "export declare function getDatabaseToken<TClient = unknown>(name?: string): Token<TClient>;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`name`",
-            "Optional",
-            "`string`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`IsolationLevel`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `type` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-37",
-        "language": "typescript",
-        "filename": "api-database-37.ts",
-        "content": "export type IsolationLevel = \"read-uncommitted\" | \"read-committed\" | \"repeatable-read\" | \"serializable\" | \"snapshot\";",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "title": "`MockDatabaseAdapter`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-38",
-        "language": "typescript",
-        "filename": "api-database-38.ts",
-        "content": "export interface MockDatabaseAdapter<TClient = MockDatabaseClient, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions> extends DatabaseAdapter<TClient, TOptions> {\n    readonly closeCalls: number;\n    readonly connectCalls: number;\n    readonly lastConnectedOptions: TOptions | undefined;\n    readonly pingCalls: number;\n}",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Members:**",
-      "table": {
-        "headers": [
-          "Member",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`closeCalls`",
-            "Required",
-            "`number`"
-          ],
-          [
-            "`connectCalls`",
-            "Required",
-            "`number`"
-          ],
-          [
-            "`lastConnectedOptions`",
-            "Required",
-            "`TOptions | undefined`"
-          ],
-          [
-            "`pingCalls`",
-            "Required",
-            "`number`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`MockDatabaseAdapterOptions`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-39",
-        "language": "typescript",
-        "filename": "api-database-39.ts",
-        "content": "export interface MockDatabaseAdapterOptions<TClient = MockDatabaseClient> {\n    readonly client?: TClient | undefined;\n    readonly closeError?: Error | undefined;\n    readonly connectDelayMs?: number | undefined;\n    readonly connectError?: Error | undefined;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly pingDelayMs?: number | undefined;\n    readonly pingError?: Error | undefined;\n    readonly shouldFailClose?: boolean | undefined;\n    readonly shouldFailConnect?: boolean | undefined;\n    readonly shouldFailPing?: boolean | undefined;\n}",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Members:**",
-      "table": {
-        "headers": [
-          "Member",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`client`",
-            "Optional",
-            "`TClient | undefined`"
-          ],
-          [
-            "`closeError`",
-            "Optional",
-            "`Error | undefined`"
-          ],
-          [
-            "`connectDelayMs`",
-            "Optional",
-            "`number | undefined`"
-          ],
-          [
-            "`connectError`",
-            "Optional",
-            "`Error | undefined`"
-          ],
-          [
-            "`kind`",
-            "Optional",
-            "`DatabaseKind | undefined`"
-          ],
-          [
-            "`name`",
-            "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`pingDelayMs`",
-            "Optional",
-            "`number | undefined`"
-          ],
-          [
-            "`pingError`",
-            "Optional",
-            "`Error | undefined`"
-          ],
-          [
-            "`shouldFailClose`",
-            "Optional",
-            "`boolean | undefined`"
-          ],
-          [
-            "`shouldFailConnect`",
-            "Optional",
-            "`boolean | undefined`"
-          ],
-          [
-            "`shouldFailPing`",
-            "Optional",
-            "`boolean | undefined`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`MockDatabaseClient`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-40",
-        "language": "typescript",
-        "filename": "api-database-40.ts",
-        "content": "export interface MockDatabaseClient {\n    readonly isMock: true;\n    readonly name: string;\n    readonly queries: readonly string[];\n    query(sql: string): Promise<{\n        readonly rows: readonly unknown[];\n        readonly rowCount: number;\n    }>;\n}",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Members:**",
-      "table": {
-        "headers": [
-          "Member",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`isMock`",
-            "Required",
-            "`true`"
-          ],
-          [
-            "`name`",
-            "Required",
-            "`string`"
-          ],
-          [
-            "`queries`",
-            "Required",
-            "`readonly string[]`"
-          ],
-          [
-            "`query`",
-            "Required",
-            "`Promise<{         readonly rows: readonly unknown[];         readonly rowCount: number;     }>`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`normalizeConnectionName`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-41",
-        "language": "typescript",
-        "filename": "api-database-41.ts",
-        "content": "export declare function normalizeConnectionName(name?: string): string;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`name`",
-            "Optional",
-            "`string`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`redactDatabaseError`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-42",
-        "language": "typescript",
-        "filename": "api-database-42.ts",
-        "content": "export declare function redactDatabaseError(error: unknown): string;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`error`",
-            "Required",
-            "`unknown`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`redactDatabaseSecrets`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-43",
-        "language": "typescript",
-        "filename": "api-database-43.ts",
-        "content": "export declare function redactDatabaseSecrets(text: string): string;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`text`",
-            "Required",
-            "`string`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`redactDatabaseUrl`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-44",
-        "language": "typescript",
-        "filename": "api-database-44.ts",
-        "content": "export declare function redactDatabaseUrl(url: string | undefined): string | undefined;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`url`",
-            "Required",
-            "`string | undefined`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`registerDatabaseConnection`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-45",
-        "language": "typescript",
-        "filename": "api-database-45.ts",
-        "content": "export declare function registerDatabaseConnection<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(options: RegisterDatabaseConnectionOptions<TClient, TOptions>): Promise<DatabaseConnection<TClient>>;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`options`",
-            "Required",
-            "`RegisterDatabaseConnectionOptions<TClient, TOptions>`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`RegisterDatabaseConnectionOptions`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-46",
-        "language": "typescript",
-        "filename": "api-database-46.ts",
-        "content": "export interface RegisterDatabaseConnectionOptions<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions> {\n    readonly adapter: DatabaseAdapter<TClient, TOptions>;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options: TOptions;\n    readonly registerResource: (resource: {\n        readonly dispose: (signal: AbortSignal) => Promise<void> | void;\n        readonly name: string;\n    }) => void;\n}",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Members:**",
-      "table": {
-        "headers": [
-          "Member",
-          "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
             "`adapter`",
             "Required",
-            "`DatabaseAdapter<TClient, TOptions>`"
+            "`DatabaseAdapter<TClient, TOptions>`",
+            "—"
+          ],
+          [
+            "`connectionToken`",
+            "Optional",
+            "`Token<DatabaseConnection<TClient>> | undefined`",
+            "—"
           ],
           [
             "`name`",
             "Optional",
-            "`string | undefined`"
+            "`string | undefined`",
+            "—"
           ],
           [
             "`optional`",
             "Optional",
-            "`boolean | undefined`"
+            "`boolean | undefined`",
+            "—"
           ],
           [
             "`options`",
             "Required",
-            "`TOptions`"
+            "`TOptions`",
+            "—"
           ],
           [
-            "`registerResource`",
-            "Required",
-            "`(resource: {         readonly dispose: (signal: AbortSignal) => Promise<void> | void;         readonly nam...`"
+            "`token`",
+            "Optional",
+            "`Token<TClient> | undefined`",
+            "—"
           ]
         ]
       }
     },
     {
-      "title": "`TransactionOptions`",
+      "text": "**Related APIs:** [`DatabaseRegistry`](#databaseregistry) · [`createDatabaseRegistry`](#createdatabaseregistry)"
+    },
+    {
+      "title": "`DatabaseRegistry`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/database` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { DatabaseRegistry } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Isolated registry for composing multiple named DatabaseAdapter registrations into a single Core FeatureDefinition.",
+        "**Behavior & Lifecycle:** Stores registrations in a private Map keyed by normalized name; exposes fluent register(), has(), get(), getNames() (frozen), clear(), and toFeature({ global?, name? }) (defaults global: true, name: 'database:registry'). Each registered entry compiles to singleton connection and client providers with dispose hooks and optional degraded fallback via createUnavailableConnection.",
+        "**Errors & Edge Cases:** register() throws DatabaseDuplicateConnectionError on duplicate normalized names; get() throws DatabaseNotFoundError when missing; register/has/get throw TypeError or DatabaseError on invalid connection names; connection initialization throws DatabaseInitializationError when non-optional."
       ],
       "code": {
-        "id": "api-database-code-47",
+        "id": "api-database-code-34",
         "language": "typescript",
-        "filename": "api-database-47.ts",
-        "content": "export interface TransactionOptions {\n    readonly isolationLevel?: IsolationLevel | undefined;\n    readonly maxWaitMs?: number | undefined;\n    readonly readOnly?: boolean | undefined;\n    readonly timeoutMs?: number | undefined;\n}",
+        "filename": "api-database-34.ts",
+        "content": "export declare class DatabaseRegistry {\n    #private;\n    register<TClient, TOptions extends DatabaseConnectionOptions>(registration: DatabaseRegistration<TClient, TOptions>): this;\n    has(name: string): boolean;\n    get<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(name: string): DatabaseRegistration<TClient, TOptions>;\n    getNames(): readonly string[];\n    clear(): void;\n    toFeature(options?: {\n        readonly global?: boolean;\n        readonly name?: string;\n    }): FeatureDefinition;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Kind",
+          "Type / Signature",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`register`",
+            "method",
+            "`register<TClient, TOptions extends DatabaseConnectionOptions>(registration: DatabaseRegistration<TClient, TOptions>): this`",
+            "—"
+          ],
+          [
+            "`has`",
+            "method",
+            "`has(name: string): boolean`",
+            "—"
+          ],
+          [
+            "`get`",
+            "method",
+            "`get<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(name: string): DatabaseRegistration<TClient, TOptions>`",
+            "—"
+          ],
+          [
+            "`getNames`",
+            "method",
+            "`getNames(): readonly string[]`",
+            "—"
+          ],
+          [
+            "`clear`",
+            "method",
+            "`clear(): void`",
+            "—"
+          ],
+          [
+            "`toFeature`",
+            "method",
+            "`toFeature(options?: { readonly global?: boolean; readonly name?: string; }): FeatureDefinition`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createDatabaseRegistry`](#createdatabaseregistry) · [`DatabaseRegistration`](#databaseregistration) · [`DatabaseDuplicateConnectionError`](#databaseduplicateconnectionerror)"
+    },
+    {
+      "title": "`DatabaseTransactional`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { DatabaseTransactional } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Optional capability interface for clients or services supporting scoped async transactions.",
+        "**Behavior & Lifecycle:** Defines transaction<R>(handler, options?); note that official ORM adapters expose native client transactions directly rather than wrapping them with this interface.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-35",
+        "language": "typescript",
+        "filename": "api-database-35.ts",
+        "content": "export interface DatabaseTransactional<TClient = unknown, TResult = unknown> {\n    transaction<R = TResult>(handler: (tx: TClient) => Promise<R>, options?: TransactionOptions): Promise<R>;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -2465,116 +2567,887 @@ const doc: DocItem = {
         "headers": [
           "Member",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`isolationLevel`",
-            "Optional",
-            "`IsolationLevel | undefined`"
-          ],
-          [
-            "`maxWaitMs`",
-            "Optional",
-            "`number | undefined`"
-          ],
-          [
-            "`readOnly`",
-            "Optional",
-            "`boolean | undefined`"
-          ],
-          [
-            "`timeoutMs`",
-            "Optional",
-            "`number | undefined`"
+            "`transaction`",
+            "Required",
+            "`<R = TResult>(handler: (tx: TClient) => Promise<R>, options?: TransactionOptions) => Promise<R>`",
+            "—"
           ]
         ]
       }
     },
     {
+      "text": "**Related APIs:** [`TransactionOptions`](#transactionoptions) · [`IsolationLevel`](#isolationlevel) · [`DatabaseTransactionContext`](#databasetransactioncontext)"
+    },
+    {
+      "title": "`DatabaseTransactionContext`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { DatabaseTransactionContext } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Contract describing an object holding an active native transaction client.",
+        "**Behavior & Lifecycle:** Exposes readonly transaction: TTransactionClient without imposing query wrappers per ADR-017.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-36",
+        "language": "typescript",
+        "filename": "api-database-36.ts",
+        "content": "export interface DatabaseTransactionContext<TTransactionClient = unknown> {\n    readonly transaction: TTransactionClient;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`transaction`",
+            "Required",
+            "`TTransactionClient`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`DatabaseTransactional`](#databasetransactional) · [`TransactionOptions`](#transactionoptions) · [`IsolationLevel`](#isolationlevel)"
+    },
+    {
+      "title": "`defineDatabaseFeature`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import { defineDatabaseFeature } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Reference alias for createDatabaseFeature matching Core's define* naming convention.",
+        "**Behavior & Lifecycle:** Identical runtime reference to createDatabaseFeature (export const defineDatabaseFeature = createDatabaseFeature).",
+        "**Returns:** FeatureDefinition for the configured database connection.",
+        "**Errors & Edge Cases:** Identical to createDatabaseFeature."
+      ],
+      "code": {
+        "id": "api-database-code-37",
+        "language": "typescript",
+        "filename": "api-database-37.ts",
+        "content": "export declare const defineDatabaseFeature: typeof createDatabaseFeature;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createDatabaseFeature`](#createdatabasefeature) · [`DatabaseFeatureOptions`](#databasefeatureoptions)"
+    },
+    {
+      "title": "`getDatabaseConnectionToken`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import { getDatabaseConnectionToken } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Returns a memoized DI Token for the DatabaseConnection wrapper of a named connection.",
+        "**Behavior & Lifecycle:** Normalizes name and looks up/populates the module-level connectionTokenCache Map so callers share identical Token references.",
+        "**Returns:** Cached Token<DatabaseConnection<TClient>> keyed by 'database.connection.<normalized>'.",
+        "**Errors & Edge Cases:** Throws TypeError if name is not a string; throws DatabaseError (code 'INVALID_CONNECTION_NAME') if invalid."
+      ],
+      "code": {
+        "id": "api-database-code-38",
+        "language": "typescript",
+        "filename": "api-database-38.ts",
+        "content": "export declare function getDatabaseConnectionToken<TClient = unknown>(name?: string): Token<DatabaseConnection<TClient>>;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`name`",
+            "Optional",
+            "`string`",
+            "Connection name (defaults to 'default')."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`getDatabaseToken`](#getdatabasetoken) · [`clearDatabaseTokenCache`](#cleardatabasetokencache) · [`DatabaseConnection`](#databaseconnection)"
+    },
+    {
+      "title": "`getDatabaseToken`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import { getDatabaseToken } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Returns a memoized DI Token for the native client of a named database connection.",
+        "**Behavior & Lifecycle:** Normalizes name and stores the Token in the module-level clientTokenCache Map; shared by db-drizzle, db-prisma, and db-mongoose client token helpers.",
+        "**Returns:** Cached Token<TClient> keyed by 'database.client.<normalized>'.",
+        "**Errors & Edge Cases:** Throws TypeError if name is not a string; throws DatabaseError (code 'INVALID_CONNECTION_NAME') if invalid."
+      ],
+      "code": {
+        "id": "api-database-code-39",
+        "language": "typescript",
+        "filename": "api-database-39.ts",
+        "content": "export declare function getDatabaseToken<TClient = unknown>(name?: string): Token<TClient>;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`name`",
+            "Optional",
+            "`string`",
+            "Connection name (defaults to 'default')."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`getDatabaseConnectionToken`](#getdatabaseconnectiontoken) · [`createDatabaseToken`](#createdatabasetoken) · [`clearDatabaseTokenCache`](#cleardatabasetokencache)"
+    },
+    {
+      "title": "`IsolationLevel`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { IsolationLevel } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Union of standard SQL/database transaction isolation levels.",
+        "**Behavior & Lifecycle:** Permits 'read-uncommitted', 'read-committed', 'repeatable-read', 'serializable', and 'snapshot'.",
+        "**Errors & Edge Cases:** None (compile-time type)."
+      ],
+      "code": {
+        "id": "api-database-code-40",
+        "language": "typescript",
+        "filename": "api-database-40.ts",
+        "content": "export type IsolationLevel = \"read-uncommitted\" | \"read-committed\" | \"repeatable-read\" | \"serializable\" | \"snapshot\";",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Related APIs:** [`TransactionOptions`](#transactionoptions) · [`DatabaseTransactional`](#databasetransactional)"
+    },
+    {
+      "title": "`MockDatabaseAdapter`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { MockDatabaseAdapter } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Extended DatabaseAdapter interface exposing test inspection getters for connection, close, and ping invocations.",
+        "**Behavior & Lifecycle:** Exposes readonly closeCalls, connectCalls, pingCalls, and lastConnectedOptions alongside DatabaseAdapter members.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-41",
+        "language": "typescript",
+        "filename": "api-database-41.ts",
+        "content": "export interface MockDatabaseAdapter<TClient = MockDatabaseClient, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions> extends DatabaseAdapter<TClient, TOptions> {\n    readonly closeCalls: number;\n    readonly connectCalls: number;\n    readonly lastConnectedOptions: TOptions | undefined;\n    readonly pingCalls: number;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`closeCalls`",
+            "Required",
+            "`number`",
+            "—"
+          ],
+          [
+            "`connectCalls`",
+            "Required",
+            "`number`",
+            "—"
+          ],
+          [
+            "`lastConnectedOptions`",
+            "Required",
+            "`TOptions | undefined`",
+            "—"
+          ],
+          [
+            "`pingCalls`",
+            "Required",
+            "`number`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createMockDatabaseAdapter`](#createmockdatabaseadapter) · [`MockDatabaseAdapterOptions`](#mockdatabaseadapteroptions) · [`MockDatabaseClient`](#mockdatabaseclient)"
+    },
+    {
+      "title": "`MockDatabaseAdapterOptions`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { MockDatabaseAdapterOptions } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Configuration and fault-injection options for createMockDatabaseAdapter().",
+        "**Behavior & Lifecycle:** Allows overriding client, name, kind, artificial connectDelayMs/pingDelayMs delays, and shouldFailConnect/shouldFailClose/shouldFailPing flags with custom Error objects.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-42",
+        "language": "typescript",
+        "filename": "api-database-42.ts",
+        "content": "export interface MockDatabaseAdapterOptions<TClient = MockDatabaseClient> {\n    readonly client?: TClient | undefined;\n    readonly closeError?: Error | undefined;\n    readonly connectDelayMs?: number | undefined;\n    readonly connectError?: Error | undefined;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly pingDelayMs?: number | undefined;\n    readonly pingError?: Error | undefined;\n    readonly shouldFailClose?: boolean | undefined;\n    readonly shouldFailConnect?: boolean | undefined;\n    readonly shouldFailPing?: boolean | undefined;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`client`",
+            "Optional",
+            "`TClient | undefined`",
+            "—"
+          ],
+          [
+            "`closeError`",
+            "Optional",
+            "`Error | undefined`",
+            "—"
+          ],
+          [
+            "`connectDelayMs`",
+            "Optional",
+            "`number | undefined`",
+            "—"
+          ],
+          [
+            "`connectError`",
+            "Optional",
+            "`Error | undefined`",
+            "—"
+          ],
+          [
+            "`kind`",
+            "Optional",
+            "`DatabaseKind | undefined`",
+            "—"
+          ],
+          [
+            "`name`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`pingDelayMs`",
+            "Optional",
+            "`number | undefined`",
+            "—"
+          ],
+          [
+            "`pingError`",
+            "Optional",
+            "`Error | undefined`",
+            "—"
+          ],
+          [
+            "`shouldFailClose`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
+          ],
+          [
+            "`shouldFailConnect`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
+          ],
+          [
+            "`shouldFailPing`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createMockDatabaseAdapter`](#createmockdatabaseadapter) · [`MockDatabaseAdapter`](#mockdatabaseadapter)"
+    },
+    {
+      "title": "`MockDatabaseClient`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { MockDatabaseClient } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Default in-memory mock SQL client shape produced by createMockDatabaseAdapter.",
+        "**Behavior & Lifecycle:** Exposes isMock: true, name, frozen queries history getter, and query(sql) returning Promise<{ rows, rowCount }>.",
+        "**Errors & Edge Cases:** Never rejects on default mock client."
+      ],
+      "code": {
+        "id": "api-database-code-43",
+        "language": "typescript",
+        "filename": "api-database-43.ts",
+        "content": "export interface MockDatabaseClient {\n    readonly isMock: true;\n    readonly name: string;\n    readonly queries: readonly string[];\n    query(sql: string): Promise<{\n        readonly rows: readonly unknown[];\n        readonly rowCount: number;\n    }>;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`isMock`",
+            "Required",
+            "`true`",
+            "—"
+          ],
+          [
+            "`name`",
+            "Required",
+            "`string`",
+            "—"
+          ],
+          [
+            "`queries`",
+            "Required",
+            "`readonly string[]`",
+            "—"
+          ],
+          [
+            "`query`",
+            "Required",
+            "`(sql: string) => Promise<{ readonly rows: readonly unknown[]; readonly rowCount: number; }>`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createMockDatabaseAdapter`](#createmockdatabaseadapter) · [`MockDatabaseAdapter`](#mockdatabaseadapter)"
+    },
+    {
+      "title": "`normalizeConnectionName`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import { normalizeConnectionName } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Validates and normalizes a database connection identifier.",
+        "**Behavior & Lifecycle:** Trims leading/trailing whitespace before testing length and allowed character set (1-64 alphanumeric, hyphen, or underscore characters).",
+        "**Returns:** Trimmed connection name matching /^[a-zA-Z0-9_-]{1,64}$/.",
+        "**Errors & Edge Cases:** Throws TypeError if typeof name !== 'string'; throws DatabaseError with code 'INVALID_CONNECTION_NAME' if trimmed string is empty or fails regex."
+      ],
+      "code": {
+        "id": "api-database-code-44",
+        "language": "typescript",
+        "filename": "api-database-44.ts",
+        "content": "export declare function normalizeConnectionName(name?: string): string;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`name`",
+            "Optional",
+            "`string`",
+            "Connection name string (defaults to 'default')."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`getDatabaseToken`](#getdatabasetoken) · [`getDatabaseConnectionToken`](#getdatabaseconnectiontoken) · [`DatabaseError`](#databaseerror)"
+    },
+    {
+      "title": "`redactDatabaseError`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import { redactDatabaseError } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Normalizes an unknown thrown value into a single redacted error message string.",
+        "**Behavior & Lifecycle:** Extracts error.message for Error instances or objects with a string message property and runs redactDatabaseSecrets; converts numbers/booleans via String(); returns 'Unknown database error' for null, undefined, symbols, or objects without string message.",
+        "**Returns:** Redacted error string, or 'Unknown database error' for null/undefined/unrecognized values.",
+        "**Errors & Edge Cases:** Does not throw for standard inputs; does not guard against throwing getters on custom error objects."
+      ],
+      "code": {
+        "id": "api-database-code-45",
+        "language": "typescript",
+        "filename": "api-database-45.ts",
+        "content": "export declare function redactDatabaseError(error: unknown): string;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`error`",
+            "Required",
+            "`unknown`",
+            "Unknown error value (Error, string, number, boolean, { message: string }, null/undefined, or other)."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`redactDatabaseSecrets`](#redactdatabasesecrets) · [`redactDatabaseUrl`](#redactdatabaseurl) · [`DatabaseError`](#databaseerror)"
+    },
+    {
+      "title": "`redactDatabaseSecrets`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import { redactDatabaseSecrets } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Scrubs inline URI passwords, sensitive query parameters, and key=value credential pairs from text.",
+        "**Behavior & Lifecycle:** Applies 3 regexes in sequence: URI credentials (scheme://user:pass@host -> scheme://user:***@host), query params (?|& followed by password|pwd|secret|token|apiKey|api_key|auth|credential=), and key=value pairs (with '=' separator, not ':').",
+        "**Returns:** Sanitized string with credentials replaced by '***', or '' if input is non-string or empty.",
+        "**Errors & Edge Cases:** Never throws; returns '' for non-string inputs."
+      ],
+      "code": {
+        "id": "api-database-code-46",
+        "language": "typescript",
+        "filename": "api-database-46.ts",
+        "content": "export declare function redactDatabaseSecrets(text: string): string;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`text`",
+            "Required",
+            "`string`",
+            "Input string potentially containing database connection strings or secrets."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-47",
+        "language": "typescript",
+        "filename": "api-database-47.ts",
+        "content": "import { redactDatabaseSecrets } from \"@rovixjs-internal/database\";\n\nconsole.log(redactDatabaseSecrets(\"postgresql://alice:s3cr3t@db.local:5432/app\"));",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
+      "text": "**Related APIs:** [`redactDatabaseUrl`](#redactdatabaseurl) · [`redactDatabaseError`](#redactdatabaseerror) · [`DatabaseError`](#databaseerror)"
+    },
+    {
+      "title": "`redactDatabaseUrl`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import { redactDatabaseUrl } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Optional-safe wrapper around redactDatabaseSecrets for database connection URLs.",
+        "**Behavior & Lifecycle:** Preserves undefined while delegating string values directly to redactDatabaseSecrets.",
+        "**Returns:** undefined when url is undefined; otherwise the redacted URL string.",
+        "**Errors & Edge Cases:** Never throws."
+      ],
+      "code": {
+        "id": "api-database-code-48",
+        "language": "typescript",
+        "filename": "api-database-48.ts",
+        "content": "export declare function redactDatabaseUrl(url: string | undefined): string | undefined;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`url`",
+            "Required",
+            "`string | undefined`",
+            "Connection URL string or undefined."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`redactDatabaseSecrets`](#redactdatabasesecrets) · [`DatabaseConnectionOptions`](#databaseconnectionoptions)"
+    },
+    {
+      "title": "`registerDatabaseConnection`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import { registerDatabaseConnection } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Imperatively connects a DatabaseAdapter and registers its close() hook with a Core resource cleanup callback.",
+        "**Behavior & Lifecycle:** Calls adapter.connect({ ...options.options, name: connectionName }) and registers { name: 'db:<connectionName>', dispose: (signal) => connection.close(signal) } with options.registerResource. When optional startup fails, returns createUnavailableConnection without calling registerResource.",
+        "**Returns:** Promise resolving to DatabaseConnection<TClient> (or an unavailable placeholder connection when optional is true).",
+        "**Errors & Edge Cases:** Throws TypeError/DatabaseError on invalid name; throws DatabaseInitializationError with redacted cause if connect() fails and optional is false."
+      ],
+      "code": {
+        "id": "api-database-code-49",
+        "language": "typescript",
+        "filename": "api-database-49.ts",
+        "content": "export declare function registerDatabaseConnection<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(options: RegisterDatabaseConnectionOptions<TClient, TOptions>): Promise<DatabaseConnection<TClient>>;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`options`",
+            "Required",
+            "`RegisterDatabaseConnectionOptions<TClient, TOptions>`",
+            "RegisterDatabaseConnectionOptions providing adapter, options, registerResource callback, optional name, and optional flag."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`RegisterDatabaseConnectionOptions`](#registerdatabaseconnectionoptions) · [`createUnavailableConnection`](#createunavailableconnection) · [`DatabaseInitializationError`](#databaseinitializationerror)"
+    },
+    {
+      "title": "`RegisterDatabaseConnectionOptions`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { RegisterDatabaseConnectionOptions } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Configuration interface for imperative registerDatabaseConnection().",
+        "**Behavior & Lifecycle:** Accepts adapter, options, registerResource callback, optional name, and optional degraded-startup flag.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-50",
+        "language": "typescript",
+        "filename": "api-database-50.ts",
+        "content": "export interface RegisterDatabaseConnectionOptions<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions> {\n    readonly adapter: DatabaseAdapter<TClient, TOptions>;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options: TOptions;\n    readonly registerResource: (resource: {\n        readonly dispose: (signal: AbortSignal) => Promise<void> | void;\n        readonly name: string;\n    }) => void;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`adapter`",
+            "Required",
+            "`DatabaseAdapter<TClient, TOptions>`",
+            "—"
+          ],
+          [
+            "`name`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`optional`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
+          ],
+          [
+            "`options`",
+            "Required",
+            "`TOptions`",
+            "—"
+          ],
+          [
+            "`registerResource`",
+            "Required",
+            "`(resource: { readonly dispose: (signal: AbortSignal) => Promise<void> | void; readonly name: string; }) => void`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`registerDatabaseConnection`](#registerdatabaseconnection) · [`DatabaseAdapter`](#databaseadapter)"
+    },
+    {
+      "title": "`TransactionOptions`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { TransactionOptions } from \"@rovixjs-internal/database\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Configuration options contract for executing a database transaction.",
+        "**Behavior & Lifecycle:** Accepts optional isolationLevel, maxWaitMs, readOnly, and timeoutMs.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-51",
+        "language": "typescript",
+        "filename": "api-database-51.ts",
+        "content": "export interface TransactionOptions {\n    readonly isolationLevel?: IsolationLevel | undefined;\n    readonly maxWaitMs?: number | undefined;\n    readonly readOnly?: boolean | undefined;\n    readonly timeoutMs?: number | undefined;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`isolationLevel`",
+            "Optional",
+            "`IsolationLevel | undefined`",
+            "—"
+          ],
+          [
+            "`maxWaitMs`",
+            "Optional",
+            "`number | undefined`",
+            "—"
+          ],
+          [
+            "`readOnly`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
+          ],
+          [
+            "`timeoutMs`",
+            "Optional",
+            "`number | undefined`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`IsolationLevel`](#isolationlevel) · [`DatabaseTransactional`](#databasetransactional) · [`DatabaseTransactionContext`](#databasetransactioncontext)"
+    },
+    {
       "title": "`@rovixjs-internal/db-drizzle`",
-      "text": "Drizzle ORM lifecycle adapter, connection pools, and transaction integration. Total AST-verified exports: **15**.",
+      "text": "Drizzle ORM lifecycle adapter, connection pools, and transaction integration. Total AST-verified exports: **15** (**15** canonical, **0** re-exports).",
       "table": {
         "headers": [
           "Symbol",
           "Kind",
+          "Stability",
           "Summary"
         ],
         "rows": [
           [
-            "`createDrizzleAdapter`",
+            "[`createDrizzleAdapter`](#createdrizzleadapter)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Creates a frozen DatabaseAdapter that manages Drizzle instance resolution, driver pool closing, and SQL health pings."
           ],
           [
-            "`createDrizzleFeature`",
+            "[`createDrizzleFeature`](#createdrizzlefeature)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Builds a Core FeatureDefinition that wires a Drizzle adapter into DI with optional degraded-client fallback."
           ],
           [
-            "`createUnavailableDrizzleClient`",
+            "[`createUnavailableDrizzleClient`](#createunavailabledrizzleclient)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Creates a Proxy placeholder representing an unavailable Drizzle client when an optional connection fails startup."
           ],
           [
-            "`defineDrizzleFeature`",
+            "[`defineDrizzleFeature`](#definedrizzlefeature)",
             "`const`",
-            "Exported const from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Reference alias for createDrizzleFeature matching Core's define* feature naming convention."
           ],
           [
-            "`DrizzleAdapterOptions`",
+            "[`DrizzleAdapterOptions`](#drizzleadapteroptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Configuration interface for createDrizzleAdapter()."
           ],
           [
-            "`DrizzleConnectionOptions`",
+            "[`DrizzleConnectionOptions`](#drizzleconnectionoptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Connection options passed when connecting a Drizzle adapter or initializing a Drizzle feature."
           ],
           [
-            "`DrizzleDatabaseFactory`",
+            "[`DrizzleDatabaseFactory`](#drizzledatabasefactory)",
             "`type`",
-            "Exported type from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Sync or async factory function creating a Drizzle database instance or descriptor from DrizzleConnectionOptions."
           ],
           [
-            "`DrizzleDatabaseLike`",
+            "[`DrizzleDatabaseLike`](#drizzledatabaselike)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Structural interface representing a native Drizzle ORM database instance without importing drizzle-orm types."
           ],
           [
-            "`DrizzleFeatureOptions`",
+            "[`DrizzleFeatureOptions`](#drizzlefeatureoptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Configuration options for createDrizzleFeature() and defineDrizzleFeature()."
           ],
           [
-            "`DrizzleInstanceDescriptor`",
+            "[`DrizzleInstanceDescriptor`](#drizzleinstancedescriptor)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Descriptor object pairing a Drizzle database instance with its underlying driver client and close callback."
           ],
           [
-            "`DrizzleSource`",
+            "[`DrizzleSource`](#drizzlesource)",
             "`type`",
-            "Exported type from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Union of accepted Drizzle sources: raw instance, DrizzleInstanceDescriptor, or DrizzleDatabaseFactory."
           ],
           [
-            "`getDrizzleClient`",
+            "[`getDrizzleClient`](#getdrizzleclient)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Resolves a Drizzle database client from a Core DI Container and verifies it is not an unavailable fallback proxy."
           ],
           [
-            "`getDrizzleConnectionToken`",
+            "[`getDrizzleConnectionToken`](#getdrizzleconnectiontoken)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Returns the shared memoized DI Token for a named Drizzle DatabaseConnection."
           ],
           [
-            "`getDrizzleToken`",
+            "[`getDrizzleToken`](#getdrizzletoken)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Returns the shared memoized DI Token for a named Drizzle database client."
           ],
           [
-            "`isDrizzleClientAvailable`",
+            "[`isDrizzleClientAvailable`](#isdrizzleclientavailable)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-drizzle`."
+            "Public",
+            "Type/availability guard checking whether a resolved Drizzle client is usable rather than nullish or an unavailable proxy."
           ]
         ]
       }
@@ -2583,379 +3456,208 @@ const doc: DocItem = {
       "title": "`createDrizzleAdapter`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-48",
-        "language": "typescript",
-        "filename": "api-database-48.ts",
-        "content": "export declare function createDrizzleAdapter<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike>(adapterOptions: DrizzleAdapterOptions<TDatabase>): DatabaseAdapter<TDatabase, DrizzleConnectionOptions>;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`adapterOptions`",
-            "Required",
-            "`DrizzleAdapterOptions<TDatabase>`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`createDrizzleFeature`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-49",
-        "language": "typescript",
-        "filename": "api-database-49.ts",
-        "content": "export declare function createDrizzleFeature<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike>(options: DrizzleFeatureOptions<TDatabase>): FeatureDefinition;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`options`",
-            "Required",
-            "`DrizzleFeatureOptions<TDatabase>`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`createUnavailableDrizzleClient`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-50",
-        "language": "typescript",
-        "filename": "api-database-50.ts",
-        "content": "export declare function createUnavailableDrizzleClient(name: string, cause?: unknown): unknown;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`name`",
-            "Required",
-            "`string`"
-          ],
-          [
-            "`cause`",
-            "Optional",
-            "`unknown`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`defineDrizzleFeature`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `const` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-51",
-        "language": "typescript",
-        "filename": "api-database-51.ts",
-        "content": "export declare const defineDrizzleFeature: typeof createDrizzleFeature;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "title": "`DrizzleAdapterOptions`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { createDrizzleAdapter } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Creates a frozen DatabaseAdapter that manages Drizzle instance resolution, driver pool closing, and SQL health pings.",
+        "**Behavior & Lifecycle:** Resolves factory/descriptor/instance sources. On close, prefers explicit close hook, else inspects client/$client/_.client/session.client/db for end(), close(), or destroy(), racing with signal and falling back to destroy() if signal aborts. On ping, uses custom ping if it returns an object with 'status', else dynamically tries import('drizzle-orm') for sql.raw('SELECT 1') / sql`SELECT 1` (silently falling back to 'SELECT 1' if drizzle-orm is absent), then tries db.execute(), db.run(sqlQuery), or raw driver query()/execute()/unsafe()/callable-template/exec()/prepare().",
+        "**Returns:** Frozen DatabaseAdapter<TDatabase, DrizzleConnectionOptions>.",
+        "**Errors & Edge Cases:** Throws DatabaseConnectionError if signal is already aborted or if source factory throws/rejects; ping/close errors are normalized by createDatabaseConnection (unhealthy / DatabaseDisposalError)."
       ],
       "code": {
         "id": "api-database-code-52",
         "language": "typescript",
         "filename": "api-database-52.ts",
-        "content": "export interface DrizzleAdapterOptions<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> {\n    readonly client?: unknown;\n    readonly close?: ((signal?: AbortSignal) => Promise<void> | void) | undefined;\n    readonly db: DrizzleSource<TDatabase>;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly ping?: ((db: TDatabase, signal?: AbortSignal) => unknown) | undefined;\n}",
+        "content": "export declare function createDrizzleAdapter<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike>(adapterOptions: DrizzleAdapterOptions<TDatabase>): DatabaseAdapter<TDatabase, DrizzleConnectionOptions>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`client`",
-            "Optional",
-            "`unknown`"
-          ],
-          [
-            "`close`",
-            "Optional",
-            "`((signal?: AbortSignal) => Promise<void> | void) | undefined`"
-          ],
-          [
-            "`db`",
+            "`adapterOptions`",
             "Required",
-            "`DrizzleSource<TDatabase>`"
-          ],
-          [
-            "`kind`",
-            "Optional",
-            "`DatabaseKind | undefined`"
-          ],
-          [
-            "`name`",
-            "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`ping`",
-            "Optional",
-            "`((db: TDatabase, signal?: AbortSignal) => unknown) | undefined`"
+            "`DrizzleAdapterOptions<TDatabase>`",
+            "DrizzleAdapterOptions specifying db source and optional client, close, ping, kind ('sql'), and name ('drizzle')."
           ]
         ]
       }
     },
     {
-      "title": "`DrizzleConnectionOptions`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `interface` · **Status:** Implemented"
-      ],
+      "text": "**Example:**",
       "code": {
         "id": "api-database-code-53",
         "language": "typescript",
         "filename": "api-database-53.ts",
-        "content": "export interface DrizzleConnectionOptions extends DatabaseConnectionOptions {\n    readonly datasourceUrl?: string | undefined;\n    readonly options?: Readonly<Record<string, unknown>> | undefined;\n    readonly schema?: unknown;\n}",
+        "content": "import { createDrizzleAdapter } from \"@rovixjs-internal/db-drizzle\";\n\nconst adapter = createDrizzleAdapter({ db: { execute: async () => [] }, close: async () => {} });\nconst conn = await adapter.connect({});\nconsole.log(await conn.ping());\nawait conn.close();",
         "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
-      "text": "**Members:**",
-      "table": {
-        "headers": [
-          "Member",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`datasourceUrl`",
-            "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`options`",
-            "Optional",
-            "`Readonly<Record<string, unknown>> | undefined`"
-          ],
-          [
-            "`schema`",
-            "Optional",
-            "`unknown`"
-          ]
-        ]
-      }
+      "text": "**Related APIs:** [`DrizzleAdapterOptions`](#drizzleadapteroptions) · [`createDrizzleFeature`](#createdrizzlefeature) · [`createDatabaseConnection`](#createdatabaseconnection)"
     },
     {
-      "title": "`DrizzleDatabaseFactory`",
+      "title": "`createDrizzleFeature`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `type` · **Status:** Implemented"
+        "**Import:** `import { createDrizzleFeature } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Builds a Core FeatureDefinition that wires a Drizzle adapter into DI with optional degraded-client fallback.",
+        "**Behavior & Lifecycle:** Registers singleton connectionProvider (with dispose calling conn.close(signal)) and singleton clientProvider. When optional is true and connect() fails, connectionProvider returns createUnavailableConnection and clientProvider returns createUnavailableDrizzleClient(connectionName, connectionError).",
+        "**Returns:** FeatureDefinition named 'database:<connectionName>' exporting clientToken and connectionToken.",
+        "**Errors & Edge Cases:** Throws synchronously on invalid connection name; throws DatabaseInitializationError with redacted cause when connect() fails and optional is false."
       ],
       "code": {
         "id": "api-database-code-54",
         "language": "typescript",
         "filename": "api-database-54.ts",
-        "content": "export type DrizzleDatabaseFactory<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> = (options?: DrizzleConnectionOptions) => Promise<TDatabase | DrizzleInstanceDescriptor<TDatabase>> | TDatabase | DrizzleInstanceDescriptor<TDatabase>;",
+        "content": "export declare function createDrizzleFeature<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike>(options: DrizzleFeatureOptions<TDatabase>): FeatureDefinition;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`DrizzleDatabaseLike`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `interface` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-55",
-        "language": "typescript",
-        "filename": "api-database-55.ts",
-        "content": "export interface DrizzleDatabaseLike {\n    readonly $client?: unknown;\n    readonly execute?: ((query: unknown) => Promise<unknown>) | undefined;\n    readonly transaction?: ((...args: readonly unknown[]) => Promise<unknown>) | undefined;\n}",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Members:**",
+      "text": "**Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`$client`",
-            "Optional",
-            "`unknown`"
-          ],
-          [
-            "`execute`",
-            "Optional",
-            "`((query: unknown) => Promise<unknown>) | undefined`"
-          ],
-          [
-            "`transaction`",
-            "Optional",
-            "`((...args: readonly unknown[]) => Promise<unknown>) | undefined`"
+            "`options`",
+            "Required",
+            "`DrizzleFeatureOptions<TDatabase>`",
+            "DrizzleFeatureOptions configuring db source, optional name, optional flag, global (default true), options, and custom tokens."
           ]
         ]
       }
     },
     {
-      "title": "`DrizzleFeatureOptions`",
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-55",
+        "language": "typescript",
+        "filename": "api-database-55.ts",
+        "content": "import { createDrizzleFeature, getDrizzleClient } from \"@rovixjs-internal/db-drizzle\";\nimport { createApplication } from \"@rovixjs-internal/core\";\n\nconst fakeDb = { async execute() { return []; } };\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createDrizzleFeature({ db: fakeDb, name: \"primary\", close: async () => {} })],\n});\nawait app.initialize();\nconst db = getDrizzleClient(app.container!, \"primary\");\nvoid db;\nawait app.shutdown();",
+        "executable": true,
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
+      }
+    },
+    {
+      "text": "**Related APIs:** [`defineDrizzleFeature`](#definedrizzlefeature) · [`createDrizzleAdapter`](#createdrizzleadapter) · [`createUnavailableDrizzleClient`](#createunavailabledrizzleclient)"
+    },
+    {
+      "title": "`createUnavailableDrizzleClient`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { createUnavailableDrizzleClient } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Creates a Proxy placeholder representing an unavailable Drizzle client when an optional connection fails startup.",
+        "**Behavior & Lifecycle:** Returns undefined for Promise traps ('then', 'catch', 'finally') and unknown symbols, true for the unavailable symbol, string label on toString(), and { name, unavailable: true } on toJSON().",
+        "**Returns:** Callable Proxy tagged with Symbol.for('rovix.drizzle.unavailable') = true.",
+        "**Errors & Edge Cases:** Throws DatabaseConnectionError (with redacted cause) on function invocation (apply) or any other property access."
       ],
       "code": {
         "id": "api-database-code-56",
         "language": "typescript",
         "filename": "api-database-56.ts",
-        "content": "export interface DrizzleFeatureOptions<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> {\n    readonly client?: unknown;\n    readonly close?: ((signal?: AbortSignal) => Promise<void> | void) | undefined;\n    readonly connectionToken?: Token<DatabaseConnection<TDatabase>> | undefined;\n    readonly db: DrizzleSource<TDatabase>;\n    readonly global?: boolean | undefined;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options?: DrizzleConnectionOptions | undefined;\n    readonly ping?: ((db: TDatabase, signal?: AbortSignal) => unknown) | undefined;\n    readonly token?: Token<TDatabase> | undefined;\n}",
+        "content": "export declare function createUnavailableDrizzleClient(name: string, cause?: unknown): unknown;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`client`",
-            "Optional",
-            "`unknown`"
-          ],
-          [
-            "`close`",
-            "Optional",
-            "`((signal?: AbortSignal) => Promise<void> | void) | undefined`"
-          ],
-          [
-            "`connectionToken`",
-            "Optional",
-            "`Token<DatabaseConnection<TDatabase>> | undefined`"
-          ],
-          [
-            "`db`",
-            "Required",
-            "`DrizzleSource<TDatabase>`"
-          ],
-          [
-            "`global`",
-            "Optional",
-            "`boolean | undefined`"
-          ],
-          [
-            "`kind`",
-            "Optional",
-            "`DatabaseKind | undefined`"
-          ],
-          [
             "`name`",
-            "Optional",
-            "`string | undefined`"
+            "Required",
+            "`string`",
+            "Connection name included in error messages and JSON metadata."
           ],
           [
-            "`optional`",
+            "`cause`",
             "Optional",
-            "`boolean | undefined`"
-          ],
-          [
-            "`options`",
-            "Optional",
-            "`DrizzleConnectionOptions | undefined`"
-          ],
-          [
-            "`ping`",
-            "Optional",
-            "`((db: TDatabase, signal?: AbortSignal) => unknown) | undefined`"
-          ],
-          [
-            "`token`",
-            "Optional",
-            "`Token<TDatabase> | undefined`"
+            "`unknown`",
+            "Optional initialization error redacted into thrown DatabaseConnectionError messages."
           ]
         ]
       }
     },
     {
-      "title": "`DrizzleInstanceDescriptor`",
+      "text": "**Related APIs:** [`isDrizzleClientAvailable`](#isdrizzleclientavailable) · [`getDrizzleClient`](#getdrizzleclient) · [`createDrizzleFeature`](#createdrizzlefeature)"
+    },
+    {
+      "title": "`defineDrizzleFeature`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { defineDrizzleFeature } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Reference alias for createDrizzleFeature matching Core's define* feature naming convention.",
+        "**Behavior & Lifecycle:** Identical runtime reference to createDrizzleFeature.",
+        "**Returns:** FeatureDefinition for the Drizzle connection.",
+        "**Errors & Edge Cases:** Identical to createDrizzleFeature."
       ],
       "code": {
         "id": "api-database-code-57",
         "language": "typescript",
         "filename": "api-database-57.ts",
-        "content": "export interface DrizzleInstanceDescriptor<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> {\n    readonly client?: unknown;\n    readonly close?: ((signal?: AbortSignal) => Promise<void> | void) | undefined;\n    readonly db: TDatabase;\n}",
+        "content": "export declare const defineDrizzleFeature: typeof createDrizzleFeature;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createDrizzleFeature`](#createdrizzlefeature) · [`DrizzleFeatureOptions`](#drizzlefeatureoptions)"
+    },
+    {
+      "title": "`DrizzleAdapterOptions`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { DrizzleAdapterOptions } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Configuration interface for createDrizzleAdapter().",
+        "**Behavior & Lifecycle:** Accepts db (DrizzleSource), optional raw driver client, close hook, custom ping hook, kind (defaults 'sql'), and name (defaults 'drizzle').",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-58",
+        "language": "typescript",
+        "filename": "api-database-58.ts",
+        "content": "export interface DrizzleAdapterOptions<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> {\n    readonly client?: unknown;\n    readonly close?: ((signal?: AbortSignal) => Promise<void> | void) | undefined;\n    readonly db: DrizzleSource<TDatabase>;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly ping?: ((db: TDatabase, signal?: AbortSignal) => unknown) | undefined;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -2964,161 +3666,389 @@ const doc: DocItem = {
         "headers": [
           "Member",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
             "`client`",
             "Optional",
-            "`unknown`"
+            "`unknown`",
+            "—"
           ],
           [
             "`close`",
             "Optional",
-            "`((signal?: AbortSignal) => Promise<void> | void) | undefined`"
+            "`((signal?: AbortSignal) => Promise<void> | void) | undefined`",
+            "—"
           ],
           [
             "`db`",
             "Required",
-            "`TDatabase`"
+            "`DrizzleSource<TDatabase>`",
+            "—"
+          ],
+          [
+            "`kind`",
+            "Optional",
+            "`DatabaseKind | undefined`",
+            "—"
+          ],
+          [
+            "`name`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`ping`",
+            "Optional",
+            "`((db: TDatabase, signal?: AbortSignal) => unknown) | undefined`",
+            "—"
           ]
         ]
       }
     },
     {
-      "title": "`DrizzleSource`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `type` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-58",
-        "language": "typescript",
-        "filename": "api-database-58.ts",
-        "content": "export type DrizzleSource<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> = TDatabase | DrizzleInstanceDescriptor<TDatabase> | DrizzleDatabaseFactory<TDatabase>;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
+      "text": "**Related APIs:** [`createDrizzleAdapter`](#createdrizzleadapter) · [`DrizzleSource`](#drizzlesource) · [`DrizzleFeatureOptions`](#drizzlefeatureoptions)"
     },
     {
-      "title": "`getDrizzleClient`",
+      "title": "`DrizzleConnectionOptions`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import type { DrizzleConnectionOptions } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Connection options passed when connecting a Drizzle adapter or initializing a Drizzle feature.",
+        "**Behavior & Lifecycle:** Extends DatabaseConnectionOptions with datasourceUrl, driver options map, and schema.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
         "id": "api-database-code-59",
         "language": "typescript",
         "filename": "api-database-59.ts",
-        "content": "export declare function getDrizzleClient<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike>(container: Container, name?: string): TDatabase;",
+        "content": "export interface DrizzleConnectionOptions extends DatabaseConnectionOptions {\n    readonly datasourceUrl?: string | undefined;\n    readonly options?: Readonly<Record<string, unknown>> | undefined;\n    readonly schema?: unknown;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Parameters:**",
+      "text": "**Members:**",
       "table": {
         "headers": [
-          "Parameter",
+          "Member",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`container`",
-            "Required",
-            "`Container`"
+            "`datasourceUrl`",
+            "Optional",
+            "`string | undefined`",
+            "—"
           ],
           [
-            "`name`",
+            "`options`",
             "Optional",
-            "`string`"
+            "`Readonly<Record<string, unknown>> | undefined`",
+            "—"
+          ],
+          [
+            "`schema`",
+            "Optional",
+            "`unknown`",
+            "—"
           ]
         ]
       }
     },
     {
-      "title": "`getDrizzleConnectionToken`",
+      "text": "**Related APIs:** [`DrizzleAdapterOptions`](#drizzleadapteroptions) · [`DrizzleDatabaseFactory`](#drizzledatabasefactory) · [`DrizzleFeatureOptions`](#drizzlefeatureoptions)"
+    },
+    {
+      "title": "`DrizzleDatabaseFactory`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import type { DrizzleDatabaseFactory } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Sync or async factory function creating a Drizzle database instance or descriptor from DrizzleConnectionOptions.",
+        "**Behavior & Lifecycle:** Allows lazily constructing driver pools and attaching explicit close handlers alongside the Drizzle instance.",
+        "**Returns:** TDatabase or DrizzleInstanceDescriptor<TDatabase> (or a Promise resolving to either).",
+        "**Errors & Edge Cases:** Any thrown/rejected error is caught by createDrizzleAdapter and wrapped in DatabaseConnectionError."
       ],
       "code": {
         "id": "api-database-code-60",
         "language": "typescript",
         "filename": "api-database-60.ts",
-        "content": "export declare function getDrizzleConnectionToken<TDatabase = DrizzleDatabaseLike>(name?: string): Token<DatabaseConnection<TDatabase>>;",
+        "content": "export type DrizzleDatabaseFactory<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> = (options?: DrizzleConnectionOptions) => Promise<TDatabase | DrizzleInstanceDescriptor<TDatabase>> | TDatabase | DrizzleInstanceDescriptor<TDatabase>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`name`",
-            "Optional",
-            "`string`"
-          ]
-        ]
-      }
+      "text": "**Related APIs:** [`DrizzleInstanceDescriptor`](#drizzleinstancedescriptor) · [`DrizzleSource`](#drizzlesource) · [`createDrizzleAdapter`](#createdrizzleadapter)"
     },
     {
-      "title": "`getDrizzleToken`",
+      "title": "`DrizzleDatabaseLike`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import type { DrizzleDatabaseLike } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Structural interface representing a native Drizzle ORM database instance without importing drizzle-orm types.",
+        "**Behavior & Lifecycle:** Optionally exposes $client, execute(query), and transaction(...args).",
+        "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
         "id": "api-database-code-61",
         "language": "typescript",
         "filename": "api-database-61.ts",
-        "content": "export declare function getDrizzleToken<TDatabase = DrizzleDatabaseLike>(name?: string): Token<TDatabase>;",
+        "content": "export interface DrizzleDatabaseLike {\n    readonly $client?: unknown;\n    execute?(query: unknown): Promise<unknown>;\n    transaction?(...args: readonly unknown[]): Promise<unknown>;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Parameters:**",
+      "text": "**Members:**",
       "table": {
         "headers": [
-          "Parameter",
+          "Member",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`name`",
+            "`$client`",
             "Optional",
-            "`string`"
+            "`unknown`",
+            "—"
+          ],
+          [
+            "`execute`",
+            "Optional",
+            "`(query: unknown) => Promise<unknown>`",
+            "—"
+          ],
+          [
+            "`transaction`",
+            "Optional",
+            "`(...args: readonly unknown[]) => Promise<unknown>`",
+            "—"
           ]
         ]
       }
     },
     {
-      "title": "`isDrizzleClientAvailable`",
+      "text": "**Related APIs:** [`DrizzleSource`](#drizzlesource) · [`createDrizzleAdapter`](#createdrizzleadapter) · [`getDrizzleClient`](#getdrizzleclient)"
+    },
+    {
+      "title": "`DrizzleFeatureOptions`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-drizzle` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import type { DrizzleFeatureOptions } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Configuration options for createDrizzleFeature() and defineDrizzleFeature().",
+        "**Behavior & Lifecycle:** Combines DrizzleAdapterOptions fields with feature DI settings (global default true, optional, options, token, connectionToken).",
+        "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
         "id": "api-database-code-62",
         "language": "typescript",
         "filename": "api-database-62.ts",
-        "content": "export declare function isDrizzleClientAvailable(client: unknown): boolean;",
+        "content": "export interface DrizzleFeatureOptions<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> {\n    readonly client?: unknown;\n    readonly close?: ((signal?: AbortSignal) => Promise<void> | void) | undefined;\n    readonly connectionToken?: Token<DatabaseConnection<TDatabase>> | undefined;\n    readonly db: DrizzleSource<TDatabase>;\n    readonly global?: boolean | undefined;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options?: DrizzleConnectionOptions | undefined;\n    readonly ping?: ((db: TDatabase, signal?: AbortSignal) => unknown) | undefined;\n    readonly token?: Token<TDatabase> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`client`",
+            "Optional",
+            "`unknown`",
+            "—"
+          ],
+          [
+            "`close`",
+            "Optional",
+            "`((signal?: AbortSignal) => Promise<void> | void) | undefined`",
+            "—"
+          ],
+          [
+            "`connectionToken`",
+            "Optional",
+            "`Token<DatabaseConnection<TDatabase>> | undefined`",
+            "—"
+          ],
+          [
+            "`db`",
+            "Required",
+            "`DrizzleSource<TDatabase>`",
+            "—"
+          ],
+          [
+            "`global`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
+          ],
+          [
+            "`kind`",
+            "Optional",
+            "`DatabaseKind | undefined`",
+            "—"
+          ],
+          [
+            "`name`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`optional`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
+          ],
+          [
+            "`options`",
+            "Optional",
+            "`DrizzleConnectionOptions | undefined`",
+            "—"
+          ],
+          [
+            "`ping`",
+            "Optional",
+            "`((db: TDatabase, signal?: AbortSignal) => unknown) | undefined`",
+            "—"
+          ],
+          [
+            "`token`",
+            "Optional",
+            "`Token<TDatabase> | undefined`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createDrizzleFeature`](#createdrizzlefeature) · [`defineDrizzleFeature`](#definedrizzlefeature) · [`DrizzleAdapterOptions`](#drizzleadapteroptions)"
+    },
+    {
+      "title": "`DrizzleInstanceDescriptor`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { DrizzleInstanceDescriptor } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Descriptor object pairing a Drizzle database instance with its underlying driver client and close callback.",
+        "**Behavior & Lifecycle:** Exposes db plus optional client and close(signal?) overrides used by createDrizzleAdapter teardown and ping fallback.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-63",
+        "language": "typescript",
+        "filename": "api-database-63.ts",
+        "content": "export interface DrizzleInstanceDescriptor<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> {\n    readonly client?: unknown;\n    readonly close?: ((signal?: AbortSignal) => Promise<void> | void) | undefined;\n    readonly db: TDatabase;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`client`",
+            "Optional",
+            "`unknown`",
+            "—"
+          ],
+          [
+            "`close`",
+            "Optional",
+            "`((signal?: AbortSignal) => Promise<void> | void) | undefined`",
+            "—"
+          ],
+          [
+            "`db`",
+            "Required",
+            "`TDatabase`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`DrizzleDatabaseFactory`](#drizzledatabasefactory) · [`DrizzleSource`](#drizzlesource) · [`createDrizzleAdapter`](#createdrizzleadapter)"
+    },
+    {
+      "title": "`DrizzleSource`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { DrizzleSource } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Union of accepted Drizzle sources: raw instance, DrizzleInstanceDescriptor, or DrizzleDatabaseFactory.",
+        "**Behavior & Lifecycle:** Resolved uniformly by createDrizzleAdapter during connect().",
+        "**Errors & Edge Cases:** None (compile-time type)."
+      ],
+      "code": {
+        "id": "api-database-code-64",
+        "language": "typescript",
+        "filename": "api-database-64.ts",
+        "content": "export type DrizzleSource<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> = TDatabase | DrizzleInstanceDescriptor<TDatabase> | DrizzleDatabaseFactory<TDatabase>;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Related APIs:** [`DrizzleDatabaseLike`](#drizzledatabaselike) · [`DrizzleInstanceDescriptor`](#drizzleinstancedescriptor) · [`DrizzleDatabaseFactory`](#drizzledatabasefactory)"
+    },
+    {
+      "title": "`getDrizzleClient`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import { getDrizzleClient } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Resolves a Drizzle database client from a Core DI Container and verifies it is not an unavailable fallback proxy.",
+        "**Behavior & Lifecycle:** Looks up getDrizzleToken<TDatabase>(name) via container.get(token) and checks isDrizzleClientAvailable(client).",
+        "**Returns:** Resolved live TDatabase instance.",
+        "**Errors & Edge Cases:** Throws TypeError/DatabaseError on invalid name; propagates container.get() missing-provider errors; throws DatabaseConnectionError if client is null/undefined or an unavailable proxy."
+      ],
+      "code": {
+        "id": "api-database-code-65",
+        "language": "typescript",
+        "filename": "api-database-65.ts",
+        "content": "export declare function getDrizzleClient<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike>(container: Container, name?: string): TDatabase;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -3127,101 +4057,260 @@ const doc: DocItem = {
         "headers": [
           "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`client`",
+            "`container`",
             "Required",
-            "`unknown`"
+            "`Container`",
+            "Core DI Container to resolve the client token from."
+          ],
+          [
+            "`name`",
+            "Optional",
+            "`string`",
+            "Connection name (defaults to 'default')."
           ]
         ]
       }
     },
     {
+      "text": "**Related APIs:** [`isDrizzleClientAvailable`](#isdrizzleclientavailable) · [`getDrizzleToken`](#getdrizzletoken) · [`createUnavailableDrizzleClient`](#createunavailabledrizzleclient)"
+    },
+    {
+      "title": "`getDrizzleConnectionToken`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import { getDrizzleConnectionToken } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Returns the shared memoized DI Token for a named Drizzle DatabaseConnection.",
+        "**Behavior & Lifecycle:** Delegates directly to getDatabaseConnectionToken<TDatabase>(name).",
+        "**Returns:** Token<DatabaseConnection<TDatabase>> from @rovixjs-internal/database cache.",
+        "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
+      ],
+      "code": {
+        "id": "api-database-code-66",
+        "language": "typescript",
+        "filename": "api-database-66.ts",
+        "content": "export declare function getDrizzleConnectionToken<TDatabase = DrizzleDatabaseLike>(name?: string): Token<DatabaseConnection<TDatabase>>;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`name`",
+            "Optional",
+            "`string`",
+            "Connection name (defaults to 'default')."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`getDrizzleToken`](#getdrizzletoken) · [`getDatabaseConnectionToken`](#getdatabaseconnectiontoken)"
+    },
+    {
+      "title": "`getDrizzleToken`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import { getDrizzleToken } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Returns the shared memoized DI Token for a named Drizzle database client.",
+        "**Behavior & Lifecycle:** Delegates directly to getDatabaseToken<TDatabase>(name).",
+        "**Returns:** Token<TDatabase> from @rovixjs-internal/database cache.",
+        "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
+      ],
+      "code": {
+        "id": "api-database-code-67",
+        "language": "typescript",
+        "filename": "api-database-67.ts",
+        "content": "export declare function getDrizzleToken<TDatabase = DrizzleDatabaseLike>(name?: string): Token<TDatabase>;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`name`",
+            "Optional",
+            "`string`",
+            "Connection name (defaults to 'default')."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`getDrizzleConnectionToken`](#getdrizzleconnectiontoken) · [`getDatabaseToken`](#getdatabasetoken) · [`getDrizzleClient`](#getdrizzleclient)"
+    },
+    {
+      "title": "`isDrizzleClientAvailable`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import { isDrizzleClientAvailable } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Type/availability guard checking whether a resolved Drizzle client is usable rather than nullish or an unavailable proxy.",
+        "**Behavior & Lifecycle:** Reads only the unavailable symbol property so Proxy traps on createUnavailableDrizzleClient do not throw.",
+        "**Returns:** false if client is null, undefined, or tagged with Symbol.for('rovix.drizzle.unavailable') === true; otherwise true.",
+        "**Errors & Edge Cases:** Never throws for plain objects or createUnavailableDrizzleClient proxies."
+      ],
+      "code": {
+        "id": "api-database-code-68",
+        "language": "typescript",
+        "filename": "api-database-68.ts",
+        "content": "export declare function isDrizzleClientAvailable(client: unknown): boolean;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`client`",
+            "Required",
+            "`unknown`",
+            "Resolved Drizzle client value to inspect."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createUnavailableDrizzleClient`](#createunavailabledrizzleclient) · [`getDrizzleClient`](#getdrizzleclient)"
+    },
+    {
       "title": "`@rovixjs-internal/db-prisma`",
-      "text": "Prisma client lifecycle adapter, interactive transactions, and feature bindings. Total AST-verified exports: **15**.",
+      "text": "Prisma client lifecycle adapter, interactive transactions, and feature bindings. Total AST-verified exports: **15** (**15** canonical, **0** re-exports).",
       "table": {
         "headers": [
           "Symbol",
           "Kind",
+          "Stability",
           "Summary"
         ],
         "rows": [
           [
-            "`createPrismaAdapter`",
+            "[`createPrismaAdapter`](#createprismaadapter)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Creates a frozen DatabaseAdapter managing Prisma client instantiation, $connect(), health pings, and $disconnect()."
           ],
           [
-            "`createPrismaFeature`",
+            "[`createPrismaFeature`](#createprismafeature)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Builds a Core FeatureDefinition wiring Prisma connection and client providers into DI with optional fallback."
           ],
           [
-            "`createUnavailablePrismaClient`",
+            "[`createUnavailablePrismaClient`](#createunavailableprismaclient)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Creates a Proxy placeholder representing an unavailable Prisma client when an optional connection fails startup."
           ],
           [
-            "`definePrismaFeature`",
+            "[`definePrismaFeature`](#defineprismafeature)",
             "`const`",
-            "Exported const from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Reference alias for createPrismaFeature matching Core's define* naming convention."
           ],
           [
-            "`getPrismaClient`",
+            "[`getPrismaClient`](#getprismaclient)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Resolves a Prisma client from a Core DI Container and ensures it is not an unavailable fallback proxy."
           ],
           [
-            "`getPrismaConnectionToken`",
+            "[`getPrismaConnectionToken`](#getprismaconnectiontoken)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Returns the shared memoized DI Token for a named Prisma DatabaseConnection."
           ],
           [
-            "`getPrismaToken`",
+            "[`getPrismaToken`](#getprismatoken)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Returns the shared memoized DI Token for a named Prisma client."
           ],
           [
-            "`isPrismaClientAvailable`",
+            "[`isPrismaClientAvailable`](#isprismaclientavailable)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Checks whether a resolved Prisma client is usable rather than nullish or an unavailable proxy."
           ],
           [
-            "`PrismaAdapterOptions`",
+            "[`PrismaAdapterOptions`](#prismaadapteroptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Configuration options for createPrismaAdapter()."
           ],
           [
-            "`PrismaClientConstructor`",
+            "[`PrismaClientConstructor`](#prismaclientconstructor)",
             "`type`",
-            "Exported type from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Constructor signature compatible with PrismaClient classes."
           ],
           [
-            "`PrismaClientFactory`",
+            "[`PrismaClientFactory`](#prismaclientfactory)",
             "`type`",
-            "Exported type from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Sync or async factory function signature returning a PrismaClientLike instance."
           ],
           [
-            "`PrismaClientLike`",
+            "[`PrismaClientLike`](#prismaclientlike)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Structural interface matching @prisma/client without requiring it as a hard runtime dependency."
           ],
           [
-            "`PrismaClientSource`",
+            "[`PrismaClientSource`](#prismaclientsource)",
             "`type`",
-            "Exported type from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Union of accepted Prisma client inputs: instance, constructor class, or factory function."
           ],
           [
-            "`PrismaConnectionOptions`",
+            "[`PrismaConnectionOptions`](#prismaconnectionoptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Connection configuration options passed to Prisma client constructors/factories and adapter.connect()."
           ],
           [
-            "`PrismaFeatureOptions`",
+            "[`PrismaFeatureOptions`](#prismafeatureoptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-prisma`."
+            "Public",
+            "Configuration options for createPrismaFeature() and definePrismaFeature()."
           ]
         ]
       }
@@ -3230,207 +4319,22 @@ const doc: DocItem = {
       "title": "`createPrismaAdapter`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-63",
-        "language": "typescript",
-        "filename": "api-database-63.ts",
-        "content": "export declare function createPrismaAdapter<TClient extends PrismaClientLike = PrismaClientLike>(adapterOptions: PrismaAdapterOptions<TClient>): DatabaseAdapter<TClient, PrismaConnectionOptions>;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`adapterOptions`",
-            "Required",
-            "`PrismaAdapterOptions<TClient>`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`createPrismaFeature`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-64",
-        "language": "typescript",
-        "filename": "api-database-64.ts",
-        "content": "export declare function createPrismaFeature<TClient extends PrismaClientLike = PrismaClientLike>(options: PrismaFeatureOptions<TClient>): FeatureDefinition;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`options`",
-            "Required",
-            "`PrismaFeatureOptions<TClient>`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`createUnavailablePrismaClient`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-65",
-        "language": "typescript",
-        "filename": "api-database-65.ts",
-        "content": "export declare function createUnavailablePrismaClient(name: string, cause?: unknown): unknown;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`name`",
-            "Required",
-            "`string`"
-          ],
-          [
-            "`cause`",
-            "Optional",
-            "`unknown`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`definePrismaFeature`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `const` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-66",
-        "language": "typescript",
-        "filename": "api-database-66.ts",
-        "content": "export declare const definePrismaFeature: typeof createPrismaFeature;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "title": "`getPrismaClient`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-67",
-        "language": "typescript",
-        "filename": "api-database-67.ts",
-        "content": "export declare function getPrismaClient<TClient extends PrismaClientLike = PrismaClientLike>(container: Container, name?: string): TClient;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`container`",
-            "Required",
-            "`Container`"
-          ],
-          [
-            "`name`",
-            "Optional",
-            "`string`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`getPrismaConnectionToken`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-68",
-        "language": "typescript",
-        "filename": "api-database-68.ts",
-        "content": "export declare function getPrismaConnectionToken<TClient = PrismaClientLike>(name?: string): Token<DatabaseConnection<TClient>>;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`name`",
-            "Optional",
-            "`string`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`getPrismaToken`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import { createPrismaAdapter } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Creates a frozen DatabaseAdapter managing Prisma client instantiation, $connect(), health pings, and $disconnect().",
+        "**Behavior & Lifecycle:** Does not import @prisma/client; constructs/calls source using merged { datasourceUrl, log, ...options } (url takes precedence over datasourceUrl; falls back to new Constructor if factory call throws), then awaits client.$connect() raced with signal. close() calls client.$disconnect() raced with signal. ping() runs custom ping (if returning object with 'status'), else for kind==='mongodb' tries $runCommandRaw({ ping: 1 }), else tries $queryRawUnsafe('SELECT 1'), $runCommandRaw({ ping: 1 }), or $connect().",
+        "**Returns:** Frozen DatabaseAdapter<TClient, PrismaConnectionOptions>.",
+        "**Errors & Edge Cases:** Throws DatabaseConnectionError on aborted connect signal, client resolution failure, or $connect() failure (all messages redacted via redactDatabaseError); ping/close failures are normalized by createDatabaseConnection."
       ],
       "code": {
         "id": "api-database-code-69",
         "language": "typescript",
         "filename": "api-database-69.ts",
-        "content": "export declare function getPrismaToken<TClient = PrismaClientLike>(name?: string): Token<TClient>;",
+        "content": "export declare function createPrismaAdapter<TClient extends PrismaClientLike = PrismaClientLike>(adapterOptions: PrismaAdapterOptions<TClient>): DatabaseAdapter<TClient, PrismaConnectionOptions>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -3439,31 +4343,42 @@ const doc: DocItem = {
         "headers": [
           "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`name`",
-            "Optional",
-            "`string`"
+            "`adapterOptions`",
+            "Required",
+            "`PrismaAdapterOptions<TClient>`",
+            "PrismaAdapterOptions providing client source and optional kind ('sql'), name ('prisma'), and ping callback."
           ]
         ]
       }
     },
     {
-      "title": "`isPrismaClientAvailable`",
+      "text": "**Related APIs:** [`PrismaAdapterOptions`](#prismaadapteroptions) · [`createPrismaFeature`](#createprismafeature) · [`createDatabaseConnection`](#createdatabaseconnection)"
+    },
+    {
+      "title": "`createPrismaFeature`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import { createPrismaFeature } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Builds a Core FeatureDefinition wiring Prisma connection and client providers into DI with optional fallback.",
+        "**Behavior & Lifecycle:** Registers singleton connectionProvider (dispose calls conn.close(signal)) and clientProvider. On optional connect failure, stores createUnavailableConnection and resolves clientToken to createUnavailablePrismaClient(connectionName, connectionError).",
+        "**Returns:** FeatureDefinition named 'database:<connectionName>' exporting clientToken and connectionToken.",
+        "**Errors & Edge Cases:** Throws synchronously on invalid connection name; throws DatabaseInitializationError with redacted cause on non-optional startup failure."
       ],
       "code": {
         "id": "api-database-code-70",
         "language": "typescript",
         "filename": "api-database-70.ts",
-        "content": "export declare function isPrismaClientAvailable(client: unknown): boolean;",
+        "content": "export declare function createPrismaFeature<TClient extends PrismaClientLike = PrismaClientLike>(options: PrismaFeatureOptions<TClient>): FeatureDefinition;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -3472,228 +4387,310 @@ const doc: DocItem = {
         "headers": [
           "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`client`",
+            "`options`",
             "Required",
-            "`unknown`"
+            "`PrismaFeatureOptions<TClient>`",
+            "PrismaFeatureOptions specifying client source, optional name, optional flag, global (default true), options, and custom tokens."
           ]
         ]
       }
     },
     {
-      "title": "`PrismaAdapterOptions`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `interface` · **Status:** Implemented"
-      ],
+      "text": "**Example:**",
       "code": {
         "id": "api-database-code-71",
         "language": "typescript",
         "filename": "api-database-71.ts",
-        "content": "export interface PrismaAdapterOptions<TClient extends PrismaClientLike = PrismaClientLike> {\n    readonly client: PrismaClientSource<TClient>;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly ping?: ((client: TClient, signal?: AbortSignal) => unknown) | undefined;\n}",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "content": "import { createPrismaFeature, getPrismaClient } from \"@rovixjs-internal/db-prisma\";\nimport { createApplication } from \"@rovixjs-internal/core\";\n\nconst mockPrisma = { async $connect() {}, async $disconnect() {}, async $queryRawUnsafe() { return [1]; } };\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createPrismaFeature({ client: mockPrisma, name: \"primary\" })],\n});\nawait app.initialize();\nconst client = getPrismaClient(app.container!, \"primary\");\nvoid client;\nawait app.shutdown();",
+        "executable": true,
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {
-      "text": "**Members:**",
-      "table": {
-        "headers": [
-          "Member",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`client`",
-            "Required",
-            "`PrismaClientSource<TClient>`"
-          ],
-          [
-            "`kind`",
-            "Optional",
-            "`DatabaseKind | undefined`"
-          ],
-          [
-            "`name`",
-            "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`ping`",
-            "Optional",
-            "`((client: TClient, signal?: AbortSignal) => unknown) | undefined`"
-          ]
-        ]
-      }
+      "text": "**Related APIs:** [`definePrismaFeature`](#defineprismafeature) · [`createPrismaAdapter`](#createprismaadapter) · [`createUnavailablePrismaClient`](#createunavailableprismaclient)"
     },
     {
-      "title": "`PrismaClientConstructor`",
+      "title": "`createUnavailablePrismaClient`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `type` · **Status:** Implemented"
+        "**Import:** `import { createUnavailablePrismaClient } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Creates a Proxy placeholder representing an unavailable Prisma client when an optional connection fails startup.",
+        "**Behavior & Lifecycle:** Returns undefined for Promise traps ('then', 'catch', 'finally') and unknown symbols, true for the unavailable symbol, string label on toString(), and { name, unavailable: true } on toJSON(). Unlike Drizzle/Mongoose proxies, the target is a plain object rather than a function.",
+        "**Returns:** Plain-object Proxy tagged with Symbol.for('rovix.prisma.unavailable') = true.",
+        "**Errors & Edge Cases:** Throws DatabaseConnectionError (with redacted cause) on accessing any other property (e.g. model delegates, $queryRawUnsafe)."
       ],
       "code": {
         "id": "api-database-code-72",
         "language": "typescript",
         "filename": "api-database-72.ts",
-        "content": "export type PrismaClientConstructor<TClient extends PrismaClientLike = PrismaClientLike> = new (options?: Record<string, unknown>) => TClient;",
+        "content": "export declare function createUnavailablePrismaClient(name: string, cause?: unknown): unknown;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`PrismaClientFactory`",
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`name`",
+            "Required",
+            "`string`",
+            "Connection name included in error messages and JSON metadata."
+          ],
+          [
+            "`cause`",
+            "Optional",
+            "`unknown`",
+            "Optional initialization error redacted into thrown DatabaseConnectionError messages."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`isPrismaClientAvailable`](#isprismaclientavailable) · [`getPrismaClient`](#getprismaclient) · [`createPrismaFeature`](#createprismafeature)"
+    },
+    {
+      "title": "`definePrismaFeature`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `type` · **Status:** Implemented"
+        "**Import:** `import { definePrismaFeature } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Reference alias for createPrismaFeature matching Core's define* naming convention.",
+        "**Behavior & Lifecycle:** Identical runtime reference to createPrismaFeature.",
+        "**Returns:** FeatureDefinition for the Prisma connection.",
+        "**Errors & Edge Cases:** Identical to createPrismaFeature."
       ],
       "code": {
         "id": "api-database-code-73",
         "language": "typescript",
         "filename": "api-database-73.ts",
-        "content": "export type PrismaClientFactory<TClient extends PrismaClientLike = PrismaClientLike> = (options?: Record<string, unknown>) => Promise<TClient> | TClient;",
+        "content": "export declare const definePrismaFeature: typeof createPrismaFeature;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`PrismaClientLike`",
+      "text": "**Related APIs:** [`createPrismaFeature`](#createprismafeature) · [`PrismaFeatureOptions`](#prismafeatureoptions)"
+    },
+    {
+      "title": "`getPrismaClient`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { getPrismaClient } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Resolves a Prisma client from a Core DI Container and ensures it is not an unavailable fallback proxy.",
+        "**Behavior & Lifecycle:** Resolves getPrismaToken<TClient>(name) via container.get(token) and guards with isPrismaClientAvailable(client).",
+        "**Returns:** Resolved live TClient instance.",
+        "**Errors & Edge Cases:** Throws TypeError/DatabaseError on invalid name; propagates missing-provider error from container.get(); throws DatabaseConnectionError if client is nullish or unavailable."
       ],
       "code": {
         "id": "api-database-code-74",
         "language": "typescript",
         "filename": "api-database-74.ts",
-        "content": "export interface PrismaClientLike {\n    $connect(): Promise<void>;\n    $disconnect(): Promise<void>;\n    $executeRawUnsafe?: ((query: string, ...values: readonly unknown[]) => Promise<number>) | undefined;\n    $queryRawUnsafe?: ((query: string, ...values: readonly unknown[]) => Promise<unknown>) | undefined;\n    $runCommandRaw?: ((command: Record<string, unknown>) => Promise<unknown>) | undefined;\n    $transaction?: ((...args: readonly unknown[]) => Promise<unknown>) | undefined;\n}",
+        "content": "export declare function getPrismaClient<TClient extends PrismaClientLike = PrismaClientLike>(container: Container, name?: string): TClient;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`$connect`",
+            "`container`",
             "Required",
-            "`Promise<void>`"
+            "`Container`",
+            "Core DI Container to resolve the client token from."
           ],
           [
-            "`$disconnect`",
-            "Required",
-            "`Promise<void>`"
-          ],
-          [
-            "`$executeRawUnsafe`",
+            "`name`",
             "Optional",
-            "`((query: string, ...values: readonly unknown[]) => Promise<number>) | undefined`"
-          ],
-          [
-            "`$queryRawUnsafe`",
-            "Optional",
-            "`((query: string, ...values: readonly unknown[]) => Promise<unknown>) | undefined`"
-          ],
-          [
-            "`$runCommandRaw`",
-            "Optional",
-            "`((command: Record<string, unknown>) => Promise<unknown>) | undefined`"
-          ],
-          [
-            "`$transaction`",
-            "Optional",
-            "`((...args: readonly unknown[]) => Promise<unknown>) | undefined`"
+            "`string`",
+            "Connection name (defaults to 'default')."
           ]
         ]
       }
     },
     {
-      "title": "`PrismaClientSource`",
+      "text": "**Related APIs:** [`isPrismaClientAvailable`](#isprismaclientavailable) · [`getPrismaToken`](#getprismatoken) · [`createUnavailablePrismaClient`](#createunavailableprismaclient)"
+    },
+    {
+      "title": "`getPrismaConnectionToken`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `type` · **Status:** Implemented"
+        "**Import:** `import { getPrismaConnectionToken } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Returns the shared memoized DI Token for a named Prisma DatabaseConnection.",
+        "**Behavior & Lifecycle:** Delegates directly to getDatabaseConnectionToken<TClient>(name).",
+        "**Returns:** Token<DatabaseConnection<TClient>> from @rovixjs-internal/database cache.",
+        "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
         "id": "api-database-code-75",
         "language": "typescript",
         "filename": "api-database-75.ts",
-        "content": "export type PrismaClientSource<TClient extends PrismaClientLike = PrismaClientLike> = TClient | PrismaClientConstructor<TClient> | PrismaClientFactory<TClient>;",
+        "content": "export declare function getPrismaConnectionToken<TClient = PrismaClientLike>(name?: string): Token<DatabaseConnection<TClient>>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`PrismaConnectionOptions`",
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`name`",
+            "Optional",
+            "`string`",
+            "Connection name (defaults to 'default')."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`getPrismaToken`](#getprismatoken) · [`getDatabaseConnectionToken`](#getdatabaseconnectiontoken)"
+    },
+    {
+      "title": "`getPrismaToken`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { getPrismaToken } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Returns the shared memoized DI Token for a named Prisma client.",
+        "**Behavior & Lifecycle:** Delegates directly to getDatabaseToken<TClient>(name).",
+        "**Returns:** Token<TClient> from @rovixjs-internal/database cache.",
+        "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
         "id": "api-database-code-76",
         "language": "typescript",
         "filename": "api-database-76.ts",
-        "content": "export interface PrismaConnectionOptions extends DatabaseConnectionOptions {\n    readonly datasourceUrl?: string | undefined;\n    readonly log?: readonly (\"error\" | \"info\" | \"query\" | \"warn\")[] | undefined;\n    readonly options?: Readonly<Record<string, unknown>> | undefined;\n}",
+        "content": "export declare function getPrismaToken<TClient = PrismaClientLike>(name?: string): Token<TClient>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`datasourceUrl`",
+            "`name`",
             "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`log`",
-            "Optional",
-            "`readonly (\"error\" | \"info\" | \"query\" | \"warn\")[] | undefined`"
-          ],
-          [
-            "`options`",
-            "Optional",
-            "`Readonly<Record<string, unknown>> | undefined`"
+            "`string`",
+            "Connection name (defaults to 'default')."
           ]
         ]
       }
     },
     {
-      "title": "`PrismaFeatureOptions`",
+      "text": "**Related APIs:** [`getPrismaConnectionToken`](#getprismaconnectiontoken) · [`getDatabaseToken`](#getdatabasetoken) · [`getPrismaClient`](#getprismaclient)"
+    },
+    {
+      "title": "`isPrismaClientAvailable`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-prisma` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { isPrismaClientAvailable } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Checks whether a resolved Prisma client is usable rather than nullish or an unavailable proxy.",
+        "**Behavior & Lifecycle:** Reads only the unavailable symbol property so Proxy traps on createUnavailablePrismaClient do not throw.",
+        "**Returns:** false if client is null, undefined, or tagged with Symbol.for('rovix.prisma.unavailable') === true; otherwise true.",
+        "**Errors & Edge Cases:** Never throws for standard objects or createUnavailablePrismaClient proxies."
       ],
       "code": {
         "id": "api-database-code-77",
         "language": "typescript",
         "filename": "api-database-77.ts",
-        "content": "export interface PrismaFeatureOptions<TClient extends PrismaClientLike = PrismaClientLike> {\n    readonly client: PrismaClientSource<TClient>;\n    readonly connectionToken?: Token<DatabaseConnection<TClient>> | undefined;\n    readonly global?: boolean | undefined;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options?: PrismaConnectionOptions | undefined;\n    readonly ping?: ((client: TClient, signal?: AbortSignal) => unknown) | undefined;\n    readonly token?: Token<TClient> | undefined;\n}",
+        "content": "export declare function isPrismaClientAvailable(client: unknown): boolean;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`client`",
+            "Required",
+            "`unknown`",
+            "Resolved Prisma client value to inspect."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createUnavailablePrismaClient`](#createunavailableprismaclient) · [`getPrismaClient`](#getprismaclient)"
+    },
+    {
+      "title": "`PrismaAdapterOptions`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { PrismaAdapterOptions } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Configuration options for createPrismaAdapter().",
+        "**Behavior & Lifecycle:** Accepts client (PrismaClientSource), optional kind (defaults 'sql'), optional name (defaults 'prisma'), and optional ping callback.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-78",
+        "language": "typescript",
+        "filename": "api-database-78.ts",
+        "content": "export interface PrismaAdapterOptions<TClient extends PrismaClientLike = PrismaClientLike> {\n    readonly client: PrismaClientSource<TClient>;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly ping?: ((client: TClient, signal?: AbortSignal) => unknown) | undefined;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -3702,191 +4699,493 @@ const doc: DocItem = {
         "headers": [
           "Member",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
             "`client`",
             "Required",
-            "`PrismaClientSource<TClient>`"
-          ],
-          [
-            "`connectionToken`",
-            "Optional",
-            "`Token<DatabaseConnection<TClient>> | undefined`"
-          ],
-          [
-            "`global`",
-            "Optional",
-            "`boolean | undefined`"
+            "`PrismaClientSource<TClient>`",
+            "—"
           ],
           [
             "`kind`",
             "Optional",
-            "`DatabaseKind | undefined`"
+            "`DatabaseKind | undefined`",
+            "—"
           ],
           [
             "`name`",
             "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`optional`",
-            "Optional",
-            "`boolean | undefined`"
-          ],
-          [
-            "`options`",
-            "Optional",
-            "`PrismaConnectionOptions | undefined`"
+            "`string | undefined`",
+            "—"
           ],
           [
             "`ping`",
             "Optional",
-            "`((client: TClient, signal?: AbortSignal) => unknown) | undefined`"
-          ],
-          [
-            "`token`",
-            "Optional",
-            "`Token<TClient> | undefined`"
+            "`((client: TClient, signal?: AbortSignal) => unknown) | undefined`",
+            "—"
           ]
         ]
       }
     },
     {
+      "text": "**Related APIs:** [`createPrismaAdapter`](#createprismaadapter) · [`PrismaClientSource`](#prismaclientsource) · [`PrismaFeatureOptions`](#prismafeatureoptions)"
+    },
+    {
+      "title": "`PrismaClientConstructor`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { PrismaClientConstructor } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Constructor signature compatible with PrismaClient classes.",
+        "**Behavior & Lifecycle:** Detected by createPrismaAdapter when prototype.$connect is a function or when calling without 'new' throws.",
+        "**Returns:** A TClient instance matching PrismaClientLike.",
+        "**Errors & Edge Cases:** None (compile-time type)."
+      ],
+      "code": {
+        "id": "api-database-code-79",
+        "language": "typescript",
+        "filename": "api-database-79.ts",
+        "content": "export type PrismaClientConstructor<TClient extends PrismaClientLike = PrismaClientLike> = new (options?: Record<string, unknown>) => TClient;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Related APIs:** [`PrismaClientSource`](#prismaclientsource) · [`PrismaClientFactory`](#prismaclientfactory) · [`createPrismaAdapter`](#createprismaadapter)"
+    },
+    {
+      "title": "`PrismaClientFactory`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { PrismaClientFactory } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Sync or async factory function signature returning a PrismaClientLike instance.",
+        "**Behavior & Lifecycle:** Invoked by createPrismaAdapter during connect() when source is a non-constructor function.",
+        "**Returns:** TClient or Promise<TClient>.",
+        "**Errors & Edge Cases:** Thrown/rejected errors are wrapped in DatabaseConnectionError."
+      ],
+      "code": {
+        "id": "api-database-code-80",
+        "language": "typescript",
+        "filename": "api-database-80.ts",
+        "content": "export type PrismaClientFactory<TClient extends PrismaClientLike = PrismaClientLike> = (options?: Record<string, unknown>) => Promise<TClient> | TClient;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Related APIs:** [`PrismaClientSource`](#prismaclientsource) · [`PrismaClientConstructor`](#prismaclientconstructor) · [`createPrismaAdapter`](#createprismaadapter)"
+    },
+    {
+      "title": "`PrismaClientLike`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { PrismaClientLike } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Structural interface matching @prisma/client without requiring it as a hard runtime dependency.",
+        "**Behavior & Lifecycle:** Requires $connect() and $disconnect(), with optional $executeRawUnsafe, $queryRawUnsafe, $runCommandRaw, and $transaction.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-81",
+        "language": "typescript",
+        "filename": "api-database-81.ts",
+        "content": "export interface PrismaClientLike {\n    $connect(): Promise<void>;\n    $disconnect(): Promise<void>;\n    $executeRawUnsafe?(query: string, ...values: readonly unknown[]): Promise<number>;\n    $queryRawUnsafe?(query: string, ...values: readonly unknown[]): Promise<unknown>;\n    $runCommandRaw?(command: Record<string, unknown>): Promise<unknown>;\n    $transaction?(...args: readonly unknown[]): Promise<unknown>;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`$connect`",
+            "Required",
+            "`() => Promise<void>`",
+            "—"
+          ],
+          [
+            "`$disconnect`",
+            "Required",
+            "`() => Promise<void>`",
+            "—"
+          ],
+          [
+            "`$executeRawUnsafe`",
+            "Optional",
+            "`(query: string, ...values: readonly unknown[]) => Promise<number>`",
+            "—"
+          ],
+          [
+            "`$queryRawUnsafe`",
+            "Optional",
+            "`(query: string, ...values: readonly unknown[]) => Promise<unknown>`",
+            "—"
+          ],
+          [
+            "`$runCommandRaw`",
+            "Optional",
+            "`(command: Record<string, unknown>) => Promise<unknown>`",
+            "—"
+          ],
+          [
+            "`$transaction`",
+            "Optional",
+            "`(...args: readonly unknown[]) => Promise<unknown>`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`PrismaClientSource`](#prismaclientsource) · [`createPrismaAdapter`](#createprismaadapter) · [`getPrismaClient`](#getprismaclient)"
+    },
+    {
+      "title": "`PrismaClientSource`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { PrismaClientSource } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Union of accepted Prisma client inputs: instance, constructor class, or factory function.",
+        "**Behavior & Lifecycle:** Resolved uniformly by createPrismaAdapter without importing @prisma/client internally.",
+        "**Errors & Edge Cases:** None (compile-time type)."
+      ],
+      "code": {
+        "id": "api-database-code-82",
+        "language": "typescript",
+        "filename": "api-database-82.ts",
+        "content": "export type PrismaClientSource<TClient extends PrismaClientLike = PrismaClientLike> = TClient | PrismaClientConstructor<TClient> | PrismaClientFactory<TClient>;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Related APIs:** [`PrismaClientLike`](#prismaclientlike) · [`PrismaClientConstructor`](#prismaclientconstructor) · [`PrismaClientFactory`](#prismaclientfactory)"
+    },
+    {
+      "title": "`PrismaConnectionOptions`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { PrismaConnectionOptions } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Connection configuration options passed to Prisma client constructors/factories and adapter.connect().",
+        "**Behavior & Lifecycle:** Extends DatabaseConnectionOptions with datasourceUrl, log levels ('error' | 'info' | 'query' | 'warn'), and extra client options; url overrides datasourceUrl if both are provided.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-83",
+        "language": "typescript",
+        "filename": "api-database-83.ts",
+        "content": "export interface PrismaConnectionOptions extends DatabaseConnectionOptions {\n    readonly datasourceUrl?: string | undefined;\n    readonly log?: readonly (\"error\" | \"info\" | \"query\" | \"warn\")[] | undefined;\n    readonly options?: Readonly<Record<string, unknown>> | undefined;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`datasourceUrl`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`log`",
+            "Optional",
+            "`readonly (\"error\" | \"info\" | \"query\" | \"warn\")[] | undefined`",
+            "—"
+          ],
+          [
+            "`options`",
+            "Optional",
+            "`Readonly<Record<string, unknown>> | undefined`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`PrismaAdapterOptions`](#prismaadapteroptions) · [`PrismaFeatureOptions`](#prismafeatureoptions) · [`DatabaseConnectionOptions`](#databaseconnectionoptions)"
+    },
+    {
+      "title": "`PrismaFeatureOptions`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { PrismaFeatureOptions } from \"@rovixjs-internal/db-prisma\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Configuration options for createPrismaFeature() and definePrismaFeature().",
+        "**Behavior & Lifecycle:** Combines PrismaAdapterOptions with feature DI settings (global default true, optional, options, token, connectionToken).",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-84",
+        "language": "typescript",
+        "filename": "api-database-84.ts",
+        "content": "export interface PrismaFeatureOptions<TClient extends PrismaClientLike = PrismaClientLike> {\n    readonly client: PrismaClientSource<TClient>;\n    readonly connectionToken?: Token<DatabaseConnection<TClient>> | undefined;\n    readonly global?: boolean | undefined;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options?: PrismaConnectionOptions | undefined;\n    readonly ping?: ((client: TClient, signal?: AbortSignal) => unknown) | undefined;\n    readonly token?: Token<TClient> | undefined;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`client`",
+            "Required",
+            "`PrismaClientSource<TClient>`",
+            "—"
+          ],
+          [
+            "`connectionToken`",
+            "Optional",
+            "`Token<DatabaseConnection<TClient>> | undefined`",
+            "—"
+          ],
+          [
+            "`global`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
+          ],
+          [
+            "`kind`",
+            "Optional",
+            "`DatabaseKind | undefined`",
+            "—"
+          ],
+          [
+            "`name`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`optional`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
+          ],
+          [
+            "`options`",
+            "Optional",
+            "`PrismaConnectionOptions | undefined`",
+            "—"
+          ],
+          [
+            "`ping`",
+            "Optional",
+            "`((client: TClient, signal?: AbortSignal) => unknown) | undefined`",
+            "—"
+          ],
+          [
+            "`token`",
+            "Optional",
+            "`Token<TClient> | undefined`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createPrismaFeature`](#createprismafeature) · [`definePrismaFeature`](#defineprismafeature) · [`PrismaAdapterOptions`](#prismaadapteroptions)"
+    },
+    {
       "title": "`@rovixjs-internal/db-mongoose`",
-      "text": "Mongoose ODM connection registry, model features, and health diagnostics. Total AST-verified exports: **25**.",
+      "text": "Mongoose ODM connection registry, model features, and health diagnostics. Total AST-verified exports: **25** (**25** canonical, **0** re-exports).",
       "table": {
         "headers": [
           "Symbol",
           "Kind",
+          "Stability",
           "Summary"
         ],
         "rows": [
           [
-            "`createMongooseAdapter`",
+            "[`createMongooseAdapter`](#createmongooseadapter)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Creates a frozen DatabaseAdapter managing isolated Mongoose connections, model registration with rollback, ping checks, and closing."
           ],
           [
-            "`createMongooseFeature`",
+            "[`createMongooseFeature`](#createmongoosefeature)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Builds a Core FeatureDefinition wiring Mongoose connection, client, and per-model singleton providers into DI."
           ],
           [
-            "`createUnavailableMongooseClient`",
+            "[`createUnavailableMongooseClient`](#createunavailablemongooseclient)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Creates a Proxy placeholder representing an unavailable Mongoose connection when an optional connection fails startup."
           ],
           [
-            "`createUnavailableMongooseModel`",
+            "[`createUnavailableMongooseModel`](#createunavailablemongoosemodel)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Creates a Proxy placeholder representing an unavailable Mongoose model when its optional parent connection fails startup."
           ],
           [
-            "`defineMongooseFeature`",
+            "[`defineMongooseFeature`](#definemongoosefeature)",
             "`const`",
-            "Exported const from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Reference alias for createMongooseFeature matching Core's define* feature naming convention."
           ],
           [
-            "`getMongooseClient`",
+            "[`getMongooseClient`](#getmongooseclient)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Resolves a Mongoose connection client from a Core DI Container and verifies it is available."
           ],
           [
-            "`getMongooseConnectionToken`",
+            "[`getMongooseConnectionToken`](#getmongooseconnectiontoken)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Returns the shared memoized DI Token for a named Mongoose DatabaseConnection wrapper."
           ],
           [
-            "`getMongooseModel`",
+            "[`getMongooseModel`](#getmongoosemodel)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Resolves a registered Mongoose model from a Core DI Container and verifies it is not an unavailable proxy."
           ],
           [
-            "`getMongooseModelToken`",
+            "[`getMongooseModelToken`](#getmongoosemodeltoken)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Returns a memoized DI Token uniquely keyed by normalized connection name and trimmed model name."
           ],
           [
-            "`getMongooseToken`",
+            "[`getMongooseToken`](#getmongoosetoken)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Returns the shared memoized DI Token for a named MongooseConnectionLike client."
           ],
           [
-            "`isMongooseClientAvailable`",
+            "[`isMongooseClientAvailable`](#ismongooseclientavailable)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Checks whether a resolved Mongoose connection client is usable rather than nullish or an unavailable proxy."
           ],
           [
-            "`isMongooseModelAvailable`",
+            "[`isMongooseModelAvailable`](#ismongoosemodelavailable)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Checks whether a resolved Mongoose model is usable rather than nullish or an unavailable proxy."
           ],
           [
-            "`MongooseAdapterOptions`",
+            "[`MongooseAdapterOptions`](#mongooseadapteroptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Configuration options for createMongooseAdapter()."
           ],
           [
-            "`MongooseClientSessionLike`",
+            "[`MongooseClientSessionLike`](#mongooseclientsessionlike)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Structural interface matching a Mongoose ClientSession for transaction operations."
           ],
           [
-            "`MongooseConnectionFactory`",
+            "[`MongooseConnectionFactory`](#mongooseconnectionfactory)",
             "`type`",
-            "Exported type from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Sync or async factory function creating a MongooseConnectionLike or MongooseInstanceDescriptor."
           ],
           [
-            "`MongooseConnectionLike`",
+            "[`MongooseConnectionLike`](#mongooseconnectionlike)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Structural interface representing an isolated Mongoose Connection instance without importing mongoose types."
           ],
           [
-            "`MongooseConnectionOptions`",
+            "[`MongooseConnectionOptions`](#mongooseconnectionoptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Connection configuration interface extending DatabaseConnectionOptions with MongoDB/Mongoose driver settings."
           ],
           [
-            "`MongooseFeatureOptions`",
+            "[`MongooseFeatureOptions`](#mongoosefeatureoptions)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Configuration options for createMongooseFeature() and defineMongooseFeature()."
           ],
           [
-            "`MongooseInstanceDescriptor`",
+            "[`MongooseInstanceDescriptor`](#mongooseinstancedescriptor)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Descriptor object pairing a Mongoose connection with an optional close hook and manageConnection ownership flag."
           ],
           [
-            "`MongooseModelDefinition`",
+            "[`MongooseModelDefinition`](#mongoosemodeldefinition)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Model registration metadata pairing a model name and schema with optional collection name and custom DI token."
           ],
           [
-            "`MongooseModelLike`",
+            "[`MongooseModelLike`](#mongoosemodellike)",
             "`interface`",
-            "Exported interface from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Structural interface matching a compiled Mongoose Model."
           ],
           [
-            "`MongooseSchemaLike`",
+            "[`MongooseSchemaLike`](#mongooseschemalike)",
             "`type`",
-            "Exported type from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Structural alias (unknown) representing a Mongoose Schema passed in MongooseModelDefinition."
           ],
           [
-            "`MongooseSource`",
+            "[`MongooseSource`](#mongoosesource)",
             "`type`",
-            "Exported type from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Union of accepted Mongoose connection sources: URI string, connection instance, descriptor, or factory."
           ],
           [
-            "`registerMongooseModel`",
+            "[`registerMongooseModel`](#registermongoosemodel)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Idempotently retrieves or registers a single Mongoose model on an isolated connection."
           ],
           [
-            "`registerMongooseModels`",
+            "[`registerMongooseModels`](#registermongoosemodels)",
             "`function`",
-            "Exported function from `@rovixjs-internal/db-mongoose`."
+            "Public",
+            "Batch-registers an array of MongooseModelDefinition entries onto a Mongoose connection."
           ]
         ]
       }
@@ -3895,250 +5194,22 @@ const doc: DocItem = {
       "title": "`createMongooseAdapter`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-78",
-        "language": "typescript",
-        "filename": "api-database-78.ts",
-        "content": "export declare function createMongooseAdapter<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(adapterOptions: MongooseAdapterOptions<TConnection>): DatabaseAdapter<TConnection, MongooseConnectionOptions>;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`adapterOptions`",
-            "Required",
-            "`MongooseAdapterOptions<TConnection>`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`createMongooseFeature`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-79",
-        "language": "typescript",
-        "filename": "api-database-79.ts",
-        "content": "export declare function createMongooseFeature<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(options: MongooseFeatureOptions<TConnection>): FeatureDefinition;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`options`",
-            "Required",
-            "`MongooseFeatureOptions<TConnection>`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`createUnavailableMongooseClient`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-80",
-        "language": "typescript",
-        "filename": "api-database-80.ts",
-        "content": "export declare function createUnavailableMongooseClient(name: string, cause?: unknown): unknown;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`name`",
-            "Required",
-            "`string`"
-          ],
-          [
-            "`cause`",
-            "Optional",
-            "`unknown`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`createUnavailableMongooseModel`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-81",
-        "language": "typescript",
-        "filename": "api-database-81.ts",
-        "content": "export declare function createUnavailableMongooseModel(modelName: string, connectionName: string, cause?: unknown): unknown;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`modelName`",
-            "Required",
-            "`string`"
-          ],
-          [
-            "`connectionName`",
-            "Required",
-            "`string`"
-          ],
-          [
-            "`cause`",
-            "Optional",
-            "`unknown`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`defineMongooseFeature`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `const` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-82",
-        "language": "typescript",
-        "filename": "api-database-82.ts",
-        "content": "export declare const defineMongooseFeature: typeof createMongooseFeature;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "title": "`getMongooseClient`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-83",
-        "language": "typescript",
-        "filename": "api-database-83.ts",
-        "content": "export declare function getMongooseClient<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(container: Container, name?: string): TConnection;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`container`",
-            "Required",
-            "`Container`"
-          ],
-          [
-            "`name`",
-            "Optional",
-            "`string`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`getMongooseConnectionToken`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
-      ],
-      "code": {
-        "id": "api-database-code-84",
-        "language": "typescript",
-        "filename": "api-database-84.ts",
-        "content": "export declare function getMongooseConnectionToken<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(name?: string): Token<DatabaseConnection<TConnection>>;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
-      }
-    },
-    {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`name`",
-            "Optional",
-            "`string`"
-          ]
-        ]
-      }
-    },
-    {
-      "title": "`getMongooseModel`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import { createMongooseAdapter } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Creates a frozen DatabaseAdapter managing isolated Mongoose connections, model registration with rollback, ping checks, and closing.",
+        "**Behavior & Lifecycle:** Resolves source from adapterOptions.connection ?? adapterOptions.uri ?? options.uri ?? options.url. Dynamically imports 'mongoose' and calls createConnection() (not global connect()) only for string URI sources, awaiting asPromise() if available (and if an existing connection has readyState === 2). Defaults manageConnection to true for factories/URIs and false for existing connections/descriptors. Registers adapterOptions.models on connect, rolling back with connection.close() if managed and registration fails. Close uses custom close, no-op if unmanaged, or conn.close() with emergency conn.destroy() on signal abort. Ping checks custom ping, readyState === 1 ('NotConnected' otherwise), db.command({ ping: 1 }), or db.admin().ping().",
+        "**Returns:** Frozen DatabaseAdapter<TConnection, MongooseConnectionOptions>.",
+        "**Errors & Edge Cases:** Throws DatabaseConnectionError if signal already aborted (note: without connectionName), if source is missing, if dynamic 'mongoose' import/createConnection fails, or if connection fails; throws DatabaseInitializationError if model registration fails; ping() catches errors itself into status 'unhealthy' with redacted message."
       ],
       "code": {
         "id": "api-database-code-85",
         "language": "typescript",
         "filename": "api-database-85.ts",
-        "content": "export declare function getMongooseModel<TModel extends MongooseModelLike = MongooseModelLike>(container: Container, modelName: string, connectionName?: string): TModel;",
+        "content": "export declare function createMongooseAdapter<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(adapterOptions: MongooseAdapterOptions<TConnection>): DatabaseAdapter<TConnection, MongooseConnectionOptions>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -4147,41 +5218,42 @@ const doc: DocItem = {
         "headers": [
           "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`container`",
+            "`adapterOptions`",
             "Required",
-            "`Container`"
-          ],
-          [
-            "`modelName`",
-            "Required",
-            "`string`"
-          ],
-          [
-            "`connectionName`",
-            "Optional",
-            "`string`"
+            "`MongooseAdapterOptions<TConnection>`",
+            "MongooseAdapterOptions configuring connection/uri, models, manageConnection, ping, kind ('mongodb'), and name ('mongoose')."
           ]
         ]
       }
     },
     {
-      "title": "`getMongooseModelToken`",
+      "text": "**Related APIs:** [`MongooseAdapterOptions`](#mongooseadapteroptions) · [`createMongooseFeature`](#createmongoosefeature) · [`registerMongooseModels`](#registermongoosemodels)"
+    },
+    {
+      "title": "`createMongooseFeature`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import { createMongooseFeature } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Builds a Core FeatureDefinition wiring Mongoose connection, client, and per-model singleton providers into DI.",
+        "**Behavior & Lifecycle:** Creates connectionProvider (with dispose), clientProvider (returning createUnavailableMongooseClient when conn.state === 'failed'), and one singleton provider per options.models entry (using def.token ?? getMongooseModelToken(def.name, connectionName)), returning createUnavailableMongooseModel when !isMongooseClientAvailable(client) or calling registerMongooseModel otherwise.",
+        "**Returns:** FeatureDefinition named 'database:mongoose:<connectionName>' exporting clientToken, connectionToken, and all model tokens.",
+        "**Errors & Edge Cases:** Throws synchronously on invalid connection name; throws DatabaseInitializationError with redacted cause if connect() fails when optional is false."
       ],
       "code": {
         "id": "api-database-code-86",
         "language": "typescript",
         "filename": "api-database-86.ts",
-        "content": "export declare function getMongooseModelToken<TModel extends MongooseModelLike = MongooseModelLike>(modelName: string, connectionName?: string): Token<TModel>;",
+        "content": "export declare function createMongooseFeature<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(options: MongooseFeatureOptions<TConnection>): FeatureDefinition;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -4190,69 +5262,54 @@ const doc: DocItem = {
         "headers": [
           "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`modelName`",
+            "`options`",
             "Required",
-            "`string`"
-          ],
-          [
-            "`connectionName`",
-            "Optional",
-            "`string`"
+            "`MongooseFeatureOptions<TConnection>`",
+            "MongooseFeatureOptions configuring connection/uri, models, optional name, optional flag, global (default true), and custom tokens."
           ]
         ]
       }
     },
     {
-      "title": "`getMongooseToken`",
-      "headingLevel": 3,
-      "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
-      ],
+      "text": "**Example:**",
       "code": {
         "id": "api-database-code-87",
         "language": "typescript",
         "filename": "api-database-87.ts",
-        "content": "export declare function getMongooseToken<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(name?: string): Token<TConnection>;",
-        "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "content": "import { createMongooseFeature, getMongooseClient, type MongooseConnectionLike } from \"@rovixjs-internal/db-mongoose\";\nimport { createApplication } from \"@rovixjs-internal/core\";\n\nconst mockConnection: MongooseConnectionLike = {\n  models: {},\n  readyState: 1,\n  async close() {},\n  db: { admin: () => ({ ping: async () => ({ ok: 1 }) }) },\n  model: (name: string) => ({ modelName: name }),\n};\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createMongooseFeature({ connection: mockConnection, name: \"primary\" })],\n});\nawait app.initialize();\nconst client = getMongooseClient(app.container!, \"primary\");\nvoid client;\nawait app.shutdown();",
+        "executable": true,
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {
-      "text": "**Parameters:**",
-      "table": {
-        "headers": [
-          "Parameter",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`name`",
-            "Optional",
-            "`string`"
-          ]
-        ]
-      }
+      "text": "**Related APIs:** [`defineMongooseFeature`](#definemongoosefeature) · [`createMongooseAdapter`](#createmongooseadapter) · [`getMongooseModel`](#getmongoosemodel)"
     },
     {
-      "title": "`isMongooseClientAvailable`",
+      "title": "`createUnavailableMongooseClient`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import { createUnavailableMongooseClient } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Creates a Proxy placeholder representing an unavailable Mongoose connection when an optional connection fails startup.",
+        "**Behavior & Lifecycle:** Returns undefined for Promise traps ('then', 'catch', 'finally') and unknown symbols, true for unavailable symbol, label on toString(), and { name, unavailable: true } on toJSON().",
+        "**Returns:** Callable Proxy tagged with Symbol.for('rovix.mongoose.unavailable') = true.",
+        "**Errors & Edge Cases:** Throws DatabaseConnectionError (with redacted cause) on apply or any other property access."
       ],
       "code": {
         "id": "api-database-code-88",
         "language": "typescript",
         "filename": "api-database-88.ts",
-        "content": "export declare function isMongooseClientAvailable(client: unknown): boolean;",
+        "content": "export declare function createUnavailableMongooseClient(name: string, cause?: unknown): unknown;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -4261,31 +5318,48 @@ const doc: DocItem = {
         "headers": [
           "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`client`",
+            "`name`",
             "Required",
-            "`unknown`"
+            "`string`",
+            "Connection name included in errors and JSON output."
+          ],
+          [
+            "`cause`",
+            "Optional",
+            "`unknown`",
+            "Optional initialization error redacted into thrown DatabaseConnectionError messages."
           ]
         ]
       }
     },
     {
-      "title": "`isMongooseModelAvailable`",
+      "text": "**Related APIs:** [`isMongooseClientAvailable`](#ismongooseclientavailable) · [`getMongooseClient`](#getmongooseclient) · [`createUnavailableMongooseModel`](#createunavailablemongoosemodel)"
+    },
+    {
+      "title": "`createUnavailableMongooseModel`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import { createUnavailableMongooseModel } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Creates a Proxy placeholder representing an unavailable Mongoose model when its optional parent connection fails startup.",
+        "**Behavior & Lifecycle:** Exposes modelName, toString() -> 'UnavailableMongooseModel(<conn>.<model>)', toJSON() -> { connectionName, modelName, unavailable: true }, true for the unavailable symbol, and undefined for then/catch/finally and other symbols.",
+        "**Returns:** Callable Proxy tagged with Symbol.for('rovix.mongoose.unavailable') = true.",
+        "**Errors & Edge Cases:** Throws DatabaseConnectionError (with redacted cause) on apply or any other property access (such as find() or create())."
       ],
       "code": {
         "id": "api-database-code-89",
         "language": "typescript",
         "filename": "api-database-89.ts",
-        "content": "export declare function isMongooseModelAvailable(model: unknown): boolean;",
+        "content": "export declare function createUnavailableMongooseModel(modelName: string, connectionName: string, cause?: unknown): unknown;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -4294,468 +5368,410 @@ const doc: DocItem = {
         "headers": [
           "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`model`",
+            "`modelName`",
             "Required",
-            "`unknown`"
+            "`string`",
+            "Registered Mongoose model name."
+          ],
+          [
+            "`connectionName`",
+            "Required",
+            "`string`",
+            "Parent connection name."
+          ],
+          [
+            "`cause`",
+            "Optional",
+            "`unknown`",
+            "Optional initialization error redacted into thrown DatabaseConnectionError messages."
           ]
         ]
       }
     },
     {
-      "title": "`MongooseAdapterOptions`",
+      "text": "**Related APIs:** [`isMongooseModelAvailable`](#ismongoosemodelavailable) · [`getMongooseModel`](#getmongoosemodel) · [`createUnavailableMongooseClient`](#createunavailablemongooseclient)"
+    },
+    {
+      "title": "`defineMongooseFeature`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { defineMongooseFeature } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Reference alias for createMongooseFeature matching Core's define* feature naming convention.",
+        "**Behavior & Lifecycle:** Identical runtime reference to createMongooseFeature.",
+        "**Returns:** FeatureDefinition for the Mongoose connection and models.",
+        "**Errors & Edge Cases:** Identical to createMongooseFeature."
       ],
       "code": {
         "id": "api-database-code-90",
         "language": "typescript",
         "filename": "api-database-90.ts",
-        "content": "export interface MongooseAdapterOptions<TConnection extends MongooseConnectionLike = MongooseConnectionLike> {\n    readonly connection?: MongooseSource<TConnection> | undefined;\n    readonly kind?: DatabaseKind | undefined;\n    readonly manageConnection?: boolean | undefined;\n    readonly models?: readonly MongooseModelDefinition[] | undefined;\n    readonly name?: string | undefined;\n    readonly options?: MongooseConnectionOptions | undefined;\n    readonly ping?: ((connection: TConnection, signal?: AbortSignal) => Promise<DatabaseHealthStatus | undefined> | undefined) | undefined;\n    readonly uri?: string | undefined;\n}",
+        "content": "export declare const defineMongooseFeature: typeof createMongooseFeature;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
-      "table": {
-        "headers": [
-          "Member",
-          "Required",
-          "Type"
-        ],
-        "rows": [
-          [
-            "`connection`",
-            "Optional",
-            "`MongooseSource<TConnection> | undefined`"
-          ],
-          [
-            "`kind`",
-            "Optional",
-            "`DatabaseKind | undefined`"
-          ],
-          [
-            "`manageConnection`",
-            "Optional",
-            "`boolean | undefined`"
-          ],
-          [
-            "`models`",
-            "Optional",
-            "`readonly MongooseModelDefinition[] | undefined`"
-          ],
-          [
-            "`name`",
-            "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`options`",
-            "Optional",
-            "`MongooseConnectionOptions | undefined`"
-          ],
-          [
-            "`ping`",
-            "Optional",
-            "`((connection: TConnection, signal?: AbortSignal) => Promise<DatabaseHealthStatus | undefined> | undefined...`"
-          ],
-          [
-            "`uri`",
-            "Optional",
-            "`string | undefined`"
-          ]
-        ]
-      }
+      "text": "**Related APIs:** [`createMongooseFeature`](#createmongoosefeature) · [`MongooseFeatureOptions`](#mongoosefeatureoptions)"
     },
     {
-      "title": "`MongooseClientSessionLike`",
+      "title": "`getMongooseClient`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { getMongooseClient } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Resolves a Mongoose connection client from a Core DI Container and verifies it is available.",
+        "**Behavior & Lifecycle:** Fetches getMongooseToken<TConnection>(name) via container.get() and checks isMongooseClientAvailable(client).",
+        "**Returns:** Resolved live TConnection instance.",
+        "**Errors & Edge Cases:** Throws TypeError/DatabaseError on invalid name; propagates missing-provider error from container; throws DatabaseConnectionError if client is nullish or unavailable."
       ],
       "code": {
         "id": "api-database-code-91",
         "language": "typescript",
         "filename": "api-database-91.ts",
-        "content": "export interface MongooseClientSessionLike {\n    abortTransaction?(): Promise<unknown>;\n    commitTransaction?(): Promise<unknown>;\n    endSession?(): Promise<void> | void;\n    startTransaction?(options?: unknown): void;\n    withTransaction?<T>(fn: (session: this) => Promise<T>): Promise<T>;\n}",
+        "content": "export declare function getMongooseClient<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(container: Container, name?: string): TConnection;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`abortTransaction`",
-            "Optional",
-            "`Promise<unknown>`"
+            "`container`",
+            "Required",
+            "`Container`",
+            "Core DI Container to resolve the connection client from."
           ],
           [
-            "`commitTransaction`",
+            "`name`",
             "Optional",
-            "`Promise<unknown>`"
-          ],
-          [
-            "`endSession`",
-            "Optional",
-            "`Promise<void> | void`"
-          ],
-          [
-            "`startTransaction`",
-            "Optional",
-            "`void`"
-          ],
-          [
-            "`withTransaction`",
-            "Optional",
-            "`Promise<T>`"
+            "`string`",
+            "Connection name (defaults to 'default')."
           ]
         ]
       }
     },
     {
-      "title": "`MongooseConnectionFactory`",
+      "text": "**Related APIs:** [`isMongooseClientAvailable`](#ismongooseclientavailable) · [`getMongooseToken`](#getmongoosetoken) · [`getMongooseModel`](#getmongoosemodel)"
+    },
+    {
+      "title": "`getMongooseConnectionToken`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `type` · **Status:** Implemented"
+        "**Import:** `import { getMongooseConnectionToken } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Returns the shared memoized DI Token for a named Mongoose DatabaseConnection wrapper.",
+        "**Behavior & Lifecycle:** Delegates directly to getDatabaseConnectionToken<TConnection>(name).",
+        "**Returns:** Token<DatabaseConnection<TConnection>> from @rovixjs-internal/database cache.",
+        "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
         "id": "api-database-code-92",
         "language": "typescript",
         "filename": "api-database-92.ts",
-        "content": "export type MongooseConnectionFactory<TConnection extends MongooseConnectionLike = MongooseConnectionLike> = (options?: MongooseConnectionOptions) => Promise<TConnection | MongooseInstanceDescriptor<TConnection>> | TConnection | MongooseInstanceDescriptor<TConnection>;",
+        "content": "export declare function getMongooseConnectionToken<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(name?: string): Token<DatabaseConnection<TConnection>>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`MongooseConnectionLike`",
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`name`",
+            "Optional",
+            "`string`",
+            "Connection name (defaults to 'default')."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`getMongooseToken`](#getmongoosetoken) · [`getDatabaseConnectionToken`](#getdatabaseconnectiontoken)"
+    },
+    {
+      "title": "`getMongooseModel`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { getMongooseModel } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Resolves a registered Mongoose model from a Core DI Container and verifies it is not an unavailable proxy.",
+        "**Behavior & Lifecycle:** Fetches getMongooseModelToken<TModel>(modelName, connectionName) via container.get() and checks isMongooseModelAvailable(model).",
+        "**Returns:** Resolved live TModel instance.",
+        "**Errors & Edge Cases:** Throws TypeError/DatabaseError on invalid connectionName; propagates missing-provider error from container; throws DatabaseConnectionError if model is nullish or unavailable."
       ],
       "code": {
         "id": "api-database-code-93",
         "language": "typescript",
         "filename": "api-database-93.ts",
-        "content": "export interface MongooseConnectionLike {\n    asPromise?(): Promise<this>;\n    close(force?: boolean): Promise<void>;\n    readonly db?: {\n        admin?(): {\n            ping?(): Promise<unknown>;\n        };\n        command?(cmd: Readonly<Record<string, unknown>>): Promise<unknown>;\n    } | undefined;\n    destroy?(): Promise<void> | void;\n    model(name: string, schema?: unknown, collection?: string): MongooseModelLike;\n    readonly models: Record<string, MongooseModelLike>;\n    on?(event: string, listener: (...args: unknown[]) => void): this;\n    once?(event: string, listener: (...args: unknown[]) => void): this;\n    readonly readyState: number;\n    startSession?(options?: unknown): Promise<MongooseClientSessionLike>;\n    readonly [key: string]: unknown;\n}",
+        "content": "export declare function getMongooseModel<TModel extends MongooseModelLike = MongooseModelLike>(container: Container, modelName: string, connectionName?: string): TModel;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`asPromise`",
-            "Optional",
-            "`Promise<this>`"
-          ],
-          [
-            "`close`",
+            "`container`",
             "Required",
-            "`Promise<void>`"
+            "`Container`",
+            "Core DI Container to resolve the model token from."
           ],
           [
-            "`db`",
-            "Optional",
-            "`{         admin?(): {             ping?(): Promise<unknown>;         };         command?(cmd: Readonly<Reco...`"
-          ],
-          [
-            "`destroy`",
-            "Optional",
-            "`Promise<void> | void`"
-          ],
-          [
-            "`model`",
+            "`modelName`",
             "Required",
-            "`MongooseModelLike`"
+            "`string`",
+            "Model name registered in the Mongoose feature."
           ],
           [
-            "`models`",
-            "Required",
-            "`Record<string, MongooseModelLike>`"
-          ],
-          [
-            "`on`",
+            "`connectionName`",
             "Optional",
-            "`this`"
-          ],
-          [
-            "`once`",
-            "Optional",
-            "`this`"
-          ],
-          [
-            "`readyState`",
-            "Required",
-            "`number`"
-          ],
-          [
-            "`startSession`",
-            "Optional",
-            "`Promise<MongooseClientSessionLike>`"
+            "`string`",
+            "Parent connection name (defaults to 'default')."
           ]
         ]
       }
     },
     {
-      "title": "`MongooseConnectionOptions`",
+      "text": "**Related APIs:** [`isMongooseModelAvailable`](#ismongoosemodelavailable) · [`getMongooseModelToken`](#getmongoosemodeltoken) · [`createUnavailableMongooseModel`](#createunavailablemongoosemodel)"
+    },
+    {
+      "title": "`getMongooseModelToken`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { getMongooseModelToken } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Returns a memoized DI Token uniquely keyed by normalized connection name and trimmed model name.",
+        "**Behavior & Lifecycle:** Normalizes connectionName via normalizeConnectionName and caches tokens in module-level modelTokenCache Map (note: empty modelName is not explicitly rejected unless combined description fails, though description always starts with 'database.mongoose.model.').",
+        "**Returns:** Cached Token<TModel> described as 'database.mongoose.model.<normalizedConn>.<normalizedModel>'.",
+        "**Errors & Edge Cases:** Throws TypeError/DatabaseError if connectionName fails normalizeConnectionName."
       ],
       "code": {
         "id": "api-database-code-94",
         "language": "typescript",
         "filename": "api-database-94.ts",
-        "content": "export interface MongooseConnectionOptions extends DatabaseConnectionOptions {\n    readonly authSource?: string | undefined;\n    readonly autoIndex?: boolean | undefined;\n    readonly connectTimeoutMS?: number | undefined;\n    readonly dbName?: string | undefined;\n    readonly maxPoolSize?: number | undefined;\n    readonly minPoolSize?: number | undefined;\n    readonly pass?: string | undefined;\n    readonly serverSelectionTimeoutMS?: number | undefined;\n    readonly socketTimeoutMS?: number | undefined;\n    readonly uri?: string | undefined;\n    readonly user?: string | undefined;\n    readonly [key: string]: unknown;\n}",
+        "content": "export declare function getMongooseModelToken<TModel extends MongooseModelLike = MongooseModelLike>(modelName: string, connectionName?: string): Token<TModel>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`authSource`",
-            "Optional",
-            "`string | undefined`"
+            "`modelName`",
+            "Required",
+            "`string`",
+            "Mongoose model name (trimmed with .trim())."
           ],
           [
-            "`autoIndex`",
+            "`connectionName`",
             "Optional",
-            "`boolean | undefined`"
-          ],
-          [
-            "`connectTimeoutMS`",
-            "Optional",
-            "`number | undefined`"
-          ],
-          [
-            "`dbName`",
-            "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`maxPoolSize`",
-            "Optional",
-            "`number | undefined`"
-          ],
-          [
-            "`minPoolSize`",
-            "Optional",
-            "`number | undefined`"
-          ],
-          [
-            "`pass`",
-            "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`serverSelectionTimeoutMS`",
-            "Optional",
-            "`number | undefined`"
-          ],
-          [
-            "`socketTimeoutMS`",
-            "Optional",
-            "`number | undefined`"
-          ],
-          [
-            "`uri`",
-            "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`user`",
-            "Optional",
-            "`string | undefined`"
+            "`string`",
+            "Parent connection name (defaults to 'default')."
           ]
         ]
       }
     },
     {
-      "title": "`MongooseFeatureOptions`",
+      "text": "**Related APIs:** [`getMongooseModel`](#getmongoosemodel) · [`createMongooseFeature`](#createmongoosefeature) · [`MongooseModelDefinition`](#mongoosemodeldefinition)"
+    },
+    {
+      "title": "`getMongooseToken`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { getMongooseToken } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Returns the shared memoized DI Token for a named MongooseConnectionLike client.",
+        "**Behavior & Lifecycle:** Delegates directly to getDatabaseToken<TConnection>(name).",
+        "**Returns:** Token<TConnection> from @rovixjs-internal/database cache.",
+        "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
         "id": "api-database-code-95",
         "language": "typescript",
         "filename": "api-database-95.ts",
-        "content": "export interface MongooseFeatureOptions<TConnection extends MongooseConnectionLike = MongooseConnectionLike> extends MongooseAdapterOptions<TConnection> {\n    readonly connectionToken?: Token | undefined;\n    readonly global?: boolean | undefined;\n    readonly optional?: boolean | undefined;\n    readonly token?: Token<TConnection> | undefined;\n}",
+        "content": "export declare function getMongooseToken<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(name?: string): Token<TConnection>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`connectionToken`",
+            "`name`",
             "Optional",
-            "`Token | undefined`"
-          ],
-          [
-            "`global`",
-            "Optional",
-            "`boolean | undefined`"
-          ],
-          [
-            "`optional`",
-            "Optional",
-            "`boolean | undefined`"
-          ],
-          [
-            "`token`",
-            "Optional",
-            "`Token<TConnection> | undefined`"
+            "`string`",
+            "Connection name (defaults to 'default')."
           ]
         ]
       }
     },
     {
-      "title": "`MongooseInstanceDescriptor`",
+      "text": "**Related APIs:** [`getMongooseConnectionToken`](#getmongooseconnectiontoken) · [`getDatabaseToken`](#getdatabasetoken) · [`getMongooseClient`](#getmongooseclient)"
+    },
+    {
+      "title": "`isMongooseClientAvailable`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { isMongooseClientAvailable } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Checks whether a resolved Mongoose connection client is usable rather than nullish or an unavailable proxy.",
+        "**Behavior & Lifecycle:** Reads only the unavailable symbol property so Proxy traps on createUnavailableMongooseClient do not throw.",
+        "**Returns:** false if client is null, undefined, or tagged with Symbol.for('rovix.mongoose.unavailable') === true; otherwise true.",
+        "**Errors & Edge Cases:** Never throws for plain objects or createUnavailableMongooseClient proxies."
       ],
       "code": {
         "id": "api-database-code-96",
         "language": "typescript",
         "filename": "api-database-96.ts",
-        "content": "export interface MongooseInstanceDescriptor<TConnection extends MongooseConnectionLike = MongooseConnectionLike> {\n    readonly close?: ((signal?: AbortSignal) => Promise<void> | void) | undefined;\n    readonly connection: TConnection;\n    readonly manageConnection?: boolean | undefined;\n}",
+        "content": "export declare function isMongooseClientAvailable(client: unknown): boolean;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`close`",
-            "Optional",
-            "`((signal?: AbortSignal) => Promise<void> | void) | undefined`"
-          ],
-          [
-            "`connection`",
+            "`client`",
             "Required",
-            "`TConnection`"
-          ],
-          [
-            "`manageConnection`",
-            "Optional",
-            "`boolean | undefined`"
+            "`unknown`",
+            "Resolved Mongoose connection client to inspect."
           ]
         ]
       }
     },
     {
-      "title": "`MongooseModelDefinition`",
+      "text": "**Related APIs:** [`createUnavailableMongooseClient`](#createunavailablemongooseclient) · [`getMongooseClient`](#getmongooseclient)"
+    },
+    {
+      "title": "`isMongooseModelAvailable`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import { isMongooseModelAvailable } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Checks whether a resolved Mongoose model is usable rather than nullish or an unavailable proxy.",
+        "**Behavior & Lifecycle:** Reads only the unavailable symbol property so Proxy traps on createUnavailableMongooseModel do not throw.",
+        "**Returns:** false if model is null, undefined, or tagged with Symbol.for('rovix.mongoose.unavailable') === true; otherwise true.",
+        "**Errors & Edge Cases:** Never throws for plain objects or createUnavailableMongooseModel proxies."
       ],
       "code": {
         "id": "api-database-code-97",
         "language": "typescript",
         "filename": "api-database-97.ts",
-        "content": "export interface MongooseModelDefinition<TModel extends MongooseModelLike = MongooseModelLike> {\n    readonly collection?: string | undefined;\n    readonly name: string;\n    readonly schema: MongooseSchemaLike;\n    readonly token?: Token<TModel> | undefined;\n}",
+        "content": "export declare function isMongooseModelAvailable(model: unknown): boolean;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Members:**",
+      "text": "**Parameters:**",
       "table": {
         "headers": [
-          "Member",
+          "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`collection`",
-            "Optional",
-            "`string | undefined`"
-          ],
-          [
-            "`name`",
+            "`model`",
             "Required",
-            "`string`"
-          ],
-          [
-            "`schema`",
-            "Required",
-            "`MongooseSchemaLike`"
-          ],
-          [
-            "`token`",
-            "Optional",
-            "`Token<TModel> | undefined`"
+            "`unknown`",
+            "Resolved Mongoose model to inspect."
           ]
         ]
       }
     },
     {
-      "title": "`MongooseModelLike`",
+      "text": "**Related APIs:** [`createUnavailableMongooseModel`](#createunavailablemongoosemodel) · [`getMongooseModel`](#getmongoosemodel)"
+    },
+    {
+      "title": "`MongooseAdapterOptions`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `interface` · **Status:** Implemented"
+        "**Import:** `import type { MongooseAdapterOptions } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Configuration options for createMongooseAdapter().",
+        "**Behavior & Lifecycle:** Accepts connection (MongooseSource), uri, options, models, manageConnection flag, ping hook, kind (defaults 'mongodb'), and name (defaults 'mongoose').",
+        "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
         "id": "api-database-code-98",
         "language": "typescript",
         "filename": "api-database-98.ts",
-        "content": "export interface MongooseModelLike {\n    aggregate?(pipeline?: unknown, options?: unknown): unknown;\n    countDocuments?(filter?: unknown, options?: unknown): Promise<number>;\n    create?(docs: unknown, options?: unknown): Promise<unknown>;\n    deleteMany?(filter?: unknown, options?: unknown): Promise<unknown>;\n    deleteOne?(filter?: unknown, options?: unknown): Promise<unknown>;\n    find?(filter?: unknown, projection?: unknown, options?: unknown): unknown;\n    findById?(id: unknown, projection?: unknown, options?: unknown): unknown;\n    findOne?(filter?: unknown, projection?: unknown, options?: unknown): unknown;\n    readonly modelName: string;\n    readonly schema?: unknown;\n    updateMany?(filter?: unknown, update?: unknown, options?: unknown): Promise<unknown>;\n    updateOne?(filter?: unknown, update?: unknown, options?: unknown): Promise<unknown>;\n    readonly [key: string]: unknown;\n}",
+        "content": "export interface MongooseAdapterOptions<TConnection extends MongooseConnectionLike = MongooseConnectionLike> {\n    readonly connection?: MongooseSource<TConnection> | undefined;\n    readonly kind?: DatabaseKind | undefined;\n    readonly manageConnection?: boolean | undefined;\n    readonly models?: readonly MongooseModelDefinition[] | undefined;\n    readonly name?: string | undefined;\n    readonly options?: MongooseConnectionOptions | undefined;\n    readonly ping?: ((connection: TConnection, signal?: AbortSignal) => Promise<DatabaseHealthStatus | undefined> | undefined) | undefined;\n    readonly uri?: string | undefined;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -4764,156 +5780,728 @@ const doc: DocItem = {
         "headers": [
           "Member",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`aggregate`",
+            "`connection`",
             "Optional",
-            "`unknown`"
+            "`MongooseSource<TConnection> | undefined`",
+            "—"
           ],
           [
-            "`countDocuments`",
+            "`kind`",
             "Optional",
-            "`Promise<number>`"
+            "`DatabaseKind | undefined`",
+            "—"
           ],
           [
-            "`create`",
+            "`manageConnection`",
             "Optional",
-            "`Promise<unknown>`"
+            "`boolean | undefined`",
+            "—"
           ],
           [
-            "`deleteMany`",
+            "`models`",
             "Optional",
-            "`Promise<unknown>`"
+            "`readonly MongooseModelDefinition[] | undefined`",
+            "—"
           ],
           [
-            "`deleteOne`",
+            "`name`",
             "Optional",
-            "`Promise<unknown>`"
+            "`string | undefined`",
+            "—"
           ],
           [
-            "`find`",
+            "`options`",
             "Optional",
-            "`unknown`"
+            "`MongooseConnectionOptions | undefined`",
+            "—"
           ],
           [
-            "`findById`",
+            "`ping`",
             "Optional",
-            "`unknown`"
+            "`((connection: TConnection, signal?: AbortSignal) => Promise<DatabaseHealthStatus | undefined> | undefined) | undefined`",
+            "—"
           ],
           [
-            "`findOne`",
+            "`uri`",
             "Optional",
-            "`unknown`"
-          ],
-          [
-            "`modelName`",
-            "Required",
-            "`string`"
-          ],
-          [
-            "`schema`",
-            "Optional",
-            "`unknown`"
-          ],
-          [
-            "`updateMany`",
-            "Optional",
-            "`Promise<unknown>`"
-          ],
-          [
-            "`updateOne`",
-            "Optional",
-            "`Promise<unknown>`"
+            "`string | undefined`",
+            "—"
           ]
         ]
       }
     },
     {
-      "title": "`MongooseSchemaLike`",
+      "text": "**Related APIs:** [`createMongooseAdapter`](#createmongooseadapter) · [`MongooseSource`](#mongoosesource) · [`MongooseFeatureOptions`](#mongoosefeatureoptions)"
+    },
+    {
+      "title": "`MongooseClientSessionLike`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `type` · **Status:** Implemented"
+        "**Import:** `import type { MongooseClientSessionLike } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Structural interface matching a Mongoose ClientSession for transaction operations.",
+        "**Behavior & Lifecycle:** Defines optional startTransaction, commitTransaction, abortTransaction, endSession, and withTransaction.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
         "id": "api-database-code-99",
         "language": "typescript",
         "filename": "api-database-99.ts",
-        "content": "export type MongooseSchemaLike = unknown;",
+        "content": "export interface MongooseClientSessionLike {\n    abortTransaction?(): Promise<unknown>;\n    commitTransaction?(): Promise<unknown>;\n    endSession?(): Promise<void> | void;\n    startTransaction?(options?: unknown): void;\n    withTransaction?<T>(fn: (session: this) => Promise<T>): Promise<T>;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`MongooseSource`",
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`abortTransaction`",
+            "Optional",
+            "`() => Promise<unknown>`",
+            "—"
+          ],
+          [
+            "`commitTransaction`",
+            "Optional",
+            "`() => Promise<unknown>`",
+            "—"
+          ],
+          [
+            "`endSession`",
+            "Optional",
+            "`() => Promise<void> | void`",
+            "—"
+          ],
+          [
+            "`startTransaction`",
+            "Optional",
+            "`(options?: unknown) => void`",
+            "—"
+          ],
+          [
+            "`withTransaction`",
+            "Optional",
+            "`<T>(fn: (session: this) => Promise<T>) => Promise<T>`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`MongooseConnectionLike`](#mongooseconnectionlike)"
+    },
+    {
+      "title": "`MongooseConnectionFactory`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `type` · **Status:** Implemented"
+        "**Import:** `import type { MongooseConnectionFactory } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Sync or async factory function creating a MongooseConnectionLike or MongooseInstanceDescriptor.",
+        "**Behavior & Lifecycle:** Invoked during adapter.connect() and raced against the connection AbortSignal.",
+        "**Returns:** TConnection or MongooseInstanceDescriptor<TConnection> (or Promise of either).",
+        "**Errors & Edge Cases:** Thrown/rejected errors are wrapped in DatabaseConnectionError."
       ],
       "code": {
         "id": "api-database-code-100",
         "language": "typescript",
         "filename": "api-database-100.ts",
-        "content": "export type MongooseSource<TConnection extends MongooseConnectionLike = MongooseConnectionLike> = string | TConnection | MongooseInstanceDescriptor<TConnection> | MongooseConnectionFactory<TConnection>;",
+        "content": "export type MongooseConnectionFactory<TConnection extends MongooseConnectionLike = MongooseConnectionLike> = (options?: MongooseConnectionOptions) => Promise<TConnection | MongooseInstanceDescriptor<TConnection>> | TConnection | MongooseInstanceDescriptor<TConnection>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "title": "`registerMongooseModel`",
+      "text": "**Related APIs:** [`MongooseSource`](#mongoosesource) · [`MongooseInstanceDescriptor`](#mongooseinstancedescriptor) · [`createMongooseAdapter`](#createmongooseadapter)"
+    },
+    {
+      "title": "`MongooseConnectionLike`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import type { MongooseConnectionLike } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Structural interface representing an isolated Mongoose Connection instance without importing mongoose types.",
+        "**Behavior & Lifecycle:** Requires close(force?), model(name, schema?, collection?), models map, and readyState; optionally exposes asPromise(), db, destroy(), on(), once(), and startSession().",
+        "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
         "id": "api-database-code-101",
         "language": "typescript",
         "filename": "api-database-101.ts",
-        "content": "export declare function registerMongooseModel<TModel extends MongooseModelLike = MongooseModelLike>(connection: MongooseConnectionLike, definition: MongooseModelDefinition): TModel;",
+        "content": "export interface MongooseConnectionLike {\n    asPromise?(): Promise<this>;\n    close(force?: boolean): Promise<void>;\n    readonly db?: {\n        admin?(): {\n            ping?(): Promise<unknown>;\n        };\n        command?(cmd: Readonly<Record<string, unknown>>): Promise<unknown>;\n    } | undefined;\n    destroy?(): Promise<void> | void;\n    model(name: string, schema?: unknown, collection?: string): MongooseModelLike;\n    readonly models: Record<string, MongooseModelLike>;\n    on?(event: string, listener: (...args: unknown[]) => void): this;\n    once?(event: string, listener: (...args: unknown[]) => void): this;\n    readonly readyState: number;\n    startSession?(options?: unknown): Promise<MongooseClientSessionLike>;\n    readonly [key: string]: unknown;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
-      "text": "**Parameters:**",
+      "text": "**Members:**",
       "table": {
         "headers": [
-          "Parameter",
+          "Member",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
-            "`connection`",
-            "Required",
-            "`MongooseConnectionLike`"
+            "`asPromise`",
+            "Optional",
+            "`() => Promise<this>`",
+            "—"
           ],
           [
-            "`definition`",
+            "`close`",
             "Required",
-            "`MongooseModelDefinition`"
+            "`(force?: boolean) => Promise<void>`",
+            "—"
+          ],
+          [
+            "`db`",
+            "Optional",
+            "`{ admin?(): { ping?(): Promise<unknown>; }; command?(cmd: Readonly<Record<string, unknown>>): Promise<unknown>; } | undefined`",
+            "—"
+          ],
+          [
+            "`destroy`",
+            "Optional",
+            "`() => Promise<void> | void`",
+            "—"
+          ],
+          [
+            "`model`",
+            "Required",
+            "`(name: string, schema?: unknown, collection?: string) => MongooseModelLike`",
+            "—"
+          ],
+          [
+            "`models`",
+            "Required",
+            "`Record<string, MongooseModelLike>`",
+            "—"
+          ],
+          [
+            "`on`",
+            "Optional",
+            "`(event: string, listener: (...args: unknown[]) => void) => this`",
+            "—"
+          ],
+          [
+            "`once`",
+            "Optional",
+            "`(event: string, listener: (...args: unknown[]) => void) => this`",
+            "—"
+          ],
+          [
+            "`readyState`",
+            "Required",
+            "`number`",
+            "—"
+          ],
+          [
+            "`startSession`",
+            "Optional",
+            "`(options?: unknown) => Promise<MongooseClientSessionLike>`",
+            "—"
+          ],
+          [
+            "`[index]`",
+            "Index",
+            "`[key: string]: unknown`",
+            "—"
           ]
         ]
       }
     },
     {
-      "title": "`registerMongooseModels`",
+      "text": "**Related APIs:** [`MongooseModelLike`](#mongoosemodellike) · [`createMongooseAdapter`](#createmongooseadapter) · [`registerMongooseModel`](#registermongoosemodel)"
+    },
+    {
+      "title": "`MongooseConnectionOptions`",
       "headingLevel": 3,
       "list": [
-        "**Package:** `@rovixjs-internal/db-mongoose` · **Kind:** `function` · **Status:** Implemented"
+        "**Import:** `import type { MongooseConnectionOptions } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Connection configuration interface extending DatabaseConnectionOptions with MongoDB/Mongoose driver settings.",
+        "**Behavior & Lifecycle:** Adds uri, dbName, user, pass, authSource, autoIndex, pool size limits, timeout fields, and an index signature for extra Mongoose options.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
         "id": "api-database-code-102",
         "language": "typescript",
         "filename": "api-database-102.ts",
-        "content": "export declare function registerMongooseModels(connection: MongooseConnectionLike, definitions?: readonly MongooseModelDefinition[]): void;",
+        "content": "export interface MongooseConnectionOptions extends DatabaseConnectionOptions {\n    readonly authSource?: string | undefined;\n    readonly autoIndex?: boolean | undefined;\n    readonly connectTimeoutMS?: number | undefined;\n    readonly dbName?: string | undefined;\n    readonly maxPoolSize?: number | undefined;\n    readonly minPoolSize?: number | undefined;\n    readonly pass?: string | undefined;\n    readonly serverSelectionTimeoutMS?: number | undefined;\n    readonly socketTimeoutMS?: number | undefined;\n    readonly uri?: string | undefined;\n    readonly user?: string | undefined;\n    readonly [key: string]: unknown;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`authSource`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`autoIndex`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
+          ],
+          [
+            "`connectTimeoutMS`",
+            "Optional",
+            "`number | undefined`",
+            "—"
+          ],
+          [
+            "`dbName`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`maxPoolSize`",
+            "Optional",
+            "`number | undefined`",
+            "—"
+          ],
+          [
+            "`minPoolSize`",
+            "Optional",
+            "`number | undefined`",
+            "—"
+          ],
+          [
+            "`pass`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`serverSelectionTimeoutMS`",
+            "Optional",
+            "`number | undefined`",
+            "—"
+          ],
+          [
+            "`socketTimeoutMS`",
+            "Optional",
+            "`number | undefined`",
+            "—"
+          ],
+          [
+            "`uri`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`user`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`[index]`",
+            "Index",
+            "`[key: string]: unknown`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`MongooseAdapterOptions`](#mongooseadapteroptions) · [`DatabaseConnectionOptions`](#databaseconnectionoptions)"
+    },
+    {
+      "title": "`MongooseFeatureOptions`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { MongooseFeatureOptions } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Configuration options for createMongooseFeature() and defineMongooseFeature().",
+        "**Behavior & Lifecycle:** Extends MongooseAdapterOptions with global (defaults true), optional degraded-startup flag, token, and connectionToken.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-103",
+        "language": "typescript",
+        "filename": "api-database-103.ts",
+        "content": "export interface MongooseFeatureOptions<TConnection extends MongooseConnectionLike = MongooseConnectionLike> extends MongooseAdapterOptions<TConnection> {\n    readonly connectionToken?: Token | undefined;\n    readonly global?: boolean | undefined;\n    readonly optional?: boolean | undefined;\n    readonly token?: Token<TConnection> | undefined;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`connectionToken`",
+            "Optional",
+            "`Token | undefined`",
+            "—"
+          ],
+          [
+            "`global`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
+          ],
+          [
+            "`optional`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
+          ],
+          [
+            "`token`",
+            "Optional",
+            "`Token<TConnection> | undefined`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`createMongooseFeature`](#createmongoosefeature) · [`defineMongooseFeature`](#definemongoosefeature) · [`MongooseAdapterOptions`](#mongooseadapteroptions)"
+    },
+    {
+      "title": "`MongooseInstanceDescriptor`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { MongooseInstanceDescriptor } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Descriptor object pairing a Mongoose connection with an optional close hook and manageConnection ownership flag.",
+        "**Behavior & Lifecycle:** Lets callers control whether adapter.close() closes the underlying connection (manageConnection) or delegates to a custom close callback.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-104",
+        "language": "typescript",
+        "filename": "api-database-104.ts",
+        "content": "export interface MongooseInstanceDescriptor<TConnection extends MongooseConnectionLike = MongooseConnectionLike> {\n    readonly close?: ((signal?: AbortSignal) => Promise<void> | void) | undefined;\n    readonly connection: TConnection;\n    readonly manageConnection?: boolean | undefined;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`close`",
+            "Optional",
+            "`((signal?: AbortSignal) => Promise<void> | void) | undefined`",
+            "—"
+          ],
+          [
+            "`connection`",
+            "Required",
+            "`TConnection`",
+            "—"
+          ],
+          [
+            "`manageConnection`",
+            "Optional",
+            "`boolean | undefined`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`MongooseConnectionFactory`](#mongooseconnectionfactory) · [`MongooseSource`](#mongoosesource) · [`createMongooseAdapter`](#createmongooseadapter)"
+    },
+    {
+      "title": "`MongooseModelDefinition`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { MongooseModelDefinition } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Model registration metadata pairing a model name and schema with optional collection name and custom DI token.",
+        "**Behavior & Lifecycle:** Consumed by registerMongooseModel(), registerMongooseModels(), and createMongooseFeature() to register models and export model DI tokens.",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-105",
+        "language": "typescript",
+        "filename": "api-database-105.ts",
+        "content": "export interface MongooseModelDefinition<TModel extends MongooseModelLike = MongooseModelLike> {\n    readonly collection?: string | undefined;\n    readonly name: string;\n    readonly schema: MongooseSchemaLike;\n    readonly token?: Token<TModel> | undefined;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`collection`",
+            "Optional",
+            "`string | undefined`",
+            "—"
+          ],
+          [
+            "`name`",
+            "Required",
+            "`string`",
+            "—"
+          ],
+          [
+            "`schema`",
+            "Required",
+            "`MongooseSchemaLike`",
+            "—"
+          ],
+          [
+            "`token`",
+            "Optional",
+            "`Token<TModel> | undefined`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`registerMongooseModel`](#registermongoosemodel) · [`createMongooseFeature`](#createmongoosefeature) · [`getMongooseModelToken`](#getmongoosemodeltoken)"
+    },
+    {
+      "title": "`MongooseModelLike`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { MongooseModelLike } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Structural interface matching a compiled Mongoose Model.",
+        "**Behavior & Lifecycle:** Requires readonly modelName and optionally defines schema and common query/write methods (find, findOne, findById, create, updateOne, updateMany, deleteOne, deleteMany, countDocuments, aggregate).",
+        "**Errors & Edge Cases:** None (compile-time interface)."
+      ],
+      "code": {
+        "id": "api-database-code-106",
+        "language": "typescript",
+        "filename": "api-database-106.ts",
+        "content": "export interface MongooseModelLike {\n    aggregate?(pipeline?: unknown, options?: unknown): unknown;\n    countDocuments?(filter?: unknown, options?: unknown): Promise<number>;\n    create?(docs: unknown, options?: unknown): Promise<unknown>;\n    deleteMany?(filter?: unknown, options?: unknown): Promise<unknown>;\n    deleteOne?(filter?: unknown, options?: unknown): Promise<unknown>;\n    find?(filter?: unknown, projection?: unknown, options?: unknown): unknown;\n    findById?(id: unknown, projection?: unknown, options?: unknown): unknown;\n    findOne?(filter?: unknown, projection?: unknown, options?: unknown): unknown;\n    readonly modelName: string;\n    readonly schema?: unknown;\n    updateMany?(filter?: unknown, update?: unknown, options?: unknown): Promise<unknown>;\n    updateOne?(filter?: unknown, update?: unknown, options?: unknown): Promise<unknown>;\n    readonly [key: string]: unknown;\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Members:**",
+      "table": {
+        "headers": [
+          "Member",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`aggregate`",
+            "Optional",
+            "`(pipeline?: unknown, options?: unknown) => unknown`",
+            "—"
+          ],
+          [
+            "`countDocuments`",
+            "Optional",
+            "`(filter?: unknown, options?: unknown) => Promise<number>`",
+            "—"
+          ],
+          [
+            "`create`",
+            "Optional",
+            "`(docs: unknown, options?: unknown) => Promise<unknown>`",
+            "—"
+          ],
+          [
+            "`deleteMany`",
+            "Optional",
+            "`(filter?: unknown, options?: unknown) => Promise<unknown>`",
+            "—"
+          ],
+          [
+            "`deleteOne`",
+            "Optional",
+            "`(filter?: unknown, options?: unknown) => Promise<unknown>`",
+            "—"
+          ],
+          [
+            "`find`",
+            "Optional",
+            "`(filter?: unknown, projection?: unknown, options?: unknown) => unknown`",
+            "—"
+          ],
+          [
+            "`findById`",
+            "Optional",
+            "`(id: unknown, projection?: unknown, options?: unknown) => unknown`",
+            "—"
+          ],
+          [
+            "`findOne`",
+            "Optional",
+            "`(filter?: unknown, projection?: unknown, options?: unknown) => unknown`",
+            "—"
+          ],
+          [
+            "`modelName`",
+            "Required",
+            "`string`",
+            "—"
+          ],
+          [
+            "`schema`",
+            "Optional",
+            "`unknown`",
+            "—"
+          ],
+          [
+            "`updateMany`",
+            "Optional",
+            "`(filter?: unknown, update?: unknown, options?: unknown) => Promise<unknown>`",
+            "—"
+          ],
+          [
+            "`updateOne`",
+            "Optional",
+            "`(filter?: unknown, update?: unknown, options?: unknown) => Promise<unknown>`",
+            "—"
+          ],
+          [
+            "`[index]`",
+            "Index",
+            "`[key: string]: unknown`",
+            "—"
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`MongooseModelDefinition`](#mongoosemodeldefinition) · [`registerMongooseModel`](#registermongoosemodel) · [`getMongooseModel`](#getmongoosemodel)"
+    },
+    {
+      "title": "`MongooseSchemaLike`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { MongooseSchemaLike } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Structural alias (unknown) representing a Mongoose Schema passed in MongooseModelDefinition.",
+        "**Behavior & Lifecycle:** Avoids coupling @rovixjs-internal/db-mongoose types directly to the optional mongoose peer package.",
+        "**Errors & Edge Cases:** None (compile-time type)."
+      ],
+      "code": {
+        "id": "api-database-code-107",
+        "language": "typescript",
+        "filename": "api-database-107.ts",
+        "content": "export type MongooseSchemaLike = unknown;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Related APIs:** [`MongooseModelDefinition`](#mongoosemodeldefinition) · [`registerMongooseModel`](#registermongoosemodel)"
+    },
+    {
+      "title": "`MongooseSource`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import type { MongooseSource } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Union of accepted Mongoose connection sources: URI string, connection instance, descriptor, or factory.",
+        "**Behavior & Lifecycle:** When a string URI is supplied, createMongooseAdapter dynamically imports 'mongoose' and calls createConnection(); other variants do not import mongoose.",
+        "**Errors & Edge Cases:** None (compile-time type)."
+      ],
+      "code": {
+        "id": "api-database-code-108",
+        "language": "typescript",
+        "filename": "api-database-108.ts",
+        "content": "export type MongooseSource<TConnection extends MongooseConnectionLike = MongooseConnectionLike> = string | TConnection | MongooseInstanceDescriptor<TConnection> | MongooseConnectionFactory<TConnection>;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Related APIs:** [`MongooseConnectionLike`](#mongooseconnectionlike) · [`MongooseInstanceDescriptor`](#mongooseinstancedescriptor) · [`MongooseConnectionFactory`](#mongooseconnectionfactory)"
+    },
+    {
+      "title": "`registerMongooseModel`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import { registerMongooseModel } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Idempotently retrieves or registers a single Mongoose model on an isolated connection.",
+        "**Behavior & Lifecycle:** Checks `definition.name in connection.models` first to avoid OverwriteModelError, then calls connection.model(name, schema, collection).",
+        "**Returns:** Existing or newly created TModel instance.",
+        "**Errors & Edge Cases:** Throws DatabaseInitializationError if model is not already in connection.models and connection.model is not a function."
+      ],
+      "code": {
+        "id": "api-database-code-109",
+        "language": "typescript",
+        "filename": "api-database-109.ts",
+        "content": "export declare function registerMongooseModel<TModel extends MongooseModelLike = MongooseModelLike>(connection: MongooseConnectionLike, definition: MongooseModelDefinition): TModel;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
       }
     },
     {
@@ -4922,21 +6510,77 @@ const doc: DocItem = {
         "headers": [
           "Parameter",
           "Required",
-          "Type"
+          "Type",
+          "Description"
         ],
         "rows": [
           [
             "`connection`",
             "Required",
-            "`MongooseConnectionLike`"
+            "`MongooseConnectionLike`",
+            "MongooseConnectionLike instance on which to register or look up the model."
+          ],
+          [
+            "`definition`",
+            "Required",
+            "`MongooseModelDefinition`",
+            "MongooseModelDefinition specifying name, schema, and optional collection."
+          ]
+        ]
+      }
+    },
+    {
+      "text": "**Related APIs:** [`registerMongooseModels`](#registermongoosemodels) · [`MongooseModelDefinition`](#mongoosemodeldefinition) · [`getMongooseModel`](#getmongoosemodel)"
+    },
+    {
+      "title": "`registerMongooseModels`",
+      "headingLevel": 3,
+      "list": [
+        "**Import:** `import { registerMongooseModels } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Purpose:** Batch-registers an array of MongooseModelDefinition entries onto a Mongoose connection.",
+        "**Behavior & Lifecycle:** Returns immediately when definitions is undefined or empty; otherwise iterates and calls registerMongooseModel() for each entry.",
+        "**Returns:** void",
+        "**Errors & Edge Cases:** Propagates DatabaseInitializationError from registerMongooseModel() if connection.model is missing."
+      ],
+      "code": {
+        "id": "api-database-code-110",
+        "language": "typescript",
+        "filename": "api-database-110.ts",
+        "content": "export declare function registerMongooseModels(connection: MongooseConnectionLike, definitions?: readonly MongooseModelDefinition[]): void;",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "api-declaration",
+        "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Parameters:**",
+      "table": {
+        "headers": [
+          "Parameter",
+          "Required",
+          "Type",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`connection`",
+            "Required",
+            "`MongooseConnectionLike`",
+            "MongooseConnectionLike target connection."
           ],
           [
             "`definitions`",
             "Optional",
-            "`readonly MongooseModelDefinition[]`"
+            "`readonly MongooseModelDefinition[]`",
+            "Optional readonly array of MongooseModelDefinition entries."
           ]
         ]
       }
+    },
+    {
+      "text": "**Related APIs:** [`registerMongooseModel`](#registermongoosemodel) · [`createMongooseAdapter`](#createmongooseadapter)"
     }
   ]
 };

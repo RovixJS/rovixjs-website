@@ -1,7 +1,7 @@
 # API Reference — HTTP, Router & Node Adapter
 
 - **Section:** 15 — API Reference
-- **Verified Scope:** `@rovixjs-internal/*` `0.0.0` (Private pre-release) · **AST Exports:** 265
+- **Verified Scope:** `@rovixjs-internal/*` `0.0.0` (Private pre-release) · **AST Exports:** 265 (137 canonical, 128 re-exports) · **Documented:** 137/137
 - **Companion Guide:** [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md) · [All Packages Portal](./API_REFERENCE.md)
 
 Complete AST-verified API reference for @rovixjs-internal/http, @rovixjs-internal/router, and @rovixjs-internal/node: RFC 7807 error boundaries, body/multipart parsing, radix router, controllers, and Node HTTP runtime.
@@ -10,116 +10,121 @@ Complete AST-verified API reference for @rovixjs-internal/http, @rovixjs-interna
 
 ## Packages Covered
 
-| Package | AST Exports | Status | Role |
-| --- | ---: | --- | --- |
-| `@rovixjs-internal/http` | 92 | Implemented | HTTP request/response primitives, RFC 7807 Problem Details errors, middleware composer, and multipart/JSON/urlencoded parsers. |
-| `@rovixjs-internal/router` | 69 | Implemented | Radix-trie HTTP router, controller registration, route groups, parameters, and RouteContext helpers. |
-| `@rovixjs-internal/node` | 104 | Implemented | Native Node.js HTTP server adapter and unified createNodeHttpApplication runtime. |
+| Package | Canonical | Re-exports | Total AST | Status | Role |
+| --- | ---: | ---: | ---: | --- | --- |
+| `@rovixjs-internal/http` | 92 | 0 | 92 | Implemented | HTTP request/response primitives, RFC 7807 Problem Details errors, middleware composer, and multipart/JSON/urlencoded parsers. |
+| `@rovixjs-internal/router` | 34 | 35 | 69 | Implemented | Radix-trie HTTP router, controller registration, route groups, parameters, and RouteContext helpers. |
+| `@rovixjs-internal/node` | 11 | 93 | 104 | Implemented | Native Node.js HTTP server adapter and unified createNodeHttpApplication runtime. |
 
 ---
 
 ## `@rovixjs-internal/http`
 
-HTTP request/response primitives, RFC 7807 Problem Details errors, middleware composer, and multipart/JSON/urlencoded parsers. Total AST-verified exports: **92**.
+HTTP request/response primitives, RFC 7807 Problem Details errors, middleware composer, and multipart/JSON/urlencoded parsers. Total AST-verified exports: **92** (**92** canonical, **0** re-exports).
 
-| Symbol | Kind | Summary |
-| --- | --- | --- |
-| `BadRequestError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `bodyParser` | `const` | Exported const from `@rovixjs-internal/http`. |
-| `BodyParserOptions` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `BodyReaderOptions` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `ComposedMiddleware` | `type` | Exported type from `@rovixjs-internal/http`. |
-| `composeMiddleware` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `ConflictError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `createBodyParserMiddleware` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `createHttpErrorHandler` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `CreateHttpErrorHandlerOptions` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `DEFAULT_MAX_BODY_BYTES` | `const` | Exported const from `@rovixjs-internal/http`. |
-| `DEFAULT_MAX_FIELDS` | `const` | Exported const from `@rovixjs-internal/http`. |
-| `DEFAULT_MAX_FIELDS_SIZE` | `const` | Exported const from `@rovixjs-internal/http`. |
-| `DEFAULT_MAX_FILE_SIZE` | `const` | Exported const from `@rovixjs-internal/http`. |
-| `DEFAULT_MAX_FILES` | `const` | Exported const from `@rovixjs-internal/http`. |
-| `DEFAULT_MAX_MULTIPART_BYTES` | `const` | Exported const from `@rovixjs-internal/http`. |
-| `defaultHttpServerConfiguration` | `const` | Exported const from `@rovixjs-internal/http`. |
-| `empty` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `emptyResponse` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `ErrorLogEvent` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `ForbiddenError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `getCachedBody` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `getStatusTitle` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `html` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `htmlResponse` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `HttpAdapterError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `HttpError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `HttpErrorHandler` | `type` | Exported type from `@rovixjs-internal/http`. |
-| `HttpErrorOptions` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `HttpHandler` | `type` | Exported type from `@rovixjs-internal/http`. |
-| `HttpMiddleware` | `type` | Exported type from `@rovixjs-internal/http`. |
-| `HttpRequest` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `HttpRequestHeaderValue` | `type` | Exported type from `@rovixjs-internal/http`. |
-| `HttpResponse` | `const` | Exported const from `@rovixjs-internal/http`. |
-| `HttpResponseError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `HttpResponseHeaderValue` | `type` | Exported type from `@rovixjs-internal/http`. |
-| `HttpResponseInit` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `HttpServerAdapter` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `HttpServerAddress` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `HttpServerConfiguration` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `HttpServerConfigurationError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `HttpServerConfigurationInput` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `HttpServerShutdownError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `HttpServerStartupError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `HttpServerState` | `type` | Exported type from `@rovixjs-internal/http`. |
-| `HttpServerStateError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `InternalServerError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `isJsonMediaType` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `isMultipartMediaType` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `isTextMediaType` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `isUrlEncodedMediaType` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `json` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `JsonBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `jsonResponse` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `MethodNotAllowedError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `MiddlewareContinuationError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `MiddlewareContinuationFailure` | `type` | Exported type from `@rovixjs-internal/http`. |
-| `MiddlewareNext` | `type` | Exported type from `@rovixjs-internal/http`. |
-| `MultipartBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `MultipartData` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `MultipartFile` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `MultipartOptions` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `NotFoundError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `ParseBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `ParsedMediaType` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `parseMediaType` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `parseMultipartBuffer` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `parseQueryString` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `parseRequestBody` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `PayloadTooLargeError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `ProblemDetails` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `readBodyBuffer` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `readJsonBody` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `readMultipartBody` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `readTextBody` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `readUrlEncodedBody` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `redirect` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `redirectResponse` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `RequestTimeoutError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `resolveHttpServerConfiguration` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `sanitizeFilename` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `ServiceUnavailableError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `setCachedBody` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `text` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `TextBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `textResponse` | `function` | Exported function from `@rovixjs-internal/http`. |
-| `TooManyRequestsError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `UnauthorizedError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `UnprocessableEntityError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `UnsupportedMediaTypeError` | `class` | Exported class from `@rovixjs-internal/http`. |
-| `UrlEncodedBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/http`. |
-| `validateMultipartBoundary` | `function` | Exported function from `@rovixjs-internal/http`. |
+| Symbol | Kind | Stability | Summary |
+| --- | --- | --- | --- |
+| [`BadRequestError`](#badrequesterror) | `class` | Public | HttpError subclass representing HTTP 400 Bad Request. |
+| [`bodyParser`](#bodyparser) | `const` | Public | Primary alias export for createBodyParserMiddleware. |
+| [`BodyParserOptions`](#bodyparseroptions) | `interface` | Public | Options extending ParseBodyOptions for bodyParser/createBodyParserMiddleware adding a limit alias for maxBytes. |
+| [`BodyReaderOptions`](#bodyreaderoptions) | `interface` | Public | Base options interface for body readers specifying the maximum permitted byte limit. |
+| [`ComposedMiddleware`](#composedmiddleware) | `type` | Public | Compiled async pipeline function produced by composeMiddleware that executes middleware and terminal handler for a context. |
+| [`composeMiddleware`](#composemiddleware) | `function` | Public | Compiles an ordered array of middleware and a terminal function into a single async pipeline with guarded next() continuations. |
+| [`ConflictError`](#conflicterror) | `class` | Public | HttpError subclass representing HTTP 409 Conflict. |
+| [`createBodyParserMiddleware`](#createbodyparsermiddleware) | `function` | Public | Creates an HttpMiddleware that automatically parses non-GET/HEAD/OPTIONS request bodies and assigns context.body before calling next(). |
+| [`createHttpErrorHandler`](#createhttperrorhandler) | `function` | Public | Creates an HttpErrorHandler that formats thrown errors into RFC 7807 application/problem+json HttpResponse objects. |
+| [`CreateHttpErrorHandlerOptions`](#createhttperrorhandleroptions) | `interface` | Public | Configuration options for createHttpErrorHandler controlling correlation header, default message, headers, environment, and logger hook. |
+| [`DEFAULT_MAX_BODY_BYTES`](#defaultmaxbodybytes) | `const` | Public | Default maximum request body byte limit (1,048,576 bytes / 1 MB) enforced by readBodyBuffer. |
+| [`DEFAULT_MAX_FIELDS`](#defaultmaxfields) | `const` | Public | Default maximum number of non-file multipart form fields (1000). |
+| [`DEFAULT_MAX_FIELDS_SIZE`](#defaultmaxfieldssize) | `const` | Public | Default maximum cumulative byte size (1,048,576 bytes / 1 MB) across all non-file multipart form fields. |
+| [`DEFAULT_MAX_FILE_SIZE`](#defaultmaxfilesize) | `const` | Public | Default maximum byte size (10,485,760 bytes / 10 MB) per uploaded multipart file part. |
+| [`DEFAULT_MAX_FILES`](#defaultmaxfiles) | `const` | Public | Default maximum number of uploaded file parts (10) in a multipart payload. |
+| [`DEFAULT_MAX_MULTIPART_BYTES`](#defaultmaxmultipartbytes) | `const` | Public | Default maximum total byte size (10,485,760 bytes / 10 MB) for multipart request bodies. |
+| [`defaultHttpServerConfiguration`](#defaulthttpserverconfiguration) | `const` | Public | Frozen default HTTP server configuration targeting loopback host '127.0.0.1' and port 3000. |
+| [`empty`](#empty) | `function` | Public | Direct named alias export of emptyResponse. |
+| [`emptyResponse`](#emptyresponse) | `function` | Public | Builds a frozen bodyless HttpResponse defaulting to status 204 No Content. |
+| [`ErrorLogEvent`](#errorlogevent) | `interface` | Public | Structured error log payload passed to the logger callback configured in createHttpErrorHandler. |
+| [`ForbiddenError`](#forbiddenerror) | `class` | Public | HttpError subclass representing HTTP 403 Forbidden. |
+| [`getCachedBody`](#getcachedbody) | `function` | Public | Retrieves any previously parsed body stored for an HttpRequest in the internal WeakMap cache. |
+| [`getStatusTitle`](#getstatustitle) | `function` | Public | Resolves a canonical HTTP reason phrase for common 4xx and 5xx status codes with 400/500 fallbacks. |
+| [`html`](#html) | `function` | Public | Direct named alias export of htmlResponse. |
+| [`htmlResponse`](#htmlresponse) | `function` | Public | Builds a frozen HttpResponse with an HTML string body and default UTF-8 text/html Content-Type header. |
+| [`HttpAdapterError`](#httpadaptererror) | `class` | Public | Base error class for HTTP adapter configuration, lifecycle state, startup, shutdown, and response validation errors. |
+| [`HttpError`](#httperror) | `class` | Public | Base HTTP error class carrying statusCode, stable code, expose flag, Problem Details title, and optional headers. |
+| [`HttpErrorHandler`](#httperrorhandler) | `type` | Public | Function type for translating a thrown error cause and request into an HttpResponse. |
+| [`HttpErrorOptions`](#httperroroptions) | `interface` | Public | Options object for customizing HttpError cause, machine code, exposure flag, response headers, and Problem Details title. |
+| [`HttpHandler`](#httphandler) | `type` | Public | Function type for a transport-neutral request handler taking an HttpRequest and returning an HttpResponse synchronously or asynchronously. |
+| [`HttpMiddleware`](#httpmiddleware) | `type` | Public | Function type for onion-style middleware receiving a context and a guarded next() continuation. |
+| [`HttpRequest`](#httprequest) | `interface` | Public | Transport-neutral read-only HTTP request contract exposing a streaming body, headers, method, abort signal, and URL. |
+| [`HttpRequestHeaderValue`](#httprequestheadervalue) | `type` | Public | Type alias representing an incoming HTTP request header value as a single string, readonly string array, or undefined. |
+| [`HttpResponse`](#httpresponse) | `const` | Public | Merged TypeScript interface (statusCode, optional headers, optional string or Uint8Array body) and frozen companion factory namespace (empty, html, json, redirect, text). |
+| [`HttpResponseError`](#httpresponseerror) | `class` | Public | Adapter error thrown when constructing or writing an invalid HTTP response (header CRLF injection, invalid redirect, or invalid statusCode). |
+| [`HttpResponseHeaderValue`](#httpresponseheadervalue) | `type` | Public | Type alias representing an outgoing HTTP response header value as a number, string, or readonly string array. |
+| [`HttpResponseInit`](#httpresponseinit) | `interface` | Public | Optional configuration object passed to response builder helpers to override statusCode and custom headers. |
+| [`HttpServerAdapter`](#httpserveradapter) | `interface` | Public | Transport-agnostic server adapter interface for observing address, configuration, and state and controlling listen/close lifecycle. |
+| [`HttpServerAddress`](#httpserveraddress) | `interface` | Public | Resolved bound TCP socket address interface exposing family, host, and port. |
+| [`HttpServerConfiguration`](#httpserverconfiguration) | `interface` | Public | Resolved, non-optional server bind configuration interface containing host and port. |
+| [`HttpServerConfigurationError`](#httpserverconfigurationerror) | `class` | Public | Adapter error thrown when resolved host or port server configuration fails validation. |
+| [`HttpServerConfigurationInput`](#httpserverconfigurationinput) | `interface` | Public | Optional input configuration interface for specifying server host and port. |
+| [`HttpServerShutdownError`](#httpservershutdownerror) | `class` | Public | Adapter error wrapping failures encountered while closing the HTTP server. |
+| [`HttpServerStartupError`](#httpserverstartuperror) | `class` | Public | Adapter error wrapping failures encountered while binding and starting the HTTP server. |
+| [`HttpServerState`](#httpserverstate) | `type` | Public | String literal union representing the six lifecycle states of an HttpServerAdapter: 'idle' \| 'starting' \| 'listening' \| 'closing' \| 'closed' \| 'failed'. |
+| [`HttpServerStateError`](#httpserverstateerror) | `class` | Public | Adapter error thrown when an operation is attempted while the HTTP server is in an incompatible HttpServerState. |
+| [`InternalServerError`](#internalservererror) | `class` | Public | HttpError subclass representing HTTP 500 Internal Server Error with expose defaulted to false. |
+| [`isJsonMediaType`](#isjsonmediatype) | `function` | Public | Checks whether a lowercased media type essence represents JSON ('application/json' or '+json' structured suffix). |
+| [`isMultipartMediaType`](#ismultipartmediatype) | `function` | Public | Checks whether a lowercased media type essence equals 'multipart/form-data'. |
+| [`isTextMediaType`](#istextmediatype) | `function` | Public | Checks whether a lowercased media type essence belongs to the 'text/*' family. |
+| [`isUrlEncodedMediaType`](#isurlencodedmediatype) | `function` | Public | Checks whether a lowercased media type essence equals 'application/x-www-form-urlencoded'. |
+| [`json`](#json) | `function` | Public | Direct named alias export of jsonResponse. |
+| [`JsonBodyOptions`](#jsonbodyoptions) | `interface` | Public | Options extending BodyReaderOptions for readJsonBody supporting empty bodies and strict JSON media-type checking. |
+| [`jsonResponse`](#jsonresponse) | `function` | Public | Builds a frozen HttpResponse with a JSON-serialized body and default UTF-8 application/json Content-Type header. |
+| [`MethodNotAllowedError`](#methodnotallowederror) | `class` | Public | HttpError subclass representing HTTP 405 Method Not Allowed. |
+| [`MiddlewareContinuationError`](#middlewarecontinuationerror) | `class` | Public | Error thrown when a middleware invokes next() more than once or after the middleware has already completed. |
+| [`MiddlewareContinuationFailure`](#middlewarecontinuationfailure) | `type` | Public | Discriminated string union ('inactive' \| 'repeated') describing invalid middleware next() calls. |
+| [`MiddlewareNext`](#middlewarenext) | `type` | Public | Continuation callback type passed to HttpMiddleware to invoke the next middleware or terminal handler. |
+| [`MultipartBodyOptions`](#multipartbodyoptions) | `interface` | Public | Combined options interface merging BodyReaderOptions and MultipartOptions for readMultipartBody. |
+| [`MultipartData`](#multipartdata) | `interface` | Public | Parsed multipart/form-data result containing frozen form fields and an array of MultipartFile objects. |
+| [`MultipartFile`](#multipartfile) | `interface` | Public | Metadata and owned Buffer payload for an uploaded file part extracted from a multipart/form-data request. |
+| [`MultipartOptions`](#multipartoptions) | `interface` | Public | Limits configuration for multipart parsing (field count, cumulative field bytes, individual file size, file count, and total body bytes). |
+| [`NotFoundError`](#notfounderror) | `class` | Public | HttpError subclass representing HTTP 404 Not Found. |
+| [`ParseBodyOptions`](#parsebodyoptions) | `interface` | Public | Options extending BodyReaderOptions for parseRequestBody automatic content-type negotiation. |
+| [`ParsedMediaType`](#parsedmediatype) | `interface` | Public | Structured representation of a parsed Content-Type header exposing essence, type, and lowercased parameters. |
+| [`parseMediaType`](#parsemediatype) | `function` | Public | Parses an HTTP Content-Type header string into its lowercased media type essence and parameters. |
+| [`parseMultipartBuffer`](#parsemultipartbuffer) | `function` | Public | Parses a buffered multipart/form-data payload into frozen fields and MultipartFile entries with strict limits and header sanitization. |
+| [`parseQueryString`](#parsequerystring) | `function` | Public | Parses a URL query string into a frozen null-prototype dictionary with prototype-pollution protection. |
+| [`parseRequestBody`](#parserequestbody) | `function` | Public | Automatically selects and runs the appropriate body parser based on the request's Content-Type header, returning any cached parsed body immediately. |
+| [`PayloadTooLargeError`](#payloadtoolargeerror) | `class` | Public | HttpError subclass representing HTTP 413 Payload Too Large. |
+| [`ProblemDetails`](#problemdetails) | `interface` | Public | RFC 7807 Problem Details JSON response schema produced by createHttpErrorHandler. |
+| [`readBodyBuffer`](#readbodybuffer) | `function` | Public | Streams, size-limits, coalesces, and caches the raw request body into a single Node.js Buffer. |
+| [`readJsonBody`](#readjsonbody) | `function` | Public | Reads, parses, prototype-sanitizes, and caches a JSON request body with single-consumption coalescing. |
+| [`readMultipartBody`](#readmultipartbody) | `function` | Public | Validates multipart/form-data Content-Type and boundary, buffers up to the multipart byte limit, parses fields/files, and caches the result. |
+| [`readTextBody`](#readtextbody) | `function` | Public | Reads the request body buffer and decodes it as text using an explicit encoding, Content-Type charset, or UTF-8 fallback. |
+| [`readUrlEncodedBody`](#readurlencodedbody) | `function` | Public | Parses an application/x-www-form-urlencoded body into a frozen null-prototype dictionary with key-count and prototype-pollution guards. |
+| [`redirect`](#redirect) | `function` | Public | Direct named alias export of redirectResponse. |
+| [`redirectResponse`](#redirectresponse) | `function` | Public | Builds a frozen HTTP redirect response with a validated Location header, text fallback body, and redirect status code. |
+| [`RequestTimeoutError`](#requesttimeouterror) | `class` | Public | HttpError subclass representing HTTP 408 Request Timeout. |
+| [`resolveHttpServerConfiguration`](#resolvehttpserverconfiguration) | `function` | Public | Validates optional host and port inputs against defaults and returns a frozen HttpServerConfiguration. |
+| [`sanitizeFilename`](#sanitizefilename) | `function` | Public | Sanitizes an uploaded multipart filename against control characters, path traversal separators, and leading dots. |
+| [`ServiceUnavailableError`](#serviceunavailableerror) | `class` | Public | HttpError subclass representing HTTP 503 Service Unavailable with expose defaulted to false. |
+| [`setCachedBody`](#setcachedbody) | `function` | Public | Stores a parsed body value (and optional parser type tag) in the WeakMap cache associated with an HttpRequest. |
+| [`text`](#text) | `function` | Public | Direct named alias export of textResponse. |
+| [`TextBodyOptions`](#textbodyoptions) | `interface` | Public | Options extending BodyReaderOptions for readTextBody to force a BufferEncoding. |
+| [`textResponse`](#textresponse) | `function` | Public | Builds a frozen HttpResponse with a plain-text string body and default UTF-8 text/plain Content-Type header. |
+| [`TooManyRequestsError`](#toomanyrequestserror) | `class` | Public | HttpError subclass representing HTTP 429 Too Many Requests. |
+| [`UnauthorizedError`](#unauthorizederror) | `class` | Public | HttpError subclass representing HTTP 401 Unauthorized. |
+| [`UnprocessableEntityError`](#unprocessableentityerror) | `class` | Public | HttpError subclass representing HTTP 422 Unprocessable Entity. |
+| [`UnsupportedMediaTypeError`](#unsupportedmediatypeerror) | `class` | Public | HttpError subclass representing HTTP 415 Unsupported Media Type. |
+| [`UrlEncodedBodyOptions`](#urlencodedbodyoptions) | `interface` | Public | Options extending BodyReaderOptions for readUrlEncodedBody to cap maximum key-value pairs. |
+| [`validateMultipartBoundary`](#validatemultipartboundary) | `function` | Public | Validates and trims a multipart Content-Type boundary parameter against RFC-compatible character and length rules. |
 
 ### `BadRequestError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { BadRequestError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpError subclass representing HTTP 400 Bad Request.
+- **Behavior & Lifecycle:** Sets statusCode=400; also thrown by body and multipart parsers on malformed payloads.
+- **Returns:** BadRequestError instance with statusCode 400 and expose=true by default.
+- **Errors & Edge Cases:** None on construction.
 
 ```ts
 export declare class BadRequestError extends HttpError {
@@ -129,17 +134,37 @@ export declare class BadRequestError extends HttpError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Optional | `string` | Error message (defaults to 'Bad Request'). |
+| `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_BAD_REQUEST'). |
+
+**Related APIs:** [`HttpError`](#httperror) · [`HttpErrorOptions`](#httperroroptions)
+
 ### `bodyParser`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { bodyParser } from "@rovixjs-internal/http";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Primary alias export for createBodyParserMiddleware.
+- **Behavior & Lifecycle:** Identical reference to createBodyParserMiddleware.
+- **Returns:** HttpMiddleware<TContext> function.
+- **Errors & Edge Cases:** Propagates rejections from parseRequestBody.
 
 ```ts
 export declare const bodyParser: typeof createBodyParserMiddleware;
 ```
 
+**Related APIs:** [`createBodyParserMiddleware`](#createbodyparsermiddleware) · [`BodyParserOptions`](#bodyparseroptions) · [`NodeHttpApplicationOptions`](#nodehttpapplicationoptions)
+
 ### `BodyParserOptions`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { BodyParserOptions } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Options extending ParseBodyOptions for bodyParser/createBodyParserMiddleware adding a limit alias for maxBytes.
+- **Behavior & Lifecycle:** limit takes precedence over maxBytes when passed to createBodyParserMiddleware.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface BodyParserOptions extends ParseBodyOptions {
@@ -149,13 +174,19 @@ export interface BodyParserOptions extends ParseBodyOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `limit` | Optional | `number \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `limit` | Optional | `number \| undefined` | — |
+
+**Related APIs:** [`createBodyParserMiddleware`](#createbodyparsermiddleware) · [`bodyParser`](#bodyparser) · [`ParseBodyOptions`](#parsebodyoptions)
 
 ### `BodyReaderOptions`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { BodyReaderOptions } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Base options interface for body readers specifying the maximum permitted byte limit.
+- **Behavior & Lifecycle:** Extended by JsonBodyOptions, TextBodyOptions, UrlEncodedBodyOptions, MultipartBodyOptions, and ParseBodyOptions.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface BodyReaderOptions {
@@ -165,21 +196,35 @@ export interface BodyReaderOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `maxBytes` | Optional | `number \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `maxBytes` | Optional | `number \| undefined` | — |
+
+**Related APIs:** [`readBodyBuffer`](#readbodybuffer) · [`DEFAULT_MAX_BODY_BYTES`](#defaultmaxbodybytes)
 
 ### `ComposedMiddleware`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { ComposedMiddleware } from "@rovixjs-internal/http";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Compiled async pipeline function produced by composeMiddleware that executes middleware and terminal handler for a context.
+- **Behavior & Lifecycle:** Represents the precompiled entry point of a middleware chain.
+- **Returns:** Promise<TResult>.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type ComposedMiddleware<TContext, TResult = HttpResponse> = (context: TContext) => Promise<TResult>;
 ```
 
+**Related APIs:** [`composeMiddleware`](#composemiddleware) · [`HttpMiddleware`](#httpmiddleware)
+
 ### `composeMiddleware`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { composeMiddleware } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Compiles an ordered array of middleware and a terminal function into a single async pipeline with guarded next() continuations.
+- **Behavior & Lifecycle:** Composes right-to-left once at setup; tracks per-invocation 'active' and 'called' flags, resetting active=false in finally.
+- **Returns:** ComposedMiddleware<TContext, TResult> async function.
+- **Errors & Edge Cases:** Invoking next() after completion rejects with MiddlewareContinuationError('inactive'); invoking next() twice rejects with MiddlewareContinuationError('repeated').
 
 ```ts
 export declare function composeMiddleware<TContext, TResult = HttpResponse>(middleware: readonly HttpMiddleware<TContext, TResult>[], terminal: (context: TContext) => Promise<TResult> | TResult): ComposedMiddleware<TContext, TResult>;
@@ -187,14 +232,35 @@ export declare function composeMiddleware<TContext, TResult = HttpResponse>(midd
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `middleware` | Required | `readonly HttpMiddleware<TContext, TResult>[]` |
-| `terminal` | Required | `(context: TContext) => Promise<TResult> \| TResult` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `middleware` | Required | `readonly HttpMiddleware<TContext, TResult>[]` | Readonly array of HttpMiddleware functions (undefined elements are skipped). |
+| `terminal` | Required | `(context: TContext) => Promise<TResult> \| TResult` | Terminal handler function invoked after all middleware call next(). |
+
+**Example:**
+
+```ts
+import { composeMiddleware, jsonResponse, type HttpMiddleware } from "@rovixjs-internal/http";
+
+const addHeader: HttpMiddleware<{ readonly path: string }> = async (_ctx, next) => {
+  const res = await next();
+  return { ...res, headers: { ...(res.headers ?? {}), "x-composed": "1" } };
+};
+const pipeline = composeMiddleware([addHeader], (ctx) => jsonResponse({ path: ctx.path }));
+const out = await pipeline({ path: "/ping" });
+console.log(out.statusCode);
+```
+
+**Related APIs:** [`HttpMiddleware`](#httpmiddleware) · [`MiddlewareNext`](#middlewarenext) · [`ComposedMiddleware`](#composedmiddleware) · [`MiddlewareContinuationError`](#middlewarecontinuationerror)
 
 ### `ConflictError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { ConflictError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpError subclass representing HTTP 409 Conflict.
+- **Behavior & Lifecycle:** Sets statusCode=409.
+- **Returns:** ConflictError instance with statusCode 409 and expose=true by default.
+- **Errors & Edge Cases:** None on construction.
 
 ```ts
 export declare class ConflictError extends HttpError {
@@ -204,9 +270,23 @@ export declare class ConflictError extends HttpError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Optional | `string` | Error message (defaults to 'Conflict'). |
+| `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_CONFLICT'). |
+
+**Related APIs:** [`HttpError`](#httperror) · [`HttpErrorOptions`](#httperroroptions)
+
 ### `createBodyParserMiddleware`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { createBodyParserMiddleware } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Creates an HttpMiddleware that automatically parses non-GET/HEAD/OPTIONS request bodies and assigns context.body before calling next().
+- **Behavior & Lifecycle:** Skips parsing for GET, HEAD, OPTIONS, or requests lacking content-length, transfer-encoding, and content-type headers; otherwise sets context.body = await parseRequestBody(context.request, opts) and calls next().
+- **Returns:** HttpMiddleware<TContext> function.
+- **Errors & Edge Cases:** Propagates rejections from parseRequestBody.
 
 ```ts
 export declare function createBodyParserMiddleware<TContext extends {
@@ -222,13 +302,20 @@ export declare function createBodyParserMiddleware<TContext extends {
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `options` | Optional | `BodyParserOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `options` | Optional | `BodyParserOptions` | Optional BodyParserOptions (maxBytes resolves to options.limit ?? options.maxBytes). |
+
+**Related APIs:** [`bodyParser`](#bodyparser) · [`BodyParserOptions`](#bodyparseroptions) · [`parseRequestBody`](#parserequestbody)
 
 ### `createHttpErrorHandler`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { createHttpErrorHandler } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Creates an HttpErrorHandler that formats thrown errors into RFC 7807 application/problem+json HttpResponse objects.
+- **Behavior & Lifecycle:** Resolves correlationId from correlationIdHeader, then x-request-id, then randomUUID(). Handles HttpError (preserving headers and array 'issues' as invalidParams), SyntaxError (400), and plain objects with numeric statusCode/status in 400..599; masks detail/title and omits stack/diagnostics in production for >= 500. Invokes logger in try/catch.
+- **Returns:** HttpErrorHandler<TRequest> synchronous handler returning a frozen HttpResponse.
+- **Errors & Edge Cases:** Never throws; if JSON.stringify(problem) fails (e.g. cyclic invalidParams), falls back to a minimal 500 JSON payload.
 
 ```ts
 export declare function createHttpErrorHandler<TRequest extends HttpRequest = HttpRequest>(options?: CreateHttpErrorHandlerOptions): HttpErrorHandler<TRequest>;
@@ -236,13 +323,36 @@ export declare function createHttpErrorHandler<TRequest extends HttpRequest = Ht
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `options` | Optional | `CreateHttpErrorHandlerOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `options` | Optional | `CreateHttpErrorHandlerOptions` | Optional CreateHttpErrorHandlerOptions (defaults: correlationIdHeader='x-correlation-id', defaultErrorMessage='An unexpected error occurred.', environment inferred from NODE_ENV). |
+
+**Example:**
+
+```ts
+import { Readable } from "node:stream";
+import { createHttpErrorHandler, NotFoundError } from "@rovixjs-internal/http";
+
+const handleError = createHttpErrorHandler({ environment: "production" });
+const response = await handleError(new NotFoundError("Order not found."), {
+  body: Readable.from([]),
+  headers: {},
+  method: "GET",
+  signal: new AbortController().signal,
+  url: "/orders/missing",
+});
+console.log(response.statusCode, response.headers?.["content-type"]);
+```
+
+**Related APIs:** [`HttpErrorHandler`](#httperrorhandler) · [`CreateHttpErrorHandlerOptions`](#createhttperrorhandleroptions) · [`ProblemDetails`](#problemdetails) · [`HttpError`](#httperror)
 
 ### `CreateHttpErrorHandlerOptions`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { CreateHttpErrorHandlerOptions } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Configuration options for createHttpErrorHandler controlling correlation header, default message, headers, environment, and logger hook.
+- **Behavior & Lifecycle:** All fields optional; environment falls back to NODE_ENV === 'production' check.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface CreateHttpErrorHandlerOptions {
@@ -256,73 +366,122 @@ export interface CreateHttpErrorHandlerOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `correlationIdHeader` | Optional | `string \| undefined` |
-| `defaultErrorMessage` | Optional | `string \| undefined` |
-| `defaultHeaders` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| undefined` |
-| `environment` | Optional | `"development" \| "production" \| "test" \| undefined` |
-| `logger` | Optional | `((event: ErrorLogEvent) => void) \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `correlationIdHeader` | Optional | `string \| undefined` | — |
+| `defaultErrorMessage` | Optional | `string \| undefined` | — |
+| `defaultHeaders` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| undefined` | — |
+| `environment` | Optional | `"development" \| "production" \| "test" \| undefined` | — |
+| `logger` | Optional | `((event: ErrorLogEvent) => void) \| undefined` | — |
+
+**Related APIs:** [`createHttpErrorHandler`](#createhttperrorhandler) · [`ErrorLogEvent`](#errorlogevent)
 
 ### `DEFAULT_MAX_BODY_BYTES`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { DEFAULT_MAX_BODY_BYTES } from "@rovixjs-internal/http";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Default maximum request body byte limit (1,048,576 bytes / 1 MB) enforced by readBodyBuffer.
+- **Behavior & Lifecycle:** Applied whenever maxBytes is not explicitly provided to readBodyBuffer or non-multipart readers.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare const DEFAULT_MAX_BODY_BYTES = 1048576;
 ```
 
+**Related APIs:** [`readBodyBuffer`](#readbodybuffer) · [`DEFAULT_MAX_MULTIPART_BYTES`](#defaultmaxmultipartbytes)
+
 ### `DEFAULT_MAX_FIELDS`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { DEFAULT_MAX_FIELDS } from "@rovixjs-internal/http";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Default maximum number of non-file multipart form fields (1000).
+- **Behavior & Lifecycle:** Used when MultipartOptions.maxFields is omitted.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare const DEFAULT_MAX_FIELDS = 1000;
 ```
 
+**Related APIs:** [`parseMultipartBuffer`](#parsemultipartbuffer) · [`MultipartOptions`](#multipartoptions)
+
 ### `DEFAULT_MAX_FIELDS_SIZE`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { DEFAULT_MAX_FIELDS_SIZE } from "@rovixjs-internal/http";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Default maximum cumulative byte size (1,048,576 bytes / 1 MB) across all non-file multipart form fields.
+- **Behavior & Lifecycle:** Used when MultipartOptions.maxFieldsSize is omitted.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare const DEFAULT_MAX_FIELDS_SIZE = 1048576;
 ```
 
+**Related APIs:** [`parseMultipartBuffer`](#parsemultipartbuffer) · [`MultipartOptions`](#multipartoptions)
+
 ### `DEFAULT_MAX_FILE_SIZE`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { DEFAULT_MAX_FILE_SIZE } from "@rovixjs-internal/http";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Default maximum byte size (10,485,760 bytes / 10 MB) per uploaded multipart file part.
+- **Behavior & Lifecycle:** Used when MultipartOptions.maxFileSize is omitted.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare const DEFAULT_MAX_FILE_SIZE = 10485760;
 ```
 
+**Related APIs:** [`parseMultipartBuffer`](#parsemultipartbuffer) · [`MultipartOptions`](#multipartoptions)
+
 ### `DEFAULT_MAX_FILES`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { DEFAULT_MAX_FILES } from "@rovixjs-internal/http";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Default maximum number of uploaded file parts (10) in a multipart payload.
+- **Behavior & Lifecycle:** Used when MultipartOptions.maxFiles is omitted.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare const DEFAULT_MAX_FILES = 10;
 ```
 
+**Related APIs:** [`parseMultipartBuffer`](#parsemultipartbuffer) · [`MultipartOptions`](#multipartoptions)
+
 ### `DEFAULT_MAX_MULTIPART_BYTES`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { DEFAULT_MAX_MULTIPART_BYTES } from "@rovixjs-internal/http";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Default maximum total byte size (10,485,760 bytes / 10 MB) for multipart request bodies.
+- **Behavior & Lifecycle:** Used as fallback maxTotalBytes in readMultipartBody when neither maxTotalBytes nor maxBytes is specified.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare const DEFAULT_MAX_MULTIPART_BYTES = 10485760;
 ```
 
+**Related APIs:** [`readMultipartBody`](#readmultipartbody) · [`DEFAULT_MAX_BODY_BYTES`](#defaultmaxbodybytes)
+
 ### `defaultHttpServerConfiguration`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { defaultHttpServerConfiguration } from "@rovixjs-internal/http";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Frozen default HTTP server configuration targeting loopback host '127.0.0.1' and port 3000.
+- **Behavior & Lifecycle:** Object.freeze({ host: '127.0.0.1', port: 3000 }); used as fallback in resolveHttpServerConfiguration.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare const defaultHttpServerConfiguration: HttpServerConfiguration;
 ```
 
+**Related APIs:** [`HttpServerConfiguration`](#httpserverconfiguration) · [`resolveHttpServerConfiguration`](#resolvehttpserverconfiguration)
+
 ### `empty`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { empty } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Direct named alias export of emptyResponse.
+- **Behavior & Lifecycle:** Identical reference to emptyResponse.
+- **Returns:** Frozen bodyless HttpResponse.
+- **Errors & Edge Cases:** Throws HttpResponseError on CR/LF in custom header values.
 
 ```ts
 export declare function emptyResponse(init?: HttpResponseInit | number): HttpResponse;
@@ -330,13 +489,20 @@ export declare function emptyResponse(init?: HttpResponseInit | number): HttpRes
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `init` | Optional | `HttpResponseInit \| number` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults to 204). |
+
+**Related APIs:** [`emptyResponse`](#emptyresponse) · [`HttpResponse`](#httpresponse)
 
 ### `emptyResponse`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { emptyResponse } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Builds a frozen bodyless HttpResponse defaulting to status 204 No Content.
+- **Behavior & Lifecycle:** Only creates a frozen null-prototype headers object when custom headers are provided.
+- **Returns:** Frozen HttpResponse without body, and with headers omitted unless init.headers is provided.
+- **Errors & Edge Cases:** Throws HttpResponseError ('ROVIX_HTTP_RESPONSE_INVALID') if any custom header value contains CR or LF.
 
 ```ts
 export declare function emptyResponse(init?: HttpResponseInit | number): HttpResponse;
@@ -344,13 +510,19 @@ export declare function emptyResponse(init?: HttpResponseInit | number): HttpRes
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `init` | Optional | `HttpResponseInit \| number` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults statusCode to 204). |
+
+**Related APIs:** [`HttpResponse`](#httpresponse) · [`empty`](#empty) · [`HttpResponseError`](#httpresponseerror)
 
 ### `ErrorLogEvent`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { ErrorLogEvent } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Structured error log payload passed to the logger callback configured in createHttpErrorHandler.
+- **Behavior & Lifecycle:** Includes correlationId, raw error, level ('error' for >= 500, 'warn' for < 500), message, and request.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface ErrorLogEvent {
@@ -364,17 +536,24 @@ export interface ErrorLogEvent {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `correlationId` | Required | `string` |
-| `error` | Required | `unknown` |
-| `level` | Required | `"error" \| "warn"` |
-| `message` | Required | `string` |
-| `request` | Required | `HttpRequest` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `correlationId` | Required | `string` | — |
+| `error` | Required | `unknown` | — |
+| `level` | Required | `"error" \| "warn"` | — |
+| `message` | Required | `string` | — |
+| `request` | Required | `HttpRequest` | — |
+
+**Related APIs:** [`CreateHttpErrorHandlerOptions`](#createhttperrorhandleroptions) · [`createHttpErrorHandler`](#createhttperrorhandler)
 
 ### `ForbiddenError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { ForbiddenError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpError subclass representing HTTP 403 Forbidden.
+- **Behavior & Lifecycle:** Sets statusCode=403.
+- **Returns:** ForbiddenError instance with statusCode 403 and expose=true by default.
+- **Errors & Edge Cases:** None on construction.
 
 ```ts
 export declare class ForbiddenError extends HttpError {
@@ -384,9 +563,23 @@ export declare class ForbiddenError extends HttpError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Optional | `string` | Error message (defaults to 'Forbidden'). |
+| `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_FORBIDDEN'). |
+
+**Related APIs:** [`HttpError`](#httperror) · [`HttpErrorOptions`](#httperroroptions)
+
 ### `getCachedBody`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { getCachedBody } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Retrieves any previously parsed body stored for an HttpRequest in the internal WeakMap cache.
+- **Behavior & Lifecycle:** Performs a non-allocating WeakMap lookup; does not consume the request stream.
+- **Returns:** Cached parsed body value, or undefined if not yet parsed/set.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare function getCachedBody(request: HttpRequest): unknown;
@@ -394,13 +587,20 @@ export declare function getCachedBody(request: HttpRequest): unknown;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `request` | Required | `HttpRequest` | HttpRequest instance used as the WeakMap key. |
+
+**Related APIs:** [`setCachedBody`](#setcachedbody) · [`parseRequestBody`](#parserequestbody) · [`DefaultHandlerContext`](#defaulthandlercontext)
 
 ### `getStatusTitle`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { getStatusTitle } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Resolves a canonical HTTP reason phrase for common 4xx and 5xx status codes with 400/500 fallbacks.
+- **Behavior & Lifecycle:** Covers 31 standard error status codes (400..451, 500..505).
+- **Returns:** Standard title string from lookup table, or 'Internal Server Error' for >= 500 else 'Bad Request'.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare function getStatusTitle(statusCode: number): string;
@@ -408,13 +608,20 @@ export declare function getStatusTitle(statusCode: number): string;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `statusCode` | Required | `number` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `statusCode` | Required | `number` | Numeric HTTP status code. |
+
+**Related APIs:** [`HttpError`](#httperror) · [`createHttpErrorHandler`](#createhttperrorhandler)
 
 ### `html`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { html } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Direct named alias export of htmlResponse.
+- **Behavior & Lifecycle:** Identical reference to htmlResponse.
+- **Returns:** Frozen HTML HttpResponse.
+- **Errors & Edge Cases:** Throws HttpResponseError on CR/LF in custom header values.
 
 ```ts
 export declare function htmlResponse(data: string, init?: HttpResponseInit | number): HttpResponse;
@@ -422,14 +629,21 @@ export declare function htmlResponse(data: string, init?: HttpResponseInit | num
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `data` | Required | `string` |
-| `init` | Optional | `HttpResponseInit \| number` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `data` | Required | `string` | HTML string body. |
+| `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults to 200). |
+
+**Related APIs:** [`htmlResponse`](#htmlresponse) · [`HttpResponse`](#httpresponse)
 
 ### `htmlResponse`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { htmlResponse } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Builds a frozen HttpResponse with an HTML string body and default UTF-8 text/html Content-Type header.
+- **Behavior & Lifecycle:** Sets default content-type to 'text/html; charset=utf-8' and merges validated custom init.headers.
+- **Returns:** Frozen HttpResponse with string body, frozen null-prototype lowercased headers, and statusCode.
+- **Errors & Edge Cases:** Throws HttpResponseError ('ROVIX_HTTP_RESPONSE_INVALID') if any custom header value contains CR or LF.
 
 ```ts
 export declare function htmlResponse(data: string, init?: HttpResponseInit | number): HttpResponse;
@@ -437,14 +651,21 @@ export declare function htmlResponse(data: string, init?: HttpResponseInit | num
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `data` | Required | `string` |
-| `init` | Optional | `HttpResponseInit \| number` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `data` | Required | `string` | HTML string payload for the response body. |
+| `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults statusCode to 200). |
+
+**Related APIs:** [`HttpResponse`](#httpresponse) · [`html`](#html) · [`HttpResponseError`](#httpresponseerror)
 
 ### `HttpAdapterError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { HttpAdapterError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Base error class for HTTP adapter configuration, lifecycle state, startup, shutdown, and response validation errors.
+- **Behavior & Lifecycle:** Sets this.name to new.target.name and exposes readonly code.
+- **Returns:** HttpAdapterError instance extending Error.
+- **Errors & Edge Cases:** Base class for adapter-layer errors.
 
 ```ts
 export declare class HttpAdapterError extends Error {
@@ -453,9 +674,30 @@ export declare class HttpAdapterError extends Error {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `code` | Required | `string` | Stable ROVIX_HTTP_* error code string. |
+| `message` | Required | `string` | Human-readable error message. |
+| `cause` | Optional | `unknown` | Optional underlying cause passed to Error options when defined. |
+
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `code` | readonly property (required) | `string` | Stable ROVIX_HTTP_* error code string. |
+
+**Related APIs:** [`HttpServerConfigurationError`](#httpserverconfigurationerror) · [`HttpServerStateError`](#httpserverstateerror) · [`HttpServerStartupError`](#httpserverstartuperror) · [`HttpServerShutdownError`](#httpservershutdownerror) · [`HttpResponseError`](#httpresponseerror)
+
 ### `HttpError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { HttpError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Base HTTP error class carrying statusCode, stable code, expose flag, Problem Details title, and optional headers.
+- **Behavior & Lifecycle:** Provides chainable withHeaders(newHeaders) which merges into a frozen headers record on the instance and returns this.
+- **Returns:** HttpError instance extending Error.
+- **Errors & Edge Cases:** Consumed by createHttpErrorHandler to emit RFC 7807 Problem Details.
 
 ```ts
 export declare class HttpError extends Error {
@@ -469,17 +711,49 @@ export declare class HttpError extends Error {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `statusCode` | Required | `number` | HTTP status code (e.g. 400, 500). |
+| `message` | Optional | `string` | Optional error message (defaults to getStatusTitle(statusCode)). |
+| `options` | Optional | `HttpErrorOptions` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_<statusCode>', expose defaults to statusCode < 500, title defaults to getStatusTitle(statusCode)). |
+
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `code` | readonly property (required) | `string` | — |
+| `expose` | readonly property (required) | `boolean` | — |
+| `headers` | property (optional) | `Readonly<Record<string, HttpResponseHeaderValue>> \| undefined` | — |
+| `statusCode` | readonly property (required) | `number` | HTTP status code (e.g. 400, 500). |
+| `title` | readonly property (required) | `string` | — |
+| `withHeaders` | method | `withHeaders(newHeaders: Readonly<Record<string, HttpResponseHeaderValue>>): this` | — |
+
+**Related APIs:** [`HttpErrorOptions`](#httperroroptions) · [`createHttpErrorHandler`](#createhttperrorhandler) · [`getStatusTitle`](#getstatustitle)
+
 ### `HttpErrorHandler`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { HttpErrorHandler } from "@rovixjs-internal/http";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Function type for translating a thrown error cause and request into an HttpResponse.
+- **Behavior & Lifecycle:** Returned by createHttpErrorHandler and accepted by NodeHttpServerOptions.handleRequestError.
+- **Returns:** HttpResponse or Promise<HttpResponse>.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type HttpErrorHandler<TRequest extends HttpRequest = HttpRequest> = (cause: unknown, request: TRequest) => HttpResponse | Promise<HttpResponse>;
 ```
 
+**Related APIs:** [`createHttpErrorHandler`](#createhttperrorhandler) · [`NodeHttpErrorHandler`](#nodehttperrorhandler)
+
 ### `HttpErrorOptions`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { HttpErrorOptions } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Options object for customizing HttpError cause, machine code, exposure flag, response headers, and Problem Details title.
+- **Behavior & Lifecycle:** Accepted by HttpError constructor and narrowed variants by subclasses.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface HttpErrorOptions {
@@ -493,33 +767,53 @@ export interface HttpErrorOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `cause` | Optional | `unknown` |
-| `code` | Optional | `string \| undefined` |
-| `expose` | Optional | `boolean \| undefined` |
-| `headers` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| undefined` |
-| `title` | Optional | `string \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `cause` | Optional | `unknown` | — |
+| `code` | Optional | `string \| undefined` | — |
+| `expose` | Optional | `boolean \| undefined` | — |
+| `headers` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| undefined` | — |
+| `title` | Optional | `string \| undefined` | — |
+
+**Related APIs:** [`HttpError`](#httperror) · [`createHttpErrorHandler`](#createhttperrorhandler)
 
 ### `HttpHandler`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { HttpHandler } from "@rovixjs-internal/http";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Function type for a transport-neutral request handler taking an HttpRequest and returning an HttpResponse synchronously or asynchronously.
+- **Behavior & Lifecycle:** Implemented by HttpRouter.handle and NodeHttpServerOptions.handler.
+- **Returns:** HttpResponse or Promise<HttpResponse>.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type HttpHandler<TRequest extends HttpRequest = HttpRequest> = (request: TRequest) => HttpResponse | Promise<HttpResponse>;
 ```
 
+**Related APIs:** [`HttpRequest`](#httprequest) · [`HttpResponse`](#httpresponse) · [`HttpErrorHandler`](#httperrorhandler)
+
 ### `HttpMiddleware`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { HttpMiddleware } from "@rovixjs-internal/http";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Function type for onion-style middleware receiving a context and a guarded next() continuation.
+- **Behavior & Lifecycle:** Can short-circuit by returning a result without calling next(), or wrap downstream work via await next().
+- **Returns:** Promise<TResult> | TResult (defaults TResult to HttpResponse).
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type HttpMiddleware<TContext, TResult = HttpResponse> = (context: TContext, next: MiddlewareNext<TResult>) => Promise<TResult> | TResult;
 ```
 
+**Related APIs:** [`composeMiddleware`](#composemiddleware) · [`MiddlewareNext`](#middlewarenext) · [`ComposedMiddleware`](#composedmiddleware)
+
 ### `HttpRequest`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { HttpRequest } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Transport-neutral read-only HTTP request contract exposing a streaming body, headers, method, abort signal, and URL.
+- **Behavior & Lifecycle:** Models body as AsyncIterable<Uint8Array> and cancellation via AbortSignal without importing node:http types.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface HttpRequest {
@@ -533,25 +827,37 @@ export interface HttpRequest {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `body` | Required | `AsyncIterable<Uint8Array>` |
-| `headers` | Required | `Readonly<Record<string, HttpRequestHeaderValue>>` |
-| `method` | Required | `string` |
-| `signal` | Required | `AbortSignal` |
-| `url` | Required | `string` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `body` | Required | `AsyncIterable<Uint8Array>` | — |
+| `headers` | Required | `Readonly<Record<string, HttpRequestHeaderValue>>` | — |
+| `method` | Required | `string` | — |
+| `signal` | Required | `AbortSignal` | — |
+| `url` | Required | `string` | — |
+
+**Related APIs:** [`HttpResponse`](#httpresponse) · [`HttpHandler`](#httphandler) · [`NodeHttpRequest`](#nodehttprequest)
 
 ### `HttpRequestHeaderValue`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { HttpRequestHeaderValue } from "@rovixjs-internal/http";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Type alias representing an incoming HTTP request header value as a single string, readonly string array, or undefined.
+- **Behavior & Lifecycle:** Used as the value type of HttpRequest.headers.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type HttpRequestHeaderValue = string | readonly string[] | undefined;
 ```
 
+**Related APIs:** [`HttpRequest`](#httprequest) · [`HttpResponseHeaderValue`](#httpresponseheadervalue)
+
 ### `HttpResponse`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { HttpResponse } from "@rovixjs-internal/http";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Merged TypeScript interface (statusCode, optional headers, optional string or Uint8Array body) and frozen companion factory namespace (empty, html, json, redirect, text).
+- **Behavior & Lifecycle:** Interface defines the transport-neutral response shape; runtime object is Object.freeze({ empty, html, json, redirect, text }).
+- **Errors & Edge Cases:** Companion builders inherit validation errors from their underlying *Response functions (e.g. HttpResponseError).
 
 ```ts
 export interface HttpResponse {
@@ -568,9 +874,16 @@ export declare const HttpResponse: Readonly<{
 }>;
 ```
 
+**Related APIs:** [`HttpResponseInit`](#httpresponseinit) · [`jsonResponse`](#jsonresponse) · [`textResponse`](#textresponse) · [`htmlResponse`](#htmlresponse) · [`emptyResponse`](#emptyresponse) · [`redirectResponse`](#redirectresponse)
+
 ### `HttpResponseError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { HttpResponseError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Adapter error thrown when constructing or writing an invalid HTTP response (header CRLF injection, invalid redirect, or invalid statusCode).
+- **Behavior & Lifecycle:** Sets code to 'ROVIX_HTTP_RESPONSE_INVALID'.
+- **Returns:** HttpResponseError instance extending HttpAdapterError.
+- **Errors & Edge Cases:** Thrown by response builders on CR/LF in headers or invalid redirect location/status, and by Node response writer on statusCode outside 100..999.
 
 ```ts
 export declare class HttpResponseError extends HttpAdapterError {
@@ -578,17 +891,35 @@ export declare class HttpResponseError extends HttpAdapterError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Required | `string` | Validation failure message. |
+
+**Related APIs:** [`HttpAdapterError`](#httpadaptererror) · [`redirectResponse`](#redirectresponse) · [`jsonResponse`](#jsonresponse)
+
 ### `HttpResponseHeaderValue`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { HttpResponseHeaderValue } from "@rovixjs-internal/http";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Type alias representing an outgoing HTTP response header value as a number, string, or readonly string array.
+- **Behavior & Lifecycle:** Used in HttpResponse.headers, HttpResponseInit.headers, and HttpError.headers.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type HttpResponseHeaderValue = number | string | readonly string[];
 ```
 
+**Related APIs:** [`HttpResponse`](#httpresponse) · [`HttpResponseInit`](#httpresponseinit) · [`HttpError`](#httperror)
+
 ### `HttpResponseInit`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { HttpResponseInit } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Optional configuration object passed to response builder helpers to override statusCode and custom headers.
+- **Behavior & Lifecycle:** Supports both readonly and mutable header record types; each field is optional.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface HttpResponseInit {
@@ -599,14 +930,20 @@ export interface HttpResponseInit {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `headers` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| Record<string, HttpResponseHeaderValue>` |
-| `statusCode` | Optional | `number` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `headers` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| Record<string, HttpResponseHeaderValue>` | — |
+| `statusCode` | Optional | `number` | — |
+
+**Related APIs:** [`HttpResponse`](#httpresponse) · [`HttpResponseHeaderValue`](#httpresponseheadervalue)
 
 ### `HttpServerAdapter`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { HttpServerAdapter } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Transport-agnostic server adapter interface for observing address, configuration, and state and controlling listen/close lifecycle.
+- **Behavior & Lifecycle:** Implemented by NodeHttpServerAdapter in @rovixjs-internal/node.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface HttpServerAdapter {
@@ -620,17 +957,23 @@ export interface HttpServerAdapter {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `address` | Required | `HttpServerAddress \| undefined` |
-| `configuration` | Required | `HttpServerConfiguration` |
-| `state` | Required | `HttpServerState` |
-| `close` | Required | `Promise<void>` |
-| `listen` | Required | `Promise<HttpServerAddress>` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `address` | Required | `HttpServerAddress \| undefined` | — |
+| `configuration` | Required | `HttpServerConfiguration` | — |
+| `state` | Required | `HttpServerState` | — |
+| `close` | Required | `(signal?: AbortSignal) => Promise<void>` | — |
+| `listen` | Required | `() => Promise<HttpServerAddress>` | — |
+
+**Related APIs:** [`HttpServerState`](#httpserverstate) · [`HttpServerAddress`](#httpserveraddress) · [`HttpServerConfiguration`](#httpserverconfiguration) · [`NodeHttpServerAdapter`](#nodehttpserveradapter)
 
 ### `HttpServerAddress`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { HttpServerAddress } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Resolved bound TCP socket address interface exposing family, host, and port.
+- **Behavior & Lifecycle:** Resolved asynchronously by HttpServerAdapter.listen() and exposed on HttpServerAdapter.address.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface HttpServerAddress {
@@ -642,15 +985,21 @@ export interface HttpServerAddress {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `family` | Required | `string` |
-| `host` | Required | `string` |
-| `port` | Required | `number` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `family` | Required | `string` | — |
+| `host` | Required | `string` | — |
+| `port` | Required | `number` | — |
+
+**Related APIs:** [`HttpServerAdapter`](#httpserveradapter) · [`NodeHttpServerAdapter`](#nodehttpserveradapter)
 
 ### `HttpServerConfiguration`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { HttpServerConfiguration } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Resolved, non-optional server bind configuration interface containing host and port.
+- **Behavior & Lifecycle:** Returned as a frozen object by resolveHttpServerConfiguration and exposed on HttpServerAdapter.configuration.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface HttpServerConfiguration {
@@ -661,14 +1010,21 @@ export interface HttpServerConfiguration {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `host` | Required | `string` |
-| `port` | Required | `number` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `host` | Required | `string` | — |
+| `port` | Required | `number` | — |
+
+**Related APIs:** [`HttpServerConfigurationInput`](#httpserverconfigurationinput) · [`defaultHttpServerConfiguration`](#defaulthttpserverconfiguration) · [`resolveHttpServerConfiguration`](#resolvehttpserverconfiguration)
 
 ### `HttpServerConfigurationError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { HttpServerConfigurationError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Adapter error thrown when resolved host or port server configuration fails validation.
+- **Behavior & Lifecycle:** Always sets code to 'ROVIX_HTTP_CONFIGURATION_INVALID'.
+- **Returns:** HttpServerConfigurationError instance extending HttpAdapterError.
+- **Errors & Edge Cases:** Thrown synchronously by resolveHttpServerConfiguration and adapter construction/listen overrides.
 
 ```ts
 export declare class HttpServerConfigurationError extends HttpAdapterError {
@@ -676,9 +1032,22 @@ export declare class HttpServerConfigurationError extends HttpAdapterError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `option` | Required | `"host" \| "port"` | 'host' or 'port' indicating the invalid option. |
+| `message` | Required | `string` | Validation failure reason appended to 'HTTP <option> <message>.'. |
+
+**Related APIs:** [`HttpAdapterError`](#httpadaptererror) · [`resolveHttpServerConfiguration`](#resolvehttpserverconfiguration)
+
 ### `HttpServerConfigurationInput`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { HttpServerConfigurationInput } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Optional input configuration interface for specifying server host and port.
+- **Behavior & Lifecycle:** Passed to resolveHttpServerConfiguration, NodeHttpServerOptions, and NodeHttpServerAdapter.listen.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface HttpServerConfigurationInput {
@@ -689,14 +1058,21 @@ export interface HttpServerConfigurationInput {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `host` | Optional | `string` |
-| `port` | Optional | `number` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `host` | Optional | `string` | — |
+| `port` | Optional | `number` | — |
+
+**Related APIs:** [`HttpServerConfiguration`](#httpserverconfiguration) · [`resolveHttpServerConfiguration`](#resolvehttpserverconfiguration)
 
 ### `HttpServerShutdownError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { HttpServerShutdownError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Adapter error wrapping failures encountered while closing the HTTP server.
+- **Behavior & Lifecycle:** Sets code to 'ROVIX_HTTP_SERVER_SHUTDOWN_FAILED', message 'HTTP server shutdown failed.', and preserves cause.
+- **Returns:** HttpServerShutdownError instance extending HttpAdapterError.
+- **Errors & Edge Cases:** Rejected by NodeHttpServerAdapter.close() if native server.close() reports an error.
 
 ```ts
 export declare class HttpServerShutdownError extends HttpAdapterError {
@@ -704,9 +1080,22 @@ export declare class HttpServerShutdownError extends HttpAdapterError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `cause` | Required | `unknown` | Underlying shutdown error passed from server.close(). |
+
+**Related APIs:** [`HttpAdapterError`](#httpadaptererror) · [`createNodeHttpServer`](#createnodehttpserver)
+
 ### `HttpServerStartupError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { HttpServerStartupError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Adapter error wrapping failures encountered while binding and starting the HTTP server.
+- **Behavior & Lifecycle:** Sets code to 'ROVIX_HTTP_SERVER_STARTUP_FAILED', message 'HTTP server startup failed.', and preserves cause.
+- **Returns:** HttpServerStartupError instance extending HttpAdapterError.
+- **Errors & Edge Cases:** Rejected by NodeHttpServerAdapter.listen() when socket bind/listen fails or address is non-TCP.
 
 ```ts
 export declare class HttpServerStartupError extends HttpAdapterError {
@@ -714,17 +1103,36 @@ export declare class HttpServerStartupError extends HttpAdapterError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `cause` | Required | `unknown` | Underlying startup failure (e.g. EADDRINUSE error). |
+
+**Related APIs:** [`HttpAdapterError`](#httpadaptererror) · [`createNodeHttpServer`](#createnodehttpserver)
+
 ### `HttpServerState`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { HttpServerState } from "@rovixjs-internal/http";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** String literal union representing the six lifecycle states of an HttpServerAdapter: 'idle' | 'starting' | 'listening' | 'closing' | 'closed' | 'failed'.
+- **Behavior & Lifecycle:** Tracks server readiness and prevents invalid state transitions.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type HttpServerState = "idle" | "starting" | "listening" | "closing" | "closed" | "failed";
 ```
 
+**Related APIs:** [`HttpServerAdapter`](#httpserveradapter) · [`HttpServerStateError`](#httpserverstateerror)
+
 ### `HttpServerStateError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { HttpServerStateError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Adapter error thrown when an operation is attempted while the HTTP server is in an incompatible HttpServerState.
+- **Behavior & Lifecycle:** Always sets code to 'ROVIX_HTTP_INVALID_SERVER_STATE' with message 'Cannot <operation> the HTTP server while it is <state>.'.
+- **Returns:** HttpServerStateError instance extending HttpAdapterError.
+- **Errors & Edge Cases:** Rejected by NodeHttpServerAdapter.listen() when state is not 'idle' and no active listenPromise exists.
 
 ```ts
 export declare class HttpServerStateError extends HttpAdapterError {
@@ -732,9 +1140,23 @@ export declare class HttpServerStateError extends HttpAdapterError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `operation` | Required | `string` | Attempted operation label (e.g. 'start'). |
+| `state` | Required | `HttpServerState` | Current HttpServerState. |
+
+**Related APIs:** [`HttpAdapterError`](#httpadaptererror) · [`HttpServerState`](#httpserverstate)
+
 ### `InternalServerError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { InternalServerError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpError subclass representing HTTP 500 Internal Server Error with expose defaulted to false.
+- **Behavior & Lifecycle:** Sets expose=false before spreading options so explicit options.expose can override.
+- **Returns:** InternalServerError instance with statusCode 500.
+- **Errors & Edge Cases:** None on construction.
 
 ```ts
 export declare class InternalServerError extends HttpError {
@@ -744,9 +1166,23 @@ export declare class InternalServerError extends HttpError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Optional | `string` | Error message (defaults to 'Internal Server Error'). |
+| `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_INTERNAL_SERVER_ERROR'; expose defaults to false unless overridden in options). |
+
+**Related APIs:** [`HttpError`](#httperror) · [`createHttpErrorHandler`](#createhttperrorhandler)
+
 ### `isJsonMediaType`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { isJsonMediaType } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Checks whether a lowercased media type essence represents JSON ('application/json' or '+json' structured suffix).
+- **Behavior & Lifecycle:** Expects an already-lowercased essence such as ParsedMediaType.essence.
+- **Returns:** Boolean true for 'application/json' or essence ending with '+json'.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare function isJsonMediaType(essence: string): boolean;
@@ -754,13 +1190,20 @@ export declare function isJsonMediaType(essence: string): boolean;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `essence` | Required | `string` | Lowercased media type essence string. |
+
+**Related APIs:** [`parseMediaType`](#parsemediatype) · [`readJsonBody`](#readjsonbody) · [`parseRequestBody`](#parserequestbody)
 
 ### `isMultipartMediaType`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { isMultipartMediaType } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Checks whether a lowercased media type essence equals 'multipart/form-data'.
+- **Behavior & Lifecycle:** Exact string comparison against lowercased essence.
+- **Returns:** Boolean true when essence === 'multipart/form-data'.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare function isMultipartMediaType(essence: string): boolean;
@@ -768,13 +1211,20 @@ export declare function isMultipartMediaType(essence: string): boolean;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `essence` | Required | `string` | Lowercased media type essence string. |
+
+**Related APIs:** [`parseMediaType`](#parsemediatype) · [`readMultipartBody`](#readmultipartbody) · [`parseRequestBody`](#parserequestbody)
 
 ### `isTextMediaType`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { isTextMediaType } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Checks whether a lowercased media type essence belongs to the 'text/*' family.
+- **Behavior & Lifecycle:** Prefix check against lowercased essence.
+- **Returns:** Boolean true when essence starts with 'text/'.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare function isTextMediaType(essence: string): boolean;
@@ -782,13 +1232,20 @@ export declare function isTextMediaType(essence: string): boolean;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `essence` | Required | `string` | Lowercased media type essence string. |
+
+**Related APIs:** [`parseMediaType`](#parsemediatype) · [`readTextBody`](#readtextbody) · [`parseRequestBody`](#parserequestbody)
 
 ### `isUrlEncodedMediaType`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { isUrlEncodedMediaType } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Checks whether a lowercased media type essence equals 'application/x-www-form-urlencoded'.
+- **Behavior & Lifecycle:** Exact string comparison against lowercased essence.
+- **Returns:** Boolean true when essence === 'application/x-www-form-urlencoded'.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare function isUrlEncodedMediaType(essence: string): boolean;
@@ -796,13 +1253,20 @@ export declare function isUrlEncodedMediaType(essence: string): boolean;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `essence` | Required | `string` | Lowercased media type essence string. |
+
+**Related APIs:** [`parseMediaType`](#parsemediatype) · [`readUrlEncodedBody`](#readurlencodedbody) · [`parseRequestBody`](#parserequestbody)
 
 ### `json`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { json } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Direct named alias export of jsonResponse.
+- **Behavior & Lifecycle:** Identical reference to jsonResponse.
+- **Returns:** Frozen JSON HttpResponse.
+- **Errors & Edge Cases:** Throws HttpResponseError on CR/LF in custom header values or TypeError from JSON.stringify.
 
 ```ts
 export declare function jsonResponse(data: unknown, init?: HttpResponseInit | number): HttpResponse;
@@ -810,14 +1274,20 @@ export declare function jsonResponse(data: unknown, init?: HttpResponseInit | nu
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `data` | Required | `unknown` |
-| `init` | Optional | `HttpResponseInit \| number` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `data` | Required | `unknown` | Value to JSON-stringify. |
+| `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults to 200). |
+
+**Related APIs:** [`jsonResponse`](#jsonresponse) · [`HttpResponse`](#httpresponse)
 
 ### `JsonBodyOptions`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { JsonBodyOptions } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Options extending BodyReaderOptions for readJsonBody supporting empty bodies and strict JSON media-type checking.
+- **Behavior & Lifecycle:** allowEmpty returns undefined on blank bodies; strictMediaType enforces JSON Content-Type.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface JsonBodyOptions extends BodyReaderOptions {
@@ -828,14 +1298,21 @@ export interface JsonBodyOptions extends BodyReaderOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `allowEmpty` | Optional | `boolean \| undefined` |
-| `strictMediaType` | Optional | `boolean \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `allowEmpty` | Optional | `boolean \| undefined` | — |
+| `strictMediaType` | Optional | `boolean \| undefined` | — |
+
+**Related APIs:** [`readJsonBody`](#readjsonbody) · [`BodyReaderOptions`](#bodyreaderoptions)
 
 ### `jsonResponse`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { jsonResponse } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Builds a frozen HttpResponse with a JSON-serialized body and default UTF-8 application/json Content-Type header.
+- **Behavior & Lifecycle:** Sets default content-type to 'application/json; charset=utf-8' before applying custom init.headers (lowercased).
+- **Returns:** Frozen HttpResponse with string body, frozen null-prototype lowercased headers, and statusCode.
+- **Errors & Edge Cases:** Throws HttpResponseError ('ROVIX_HTTP_RESPONSE_INVALID') if any custom header value contains CR or LF; JSON.stringify may throw TypeError on circular/BigInt values.
 
 ```ts
 export declare function jsonResponse(data: unknown, init?: HttpResponseInit | number): HttpResponse;
@@ -843,14 +1320,30 @@ export declare function jsonResponse(data: unknown, init?: HttpResponseInit | nu
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `data` | Required | `unknown` |
-| `init` | Optional | `HttpResponseInit \| number` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `data` | Required | `unknown` | Unknown value serialized via JSON.stringify(data). |
+| `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults statusCode to 200). |
+
+**Example:**
+
+```ts
+import { jsonResponse } from "@rovixjs-internal/http";
+
+const res = jsonResponse({ ok: true, items: [1, 2] }, { statusCode: 201, headers: { "x-request-id": "req-1" } });
+console.log(res.statusCode, res.body);
+```
+
+**Related APIs:** [`HttpResponse`](#httpresponse) · [`json`](#json) · [`HttpResponseError`](#httpresponseerror)
 
 ### `MethodNotAllowedError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { MethodNotAllowedError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpError subclass representing HTTP 405 Method Not Allowed.
+- **Behavior & Lifecycle:** Sets statusCode=405.
+- **Returns:** MethodNotAllowedError instance with statusCode 405 and expose=true by default.
+- **Errors & Edge Cases:** None on construction.
 
 ```ts
 export declare class MethodNotAllowedError extends HttpError {
@@ -860,9 +1353,23 @@ export declare class MethodNotAllowedError extends HttpError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Optional | `string` | Error message (defaults to 'Method Not Allowed'). |
+| `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_METHOD_NOT_ALLOWED'). |
+
+**Related APIs:** [`HttpError`](#httperror) · [`HttpErrorOptions`](#httperroroptions)
+
 ### `MiddlewareContinuationError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { MiddlewareContinuationError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Error thrown when a middleware invokes next() more than once or after the middleware has already completed.
+- **Behavior & Lifecycle:** Sets code to 'ROVIX_HTTP_MIDDLEWARE_NEXT_REPEATED' for 'repeated' or 'ROVIX_HTTP_MIDDLEWARE_NEXT_INACTIVE' for 'inactive'.
+- **Returns:** MiddlewareContinuationError instance extending Error.
+- **Errors & Edge Cases:** Represents an async rejection from guarded next() inside composeMiddleware.
 
 ```ts
 export declare class MiddlewareContinuationError extends Error {
@@ -872,34 +1379,72 @@ export declare class MiddlewareContinuationError extends Error {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `failure` | Required | `MiddlewareContinuationFailure` | 'inactive' or 'repeated' continuation failure reason. |
+
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `code` | readonly property (required) | `string` | — |
+| `failure` | readonly property (required) | `MiddlewareContinuationFailure` | 'inactive' or 'repeated' continuation failure reason. |
+
+**Related APIs:** [`MiddlewareContinuationFailure`](#middlewarecontinuationfailure) · [`composeMiddleware`](#composemiddleware) · [`MiddlewareNext`](#middlewarenext)
+
 ### `MiddlewareContinuationFailure`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { MiddlewareContinuationFailure } from "@rovixjs-internal/http";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Discriminated string union ('inactive' | 'repeated') describing invalid middleware next() calls.
+- **Behavior & Lifecycle:** Stored on MiddlewareContinuationError.failure.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type MiddlewareContinuationFailure = "inactive" | "repeated";
 ```
 
+**Related APIs:** [`MiddlewareContinuationError`](#middlewarecontinuationerror) · [`composeMiddleware`](#composemiddleware)
+
 ### `MiddlewareNext`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { MiddlewareNext } from "@rovixjs-internal/http";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Continuation callback type passed to HttpMiddleware to invoke the next middleware or terminal handler.
+- **Behavior & Lifecycle:** At runtime inside composeMiddleware, next() is guarded against repeated and post-completion invocations.
+- **Returns:** Promise<TResult>.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type MiddlewareNext<TResult> = () => Promise<TResult>;
 ```
 
+**Related APIs:** [`HttpMiddleware`](#httpmiddleware) · [`composeMiddleware`](#composemiddleware) · [`MiddlewareContinuationError`](#middlewarecontinuationerror)
+
 ### `MultipartBodyOptions`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { MultipartBodyOptions } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Combined options interface merging BodyReaderOptions and MultipartOptions for readMultipartBody.
+- **Behavior & Lifecycle:** maxTotalBytes takes precedence over maxBytes in readMultipartBody.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface MultipartBodyOptions extends BodyReaderOptions, MultipartOptions {
 }
 ```
 
+**Related APIs:** [`readMultipartBody`](#readmultipartbody) · [`MultipartOptions`](#multipartoptions) · [`BodyReaderOptions`](#bodyreaderoptions)
+
 ### `MultipartData`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { MultipartData } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Parsed multipart/form-data result containing frozen form fields and an array of MultipartFile objects.
+- **Behavior & Lifecycle:** Repeated field names are stored as frozen string arrays.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface MultipartData {
@@ -910,14 +1455,20 @@ export interface MultipartData {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `fields` | Required | `Readonly<Record<string, string \| readonly string[]>>` |
-| `files` | Required | `readonly MultipartFile[]` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `fields` | Required | `Readonly<Record<string, string \| readonly string[]>>` | — |
+| `files` | Required | `readonly MultipartFile[]` | — |
+
+**Related APIs:** [`MultipartFile`](#multipartfile) · [`parseMultipartBuffer`](#parsemultipartbuffer) · [`readMultipartBody`](#readmultipartbody)
 
 ### `MultipartFile`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { MultipartFile } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Metadata and owned Buffer payload for an uploaded file part extracted from a multipart/form-data request.
+- **Behavior & Lifecycle:** Frozen object holding contentType (defaults to 'application/octet-stream'), Buffer copy data, sanitized filename, frozen null-prototype part headers, field name, and byte size.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface MultipartFile {
@@ -932,18 +1483,24 @@ export interface MultipartFile {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `contentType` | Required | `string` |
-| `data` | Required | `Buffer` |
-| `filename` | Required | `string` |
-| `headers` | Required | `Readonly<Record<string, string>>` |
-| `name` | Required | `string` |
-| `size` | Required | `number` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `contentType` | Required | `string` | — |
+| `data` | Required | `Buffer` | — |
+| `filename` | Required | `string` | — |
+| `headers` | Required | `Readonly<Record<string, string>>` | — |
+| `name` | Required | `string` | — |
+| `size` | Required | `number` | — |
+
+**Related APIs:** [`MultipartData`](#multipartdata) · [`parseMultipartBuffer`](#parsemultipartbuffer) · [`sanitizeFilename`](#sanitizefilename)
 
 ### `MultipartOptions`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { MultipartOptions } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Limits configuration for multipart parsing (field count, cumulative field bytes, individual file size, file count, and total body bytes).
+- **Behavior & Lifecycle:** maxTotalBytes is enforced by readMultipartBody before invoking parseMultipartBuffer; the remaining four limits are enforced in parseMultipartBuffer.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface MultipartOptions {
@@ -957,17 +1514,24 @@ export interface MultipartOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `maxFields` | Optional | `number \| undefined` |
-| `maxFieldsSize` | Optional | `number \| undefined` |
-| `maxFileSize` | Optional | `number \| undefined` |
-| `maxFiles` | Optional | `number \| undefined` |
-| `maxTotalBytes` | Optional | `number \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `maxFields` | Optional | `number \| undefined` | — |
+| `maxFieldsSize` | Optional | `number \| undefined` | — |
+| `maxFileSize` | Optional | `number \| undefined` | — |
+| `maxFiles` | Optional | `number \| undefined` | — |
+| `maxTotalBytes` | Optional | `number \| undefined` | — |
+
+**Related APIs:** [`MultipartBodyOptions`](#multipartbodyoptions) · [`parseMultipartBuffer`](#parsemultipartbuffer) · [`readMultipartBody`](#readmultipartbody)
 
 ### `NotFoundError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { NotFoundError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpError subclass representing HTTP 404 Not Found.
+- **Behavior & Lifecycle:** Sets statusCode=404.
+- **Returns:** NotFoundError instance with statusCode 404 and expose=true by default.
+- **Errors & Edge Cases:** None on construction.
 
 ```ts
 export declare class NotFoundError extends HttpError {
@@ -977,9 +1541,30 @@ export declare class NotFoundError extends HttpError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Optional | `string` | Error message (defaults to 'Not Found'). |
+| `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_NOT_FOUND'). |
+
+**Example:**
+
+```ts
+import { NotFoundError } from "@rovixjs-internal/http";
+
+throw new NotFoundError("User not found.", { code: "USER_MISSING" });
+```
+
+**Related APIs:** [`HttpError`](#httperror) · [`HttpErrorOptions`](#httperroroptions)
+
 ### `ParseBodyOptions`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { ParseBodyOptions } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Options extending BodyReaderOptions for parseRequestBody automatic content-type negotiation.
+- **Behavior & Lifecycle:** Includes allowEmpty, allowMissingContentType, multipart limit options, and an unused defaultEncoding field declared on the interface.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface ParseBodyOptions extends BodyReaderOptions {
@@ -995,19 +1580,25 @@ export interface ParseBodyOptions extends BodyReaderOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `allowEmpty` | Optional | `boolean \| undefined` |
-| `allowMissingContentType` | Optional | `boolean \| undefined` |
-| `defaultEncoding` | Optional | `BufferEncoding \| undefined` |
-| `maxFields` | Optional | `number \| undefined` |
-| `maxFieldsSize` | Optional | `number \| undefined` |
-| `maxFileSize` | Optional | `number \| undefined` |
-| `maxFiles` | Optional | `number \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `allowEmpty` | Optional | `boolean \| undefined` | — |
+| `allowMissingContentType` | Optional | `boolean \| undefined` | — |
+| `defaultEncoding` | Optional | `BufferEncoding \| undefined` | — |
+| `maxFields` | Optional | `number \| undefined` | — |
+| `maxFieldsSize` | Optional | `number \| undefined` | — |
+| `maxFileSize` | Optional | `number \| undefined` | — |
+| `maxFiles` | Optional | `number \| undefined` | — |
+
+**Related APIs:** [`parseRequestBody`](#parserequestbody) · [`BodyParserOptions`](#bodyparseroptions)
 
 ### `ParsedMediaType`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { ParsedMediaType } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Structured representation of a parsed Content-Type header exposing essence, type, and lowercased parameters.
+- **Behavior & Lifecycle:** Both essence and type contain the lowercased 'type/subtype' string; parameters is a frozen null-prototype record.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface ParsedMediaType {
@@ -1019,15 +1610,22 @@ export interface ParsedMediaType {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
-| `parameters` | Required | `Readonly<Record<string, string>>` |
-| `type` | Required | `string` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `essence` | Required | `string` | — |
+| `parameters` | Required | `Readonly<Record<string, string>>` | — |
+| `type` | Required | `string` | — |
+
+**Related APIs:** [`parseMediaType`](#parsemediatype)
 
 ### `parseMediaType`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { parseMediaType } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Parses an HTTP Content-Type header string into its lowercased media type essence and parameters.
+- **Behavior & Lifecycle:** Supports token and quoted-string parameter values with backslash unescaping; lowercases parameter keys and drops '__proto__', 'constructor', and 'prototype'.
+- **Returns:** Frozen ParsedMediaType, or undefined if headerValue is missing, empty, or lacks '/'.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare function parseMediaType(headerValue: string | undefined): ParsedMediaType | undefined;
@@ -1035,13 +1633,20 @@ export declare function parseMediaType(headerValue: string | undefined): ParsedM
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `headerValue` | Required | `string \| undefined` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `headerValue` | Required | `string \| undefined` | Raw Content-Type header string or undefined. |
+
+**Related APIs:** [`ParsedMediaType`](#parsedmediatype) · [`isJsonMediaType`](#isjsonmediatype) · [`isUrlEncodedMediaType`](#isurlencodedmediatype) · [`isTextMediaType`](#istextmediatype) · [`isMultipartMediaType`](#ismultipartmediatype)
 
 ### `parseMultipartBuffer`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { parseMultipartBuffer } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Parses a buffered multipart/form-data payload into frozen fields and MultipartFile entries with strict limits and header sanitization.
+- **Behavior & Lifecycle:** Requires initial '--<boundary>' and '\r\n--<boundary>' delimiters; supports immediate '--' empty form termination; skips '__proto__', 'constructor', 'prototype' in part headers and field names; copies file slices via Buffer.from() and freezes all outputs.
+- **Returns:** Frozen MultipartData ({ fields, files }).
+- **Errors & Edge Cases:** Throws BadRequestError ('ROVIX_MALFORMED_MULTIPART', 'ROVIX_MULTIPART_MAX_FILES_EXCEEDED', 'ROVIX_MULTIPART_MAX_FIELDS_EXCEEDED') or PayloadTooLargeError ('ROVIX_BODY_TOO_LARGE').
 
 ```ts
 export declare function parseMultipartBuffer(buffer: Buffer, boundary: string, options?: MultipartOptions): MultipartData;
@@ -1049,15 +1654,33 @@ export declare function parseMultipartBuffer(buffer: Buffer, boundary: string, o
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `buffer` | Required | `Buffer` |
-| `boundary` | Required | `string` |
-| `options` | Optional | `MultipartOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `buffer` | Required | `Buffer` | Complete multipart payload Buffer. |
+| `boundary` | Required | `string` | Validated boundary string (without leading '--'). |
+| `options` | Optional | `MultipartOptions` | Optional MultipartOptions (defaults: maxFields=1000, maxFieldsSize=1_048_576, maxFileSize=10_485_760, maxFiles=10). |
+
+**Example:**
+
+```ts
+import { parseMultipartBuffer, validateMultipartBoundary } from "@rovixjs-internal/http";
+
+const boundary = validateMultipartBoundary("rovix-boundary");
+const body = Buffer.from("--rovix-boundary\r\nContent-Disposition: form-data; name=\"title\"\r\n\r\nHello\r\n--rovix-boundary--\r\n");
+const data = parseMultipartBuffer(body, boundary);
+console.log(data.fields["title"]);
+```
+
+**Related APIs:** [`readMultipartBody`](#readmultipartbody) · [`validateMultipartBoundary`](#validatemultipartboundary) · [`sanitizeFilename`](#sanitizefilename) · [`MultipartData`](#multipartdata)
 
 ### `parseQueryString`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { parseQueryString } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Parses a URL query string into a frozen null-prototype dictionary with prototype-pollution protection.
+- **Behavior & Lifecycle:** Returns a shared frozen empty null-prototype object for '' or '?'; parses via URLSearchParams and drops '__proto__', 'constructor', and 'prototype' keys.
+- **Returns:** Frozen null-prototype record mapping keys to a single string or a frozen readonly string[] for repeated keys.
+- **Errors & Edge Cases:** None explicitly thrown.
 
 ```ts
 export declare function parseQueryString(queryString: string): Readonly<Record<string, string | readonly string[]>>;
@@ -1065,13 +1688,29 @@ export declare function parseQueryString(queryString: string): Readonly<Record<s
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `queryString` | Required | `string` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `queryString` | Required | `string` | Raw query string, with or without a leading '?'. |
+
+**Example:**
+
+```ts
+import { parseQueryString } from "@rovixjs-internal/http";
+
+const q = parseQueryString("?page=2&tag=node&tag=ts");
+console.log(q["page"], q["tag"]);
+```
+
+**Related APIs:** [`DefaultHandlerContext`](#defaulthandlercontext) · [`RouteContext`](#routecontext)
 
 ### `parseRequestBody`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { parseRequestBody } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Automatically selects and runs the appropriate body parser based on the request's Content-Type header, returning any cached parsed body immediately.
+- **Behavior & Lifecycle:** Returns cache.parsed if already populated regardless of type. Without valid Content-Type: returns undefined for Content-Length='0' or GET/HEAD; if allowMissingContentType=true, tries readJsonBody(allowEmpty:true) and falls back on error to readTextBody. Otherwise dispatches JSON, urlencoded, text/* (using header charset), or multipart/form-data.
+- **Returns:** Promise<T> with cached or newly parsed body, or undefined for Content-Length '0' / GET / HEAD when Content-Type is absent.
+- **Errors & Edge Cases:** Rejects with UnsupportedMediaTypeError ('ROVIX_MISSING_CONTENT_TYPE' or 'ROVIX_UNSUPPORTED_MEDIA_TYPE') or errors from the delegated parser.
 
 ```ts
 export declare function parseRequestBody<T = unknown>(request: HttpRequest, options?: ParseBodyOptions): Promise<T>;
@@ -1079,14 +1718,21 @@ export declare function parseRequestBody<T = unknown>(request: HttpRequest, opti
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `ParseBodyOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `request` | Required | `HttpRequest` | HttpRequest to inspect and parse. |
+| `options` | Optional | `ParseBodyOptions` | Optional ParseBodyOptions (allowMissingContentType defaults to false). |
+
+**Related APIs:** [`ParseBodyOptions`](#parsebodyoptions) · [`createBodyParserMiddleware`](#createbodyparsermiddleware) · [`readJsonBody`](#readjsonbody) · [`readUrlEncodedBody`](#readurlencodedbody) · [`readTextBody`](#readtextbody) · [`readMultipartBody`](#readmultipartbody)
 
 ### `PayloadTooLargeError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { PayloadTooLargeError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpError subclass representing HTTP 413 Payload Too Large.
+- **Behavior & Lifecycle:** Sets statusCode=413; also thrown with code 'ROVIX_BODY_TOO_LARGE' when stream/file/field byte limits are exceeded.
+- **Returns:** PayloadTooLargeError instance with statusCode 413 and expose=true by default.
+- **Errors & Edge Cases:** None on construction.
 
 ```ts
 export declare class PayloadTooLargeError extends HttpError {
@@ -1096,9 +1742,22 @@ export declare class PayloadTooLargeError extends HttpError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Optional | `string` | Error message (defaults to 'Payload Too Large'). |
+| `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_PAYLOAD_TOO_LARGE'). |
+
+**Related APIs:** [`HttpError`](#httperror) · [`readBodyBuffer`](#readbodybuffer) · [`parseMultipartBuffer`](#parsemultipartbuffer)
+
 ### `ProblemDetails`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { ProblemDetails } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** RFC 7807 Problem Details JSON response schema produced by createHttpErrorHandler.
+- **Behavior & Lifecycle:** Requires status, title, and type; optionally carries code, correlationId, detail, diagnostics, instance, invalidParams, stack, and extension members.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface ProblemDetails {
@@ -1118,22 +1777,30 @@ export interface ProblemDetails {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `code` | Optional | `string \| undefined` |
-| `correlationId` | Optional | `string \| undefined` |
-| `detail` | Optional | `string \| undefined` |
-| `diagnostics` | Optional | `Readonly<Record<string, unknown>> \| undefined` |
-| `instance` | Optional | `string \| undefined` |
-| `invalidParams` | Optional | `readonly unknown[] \| undefined` |
-| `stack` | Optional | `string \| undefined` |
-| `status` | Required | `number` |
-| `title` | Required | `string` |
-| `type` | Required | `string` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `code` | Optional | `string \| undefined` | — |
+| `correlationId` | Optional | `string \| undefined` | — |
+| `detail` | Optional | `string \| undefined` | — |
+| `diagnostics` | Optional | `Readonly<Record<string, unknown>> \| undefined` | — |
+| `instance` | Optional | `string \| undefined` | — |
+| `invalidParams` | Optional | `readonly unknown[] \| undefined` | — |
+| `stack` | Optional | `string \| undefined` | — |
+| `status` | Required | `number` | — |
+| `title` | Required | `string` | — |
+| `type` | Required | `string` | — |
+| `[index]` | Index | `[key: string]: unknown` | — |
+
+**Related APIs:** [`createHttpErrorHandler`](#createhttperrorhandler) · [`CreateHttpErrorHandlerOptions`](#createhttperrorhandleroptions)
 
 ### `readBodyBuffer`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { readBodyBuffer } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Streams, size-limits, coalesces, and caches the raw request body into a single Node.js Buffer.
+- **Behavior & Lifecycle:** Returns cached buffer or awaits in-flight bufferPromise (re-checking byteLength > maxBytes); fast-fails on finite Content-Length > maxBytes; checks request.signal.aborted initially and per chunk; enforces streaming byte limit and caches concatenated Buffer.
+- **Returns:** Promise<Buffer> resolving to the complete raw body.
+- **Errors & Edge Cases:** Rejects with PayloadTooLargeError ('ROVIX_BODY_TOO_LARGE') if Content-Length, cached buffer, or streamed bytes exceed maxBytes; RequestTimeoutError ('ROVIX_REQUEST_ABORTED') if aborted.
 
 ```ts
 export declare function readBodyBuffer(request: HttpRequest, options?: BodyReaderOptions): Promise<Buffer>;
@@ -1141,14 +1808,21 @@ export declare function readBodyBuffer(request: HttpRequest, options?: BodyReade
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `BodyReaderOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `request` | Required | `HttpRequest` | HttpRequest whose AsyncIterable body stream is consumed at most once. |
+| `options` | Optional | `BodyReaderOptions` | Optional BodyReaderOptions (maxBytes defaults to DEFAULT_MAX_BODY_BYTES = 1_048_576). |
+
+**Related APIs:** [`DEFAULT_MAX_BODY_BYTES`](#defaultmaxbodybytes) · [`readTextBody`](#readtextbody) · [`PayloadTooLargeError`](#payloadtoolargeerror) · [`RequestTimeoutError`](#requesttimeouterror)
 
 ### `readJsonBody`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { readJsonBody } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Reads, parses, prototype-sanitizes, and caches a JSON request body with single-consumption coalescing.
+- **Behavior & Lifecycle:** Reuses cached parsed body or coalesces concurrent calls when parsedType === 'json'. When strictMediaType=true, validates Content-Type with isJsonMediaType. Strips '__proto__', 'constructor', and 'prototype' recursively into null-prototype objects and caches parsed result (except empty allowEmpty return).
+- **Returns:** Promise<T> containing the sanitized JSON value (or undefined when allowEmpty=true and body is blank).
+- **Errors & Edge Cases:** Rejects with UnsupportedMediaTypeError ('ROVIX_UNSUPPORTED_MEDIA_TYPE'), BadRequestError ('ROVIX_BODY_EMPTY' or 'ROVIX_INVALID_JSON'), or errors from readTextBody/readBodyBuffer.
 
 ```ts
 export declare function readJsonBody<T = unknown>(request: HttpRequest, options?: JsonBodyOptions): Promise<T>;
@@ -1156,14 +1830,21 @@ export declare function readJsonBody<T = unknown>(request: HttpRequest, options?
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `JsonBodyOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `request` | Required | `HttpRequest` | HttpRequest to read. |
+| `options` | Optional | `JsonBodyOptions` | Optional JsonBodyOptions (allowEmpty defaults to false; strictMediaType defaults to false; maxBytes defaults to 1 MB). |
+
+**Related APIs:** [`JsonBodyOptions`](#jsonbodyoptions) · [`isJsonMediaType`](#isjsonmediatype) · [`readTextBody`](#readtextbody)
 
 ### `readMultipartBody`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { readMultipartBody } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Validates multipart/form-data Content-Type and boundary, buffers up to the multipart byte limit, parses fields/files, and caches the result.
+- **Behavior & Lifecycle:** Reuses cached parsed body when parsedType === 'multipart'; enforces boundary validation before buffering and caches output under 'multipart'.
+- **Returns:** Promise<MultipartData> containing frozen fields and files.
+- **Errors & Edge Cases:** Rejects with UnsupportedMediaTypeError ('ROVIX_UNSUPPORTED_MEDIA_TYPE') if Content-Type is not multipart/form-data, plus errors from validateMultipartBoundary, readBodyBuffer, and parseMultipartBuffer.
 
 ```ts
 export declare function readMultipartBody(request: HttpRequest, options?: MultipartBodyOptions): Promise<MultipartData>;
@@ -1171,14 +1852,21 @@ export declare function readMultipartBody(request: HttpRequest, options?: Multip
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `MultipartBodyOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `request` | Required | `HttpRequest` | HttpRequest to read. |
+| `options` | Optional | `MultipartBodyOptions` | Optional MultipartBodyOptions (maxTotalBytes defaults to options.maxTotalBytes ?? options.maxBytes ?? DEFAULT_MAX_MULTIPART_BYTES = 10 MB). |
+
+**Related APIs:** [`MultipartBodyOptions`](#multipartbodyoptions) · [`parseMultipartBuffer`](#parsemultipartbuffer) · [`validateMultipartBoundary`](#validatemultipartboundary) · [`DEFAULT_MAX_MULTIPART_BYTES`](#defaultmaxmultipartbytes)
 
 ### `readTextBody`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { readTextBody } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Reads the request body buffer and decodes it as text using an explicit encoding, Content-Type charset, or UTF-8 fallback.
+- **Behavior & Lifecycle:** Delegates streaming/caching to readBodyBuffer; normalizes supported charset aliases (utf8/utf-8, ascii/us-ascii, latin1/iso-8859-1/binary, utf16le/utf-16le/ucs2/ucs-2, base64, hex); does not set cache.parsed.
+- **Returns:** Promise<string> (empty string '' when body buffer has zero length).
+- **Errors & Edge Cases:** Rejects with BadRequestError ('ROVIX_UNSUPPORTED_ENCODING') for unsupported encodings, or errors from readBodyBuffer.
 
 ```ts
 export declare function readTextBody(request: HttpRequest, options?: TextBodyOptions): Promise<string>;
@@ -1186,14 +1874,21 @@ export declare function readTextBody(request: HttpRequest, options?: TextBodyOpt
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `TextBodyOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `request` | Required | `HttpRequest` | HttpRequest to read. |
+| `options` | Optional | `TextBodyOptions` | Optional TextBodyOptions (maxBytes defaults to 1 MB; encoding overrides Content-Type charset). |
+
+**Related APIs:** [`readBodyBuffer`](#readbodybuffer) · [`TextBodyOptions`](#textbodyoptions) · [`parseMediaType`](#parsemediatype)
 
 ### `readUrlEncodedBody`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { readUrlEncodedBody } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Parses an application/x-www-form-urlencoded body into a frozen null-prototype dictionary with key-count and prototype-pollution guards.
+- **Behavior & Lifecycle:** Reuses cached parsed body when parsedType === 'urlencoded'; converts '+' to spaces, percent-decodes keys and values, ignores empty keys and '__proto__'/'constructor'/'prototype', freezes repeated arrays and caches result under 'urlencoded'.
+- **Returns:** Promise<T> resolving to a frozen null-prototype dictionary mapping keys to string or frozen readonly string[].
+- **Errors & Edge Cases:** Rejects with BadRequestError ('ROVIX_URLENCODED_MAX_KEYS_EXCEEDED' or 'ROVIX_MALFORMED_URLENCODED') or errors from readTextBody/readBodyBuffer.
 
 ```ts
 export declare function readUrlEncodedBody<T = Readonly<Record<string, string | readonly string[]>>>(request: HttpRequest, options?: UrlEncodedBodyOptions): Promise<T>;
@@ -1201,14 +1896,21 @@ export declare function readUrlEncodedBody<T = Readonly<Record<string, string | 
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `UrlEncodedBodyOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `request` | Required | `HttpRequest` | HttpRequest to read. |
+| `options` | Optional | `UrlEncodedBodyOptions` | Optional UrlEncodedBodyOptions (maxKeys defaults to 1000; maxBytes defaults to 1 MB). |
+
+**Related APIs:** [`UrlEncodedBodyOptions`](#urlencodedbodyoptions) · [`readTextBody`](#readtextbody) · [`setCachedBody`](#setcachedbody)
 
 ### `redirect`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { redirect } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Direct named alias export of redirectResponse.
+- **Behavior & Lifecycle:** Identical reference to redirectResponse.
+- **Returns:** Frozen redirect HttpResponse.
+- **Errors & Edge Cases:** Throws HttpResponseError on invalid location, status code, or CR/LF headers.
 
 ```ts
 export declare function redirectResponse(location: string, init?: HttpResponseInit | number): HttpResponse;
@@ -1216,14 +1918,21 @@ export declare function redirectResponse(location: string, init?: HttpResponseIn
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `location` | Required | `string` |
-| `init` | Optional | `HttpResponseInit \| number` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `location` | Required | `string` | Non-empty target URL without CR/LF. |
+| `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults to 302). |
+
+**Related APIs:** [`redirectResponse`](#redirectresponse) · [`HttpResponse`](#httpresponse)
 
 ### `redirectResponse`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { redirectResponse } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Builds a frozen HTTP redirect response with a validated Location header, text fallback body, and redirect status code.
+- **Behavior & Lifecycle:** Validates location and redirect status code before normalizing default and custom headers.
+- **Returns:** Frozen HttpResponse with body 'Redirecting to <location>', lowercased headers including location and text/plain content-type, and statusCode.
+- **Errors & Edge Cases:** Throws HttpResponseError ('ROVIX_HTTP_RESPONSE_INVALID') for non-string/empty location, CR/LF in location or custom headers, or statusCode outside {301, 302, 303, 307, 308}.
 
 ```ts
 export declare function redirectResponse(location: string, init?: HttpResponseInit | number): HttpResponse;
@@ -1231,14 +1940,30 @@ export declare function redirectResponse(location: string, init?: HttpResponseIn
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `location` | Required | `string` |
-| `init` | Optional | `HttpResponseInit \| number` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `location` | Required | `string` | Non-empty target URL string free of CR/LF characters. |
+| `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults statusCode to 302; must be 301, 302, 303, 307, or 308). |
+
+**Example:**
+
+```ts
+import { redirectResponse } from "@rovixjs-internal/http";
+
+const res = redirectResponse("/docs/overview", { statusCode: 301 });
+console.log(res.statusCode, res.headers?.["location"]);
+```
+
+**Related APIs:** [`HttpResponse`](#httpresponse) · [`redirect`](#redirect) · [`HttpResponseError`](#httpresponseerror)
 
 ### `RequestTimeoutError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { RequestTimeoutError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpError subclass representing HTTP 408 Request Timeout.
+- **Behavior & Lifecycle:** Sets statusCode=408; also thrown with code 'ROVIX_REQUEST_ABORTED' if body reading is aborted.
+- **Returns:** RequestTimeoutError instance with statusCode 408 and expose=true by default.
+- **Errors & Edge Cases:** None on construction.
 
 ```ts
 export declare class RequestTimeoutError extends HttpError {
@@ -1248,9 +1973,23 @@ export declare class RequestTimeoutError extends HttpError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Optional | `string` | Error message (defaults to 'Request Timeout'). |
+| `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_REQUEST_TIMEOUT'). |
+
+**Related APIs:** [`HttpError`](#httperror) · [`readBodyBuffer`](#readbodybuffer)
+
 ### `resolveHttpServerConfiguration`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { resolveHttpServerConfiguration } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Validates optional host and port inputs against defaults and returns a frozen HttpServerConfiguration.
+- **Behavior & Lifecycle:** Validates host has 1..255 characters with no whitespace/control characters (charCode <= 32 or 127) and port is an integer in 0..65535.
+- **Returns:** Frozen HttpServerConfiguration ({ host, port }).
+- **Errors & Edge Cases:** Throws HttpServerConfigurationError ('ROVIX_HTTP_CONFIGURATION_INVALID') on invalid host or port.
 
 ```ts
 export declare function resolveHttpServerConfiguration(input?: HttpServerConfigurationInput): HttpServerConfiguration;
@@ -1258,13 +1997,29 @@ export declare function resolveHttpServerConfiguration(input?: HttpServerConfigu
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `input` | Optional | `HttpServerConfigurationInput` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `input` | Optional | `HttpServerConfigurationInput` | Optional HttpServerConfigurationInput (defaults to {}, resolving host='127.0.0.1', port=3000). |
+
+**Example:**
+
+```ts
+import { resolveHttpServerConfiguration } from "@rovixjs-internal/http";
+
+const cfg = resolveHttpServerConfiguration({ port: 0 });
+console.log(cfg.host, cfg.port);
+```
+
+**Related APIs:** [`defaultHttpServerConfiguration`](#defaulthttpserverconfiguration) · [`HttpServerConfiguration`](#httpserverconfiguration) · [`HttpServerConfigurationError`](#httpserverconfigurationerror)
 
 ### `sanitizeFilename`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { sanitizeFilename } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Sanitizes an uploaded multipart filename against control characters, path traversal separators, and leading dots.
+- **Behavior & Lifecycle:** Strips control chars (< 32 or 127), takes substring after last '/' or '\', trims whitespace, and strips leading dots.
+- **Returns:** Sanitized basename string, or 'file' if nothing remains after cleaning.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare function sanitizeFilename(filename: string): string;
@@ -1272,13 +2027,20 @@ export declare function sanitizeFilename(filename: string): string;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `filename` | Required | `string` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `filename` | Required | `string` | Raw filename from Content-Disposition. |
+
+**Related APIs:** [`MultipartFile`](#multipartfile) · [`parseMultipartBuffer`](#parsemultipartbuffer)
 
 ### `ServiceUnavailableError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { ServiceUnavailableError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpError subclass representing HTTP 503 Service Unavailable with expose defaulted to false.
+- **Behavior & Lifecycle:** Sets expose=false before spreading options so explicit options.expose can override.
+- **Returns:** ServiceUnavailableError instance with statusCode 503.
+- **Errors & Edge Cases:** None on construction.
 
 ```ts
 export declare class ServiceUnavailableError extends HttpError {
@@ -1288,9 +2050,23 @@ export declare class ServiceUnavailableError extends HttpError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Optional | `string` | Error message (defaults to 'Service Unavailable'). |
+| `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_SERVICE_UNAVAILABLE'; expose defaults to false unless overridden in options). |
+
+**Related APIs:** [`HttpError`](#httperror) · [`createHttpErrorHandler`](#createhttperrorhandler)
+
 ### `setCachedBody`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { setCachedBody } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Stores a parsed body value (and optional parser type tag) in the WeakMap cache associated with an HttpRequest.
+- **Behavior & Lifecycle:** Initializes the WeakMap entry if absent and updates cache.parsed (and cache.parsedType when type is provided).
+- **Returns:** void.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare function setCachedBody(request: HttpRequest, body: unknown, type?: string): void;
@@ -1298,15 +2074,22 @@ export declare function setCachedBody(request: HttpRequest, body: unknown, type?
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `body` | Required | `unknown` |
-| `type` | Optional | `string` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `request` | Required | `HttpRequest` | HttpRequest instance used as the WeakMap key. |
+| `body` | Required | `unknown` | Parsed body value to store. |
+| `type` | Optional | `string` | Optional parser type identifier (e.g. 'json', 'urlencoded', 'multipart'). |
+
+**Related APIs:** [`getCachedBody`](#getcachedbody) · [`DefaultHandlerContext`](#defaulthandlercontext)
 
 ### `text`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { text } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Direct named alias export of textResponse.
+- **Behavior & Lifecycle:** Identical reference to textResponse.
+- **Returns:** Frozen plain-text HttpResponse.
+- **Errors & Edge Cases:** Throws HttpResponseError on CR/LF in custom header values.
 
 ```ts
 export declare function textResponse(data: string, init?: HttpResponseInit | number): HttpResponse;
@@ -1314,14 +2097,20 @@ export declare function textResponse(data: string, init?: HttpResponseInit | num
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `data` | Required | `string` |
-| `init` | Optional | `HttpResponseInit \| number` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `data` | Required | `string` | Plain text string body. |
+| `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults to 200). |
+
+**Related APIs:** [`textResponse`](#textresponse) · [`HttpResponse`](#httpresponse)
 
 ### `TextBodyOptions`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { TextBodyOptions } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Options extending BodyReaderOptions for readTextBody to force a BufferEncoding.
+- **Behavior & Lifecycle:** When encoding is omitted, readTextBody checks Content-Type charset and falls back to 'utf8'.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface TextBodyOptions extends BodyReaderOptions {
@@ -1331,13 +2120,20 @@ export interface TextBodyOptions extends BodyReaderOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `encoding` | Optional | `BufferEncoding \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `encoding` | Optional | `BufferEncoding \| undefined` | — |
+
+**Related APIs:** [`readTextBody`](#readtextbody) · [`BodyReaderOptions`](#bodyreaderoptions)
 
 ### `textResponse`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { textResponse } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Builds a frozen HttpResponse with a plain-text string body and default UTF-8 text/plain Content-Type header.
+- **Behavior & Lifecycle:** Sets default content-type to 'text/plain; charset=utf-8' and merges validated custom init.headers.
+- **Returns:** Frozen HttpResponse with string body, frozen null-prototype lowercased headers, and statusCode.
+- **Errors & Edge Cases:** Throws HttpResponseError ('ROVIX_HTTP_RESPONSE_INVALID') if any custom header value contains CR or LF.
 
 ```ts
 export declare function textResponse(data: string, init?: HttpResponseInit | number): HttpResponse;
@@ -1345,14 +2141,30 @@ export declare function textResponse(data: string, init?: HttpResponseInit | num
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `data` | Required | `string` |
-| `init` | Optional | `HttpResponseInit \| number` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `data` | Required | `string` | String payload for the response body. |
+| `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults statusCode to 200). |
+
+**Example:**
+
+```ts
+import { textResponse } from "@rovixjs-internal/http";
+
+const res = textResponse("healthy", 200);
+console.log(res.headers?.["content-type"], res.body);
+```
+
+**Related APIs:** [`HttpResponse`](#httpresponse) · [`text`](#text) · [`HttpResponseError`](#httpresponseerror)
 
 ### `TooManyRequestsError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { TooManyRequestsError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpError subclass representing HTTP 429 Too Many Requests.
+- **Behavior & Lifecycle:** Sets statusCode=429.
+- **Returns:** TooManyRequestsError instance with statusCode 429 and expose=true by default.
+- **Errors & Edge Cases:** None on construction.
 
 ```ts
 export declare class TooManyRequestsError extends HttpError {
@@ -1362,9 +2174,23 @@ export declare class TooManyRequestsError extends HttpError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Optional | `string` | Error message (defaults to 'Too Many Requests'). |
+| `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_TOO_MANY_REQUESTS'). |
+
+**Related APIs:** [`HttpError`](#httperror) · [`HttpErrorOptions`](#httperroroptions)
+
 ### `UnauthorizedError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { UnauthorizedError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpError subclass representing HTTP 401 Unauthorized.
+- **Behavior & Lifecycle:** Sets statusCode=401.
+- **Returns:** UnauthorizedError instance with statusCode 401 and expose=true by default.
+- **Errors & Edge Cases:** None on construction.
 
 ```ts
 export declare class UnauthorizedError extends HttpError {
@@ -1374,9 +2200,23 @@ export declare class UnauthorizedError extends HttpError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Optional | `string` | Error message (defaults to 'Unauthorized'). |
+| `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_UNAUTHORIZED'). |
+
+**Related APIs:** [`HttpError`](#httperror) · [`HttpErrorOptions`](#httperroroptions)
+
 ### `UnprocessableEntityError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { UnprocessableEntityError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpError subclass representing HTTP 422 Unprocessable Entity.
+- **Behavior & Lifecycle:** Sets statusCode=422.
+- **Returns:** UnprocessableEntityError instance with statusCode 422 and expose=true by default.
+- **Errors & Edge Cases:** None on construction.
 
 ```ts
 export declare class UnprocessableEntityError extends HttpError {
@@ -1386,9 +2226,23 @@ export declare class UnprocessableEntityError extends HttpError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Optional | `string` | Error message (defaults to 'Unprocessable Entity'). |
+| `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_UNPROCESSABLE_ENTITY'). |
+
+**Related APIs:** [`HttpError`](#httperror) · [`HttpErrorOptions`](#httperroroptions)
+
 ### `UnsupportedMediaTypeError`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { UnsupportedMediaTypeError } from "@rovixjs-internal/http";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpError subclass representing HTTP 415 Unsupported Media Type.
+- **Behavior & Lifecycle:** Sets statusCode=415; thrown by readJsonBody (strictMediaType), readMultipartBody, and parseRequestBody.
+- **Returns:** UnsupportedMediaTypeError instance with statusCode 415 and expose=true by default.
+- **Errors & Edge Cases:** None on construction.
 
 ```ts
 export declare class UnsupportedMediaTypeError extends HttpError {
@@ -1398,9 +2252,22 @@ export declare class UnsupportedMediaTypeError extends HttpError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Optional | `string` | Error message (defaults to 'Unsupported Media Type'). |
+| `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_UNSUPPORTED_MEDIA_TYPE'). |
+
+**Related APIs:** [`HttpError`](#httperror) · [`parseRequestBody`](#parserequestbody) · [`readJsonBody`](#readjsonbody) · [`readMultipartBody`](#readmultipartbody)
+
 ### `UrlEncodedBodyOptions`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { UrlEncodedBodyOptions } from "@rovixjs-internal/http";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Options extending BodyReaderOptions for readUrlEncodedBody to cap maximum key-value pairs.
+- **Behavior & Lifecycle:** maxKeys defaults to 1000 inside readUrlEncodedBody.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface UrlEncodedBodyOptions extends BodyReaderOptions {
@@ -1410,13 +2277,20 @@ export interface UrlEncodedBodyOptions extends BodyReaderOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `maxKeys` | Optional | `number \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `maxKeys` | Optional | `number \| undefined` | — |
+
+**Related APIs:** [`readUrlEncodedBody`](#readurlencodedbody) · [`BodyReaderOptions`](#bodyreaderoptions)
 
 ### `validateMultipartBoundary`
 
-- **Package:** `@rovixjs-internal/http` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { validateMultipartBoundary } from "@rovixjs-internal/http";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Validates and trims a multipart Content-Type boundary parameter against RFC-compatible character and length rules.
+- **Behavior & Lifecycle:** Requires trimmed length 1..70 matching /^[0-9a-zA-Z'()+_,-./:=? ]{1,70}$/.
+- **Returns:** Trimmed valid boundary string.
+- **Errors & Edge Cases:** Throws BadRequestError with code 'ROVIX_MULTIPART_MISSING_BOUNDARY' if empty/missing, or 'ROVIX_MULTIPART_INVALID_BOUNDARY' if regex fails.
 
 ```ts
 export declare function validateMultipartBoundary(boundary: string | undefined): string;
@@ -1424,163 +2298,155 @@ export declare function validateMultipartBoundary(boundary: string | undefined):
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `boundary` | Required | `string \| undefined` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `boundary` | Required | `string \| undefined` | Raw boundary parameter value or undefined. |
+
+**Related APIs:** [`readMultipartBody`](#readmultipartbody) · [`parseMultipartBuffer`](#parsemultipartbuffer)
 
 ---
 
 ## `@rovixjs-internal/router`
 
-Radix-trie HTTP router, controller registration, route groups, parameters, and RouteContext helpers. Total AST-verified exports: **69**.
+Radix-trie HTTP router, controller registration, route groups, parameters, and RouteContext helpers. Total AST-verified exports: **69** (**34** canonical, **35** re-exports).
 
-| Symbol | Kind | Summary |
-| --- | --- | --- |
-| `bodyParser` | `const` | Exported const from `@rovixjs-internal/router`. |
-| `BodyParserOptions` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `BodyReaderOptions` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `ClassConstructor` | `type` | Exported type from `@rovixjs-internal/router`. |
-| `CONTROLLER_DEFINITION_BRAND` | `const` | Exported const from `@rovixjs-internal/router`. |
-| `ControllerActionDefinition` | `type` | Exported type from `@rovixjs-internal/router`. |
-| `ControllerActionMap` | `type` | Exported type from `@rovixjs-internal/router`. |
-| `ControllerActionOptions` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `ControllerDefinition` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `ControllerOptions` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `createBodyParserMiddleware` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `createRouter` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `DEFAULT_MAX_BODY_BYTES` | `const` | Exported const from `@rovixjs-internal/router`. |
-| `DEFAULT_MAX_FIELDS` | `const` | Exported const from `@rovixjs-internal/router`. |
-| `DEFAULT_MAX_FIELDS_SIZE` | `const` | Exported const from `@rovixjs-internal/router`. |
-| `DEFAULT_MAX_FILE_SIZE` | `const` | Exported const from `@rovixjs-internal/router`. |
-| `DEFAULT_MAX_FILES` | `const` | Exported const from `@rovixjs-internal/router`. |
-| `DEFAULT_MAX_MULTIPART_BYTES` | `const` | Exported const from `@rovixjs-internal/router`. |
-| `DefaultHandlerContext` | `class` | Exported class from `@rovixjs-internal/router`. |
-| `defineController` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `ExtractParamNames` | `type` | Exported type from `@rovixjs-internal/router`. |
-| `ExtractRouteParams` | `type` | Exported type from `@rovixjs-internal/router`. |
-| `getCachedBody` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `HandlerContext` | `type` | Exported type from `@rovixjs-internal/router`. |
-| `HttpRouter` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `isJsonMediaType` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `isMultipartMediaType` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `isTextMediaType` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `isUrlEncodedMediaType` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `JsonBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `MultipartBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `MultipartData` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `MultipartFile` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `MultipartOptions` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `ParseBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `ParsedMediaType` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `parseMediaType` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `parseMultipartBuffer` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `parseRequestBody` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `readBodyBuffer` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `readJsonBody` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `readMultipartBody` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `readTextBody` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `readUrlEncodedBody` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `registerController` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `RouteConflictError` | `class` | Exported class from `@rovixjs-internal/router`. |
-| `RouteContext` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `RouteDefinitionError` | `class` | Exported class from `@rovixjs-internal/router`. |
-| `RouteGroupOptions` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `RouteHandler` | `type` | Exported type from `@rovixjs-internal/router`. |
-| `RouteInfo` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `RouteMatch` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `RouteMetadata` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `RouteMethodNotAllowedHandler` | `type` | Exported type from `@rovixjs-internal/router`. |
-| `RouteMiddleware` | `type` | Exported type from `@rovixjs-internal/router`. |
-| `RouteParameters` | `type` | Exported type from `@rovixjs-internal/router`. |
-| `RouteParameterValue` | `type` | Exported type from `@rovixjs-internal/router`. |
-| `RouteRegistrationOptions` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `RouteRegistry` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `RouteRequestTargetError` | `class` | Exported class from `@rovixjs-internal/router`. |
-| `RouterError` | `class` | Exported class from `@rovixjs-internal/router`. |
-| `RouterOptions` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `sanitizeFilename` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `setCachedBody` | `function` | Exported function from `@rovixjs-internal/router`. |
-| `STANDARD_HTTP_METHODS` | `const` | Exported const from `@rovixjs-internal/router`. |
-| `StandardHttpMethod` | `type` | Exported type from `@rovixjs-internal/router`. |
-| `TextBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `UrlEncodedBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/router`. |
-| `validateMultipartBoundary` | `function` | Exported function from `@rovixjs-internal/router`. |
+| Symbol | Kind | Stability | Summary |
+| --- | --- | --- | --- |
+| [`bodyParser`](#bodyparser) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`BodyParserOptions`](#bodyparseroptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`BodyReaderOptions`](#bodyreaderoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`ClassConstructor`](#classconstructor) | `type` | Public | Generic constructor signature type representing a class constructible with readonly unknown[] arguments. |
+| [`CONTROLLER_DEFINITION_BRAND`](#controllerdefinitionbrand) | `const` | Internal / Plumbing | Global symbol brand ('rovix.controller_definition') used to tag and identify ControllerDefinition objects. |
+| [`ControllerActionDefinition`](#controlleractiondefinition) | `type` | Public | Union type for a single controller route mapping value: method name string, inline RouteHandler, or ControllerActionOptions. |
+| [`ControllerActionMap`](#controlleractionmap) | `type` | Public | Readonly map from 'METHOD /path' route keys to ControllerActionDefinition entries. |
+| [`ControllerActionOptions`](#controlleractionoptions) | `interface` | Public | Detailed controller route entry configuring either an action method name or inline handler, plus optional id, metadata, and middleware. |
+| [`ControllerDefinition`](#controllerdefinition) | `interface` | Public | Interface representing a defined controller with optional brand, prefix, name, middleware, and a register(routes, container?) method. |
+| [`ControllerOptions`](#controlleroptions) | `interface` | Public | Options passed when registering a controller with registerController or routes.controller(). |
+| [`createBodyParserMiddleware`](#createbodyparsermiddleware) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`createRouter`](#createrouter) | `function` | Public | Executes a synchronous route registration callback, compiles method-specific radix tries and middleware chains, and returns an immutable HttpRouter. |
+| [`DEFAULT_MAX_BODY_BYTES`](#defaultmaxbodybytes) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`DEFAULT_MAX_FIELDS`](#defaultmaxfields) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`DEFAULT_MAX_FIELDS_SIZE`](#defaultmaxfieldssize) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`DEFAULT_MAX_FILE_SIZE`](#defaultmaxfilesize) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`DEFAULT_MAX_FILES`](#defaultmaxfiles) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`DEFAULT_MAX_MULTIPART_BYTES`](#defaultmaxmultipartbytes) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`DefaultHandlerContext`](#defaulthandlercontext) | `class` | Public | Default concrete class implementing RouteContext / HandlerContext with lazy query parsing, null-prototype state, response builders, and cached body readers. |
+| [`defineController`](#definecontroller) | `function` | Public | Creates an immutable, branded ControllerDefinition from a route-registration callback or declarative object configuration. |
+| [`ExtractParamNames`](#extractparamnames) | `type` | Public | Recursive template-literal conditional type that extracts :param and *catchAll parameter names from a route path string type. |
+| [`ExtractRouteParams`](#extractrouteparams) | `type` | Public | Maps a route path literal type to a typed readonly parameter record, falling back to RouteParameters when no parameters exist. |
+| [`getCachedBody`](#getcachedbody) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`HandlerContext`](#handlercontext) | `type` | Public | Type alias for RouteContext<TRequest, TParams>. |
+| [`HttpRouter`](#httprouter) | `interface` | Public | Compiled immutable router interface exposing routes, match(), findAllowedMethods(), and HttpHandler-compatible handle(). |
+| [`isJsonMediaType`](#isjsonmediatype) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`isMultipartMediaType`](#ismultipartmediatype) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`isTextMediaType`](#istextmediatype) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`isUrlEncodedMediaType`](#isurlencodedmediatype) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`JsonBodyOptions`](#jsonbodyoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`MultipartBodyOptions`](#multipartbodyoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`MultipartData`](#multipartdata) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`MultipartFile`](#multipartfile) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`MultipartOptions`](#multipartoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`ParseBodyOptions`](#parsebodyoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`ParsedMediaType`](#parsedmediatype) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`parseMediaType`](#parsemediatype) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`parseMultipartBuffer`](#parsemultipartbuffer) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`parseRequestBody`](#parserequestbody) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`readBodyBuffer`](#readbodybuffer) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`readJsonBody`](#readjsonbody) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`readMultipartBody`](#readmultipartbody) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`readTextBody`](#readtextbody) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`readUrlEncodedBody`](#readurlencodedbody) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`registerController`](#registercontroller) | `function` | Public | Mounts a functional callback, ControllerDefinition, class constructor, or controller instance onto a RouteRegistry with combined prefix and middleware. |
+| [`RouteConflictError`](#routeconflicterror) | `class` | Public | Router error thrown when two routes occupy the same method-specific radix trie slot (even with different parameter names). |
+| [`RouteContext`](#routecontext) | `interface` | Public | Per-request handler and middleware context interface exposing request data, route params/query, response builders, body readers, and optional DI/observability fields. |
+| [`RouteDefinitionError`](#routedefinitionerror) | `class` | Public | Router error thrown for invalid route paths, methods, parameters, duplicate route IDs, invalid router options, invalid controllers, or post-compilation mutations. |
+| [`RouteGroupOptions`](#routegroupoptions) | `interface` | Public | Options interface for RouteRegistry.group() allowing group-scoped middleware. |
+| [`RouteHandler`](#routehandler) | `type` | Public | Function type for a route endpoint handler receiving HandlerContext and returning an HttpResponse or Promise<HttpResponse>. |
+| [`RouteInfo`](#routeinfo) | `interface` | Public | Immutable descriptor of a compiled route exposing id, metadata, normalized methods, and normalized path. |
+| [`RouteMatch`](#routematch) | `interface` | Public | Result shape returned by HttpRouter.match() containing extracted params, normalized pathname, raw queryString, and matched RouteInfo. |
+| [`RouteMetadata`](#routemetadata) | `interface` | Public | Readonly arbitrary key-value metadata record attached to registered routes. |
+| [`RouteMethodNotAllowedHandler`](#routemethodnotallowedhandler) | `type` | Public | Custom 405 handler type receiving HandlerContext and sorted allowedMethods. |
+| [`RouteMiddleware`](#routemiddleware) | `type` | Public | Type alias specializing HttpMiddleware for HandlerContext<TRequest, TParams>. |
+| [`RouteParameters`](#routeparameters) | `type` | Public | Readonly dictionary type mapping route parameter names to RouteParameterValue. |
+| [`RouteParameterValue`](#routeparametervalue) | `type` | Public | Type alias representing an extracted route parameter value: string \| undefined. |
+| [`RouteRegistrationOptions`](#routeregistrationoptions) | `interface` | Public | Optional per-route registration configuration specifying custom id, metadata, and route-level middleware. |
+| [`RouteRegistry`](#routeregistry) | `interface` | Public | Mutable registration interface passed to the createRouter configure callback for declaring middleware, routes, groups, and controllers. |
+| [`RouteRequestTargetError`](#routerequesttargeterror) | `class` | Public | Router error thrown when an incoming request URL/target contains malformed percent encoding, unsafe paths, fragments, non-HTTP(S) schemes, or credentials. |
+| [`RouterError`](#routererror) | `class` | Public | Base error class for all router definition, conflict, and request-target parsing errors. |
+| [`RouterOptions`](#routeroptions) | `interface` | Public | Configuration options interface for createRouter controlling trailing slashes, autoHead, autoOptions, methodNotAllowed, notFound, container, and logger. |
+| [`sanitizeFilename`](#sanitizefilename) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`setCachedBody`](#setcachedbody) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`STANDARD_HTTP_METHODS`](#standardhttpmethods) | `const` | Public | Frozen readonly tuple of the 7 standard HTTP methods registered by RouteRegistry.all(): DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT. |
+| [`StandardHttpMethod`](#standardhttpmethod) | `type` | Public | String literal union type derived from STANDARD_HTTP_METHODS. |
+| [`TextBodyOptions`](#textbodyoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`UrlEncodedBodyOptions`](#urlencodedbodyoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`validateMultipartBoundary`](#validatemultipartboundary) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
 
-### `bodyParser`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented
-
-```ts
-export declare const bodyParser: typeof createBodyParserMiddleware;
-```
-
-### `BodyParserOptions`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface BodyParserOptions extends ParseBodyOptions {
-    readonly limit?: number | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `limit` | Optional | `number \| undefined` |
-
-### `BodyReaderOptions`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface BodyReaderOptions {
-    readonly maxBytes?: number | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `maxBytes` | Optional | `number \| undefined` |
+> [!NOTE] **Re-exports from Upstream Packages (35):** `@rovixjs-internal/router` convenience-exports these symbols directly from their canonical packages above so callers can import from a single entry point without duplicating API definitions here.
 
 ### `ClassConstructor`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { ClassConstructor } from "@rovixjs-internal/router";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Generic constructor signature type representing a class constructible with readonly unknown[] arguments.
+- **Behavior & Lifecycle:** Accepted by RouteRegistry.controller/registerController and NodeHttpApplicationOptions.providers.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type ClassConstructor<T = unknown> = new (...args: readonly unknown[]) => T;
 ```
 
+**Related APIs:** [`registerController`](#registercontroller) · [`defineController`](#definecontroller) · [`ControllerOptions`](#controlleroptions)
+
 ### `CONTROLLER_DEFINITION_BRAND`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { CONTROLLER_DEFINITION_BRAND } from "@rovixjs-internal/router";`
+- **Kind:** `const` · **Stability:** Internal / Plumbing · **Status:** Implemented
+- **Purpose:** Global symbol brand ('rovix.controller_definition') used to tag and identify ControllerDefinition objects.
+- **Behavior & Lifecycle:** Attached as a non-enumerable/frozen property key on objects returned by defineController and checked by isControllerDefinition.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare const CONTROLLER_DEFINITION_BRAND: unique symbol;
 ```
 
+**Related APIs:** [`ControllerDefinition`](#controllerdefinition) · [`defineController`](#definecontroller) · [`registerController`](#registercontroller)
+
 ### `ControllerActionDefinition`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { ControllerActionDefinition } from "@rovixjs-internal/router";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Union type for a single controller route mapping value: method name string, inline RouteHandler, or ControllerActionOptions.
+- **Behavior & Lifecycle:** Evaluated per entry of ControllerActionMap inside registerController.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type ControllerActionDefinition<TRequest extends HttpRequest = HttpRequest> = string | RouteHandler<TRequest> | ControllerActionOptions<TRequest>;
 ```
 
+**Related APIs:** [`ControllerActionMap`](#controlleractionmap) · [`ControllerActionOptions`](#controlleractionoptions)
+
 ### `ControllerActionMap`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { ControllerActionMap } from "@rovixjs-internal/router";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Readonly map from 'METHOD /path' route keys to ControllerActionDefinition entries.
+- **Behavior & Lifecycle:** Used in ControllerOptions.routes, static Class.routes, and defineController({ routes }).
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type ControllerActionMap<TRequest extends HttpRequest = HttpRequest> = Readonly<Record<string, ControllerActionDefinition<TRequest>>>;
 ```
 
+**Related APIs:** [`ControllerActionDefinition`](#controlleractiondefinition) · [`ControllerOptions`](#controlleroptions) · [`defineController`](#definecontroller)
+
 ### `ControllerActionOptions`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { ControllerActionOptions } from "@rovixjs-internal/router";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Detailed controller route entry configuring either an action method name or inline handler, plus optional id, metadata, and middleware.
+- **Behavior & Lifecycle:** action takes precedence over handler if both are defined inside registerController.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface ControllerActionOptions<TRequest extends HttpRequest = HttpRequest> {
@@ -1594,17 +2460,23 @@ export interface ControllerActionOptions<TRequest extends HttpRequest = HttpRequ
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `action` | Optional | `string \| undefined` |
-| `handler` | Optional | `RouteHandler<TRequest> \| undefined` |
-| `id` | Optional | `string \| undefined` |
-| `metadata` | Optional | `RouteMetadata \| undefined` |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `action` | Optional | `string \| undefined` | — |
+| `handler` | Optional | `RouteHandler<TRequest> \| undefined` | — |
+| `id` | Optional | `string \| undefined` | — |
+| `metadata` | Optional | `RouteMetadata \| undefined` | — |
+| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` | — |
+
+**Related APIs:** [`ControllerActionDefinition`](#controlleractiondefinition) · [`ControllerActionMap`](#controlleractionmap) · [`registerController`](#registercontroller)
 
 ### `ControllerDefinition`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { ControllerDefinition } from "@rovixjs-internal/router";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Interface representing a defined controller with optional brand, prefix, name, middleware, and a register(routes, container?) method.
+- **Behavior & Lifecycle:** Produced by defineController and consumed by registerController.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface ControllerDefinition<TRequest extends HttpRequest = HttpRequest> {
@@ -1618,17 +2490,23 @@ export interface ControllerDefinition<TRequest extends HttpRequest = HttpRequest
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `[CONTROLLER_DEFINITION_BRAND]` | Optional | `true \| undefined` |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` |
-| `name` | Optional | `string \| undefined` |
-| `prefix` | Optional | `string \| undefined` |
-| `register` | Required | `void` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `[CONTROLLER_DEFINITION_BRAND]` | Optional | `true \| undefined` | — |
+| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` | — |
+| `name` | Optional | `string \| undefined` | — |
+| `prefix` | Optional | `string \| undefined` | — |
+| `register` | Required | `(routes: RouteRegistry<TRequest>, container?: unknown) => void` | — |
+
+**Related APIs:** [`CONTROLLER_DEFINITION_BRAND`](#controllerdefinitionbrand) · [`defineController`](#definecontroller) · [`registerController`](#registercontroller)
 
 ### `ControllerOptions`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { ControllerOptions } from "@rovixjs-internal/router";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Options passed when registering a controller with registerController or routes.controller().
+- **Behavior & Lifecycle:** Allows overriding or supplying DI container, middleware, prefix, and routes.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface ControllerOptions<TRequest extends HttpRequest = HttpRequest> {
@@ -1641,38 +2519,23 @@ export interface ControllerOptions<TRequest extends HttpRequest = HttpRequest> {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `container` | Optional | `unknown` |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` |
-| `prefix` | Optional | `string \| undefined` |
-| `routes` | Optional | `ControllerActionMap<TRequest> \| ((routes: RouteRegistry<TRequest>) => void) \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `container` | Optional | `unknown` | — |
+| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` | — |
+| `prefix` | Optional | `string \| undefined` | — |
+| `routes` | Optional | `ControllerActionMap<TRequest> \| ((routes: RouteRegistry<TRequest>) => void) \| undefined` | — |
 
-### `createBodyParserMiddleware`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function createBodyParserMiddleware<TContext extends {
-    body?: unknown;
-    readonly method?: string;
-    readonly request: HttpRequest;
-} = {
-    body?: unknown;
-    readonly method?: string;
-    readonly request: HttpRequest;
-}>(options?: BodyParserOptions): HttpMiddleware<TContext>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `options` | Optional | `BodyParserOptions` |
+**Related APIs:** [`registerController`](#registercontroller) · [`ControllerActionMap`](#controlleractionmap) · [`RouteRegistry`](#routeregistry)
 
 ### `createRouter`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { createRouter } from "@rovixjs-internal/router";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Executes a synchronous route registration callback, compiles method-specific radix tries and middleware chains, and returns an immutable HttpRouter.
+- **Behavior & Lifecycle:** Closes registry after configure(), composes [global+group scopes, route middleware, handler], enforces static > :param > *catchAll precedence independent of registration order. router.handle() returns 400 on RouteRequestTargetError, dispatches matched route, optionally handles HEAD->GET (autoHead) and OPTIONS->204 Allow (autoOptions), 405 Allow (methodNotAllowed), or 404 wrapped in global middleware. match() and findAllowedMethods() do not catch RouteRequestTargetError.
+- **Returns:** Frozen HttpRouter<TRequest> ({ findAllowedMethods, handle, match, routes }).
+- **Errors & Edge Cases:** Throws RouteDefinitionError on invalid options/routes/ids/middleware or post-compile registry use; RouteConflictError on duplicate method+path pattern; RouteRequestTargetError from match()/findAllowedMethods() on unsafe URLs.
 
 ```ts
 export declare function createRouter<TRequest extends HttpRequest = HttpRequest>(configure: RouteConfigure<TRequest>, options?: RouterOptions<TRequest>): HttpRouter<TRequest>;
@@ -1680,62 +2543,40 @@ export declare function createRouter<TRequest extends HttpRequest = HttpRequest>
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `configure` | Required | `RouteConfigure<TRequest>` |
-| `options` | Optional | `RouterOptions<TRequest>` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `configure` | Required | `RouteConfigure<TRequest>` | Synchronous callback (routes: RouteRegistry<TRequest>) => void. |
+| `options` | Optional | `RouterOptions<TRequest>` | Optional RouterOptions<TRequest> (defaults: trailingSlash='ignore', autoHead=undefined, autoOptions=undefined, methodNotAllowed=undefined, notFound=404). |
 
-### `DEFAULT_MAX_BODY_BYTES`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented
+**Example:**
 
 ```ts
-export declare const DEFAULT_MAX_BODY_BYTES = 1048576;
+import { Readable } from "node:stream";
+import { createRouter } from "@rovixjs-internal/router";
+
+const router = createRouter((routes) => {
+  routes.get("/users/:id", (ctx) => ctx.json({ id: ctx.getParam("id") }));
+});
+const res = await router.handle({
+  body: Readable.from([]),
+  headers: {},
+  method: "GET",
+  signal: new AbortController().signal,
+  url: "/users/42",
+});
+console.log(res.statusCode, res.body);
 ```
 
-### `DEFAULT_MAX_FIELDS`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented
-
-```ts
-export declare const DEFAULT_MAX_FIELDS = 1000;
-```
-
-### `DEFAULT_MAX_FIELDS_SIZE`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented
-
-```ts
-export declare const DEFAULT_MAX_FIELDS_SIZE = 1048576;
-```
-
-### `DEFAULT_MAX_FILE_SIZE`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented
-
-```ts
-export declare const DEFAULT_MAX_FILE_SIZE = 10485760;
-```
-
-### `DEFAULT_MAX_FILES`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented
-
-```ts
-export declare const DEFAULT_MAX_FILES = 10;
-```
-
-### `DEFAULT_MAX_MULTIPART_BYTES`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented
-
-```ts
-export declare const DEFAULT_MAX_MULTIPART_BYTES = 10485760;
-```
+**Related APIs:** [`HttpRouter`](#httprouter) · [`RouterOptions`](#routeroptions) · [`RouteRegistry`](#routeregistry) · [`DefaultHandlerContext`](#defaulthandlercontext) · [`RouteConflictError`](#routeconflicterror)
 
 ### `DefaultHandlerContext`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { DefaultHandlerContext } from "@rovixjs-internal/router";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Default concrete class implementing RouteContext / HandlerContext with lazy query parsing, null-prototype state, response builders, and cached body readers.
+- **Behavior & Lifecycle:** Lazily parses query via parseQueryString and lazily allocates null-prototype state. Syncs body getter/setter with WeakMap cache; readText/readJson/readUrlEncoded/readMultipart/parseBody cache into this.body, whereas readBody returns Buffer without setting this.body. Uses ES private # fields (#body, #query, #state, #extra), so Object.create(ctx) wrappers fail if accessing those fields.
+- **Returns:** DefaultHandlerContext<TRequest, TParams> instance.
+- **Errors & Edge Cases:** Delegates body-parsing errors and response validation errors to underlying @rovixjs-internal/http helpers.
 
 ```ts
 export declare class DefaultHandlerContext<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> implements HandlerContext<TRequest, TParams> {
@@ -1770,13 +2611,84 @@ export declare class DefaultHandlerContext<TRequest extends HttpRequest = HttpRe
     getHeader(name: string): string | undefined;
     json(data: unknown, init?: HttpResponseInit | number): HttpResponse;
     text(data: string, init?: HttpResponseInit | number): HttpResponse;
-    // ... additional members declared in .d.ts
+    html(data: string, init?: HttpResponseInit | number): HttpResponse;
+    empty(init?: HttpResponseInit | number): HttpResponse;
+    redirect(location: string, init?: HttpResponseInit | number): HttpResponse;
+    get body(): unknown;
+    set body(value: unknown);
+    readBody(options?: BodyReaderOptions): Promise<Buffer>;
+    readText(options?: TextBodyOptions): Promise<string>;
+    readJson<T = unknown>(options?: JsonBodyOptions): Promise<T>;
+    readUrlEncoded<T = Record<string, string | readonly string[]>>(options?: UrlEncodedBodyOptions): Promise<T>;
+    readMultipart(options?: MultipartBodyOptions): Promise<MultipartData>;
+    parseBody<T = unknown>(options?: ParseBodyOptions): Promise<T>;
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `request` | Required | `TRequest` | Incoming request extending HttpRequest. |
+| `pathname` | Required | `string` | Normalized matched pathname. |
+| `queryString` | Required | `string` | Raw query string without leading '?'. |
+| `params` | Required | `TParams` | Extracted route parameters record. |
+| `route` | Optional | `RouteInfo` | Optional matched RouteInfo. |
+| `allowedMethods` | Optional | `readonly string[]` | Optional allowed HTTP methods (for autoOptions/methodNotAllowed). |
+| `extra` | Optional | `{ container?: unknown; logger?: unknown; }` | Optional { container?, logger? } fallback bindings. |
+
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `allowedMethods` | readonly property (optional) | `readonly string[] \| undefined` | Optional allowed HTTP methods (for autoOptions/methodNotAllowed). |
+| `params` | readonly property (required) | `TParams` | Extracted route parameters record. |
+| `pathname` | readonly property (required) | `string` | Normalized matched pathname. |
+| `queryString` | readonly property (required) | `string` | Raw query string without leading '?'. |
+| `request` | readonly property (required) | `TRequest` | Incoming request extending HttpRequest. |
+| `route` | readonly property (optional) | `RouteInfo \| undefined` | Optional matched RouteInfo. |
+| `method` | getter | `string` | — |
+| `url` | getter | `string` | — |
+| `headers` | getter | `TRequest["headers"]` | — |
+| `signal` | getter | `AbortSignal` | — |
+| `raw` | getter | `unknown` | — |
+| `metadata` | getter | `RouteMetadata` | — |
+| `query` | getter | `Readonly<Record<string, string \| readonly string[]>>` | — |
+| `state` | getter | `Record<string, unknown>` | — |
+| `logger` | getter | `unknown` | — |
+| `trace` | getter | `unknown` | — |
+| `span` | getter | `unknown` | — |
+| `metrics` | getter | `unknown` | — |
+| `container` | getter | `unknown` | — |
+| `getQuery` | method | `getQuery(name: string): string \| undefined` | — |
+| `getQueryAll` | method | `getQueryAll(name: string): readonly string[]` | — |
+| `getParam` | method | `getParam<K extends keyof TParams>(name: K): TParams[K]` | — |
+| `getParam` | method | `getParam(name: string): string \| undefined` | — |
+| `getHeader` | method | `getHeader(name: string): string \| undefined` | — |
+| `json` | method | `json(data: unknown, init?: HttpResponseInit \| number): HttpResponse` | — |
+| `text` | method | `text(data: string, init?: HttpResponseInit \| number): HttpResponse` | — |
+| `html` | method | `html(data: string, init?: HttpResponseInit \| number): HttpResponse` | — |
+| `empty` | method | `empty(init?: HttpResponseInit \| number): HttpResponse` | — |
+| `redirect` | method | `redirect(location: string, init?: HttpResponseInit \| number): HttpResponse` | — |
+| `body` | getter | `unknown` | — |
+| `body` | setter | `(value: unknown)` | — |
+| `readBody` | method | `readBody(options?: BodyReaderOptions): Promise<Buffer>` | — |
+| `readText` | method | `readText(options?: TextBodyOptions): Promise<string>` | — |
+| `readJson` | method | `readJson<T = unknown>(options?: JsonBodyOptions): Promise<T>` | — |
+| `readUrlEncoded` | method | `readUrlEncoded<T = Record<string, string \| readonly string[]>>(options?: UrlEncodedBodyOptions): Promise<T>` | — |
+| `readMultipart` | method | `readMultipart(options?: MultipartBodyOptions): Promise<MultipartData>` | — |
+| `parseBody` | method | `parseBody<T = unknown>(options?: ParseBodyOptions): Promise<T>` | — |
+
+**Related APIs:** [`RouteContext`](#routecontext) · [`HandlerContext`](#handlercontext) · [`createRouter`](#createrouter)
+
 ### `defineController`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { defineController } from "@rovixjs-internal/router";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Creates an immutable, branded ControllerDefinition from a route-registration callback or declarative object configuration.
+- **Behavior & Lifecycle:** When routes is a function, register() invokes it directly; when routes is a ControllerActionMap, register() delegates to registerController(routesRegistry, controller ?? {}, { container?, routes }). Note: when routes is a function on the object form, container is not forwarded to it.
+- **Returns:** Frozen ControllerDefinition<TRequest> tagged with CONTROLLER_DEFINITION_BRAND.
+- **Errors & Edge Cases:** None on creation; route/controller errors occur when registered.
 
 ```ts
 export declare function defineController<TRequest extends HttpRequest = HttpRequest>(definition: {
@@ -1790,21 +2702,50 @@ export declare function defineController<TRequest extends HttpRequest = HttpRequ
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `definition` | Required | `{     readonly controller?: ClassConstructor \| undefined;     readonly middleware?: readonly RouteMiddleware<TRequest>[] \| undefined;     readonly name?: string \| undefined;     readonly prefix?: string \| undefined;     readonly routes: ControllerActionMap<TRequest> \| ((routes: RouteRegistry<TRequest>) => void); } \| ((routes: RouteRegistry<TRequest>) => void)` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `definition` | Required | `{ readonly controller?: ClassConstructor \| undefined; readonly middleware?: readonly RouteMiddleware<TRequest>[] \| undefined; readonly name?: string \| undefined; readonly prefix?: string \| undefined; readonly routes: ControllerActionMap<TRequest> \| ((routes: RouteRegistry<TRequest>) => void); } \| ((routes: RouteRegistry<TRequest>) => void)` | Either a callback (routes) => void, or { controller?, middleware?, name?, prefix?, routes }. |
+
+**Example:**
+
+```ts
+import { createRouter, defineController, type RouteContext } from "@rovixjs-internal/router";
+
+class HealthController {
+  check(ctx: RouteContext) { return ctx.json({ ok: true }); }
+}
+const def = defineController({
+  controller: HealthController,
+  prefix: "/health",
+  routes: { "GET /live": "check" },
+});
+const router = createRouter((r) => r.controller(def));
+void router;
+```
+
+**Related APIs:** [`ControllerDefinition`](#controllerdefinition) · [`CONTROLLER_DEFINITION_BRAND`](#controllerdefinitionbrand) · [`registerController`](#registercontroller)
 
 ### `ExtractParamNames`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { ExtractParamNames } from "@rovixjs-internal/router";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Recursive template-literal conditional type that extracts :param and *catchAll parameter names from a route path string type.
+- **Behavior & Lifecycle:** Used by ExtractRouteParams to infer typed params for route handlers.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type ExtractParamNames<T extends string> = T extends `${string}:${infer Param}/${infer Rest}` ? Param | ExtractParamNames<`/${Rest}`> : T extends `${string}:${infer Param}` ? Param : T extends `${string}*${infer CatchAll}` ? CatchAll : never;
 ```
 
+**Related APIs:** [`ExtractRouteParams`](#extractrouteparams)
+
 ### `ExtractRouteParams`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { ExtractRouteParams } from "@rovixjs-internal/router";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Maps a route path literal type to a typed readonly parameter record, falling back to RouteParameters when no parameters exist.
+- **Behavior & Lifecycle:** Used on RouteRegistry and NodeHttpApplication route methods for compile-time ctx.params and ctx.getParam() typing.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type ExtractRouteParams<TPath extends string> = [ExtractParamNames<TPath>] extends [never] ? RouteParameters : Readonly<{
@@ -1812,31 +2753,29 @@ export type ExtractRouteParams<TPath extends string> = [ExtractParamNames<TPath>
 } & Record<string, RouteParameterValue>>;
 ```
 
-### `getCachedBody`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function getCachedBody(request: HttpRequest): unknown;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
+**Related APIs:** [`ExtractParamNames`](#extractparamnames) · [`RouteParameters`](#routeparameters) · [`RouteRegistry`](#routeregistry)
 
 ### `HandlerContext`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { HandlerContext } from "@rovixjs-internal/router";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Type alias for RouteContext<TRequest, TParams>.
+- **Behavior & Lifecycle:** Interchangeable with RouteContext across handlers, middleware, and controllers.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type HandlerContext<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> = RouteContext<TRequest, TParams>;
 ```
 
+**Related APIs:** [`RouteContext`](#routecontext) · [`RouteHandler`](#routehandler) · [`RouteMiddleware`](#routemiddleware)
+
 ### `HttpRouter`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { HttpRouter } from "@rovixjs-internal/router";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Compiled immutable router interface exposing routes, match(), findAllowedMethods(), and HttpHandler-compatible handle().
+- **Behavior & Lifecycle:** Returned as a frozen object by createRouter.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface HttpRouter<TRequest extends HttpRequest = HttpRequest> {
@@ -1849,335 +2788,23 @@ export interface HttpRouter<TRequest extends HttpRequest = HttpRequest> {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `findAllowedMethods` | Required | `(url: string) => readonly string[]` |
-| `handle` | Required | `HttpHandler<TRequest>` |
-| `routes` | Required | `readonly RouteInfo[]` |
-| `match` | Required | `RouteMatch<TParams> \| undefined` |
-
-### `isJsonMediaType`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function isJsonMediaType(essence: string): boolean;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
-
-### `isMultipartMediaType`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function isMultipartMediaType(essence: string): boolean;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
-
-### `isTextMediaType`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function isTextMediaType(essence: string): boolean;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
-
-### `isUrlEncodedMediaType`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function isUrlEncodedMediaType(essence: string): boolean;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
-
-### `JsonBodyOptions`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface JsonBodyOptions extends BodyReaderOptions {
-    readonly allowEmpty?: boolean | undefined;
-    readonly strictMediaType?: boolean | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `allowEmpty` | Optional | `boolean \| undefined` |
-| `strictMediaType` | Optional | `boolean \| undefined` |
-
-### `MultipartBodyOptions`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface MultipartBodyOptions extends BodyReaderOptions, MultipartOptions {
-}
-```
-
-### `MultipartData`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface MultipartData {
-    readonly fields: Readonly<Record<string, string | readonly string[]>>;
-    readonly files: readonly MultipartFile[];
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `fields` | Required | `Readonly<Record<string, string \| readonly string[]>>` |
-| `files` | Required | `readonly MultipartFile[]` |
-
-### `MultipartFile`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface MultipartFile {
-    readonly contentType: string;
-    readonly data: Buffer;
-    readonly filename: string;
-    readonly headers: Readonly<Record<string, string>>;
-    readonly name: string;
-    readonly size: number;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `contentType` | Required | `string` |
-| `data` | Required | `Buffer` |
-| `filename` | Required | `string` |
-| `headers` | Required | `Readonly<Record<string, string>>` |
-| `name` | Required | `string` |
-| `size` | Required | `number` |
-
-### `MultipartOptions`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface MultipartOptions {
-    readonly maxFields?: number | undefined;
-    readonly maxFieldsSize?: number | undefined;
-    readonly maxFileSize?: number | undefined;
-    readonly maxFiles?: number | undefined;
-    readonly maxTotalBytes?: number | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `maxFields` | Optional | `number \| undefined` |
-| `maxFieldsSize` | Optional | `number \| undefined` |
-| `maxFileSize` | Optional | `number \| undefined` |
-| `maxFiles` | Optional | `number \| undefined` |
-| `maxTotalBytes` | Optional | `number \| undefined` |
-
-### `ParseBodyOptions`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface ParseBodyOptions extends BodyReaderOptions {
-    readonly allowEmpty?: boolean | undefined;
-    readonly allowMissingContentType?: boolean | undefined;
-    readonly defaultEncoding?: BufferEncoding | undefined;
-    readonly maxFields?: number | undefined;
-    readonly maxFieldsSize?: number | undefined;
-    readonly maxFileSize?: number | undefined;
-    readonly maxFiles?: number | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `allowEmpty` | Optional | `boolean \| undefined` |
-| `allowMissingContentType` | Optional | `boolean \| undefined` |
-| `defaultEncoding` | Optional | `BufferEncoding \| undefined` |
-| `maxFields` | Optional | `number \| undefined` |
-| `maxFieldsSize` | Optional | `number \| undefined` |
-| `maxFileSize` | Optional | `number \| undefined` |
-| `maxFiles` | Optional | `number \| undefined` |
-
-### `ParsedMediaType`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface ParsedMediaType {
-    readonly essence: string;
-    readonly parameters: Readonly<Record<string, string>>;
-    readonly type: string;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
-| `parameters` | Required | `Readonly<Record<string, string>>` |
-| `type` | Required | `string` |
-
-### `parseMediaType`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function parseMediaType(headerValue: string | undefined): ParsedMediaType | undefined;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `headerValue` | Required | `string \| undefined` |
-
-### `parseMultipartBuffer`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function parseMultipartBuffer(buffer: Buffer, boundary: string, options?: MultipartOptions): MultipartData;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `buffer` | Required | `Buffer` |
-| `boundary` | Required | `string` |
-| `options` | Optional | `MultipartOptions` |
-
-### `parseRequestBody`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function parseRequestBody<T = unknown>(request: HttpRequest, options?: ParseBodyOptions): Promise<T>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `ParseBodyOptions` |
-
-### `readBodyBuffer`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function readBodyBuffer(request: HttpRequest, options?: BodyReaderOptions): Promise<Buffer>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `BodyReaderOptions` |
-
-### `readJsonBody`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function readJsonBody<T = unknown>(request: HttpRequest, options?: JsonBodyOptions): Promise<T>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `JsonBodyOptions` |
-
-### `readMultipartBody`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function readMultipartBody(request: HttpRequest, options?: MultipartBodyOptions): Promise<MultipartData>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `MultipartBodyOptions` |
-
-### `readTextBody`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function readTextBody(request: HttpRequest, options?: TextBodyOptions): Promise<string>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `TextBodyOptions` |
-
-### `readUrlEncodedBody`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function readUrlEncodedBody<T = Readonly<Record<string, string | readonly string[]>>>(request: HttpRequest, options?: UrlEncodedBodyOptions): Promise<T>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `UrlEncodedBodyOptions` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `findAllowedMethods` | Required | `(url: string) => readonly string[]` | — |
+| `handle` | Required | `HttpHandler<TRequest>` | — |
+| `routes` | Required | `readonly RouteInfo[]` | — |
+| `match` | Required | `<TParams extends RouteParameters = RouteParameters>(method: string, url: string) => RouteMatch<TParams> \| undefined` | — |
+
+**Related APIs:** [`createRouter`](#createrouter) · [`RouteMatch`](#routematch) · [`RouteInfo`](#routeinfo)
 
 ### `registerController`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { registerController } from "@rovixjs-internal/router";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Mounts a functional callback, ControllerDefinition, class constructor, or controller instance onto a RouteRegistry with combined prefix and middleware.
+- **Behavior & Lifecycle:** Resolves ClassConstructor from options.container.get(cls) if container.has(cls), else calls new cls(). Merges options.prefix/middleware with static/definition prefix/middleware, wraps in routes.group() if non-empty, and binds 'METHOD /path' action methods via actionMethod.call(instance, ctx).
+- **Returns:** void.
+- **Errors & Edge Cases:** Throws RouteDefinitionError ('ROVIX_ROUTER_ROUTE_INVALID') if controller type is invalid, instantiation throws, routes/register are missing, route key format is not 'METHOD /path', action method is missing on instance, or route entry lacks action/handler.
 
 ```ts
 export declare function registerController<TRequest extends HttpRequest = HttpRequest>(routes: RouteRegistry<TRequest>, controller: ControllerDefinition<TRequest> | ClassConstructor | object | ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>): void;
@@ -2185,15 +2812,39 @@ export declare function registerController<TRequest extends HttpRequest = HttpRe
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `routes` | Required | `RouteRegistry<TRequest>` |
-| `controller` | Required | `ControllerDefinition<TRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<TRequest>) => void)` |
-| `options` | Optional | `ControllerOptions<TRequest>` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `routes` | Required | `RouteRegistry<TRequest>` | Target RouteRegistry<TRequest>. |
+| `controller` | Required | `ControllerDefinition<TRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<TRequest>) => void)` | Callback function, ControllerDefinition, ClassConstructor, or controller object instance. |
+| `options` | Optional | `ControllerOptions<TRequest>` | Optional ControllerOptions<TRequest> (defaults to {}; provides container, prefix, middleware, routes). |
+
+**Example:**
+
+```ts
+import { createRouter, registerController, type RouteContext } from "@rovixjs-internal/router";
+
+class PingController {
+  ping(ctx: RouteContext) { return ctx.text("pong"); }
+}
+const router = createRouter((routes) => {
+  registerController(routes, new PingController(), {
+    prefix: "/api",
+    routes: { "GET /ping": "ping" },
+  });
+});
+void router;
+```
+
+**Related APIs:** [`defineController`](#definecontroller) · [`ControllerDefinition`](#controllerdefinition) · [`ControllerOptions`](#controlleroptions) · [`RouteDefinitionError`](#routedefinitionerror)
 
 ### `RouteConflictError`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { RouteConflictError } from "@rovixjs-internal/router";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Router error thrown when two routes occupy the same method-specific radix trie slot (even with different parameter names).
+- **Behavior & Lifecycle:** Sets code to 'ROVIX_ROUTER_ROUTE_CONFLICT' and exposes method, routeId, and conflictingRouteId.
+- **Returns:** RouteConflictError instance extending RouterError.
+- **Errors & Edge Cases:** Thrown synchronously during createRouter compilation.
 
 ```ts
 export declare class RouteConflictError extends RouterError {
@@ -2204,9 +2855,31 @@ export declare class RouteConflictError extends RouterError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `method` | Required | `string` | Uppercased HTTP method with the conflict. |
+| `routeId` | Required | `string` | ID of the newly inserted route. |
+| `conflictingRouteId` | Required | `string` | ID of the existing route already occupying that trie edge/node. |
+
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `conflictingRouteId` | readonly property (required) | `string` | ID of the existing route already occupying that trie edge/node. |
+| `method` | readonly property (required) | `string` | Uppercased HTTP method with the conflict. |
+| `routeId` | readonly property (required) | `string` | ID of the newly inserted route. |
+
+**Related APIs:** [`RouterError`](#routererror) · [`createRouter`](#createrouter)
+
 ### `RouteContext`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { RouteContext } from "@rovixjs-internal/router";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Per-request handler and middleware context interface exposing request data, route params/query, response builders, body readers, and optional DI/observability fields.
+- **Behavior & Lifecycle:** Implemented by DefaultHandlerContext; passed to route handlers, middleware, notFound, and methodNotAllowed handlers.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface RouteContext<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> {
@@ -2241,13 +2914,65 @@ export interface RouteContext<TRequest extends HttpRequest = HttpRequest, TParam
     parseBody<T = unknown>(options?: ParseBodyOptions): Promise<T>;
     readBody(options?: BodyReaderOptions): Promise<Buffer>;
     readJson<T = unknown>(options?: JsonBodyOptions): Promise<T>;
-    // ... additional members declared in .d.ts
+    readMultipart(options?: MultipartBodyOptions): Promise<MultipartData>;
+    readText(options?: TextBodyOptions): Promise<string>;
+    readUrlEncoded<T = Record<string, string | readonly string[]>>(options?: UrlEncodedBodyOptions): Promise<T>;
+    redirect(location: string, init?: HttpResponseInit | number): HttpResponse;
+    text(data: string, init?: HttpResponseInit | number): HttpResponse;
 }
 ```
 
+**Members:**
+
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `allowedMethods` | Optional | `readonly string[] \| undefined` | — |
+| `body` | Optional | `unknown` | — |
+| `container` | Optional | `unknown` | — |
+| `headers` | Required | `TRequest["headers"]` | — |
+| `logger` | Optional | `unknown` | — |
+| `metadata` | Required | `RouteMetadata` | — |
+| `method` | Required | `string` | — |
+| `metrics` | Optional | `unknown` | — |
+| `params` | Required | `TParams` | — |
+| `pathname` | Required | `string` | — |
+| `query` | Required | `Readonly<Record<string, string \| readonly string[]>>` | — |
+| `queryString` | Required | `string` | — |
+| `raw` | Optional | `unknown` | — |
+| `request` | Required | `TRequest` | — |
+| `route` | Optional | `RouteInfo \| undefined` | — |
+| `signal` | Required | `AbortSignal` | — |
+| `span` | Optional | `unknown` | — |
+| `state` | Required | `Record<string, unknown>` | — |
+| `trace` | Optional | `unknown` | — |
+| `url` | Required | `string` | — |
+| `empty` | Required | `(init?: HttpResponseInit \| number) => HttpResponse` | — |
+| `getHeader` | Required | `(name: string) => string \| undefined` | — |
+| `getParam` | Required | `<K extends keyof TParams>(name: K) => TParams[K]` | — |
+| `getParam` | Required | `(name: string) => string \| undefined` | — |
+| `getQuery` | Required | `(name: string) => string \| undefined` | — |
+| `getQueryAll` | Required | `(name: string) => readonly string[]` | — |
+| `html` | Required | `(data: string, init?: HttpResponseInit \| number) => HttpResponse` | — |
+| `json` | Required | `(data: unknown, init?: HttpResponseInit \| number) => HttpResponse` | — |
+| `parseBody` | Required | `<T = unknown>(options?: ParseBodyOptions) => Promise<T>` | — |
+| `readBody` | Required | `(options?: BodyReaderOptions) => Promise<Buffer>` | — |
+| `readJson` | Required | `<T = unknown>(options?: JsonBodyOptions) => Promise<T>` | — |
+| `readMultipart` | Required | `(options?: MultipartBodyOptions) => Promise<MultipartData>` | — |
+| `readText` | Required | `(options?: TextBodyOptions) => Promise<string>` | — |
+| `readUrlEncoded` | Required | `<T = Record<string, string \| readonly string[]>>(options?: UrlEncodedBodyOptions) => Promise<T>` | — |
+| `redirect` | Required | `(location: string, init?: HttpResponseInit \| number) => HttpResponse` | — |
+| `text` | Required | `(data: string, init?: HttpResponseInit \| number) => HttpResponse` | — |
+
+**Related APIs:** [`HandlerContext`](#handlercontext) · [`DefaultHandlerContext`](#defaulthandlercontext) · [`RouteHandler`](#routehandler) · [`RouteMiddleware`](#routemiddleware)
+
 ### `RouteDefinitionError`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { RouteDefinitionError } from "@rovixjs-internal/router";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Router error thrown for invalid route paths, methods, parameters, duplicate route IDs, invalid router options, invalid controllers, or post-compilation mutations.
+- **Behavior & Lifecycle:** Always sets code to 'ROVIX_ROUTER_ROUTE_INVALID'.
+- **Returns:** RouteDefinitionError instance extending RouterError.
+- **Errors & Edge Cases:** Thrown synchronously during route/controller registration and router construction.
 
 ```ts
 export declare class RouteDefinitionError extends RouterError {
@@ -2255,9 +2980,22 @@ export declare class RouteDefinitionError extends RouterError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Required | `string` | Validation failure description. |
+| `cause` | Optional | `unknown` | Optional underlying cause. |
+
+**Related APIs:** [`RouterError`](#routererror) · [`createRouter`](#createrouter) · [`registerController`](#registercontroller)
+
 ### `RouteGroupOptions`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { RouteGroupOptions } from "@rovixjs-internal/router";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Options interface for RouteRegistry.group() allowing group-scoped middleware.
+- **Behavior & Lifecycle:** Group middleware applies to routes registered inside the group and any nested child groups.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface RouteGroupOptions<TRequest extends HttpRequest = HttpRequest> {
@@ -2267,21 +3005,34 @@ export interface RouteGroupOptions<TRequest extends HttpRequest = HttpRequest> {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` | — |
+
+**Related APIs:** [`RouteRegistry`](#routeregistry) · [`RouteMiddleware`](#routemiddleware)
 
 ### `RouteHandler`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { RouteHandler } from "@rovixjs-internal/router";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Function type for a route endpoint handler receiving HandlerContext and returning an HttpResponse or Promise<HttpResponse>.
+- **Behavior & Lifecycle:** Serves as the terminal step of a compiled route middleware chain.
+- **Returns:** HttpResponse | Promise<HttpResponse>.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type RouteHandler<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> = (context: HandlerContext<TRequest, TParams>) => HttpResponse | Promise<HttpResponse>;
 ```
 
+**Related APIs:** [`HandlerContext`](#handlercontext) · [`RouteMiddleware`](#routemiddleware) · [`RouteRegistry`](#routeregistry)
+
 ### `RouteInfo`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { RouteInfo } from "@rovixjs-internal/router";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Immutable descriptor of a compiled route exposing id, metadata, normalized methods, and normalized path.
+- **Behavior & Lifecycle:** Exposed via HttpRouter.routes, RouteMatch.route, and RouteContext.route.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface RouteInfo {
@@ -2294,16 +3045,22 @@ export interface RouteInfo {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `id` | Required | `string` |
-| `metadata` | Required | `RouteMetadata` |
-| `methods` | Required | `readonly string[]` |
-| `path` | Required | `string` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `id` | Required | `string` | — |
+| `metadata` | Required | `RouteMetadata` | — |
+| `methods` | Required | `readonly string[]` | — |
+| `path` | Required | `string` | — |
+
+**Related APIs:** [`RouteMetadata`](#routemetadata) · [`RouteMatch`](#routematch) · [`HttpRouter`](#httprouter)
 
 ### `RouteMatch`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { RouteMatch } from "@rovixjs-internal/router";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Result shape returned by HttpRouter.match() containing extracted params, normalized pathname, raw queryString, and matched RouteInfo.
+- **Behavior & Lifecycle:** Returned as a frozen object from router.match() when a route matches.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface RouteMatch<TParams extends RouteParameters = RouteParameters> {
@@ -2316,16 +3073,22 @@ export interface RouteMatch<TParams extends RouteParameters = RouteParameters> {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `params` | Required | `TParams` |
-| `pathname` | Required | `string` |
-| `queryString` | Required | `string` |
-| `route` | Required | `RouteInfo` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `params` | Required | `TParams` | — |
+| `pathname` | Required | `string` | — |
+| `queryString` | Required | `string` | — |
+| `route` | Required | `RouteInfo` | — |
+
+**Related APIs:** [`HttpRouter`](#httprouter) · [`RouteInfo`](#routeinfo) · [`RouteParameters`](#routeparameters)
 
 ### `RouteMetadata`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { RouteMetadata } from "@rovixjs-internal/router";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Readonly arbitrary key-value metadata record attached to registered routes.
+- **Behavior & Lifecycle:** Shallow-cloned and frozen onto RouteInfo.metadata during route registration.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface RouteMetadata {
@@ -2333,41 +3096,78 @@ export interface RouteMetadata {
 }
 ```
 
+**Members:**
+
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `[index]` | Index | `[key: string]: unknown` | — |
+
+**Related APIs:** [`RouteInfo`](#routeinfo) · [`RouteRegistrationOptions`](#routeregistrationoptions)
+
 ### `RouteMethodNotAllowedHandler`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { RouteMethodNotAllowedHandler } from "@rovixjs-internal/router";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Custom 405 handler type receiving HandlerContext and sorted allowedMethods.
+- **Behavior & Lifecycle:** Wrapped by global router middleware when configured on RouterOptions.methodNotAllowed.
+- **Returns:** HttpResponse | Promise<HttpResponse>.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type RouteMethodNotAllowedHandler<TRequest extends HttpRequest = HttpRequest> = (context: HandlerContext<TRequest>, allowedMethods: readonly string[]) => HttpResponse | Promise<HttpResponse>;
 ```
 
+**Related APIs:** [`RouterOptions`](#routeroptions) · [`createRouter`](#createrouter)
+
 ### `RouteMiddleware`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { RouteMiddleware } from "@rovixjs-internal/router";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Type alias specializing HttpMiddleware for HandlerContext<TRequest, TParams>.
+- **Behavior & Lifecycle:** Used in router.use(), group middleware, route middleware, and controller middleware.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type RouteMiddleware<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> = HttpMiddleware<HandlerContext<TRequest, TParams>>;
 ```
 
+**Related APIs:** [`HttpMiddleware`](#httpmiddleware) · [`HandlerContext`](#handlercontext) · [`RouteRegistry`](#routeregistry)
+
 ### `RouteParameters`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { RouteParameters } from "@rovixjs-internal/router";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Readonly dictionary type mapping route parameter names to RouteParameterValue.
+- **Behavior & Lifecycle:** Created at runtime as a frozen null-prototype object by createParameters.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type RouteParameters = Readonly<Record<string, RouteParameterValue>>;
 ```
 
+**Related APIs:** [`RouteParameterValue`](#routeparametervalue) · [`ExtractRouteParams`](#extractrouteparams) · [`RouteMatch`](#routematch)
+
 ### `RouteParameterValue`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { RouteParameterValue } from "@rovixjs-internal/router";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Type alias representing an extracted route parameter value: string | undefined.
+- **Behavior & Lifecycle:** Used as the value type in RouteParameters.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type RouteParameterValue = string | undefined;
 ```
 
+**Related APIs:** [`RouteParameters`](#routeparameters) · [`ExtractRouteParams`](#extractrouteparams)
+
 ### `RouteRegistrationOptions`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { RouteRegistrationOptions } from "@rovixjs-internal/router";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Optional per-route registration configuration specifying custom id, metadata, and route-level middleware.
+- **Behavior & Lifecycle:** If id is omitted, defaults to '<SORTED_METHODS.join("|")> <normalizedPath>'.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface RouteRegistrationOptions<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> {
@@ -2379,15 +3179,21 @@ export interface RouteRegistrationOptions<TRequest extends HttpRequest = HttpReq
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `id` | Optional | `string \| undefined` |
-| `metadata` | Optional | `RouteMetadata \| undefined` |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest, TParams>[] \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `id` | Optional | `string \| undefined` | — |
+| `metadata` | Optional | `RouteMetadata \| undefined` | — |
+| `middleware` | Optional | `readonly RouteMiddleware<TRequest, TParams>[] \| undefined` | — |
+
+**Related APIs:** [`RouteRegistry`](#routeregistry) · [`RouteMetadata`](#routemetadata) · [`RouteMiddleware`](#routemiddleware)
 
 ### `RouteRegistry`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { RouteRegistry } from "@rovixjs-internal/router";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Mutable registration interface passed to the createRouter configure callback for declaring middleware, routes, groups, and controllers.
+- **Behavior & Lifecycle:** Becomes closed as soon as createRouter's configure callback finishes; subsequent calls throw RouteDefinitionError.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface RouteRegistry<TRequest extends HttpRequest = HttpRequest> {
@@ -2417,9 +3223,44 @@ export interface RouteRegistry<TRequest extends HttpRequest = HttpRequest> {
 }
 ```
 
+**Members:**
+
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `all` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `all` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `controller` | Required | `(controller: ControllerDefinition<TRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>) => void` | — |
+| `delete` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `delete` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `get` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `get` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `group` | Required | `(prefix: string, configure: RouteConfigure<TRequest>) => void` | — |
+| `group` | Required | `(prefix: string, options: RouteGroupOptions<TRequest>, configure: RouteConfigure<TRequest>) => void` | — |
+| `head` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `head` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `on` | Required | `<TPath extends string = string>(methods: string \| readonly string[], path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `on` | Required | `<TPath extends string = string>(methods: string \| readonly string[], path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `options` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `options` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `patch` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `patch` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `post` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `post` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `put` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `put` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
+| `registerController` | Required | `(controller: ControllerDefinition<TRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>) => void` | — |
+| `use` | Required | `(...middleware: readonly (RouteMiddleware<TRequest> \| HttpMiddleware<RouteContext<TRequest>>)[]) => void` | — |
+
+**Related APIs:** [`createRouter`](#createrouter) · [`RouteGroupOptions`](#routegroupoptions) · [`RouteRegistrationOptions`](#routeregistrationoptions)
+
 ### `RouteRequestTargetError`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { RouteRequestTargetError } from "@rovixjs-internal/router";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Router error thrown when an incoming request URL/target contains malformed percent encoding, unsafe paths, fragments, non-HTTP(S) schemes, or credentials.
+- **Behavior & Lifecycle:** Sets code to 'ROVIX_ROUTER_REQUEST_TARGET_INVALID'; caught by router.handle() to return 400 Bad Request, but propagates from match() and findAllowedMethods().
+- **Returns:** RouteRequestTargetError instance extending RouterError.
+- **Errors & Edge Cases:** Thrown during target parsing on unsafe/malformed URLs.
 
 ```ts
 export declare class RouteRequestTargetError extends RouterError {
@@ -2427,9 +3268,23 @@ export declare class RouteRequestTargetError extends RouterError {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `message` | Required | `string` | Validation failure description. |
+| `cause` | Optional | `unknown` | Optional underlying cause. |
+
+**Related APIs:** [`RouterError`](#routererror) · [`createRouter`](#createrouter)
+
 ### `RouterError`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { RouterError } from "@rovixjs-internal/router";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Base error class for all router definition, conflict, and request-target parsing errors.
+- **Behavior & Lifecycle:** Sets this.name to new.target.name and exposes readonly code.
+- **Returns:** RouterError instance extending Error.
+- **Errors & Edge Cases:** Base class for router errors.
 
 ```ts
 export declare class RouterError extends Error {
@@ -2438,9 +3293,29 @@ export declare class RouterError extends Error {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `code` | Required | `string` | Stable ROVIX_ROUTER_* error code string. |
+| `message` | Required | `string` | Human-readable error message. |
+| `cause` | Optional | `unknown` | Optional underlying cause passed to Error options when defined. |
+
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `code` | readonly property (required) | `string` | Stable ROVIX_ROUTER_* error code string. |
+
+**Related APIs:** [`RouteDefinitionError`](#routedefinitionerror) · [`RouteConflictError`](#routeconflicterror) · [`RouteRequestTargetError`](#routerequesttargeterror)
+
 ### `RouterOptions`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { RouterOptions } from "@rovixjs-internal/router";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Configuration options interface for createRouter controlling trailing slashes, autoHead, autoOptions, methodNotAllowed, notFound, container, and logger.
+- **Behavior & Lifecycle:** createRouter defaults trailingSlash='ignore' and leaves autoHead/autoOptions/methodNotAllowed disabled unless enabled; createNodeHttpApplication defaults autoHead to true.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface RouterOptions<TRequest extends HttpRequest = HttpRequest> {
@@ -2456,450 +3331,195 @@ export interface RouterOptions<TRequest extends HttpRequest = HttpRequest> {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `autoHead` | Optional | `boolean \| undefined` |
-| `autoOptions` | Optional | `boolean \| undefined` |
-| `container` | Optional | `unknown` |
-| `logger` | Optional | `unknown` |
-| `methodNotAllowed` | Optional | `boolean \| RouteMethodNotAllowedHandler<TRequest> \| undefined` |
-| `notFound` | Optional | `RouteHandler<TRequest> \| undefined` |
-| `trailingSlash` | Optional | `"ignore" \| "strict" \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `autoHead` | Optional | `boolean \| undefined` | — |
+| `autoOptions` | Optional | `boolean \| undefined` | — |
+| `container` | Optional | `unknown` | — |
+| `logger` | Optional | `unknown` | — |
+| `methodNotAllowed` | Optional | `boolean \| RouteMethodNotAllowedHandler<TRequest> \| undefined` | — |
+| `notFound` | Optional | `RouteHandler<TRequest> \| undefined` | — |
+| `trailingSlash` | Optional | `"ignore" \| "strict" \| undefined` | — |
 
-### `sanitizeFilename`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function sanitizeFilename(filename: string): string;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `filename` | Required | `string` |
-
-### `setCachedBody`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function setCachedBody(request: HttpRequest, body: unknown, type?: string): void;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `body` | Required | `unknown` |
-| `type` | Optional | `string` |
+**Related APIs:** [`createRouter`](#createrouter) · [`RouteMethodNotAllowedHandler`](#routemethodnotallowedhandler)
 
 ### `STANDARD_HTTP_METHODS`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { STANDARD_HTTP_METHODS } from "@rovixjs-internal/router";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Frozen readonly tuple of the 7 standard HTTP methods registered by RouteRegistry.all(): DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT.
+- **Behavior & Lifecycle:** Used internally by RouteRegistryImplementation.all().
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare const STANDARD_HTTP_METHODS: readonly ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"];
 ```
 
+**Related APIs:** [`StandardHttpMethod`](#standardhttpmethod) · [`RouteRegistry`](#routeregistry)
+
 ### `StandardHttpMethod`
 
-- **Package:** `@rovixjs-internal/router` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { StandardHttpMethod } from "@rovixjs-internal/router";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** String literal union type derived from STANDARD_HTTP_METHODS.
+- **Behavior & Lifecycle:** Equals 'DELETE' | 'GET' | 'HEAD' | 'OPTIONS' | 'PATCH' | 'POST' | 'PUT'.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type StandardHttpMethod = (typeof STANDARD_HTTP_METHODS)[number];
 ```
 
-### `TextBodyOptions`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface TextBodyOptions extends BodyReaderOptions {
-    readonly encoding?: BufferEncoding | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `encoding` | Optional | `BufferEncoding \| undefined` |
-
-### `UrlEncodedBodyOptions`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface UrlEncodedBodyOptions extends BodyReaderOptions {
-    readonly maxKeys?: number | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `maxKeys` | Optional | `number \| undefined` |
-
-### `validateMultipartBoundary`
-
-- **Package:** `@rovixjs-internal/router` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function validateMultipartBoundary(boundary: string | undefined): string;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `boundary` | Required | `string \| undefined` |
+**Related APIs:** [`STANDARD_HTTP_METHODS`](#standardhttpmethods)
 
 ---
 
 ## `@rovixjs-internal/node`
 
-Native Node.js HTTP server adapter and unified createNodeHttpApplication runtime. Total AST-verified exports: **104**.
+Native Node.js HTTP server adapter and unified createNodeHttpApplication runtime. Total AST-verified exports: **104** (**11** canonical, **93** re-exports).
 
-| Symbol | Kind | Summary |
-| --- | --- | --- |
-| `BadRequestError` | `class` | Exported class from `@rovixjs-internal/node`. |
-| `bodyParser` | `const` | Exported const from `@rovixjs-internal/node`. |
-| `BodyParserOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `BodyReaderOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `ClassConstructor` | `type` | Exported type from `@rovixjs-internal/node`. |
-| `ConflictError` | `class` | Exported class from `@rovixjs-internal/node`. |
-| `ControllerActionDefinition` | `type` | Exported type from `@rovixjs-internal/node`. |
-| `ControllerActionMap` | `type` | Exported type from `@rovixjs-internal/node`. |
-| `ControllerActionOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `ControllerDefinition` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `ControllerOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `createApplication` | `const` | Exported const from `@rovixjs-internal/node`. |
-| `createBodyParserMiddleware` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `createHttpErrorHandler` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `CreateHttpErrorHandlerOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `createNodeHttpApplication` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `createNodeHttpServer` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `createRouter` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `DEFAULT_MAX_BODY_BYTES` | `const` | Exported const from `@rovixjs-internal/node`. |
-| `DEFAULT_MAX_FIELDS` | `const` | Exported const from `@rovixjs-internal/node`. |
-| `DEFAULT_MAX_FIELDS_SIZE` | `const` | Exported const from `@rovixjs-internal/node`. |
-| `DEFAULT_MAX_FILE_SIZE` | `const` | Exported const from `@rovixjs-internal/node`. |
-| `DEFAULT_MAX_FILES` | `const` | Exported const from `@rovixjs-internal/node`. |
-| `DEFAULT_MAX_MULTIPART_BYTES` | `const` | Exported const from `@rovixjs-internal/node`. |
-| `defineController` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `empty` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `emptyResponse` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `ErrorLogEvent` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `ExtractParamNames` | `type` | Exported type from `@rovixjs-internal/node`. |
-| `ExtractRouteParams` | `type` | Exported type from `@rovixjs-internal/node`. |
-| `ForbiddenError` | `class` | Exported class from `@rovixjs-internal/node`. |
-| `getCachedBody` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `getStatusTitle` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `HandlerContext` | `type` | Exported type from `@rovixjs-internal/node`. |
-| `html` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `htmlResponse` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `HttpError` | `class` | Exported class from `@rovixjs-internal/node`. |
-| `HttpErrorOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `HttpResponse` | `const` | Exported const from `@rovixjs-internal/node`. |
-| `HttpResponseInit` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `HttpRouter` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `InternalServerError` | `class` | Exported class from `@rovixjs-internal/node`. |
-| `isJsonMediaType` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `isMultipartMediaType` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `isTextMediaType` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `isUrlEncodedMediaType` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `json` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `JsonBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `jsonResponse` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `MethodNotAllowedError` | `class` | Exported class from `@rovixjs-internal/node`. |
-| `MultipartBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `MultipartData` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `MultipartFile` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `MultipartOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `NodeHttpApplication` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `NodeHttpApplicationHttpOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `NodeHttpApplicationOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `NodeHttpErrorHandler` | `type` | Exported type from `@rovixjs-internal/node`. |
-| `NodeHttpHandler` | `type` | Exported type from `@rovixjs-internal/node`. |
-| `NodeHttpRequest` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `NodeHttpServerAdapter` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `NodeHttpServerOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `NotFoundError` | `class` | Exported class from `@rovixjs-internal/node`. |
-| `ParseBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `ParsedMediaType` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `parseMediaType` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `parseMultipartBuffer` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `parseQueryString` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `parseRequestBody` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `PayloadTooLargeError` | `class` | Exported class from `@rovixjs-internal/node`. |
-| `ProblemDetails` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `readBodyBuffer` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `readJsonBody` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `readMultipartBody` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `readTextBody` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `readUrlEncodedBody` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `redirect` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `redirectResponse` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `registerController` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `RequestTimeoutError` | `class` | Exported class from `@rovixjs-internal/node`. |
-| `RouteContext` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `RouteGroupOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `RouteHandler` | `type` | Exported type from `@rovixjs-internal/node`. |
-| `RouteInfo` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `RouteMatch` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `RouteMetadata` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `RouteMiddleware` | `type` | Exported type from `@rovixjs-internal/node`. |
-| `RouteParameters` | `type` | Exported type from `@rovixjs-internal/node`. |
-| `RouteParameterValue` | `type` | Exported type from `@rovixjs-internal/node`. |
-| `RouteRegistrationOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `RouteRegistry` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `RouterOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `sanitizeFilename` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `ServiceUnavailableError` | `class` | Exported class from `@rovixjs-internal/node`. |
-| `setCachedBody` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `text` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `TextBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `textResponse` | `function` | Exported function from `@rovixjs-internal/node`. |
-| `TooManyRequestsError` | `class` | Exported class from `@rovixjs-internal/node`. |
-| `UnauthorizedError` | `class` | Exported class from `@rovixjs-internal/node`. |
-| `UnprocessableEntityError` | `class` | Exported class from `@rovixjs-internal/node`. |
-| `UnsupportedMediaTypeError` | `class` | Exported class from `@rovixjs-internal/node`. |
-| `UrlEncodedBodyOptions` | `interface` | Exported interface from `@rovixjs-internal/node`. |
-| `validateMultipartBoundary` | `function` | Exported function from `@rovixjs-internal/node`. |
+| Symbol | Kind | Stability | Summary |
+| --- | --- | --- | --- |
+| [`BadRequestError`](#badrequesterror) | `class` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`bodyParser`](#bodyparser) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`BodyParserOptions`](#bodyparseroptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`BodyReaderOptions`](#bodyreaderoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`ClassConstructor`](#classconstructor) | `type` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`ConflictError`](#conflicterror) | `class` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`ControllerActionDefinition`](#controlleractiondefinition) | `type` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`ControllerActionMap`](#controlleractionmap) | `type` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`ControllerActionOptions`](#controlleractionoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`ControllerDefinition`](#controllerdefinition) | `interface` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`ControllerOptions`](#controlleroptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`createApplication`](#createapplication) | `const` | Public | Primary developer-facing alias export for createNodeHttpApplication. |
+| [`createBodyParserMiddleware`](#createbodyparsermiddleware) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`createHttpErrorHandler`](#createhttperrorhandler) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`CreateHttpErrorHandlerOptions`](#createhttperrorhandleroptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`createNodeHttpApplication`](#createnodehttpapplication) | `function` | Public | Creates a lifecycle-managed NodeHttpApplication uniting @rovixjs-internal/core, @rovixjs-internal/router, and createNodeHttpServer. |
+| [`createNodeHttpServer`](#createnodehttpserver) | `function` | Public | Creates a side-effect-free Node.js HTTP server adapter wrapping node:http Server with deterministic state transitions, error containment, and signal-aware shutdown. |
+| [`createRouter`](#createrouter) | `function` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`DEFAULT_MAX_BODY_BYTES`](#defaultmaxbodybytes) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`DEFAULT_MAX_FIELDS`](#defaultmaxfields) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`DEFAULT_MAX_FIELDS_SIZE`](#defaultmaxfieldssize) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`DEFAULT_MAX_FILE_SIZE`](#defaultmaxfilesize) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`DEFAULT_MAX_FILES`](#defaultmaxfiles) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`DEFAULT_MAX_MULTIPART_BYTES`](#defaultmaxmultipartbytes) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`defineController`](#definecontroller) | `function` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`empty`](#empty) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`emptyResponse`](#emptyresponse) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`ErrorLogEvent`](#errorlogevent) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`ExtractParamNames`](#extractparamnames) | `type` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`ExtractRouteParams`](#extractrouteparams) | `type` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`ForbiddenError`](#forbiddenerror) | `class` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`getCachedBody`](#getcachedbody) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`getStatusTitle`](#getstatustitle) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`HandlerContext`](#handlercontext) | `type` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`html`](#html) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`htmlResponse`](#htmlresponse) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`HttpError`](#httperror) | `class` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`HttpErrorOptions`](#httperroroptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`HttpResponse`](#httpresponse) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`HttpResponseInit`](#httpresponseinit) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`HttpRouter`](#httprouter) | `interface` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`InternalServerError`](#internalservererror) | `class` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`isJsonMediaType`](#isjsonmediatype) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`isMultipartMediaType`](#ismultipartmediatype) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`isTextMediaType`](#istextmediatype) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`isUrlEncodedMediaType`](#isurlencodedmediatype) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`json`](#json) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`JsonBodyOptions`](#jsonbodyoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`jsonResponse`](#jsonresponse) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`MethodNotAllowedError`](#methodnotallowederror) | `class` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`MultipartBodyOptions`](#multipartbodyoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`MultipartData`](#multipartdata) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`MultipartFile`](#multipartfile) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`MultipartOptions`](#multipartoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`NodeHttpApplication`](#nodehttpapplication) | `interface` | Public | Full-stack Node.js application interface extending CoreApplication with server access, compiled router, handle(), listen(), close(), and fluent route/middleware registration. |
+| [`NodeHttpApplicationHttpOptions`](#nodehttpapplicationhttpoptions) | `interface` | Public | HTTP server sub-options interface accepted at NodeHttpApplicationOptions.http. |
+| [`NodeHttpApplicationOptions`](#nodehttpapplicationoptions) | `interface` | Public | Top-level configuration interface for createNodeHttpApplication / createApplication uniting Core lifecycle, DI/features, routing, body parsing, observability, and Node HTTP server options. |
+| [`NodeHttpErrorHandler`](#nodehttperrorhandler) | `type` | Public | Type alias specializing HttpErrorHandler for NodeHttpRequest. |
+| [`NodeHttpHandler`](#nodehttphandler) | `type` | Public | Type alias specializing HttpHandler for NodeHttpRequest. |
+| [`NodeHttpRequest`](#nodehttprequest) | `interface` | Public | HttpRequest extension for Node.js that exposes the underlying IncomingMessage as raw. |
+| [`NodeHttpServerAdapter`](#nodehttpserveradapter) | `interface` | Public | HttpServerAdapter extension for Node.js exposing nativeServer (node:http Server) and listen(override?). |
+| [`NodeHttpServerOptions`](#nodehttpserveroptions) | `interface` | Public | Options interface extending HttpServerConfigurationInput for configuring createNodeHttpServer. |
+| [`NotFoundError`](#notfounderror) | `class` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`ParseBodyOptions`](#parsebodyoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`ParsedMediaType`](#parsedmediatype) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`parseMediaType`](#parsemediatype) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`parseMultipartBuffer`](#parsemultipartbuffer) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`parseQueryString`](#parsequerystring) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`parseRequestBody`](#parserequestbody) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`PayloadTooLargeError`](#payloadtoolargeerror) | `class` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`ProblemDetails`](#problemdetails) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`readBodyBuffer`](#readbodybuffer) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`readJsonBody`](#readjsonbody) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`readMultipartBody`](#readmultipartbody) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`readTextBody`](#readtextbody) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`readUrlEncodedBody`](#readurlencodedbody) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`redirect`](#redirect) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`redirectResponse`](#redirectresponse) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`registerController`](#registercontroller) | `function` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`RequestTimeoutError`](#requesttimeouterror) | `class` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`RouteContext`](#routecontext) | `interface` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`RouteGroupOptions`](#routegroupoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`RouteHandler`](#routehandler) | `type` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`RouteInfo`](#routeinfo) | `interface` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`RouteMatch`](#routematch) | `interface` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`RouteMetadata`](#routemetadata) | `interface` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`RouteMiddleware`](#routemiddleware) | `type` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`RouteParameters`](#routeparameters) | `type` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`RouteParameterValue`](#routeparametervalue) | `type` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`RouteRegistrationOptions`](#routeregistrationoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`RouteRegistry`](#routeregistry) | `interface` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`RouterOptions`](#routeroptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/router`. |
+| [`sanitizeFilename`](#sanitizefilename) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`ServiceUnavailableError`](#serviceunavailableerror) | `class` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`setCachedBody`](#setcachedbody) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`text`](#text) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`TextBodyOptions`](#textbodyoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`textResponse`](#textresponse) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`TooManyRequestsError`](#toomanyrequestserror) | `class` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`UnauthorizedError`](#unauthorizederror) | `class` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`UnprocessableEntityError`](#unprocessableentityerror) | `class` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`UnsupportedMediaTypeError`](#unsupportedmediatypeerror) | `class` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`UrlEncodedBodyOptions`](#urlencodedbodyoptions) | `interface` | Re-export | Re-exported from `@rovixjs-internal/http`. |
+| [`validateMultipartBoundary`](#validatemultipartboundary) | `function` | Re-export | Re-exported from `@rovixjs-internal/http`. |
 
-### `BadRequestError`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented
-
-```ts
-export declare class BadRequestError extends HttpError {
-    constructor(message?: string, options?: Omit<HttpErrorOptions, "code"> & {
-        code?: string;
-    });
-}
-```
-
-### `bodyParser`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented
-
-```ts
-export declare const bodyParser: typeof createBodyParserMiddleware;
-```
-
-### `BodyParserOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface BodyParserOptions extends ParseBodyOptions {
-    readonly limit?: number | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `limit` | Optional | `number \| undefined` |
-
-### `BodyReaderOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface BodyReaderOptions {
-    readonly maxBytes?: number | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `maxBytes` | Optional | `number \| undefined` |
-
-### `ClassConstructor`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented
-
-```ts
-export type ClassConstructor<T = unknown> = new (...args: readonly unknown[]) => T;
-```
-
-### `ConflictError`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented
-
-```ts
-export declare class ConflictError extends HttpError {
-    constructor(message?: string, options?: Omit<HttpErrorOptions, "code"> & {
-        code?: string;
-    });
-}
-```
-
-### `ControllerActionDefinition`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented
-
-```ts
-export type ControllerActionDefinition<TRequest extends HttpRequest = HttpRequest> = string | RouteHandler<TRequest> | ControllerActionOptions<TRequest>;
-```
-
-### `ControllerActionMap`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented
-
-```ts
-export type ControllerActionMap<TRequest extends HttpRequest = HttpRequest> = Readonly<Record<string, ControllerActionDefinition<TRequest>>>;
-```
-
-### `ControllerActionOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface ControllerActionOptions<TRequest extends HttpRequest = HttpRequest> {
-    readonly action?: string | undefined;
-    readonly handler?: RouteHandler<TRequest> | undefined;
-    readonly id?: string | undefined;
-    readonly metadata?: RouteMetadata | undefined;
-    readonly middleware?: readonly RouteMiddleware<TRequest>[] | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `action` | Optional | `string \| undefined` |
-| `handler` | Optional | `RouteHandler<TRequest> \| undefined` |
-| `id` | Optional | `string \| undefined` |
-| `metadata` | Optional | `RouteMetadata \| undefined` |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` |
-
-### `ControllerDefinition`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface ControllerDefinition<TRequest extends HttpRequest = HttpRequest> {
-    readonly [CONTROLLER_DEFINITION_BRAND]?: true | undefined;
-    readonly middleware?: readonly RouteMiddleware<TRequest>[] | undefined;
-    readonly name?: string | undefined;
-    readonly prefix?: string | undefined;
-    register(routes: RouteRegistry<TRequest>, container?: unknown): void;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `[CONTROLLER_DEFINITION_BRAND]` | Optional | `true \| undefined` |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` |
-| `name` | Optional | `string \| undefined` |
-| `prefix` | Optional | `string \| undefined` |
-| `register` | Required | `void` |
-
-### `ControllerOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface ControllerOptions<TRequest extends HttpRequest = HttpRequest> {
-    readonly container?: unknown;
-    readonly middleware?: readonly RouteMiddleware<TRequest>[] | undefined;
-    readonly prefix?: string | undefined;
-    readonly routes?: ControllerActionMap<TRequest> | ((routes: RouteRegistry<TRequest>) => void) | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `container` | Optional | `unknown` |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` |
-| `prefix` | Optional | `string \| undefined` |
-| `routes` | Optional | `ControllerActionMap<TRequest> \| ((routes: RouteRegistry<TRequest>) => void) \| undefined` |
+> [!NOTE] **Re-exports from Upstream Packages (93):** `@rovixjs-internal/node` convenience-exports these symbols directly from their canonical packages above so callers can import from a single entry point without duplicating API definitions here.
 
 ### `createApplication`
 
-- **Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { createApplication } from "@rovixjs-internal/node";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Primary developer-facing alias export for createNodeHttpApplication.
+- **Behavior & Lifecycle:** Identical function reference to createNodeHttpApplication.
+- **Returns:** Frozen NodeHttpApplication<T>.
+- **Errors & Edge Cases:** Identical to createNodeHttpApplication.
 
 ```ts
 export declare const createApplication: typeof createNodeHttpApplication;
 ```
 
-### `createBodyParserMiddleware`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
+**Example:**
 
 ```ts
-export declare function createBodyParserMiddleware<TContext extends {
-    body?: unknown;
-    readonly method?: string;
-    readonly request: HttpRequest;
-} = {
-    body?: unknown;
-    readonly method?: string;
-    readonly request: HttpRequest;
-}>(options?: BodyParserOptions): HttpMiddleware<TContext>;
+import { createApplication } from "@rovixjs-internal/node";
+
+const app = createApplication({ http: { port: 0 } });
+app.get("/ping", (ctx) => ctx.text("pong"));
+await app.initialize();
+await app.shutdown();
 ```
 
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `options` | Optional | `BodyParserOptions` |
-
-### `createHttpErrorHandler`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function createHttpErrorHandler<TRequest extends HttpRequest = HttpRequest>(options?: CreateHttpErrorHandlerOptions): HttpErrorHandler<TRequest>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `options` | Optional | `CreateHttpErrorHandlerOptions` |
-
-### `CreateHttpErrorHandlerOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface CreateHttpErrorHandlerOptions {
-    readonly correlationIdHeader?: string | undefined;
-    readonly defaultErrorMessage?: string | undefined;
-    readonly defaultHeaders?: Readonly<Record<string, HttpResponseHeaderValue>> | undefined;
-    readonly environment?: "development" | "production" | "test" | undefined;
-    readonly logger?: ((event: ErrorLogEvent) => void) | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `correlationIdHeader` | Optional | `string \| undefined` |
-| `defaultErrorMessage` | Optional | `string \| undefined` |
-| `defaultHeaders` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| undefined` |
-| `environment` | Optional | `"development" \| "production" \| "test" \| undefined` |
-| `logger` | Optional | `((event: ErrorLogEvent) => void) \| undefined` |
+**Related APIs:** [`createNodeHttpApplication`](#createnodehttpapplication) · [`NodeHttpApplication`](#nodehttpapplication) · [`NodeHttpApplicationOptions`](#nodehttpapplicationoptions)
 
 ### `createNodeHttpApplication`
 
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { createNodeHttpApplication } from "@rovixjs-internal/node";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Creates a lifecycle-managed NodeHttpApplication uniting @rovixjs-internal/core, @rovixjs-internal/router, and createNodeHttpServer.
+- **Behavior & Lifecycle:** compileAppRouter mounts middleware in order: options.observability -> options.bodyParser (if true/object) -> app.use() -> options.routes & fluent app routes -> Core feature routes. Custom options.handler bypasses router/bodyParser/observability during dispatchHandler (used by server and app.handle()). app.handle(req) invokes dispatchHandler directly without NodeHttpServer's error boundary (errors reject directly instead of becoming RFC 7807 Problem Details). listen(port?, host?) initializes Core (compiling router, calling options.initialize, registering 'http:node-server' resource, calling server.listen) when state === 'created'. app.controller forwards application.container, whereas app.group(prefix, g => g.controller(...)) does not.
+- **Returns:** Frozen NodeHttpApplication<T> in Core state 'created'.
+- **Errors & Edge Cases:** Fluent registration methods throw LifecycleStateError ('ROVIX_CORE_INVALID_LIFECYCLE_STATE') if state !== 'created'; initialize()/listen() throw ApplicationInitializationError or Core/Router/Http errors; server configuration validated via createNodeHttpServer.
 
 ```ts
 export declare function createNodeHttpApplication<T = unknown>(options?: NodeHttpApplicationOptions<T>): NodeHttpApplication<T>;
@@ -2907,13 +3527,32 @@ export declare function createNodeHttpApplication<T = unknown>(options?: NodeHtt
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `options` | Optional | `NodeHttpApplicationOptions<T>` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `options` | Optional | `NodeHttpApplicationOptions<T>` | Optional NodeHttpApplicationOptions<T> (defaults to {}; configuration defaults to pass-through object; router.autoHead defaults to true; http.handleRequestError defaults to createHttpErrorHandler with NODE_ENV). |
+
+**Example:**
+
+```ts
+import { createNodeHttpApplication } from "@rovixjs-internal/node";
+
+const app = createNodeHttpApplication({ http: { port: 0 } });
+app.get("/health", (ctx) => ctx.json({ status: "ok" }));
+const addr = await app.listen();
+console.log(addr.host, addr.port);
+await app.shutdown();
+```
+
+**Related APIs:** [`createApplication`](#createapplication) · [`NodeHttpApplication`](#nodehttpapplication) · [`NodeHttpApplicationOptions`](#nodehttpapplicationoptions) · [`createNodeHttpServer`](#createnodehttpserver) · [`createRouter`](#createrouter)
 
 ### `createNodeHttpServer`
 
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { createNodeHttpServer } from "@rovixjs-internal/node";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Creates a side-effect-free Node.js HTTP server adapter wrapping node:http Server with deterministic state transitions, error containment, and signal-aware shutdown.
+- **Behavior & Lifecycle:** Socket creation waits until listen(); listen(override?) coalesces concurrent calls and resolves OS-assigned HttpServerAddress. Per-request #serve creates frozen NodeHttpRequest with AbortController wired to request 'aborted' and premature response 'close', executes handler inside try/catch falling back to onError + handleRequestError or 500 text, strips body for HEAD, and validates statusCode in 100..999. close(signal?) stops accepting connections via server.close() and calls closeAllConnections() if signal aborts.
+- **Returns:** NodeHttpServerAdapter initially in state 'idle'.
+- **Errors & Edge Cases:** Constructor/listen() throw/reject HttpServerConfigurationError on invalid host/port; listen() rejects HttpServerStateError if not idle, or HttpServerStartupError on bind failure; close() rejects HttpServerShutdownError on close failure; invalid statusCode throws HttpResponseError inside #serve (converted to 500 or response.destroy).
 
 ```ts
 export declare function createNodeHttpServer(options: NodeHttpServerOptions): NodeHttpServerAdapter;
@@ -2921,548 +3560,34 @@ export declare function createNodeHttpServer(options: NodeHttpServerOptions): No
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `options` | Required | `NodeHttpServerOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `options` | Required | `NodeHttpServerOptions` | NodeHttpServerOptions specifying handler and optional host (default '127.0.0.1'), port (default 3000), handleRequestError, and onError. |
 
-### `createRouter`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
+**Example:**
 
 ```ts
-export declare function createRouter<TRequest extends HttpRequest = HttpRequest>(configure: RouteConfigure<TRequest>, options?: RouterOptions<TRequest>): HttpRouter<TRequest>;
+import { HttpResponse, createNodeHttpServer } from "@rovixjs-internal/node";
+
+const server = createNodeHttpServer({
+  host: "127.0.0.1",
+  port: 0,
+  handler: (req) => HttpResponse.json({ url: req.url }),
+});
+const addr = await server.listen();
+console.log(addr.port);
+await server.close();
 ```
 
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `configure` | Required | `RouteConfigure<TRequest>` |
-| `options` | Optional | `RouterOptions<TRequest>` |
-
-### `DEFAULT_MAX_BODY_BYTES`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented
-
-```ts
-export declare const DEFAULT_MAX_BODY_BYTES = 1048576;
-```
-
-### `DEFAULT_MAX_FIELDS`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented
-
-```ts
-export declare const DEFAULT_MAX_FIELDS = 1000;
-```
-
-### `DEFAULT_MAX_FIELDS_SIZE`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented
-
-```ts
-export declare const DEFAULT_MAX_FIELDS_SIZE = 1048576;
-```
-
-### `DEFAULT_MAX_FILE_SIZE`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented
-
-```ts
-export declare const DEFAULT_MAX_FILE_SIZE = 10485760;
-```
-
-### `DEFAULT_MAX_FILES`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented
-
-```ts
-export declare const DEFAULT_MAX_FILES = 10;
-```
-
-### `DEFAULT_MAX_MULTIPART_BYTES`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented
-
-```ts
-export declare const DEFAULT_MAX_MULTIPART_BYTES = 10485760;
-```
-
-### `defineController`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function defineController<TRequest extends HttpRequest = HttpRequest>(definition: {
-    readonly controller?: ClassConstructor | undefined;
-    readonly middleware?: readonly RouteMiddleware<TRequest>[] | undefined;
-    readonly name?: string | undefined;
-    readonly prefix?: string | undefined;
-    readonly routes: ControllerActionMap<TRequest> | ((routes: RouteRegistry<TRequest>) => void);
-} | ((routes: RouteRegistry<TRequest>) => void)): ControllerDefinition<TRequest>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `definition` | Required | `{     readonly controller?: ClassConstructor \| undefined;     readonly middleware?: readonly RouteMiddleware<TRequest>[] \| undefined;     readonly name?: string \| undefined;     readonly prefix?: string \| undefined;     readonly routes: ControllerActionMap<TRequest> \| ((routes: RouteRegistry<TRequest>) => void); } \| ((routes: RouteRegistry<TRequest>) => void)` |
-
-### `empty`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function emptyResponse(init?: HttpResponseInit | number): HttpResponse;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `init` | Optional | `HttpResponseInit \| number` |
-
-### `emptyResponse`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function emptyResponse(init?: HttpResponseInit | number): HttpResponse;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `init` | Optional | `HttpResponseInit \| number` |
-
-### `ErrorLogEvent`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface ErrorLogEvent {
-    readonly correlationId: string;
-    readonly error: unknown;
-    readonly level: "error" | "warn";
-    readonly message: string;
-    readonly request: HttpRequest;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `correlationId` | Required | `string` |
-| `error` | Required | `unknown` |
-| `level` | Required | `"error" \| "warn"` |
-| `message` | Required | `string` |
-| `request` | Required | `HttpRequest` |
-
-### `ExtractParamNames`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented
-
-```ts
-export type ExtractParamNames<T extends string> = T extends `${string}:${infer Param}/${infer Rest}` ? Param | ExtractParamNames<`/${Rest}`> : T extends `${string}:${infer Param}` ? Param : T extends `${string}*${infer CatchAll}` ? CatchAll : never;
-```
-
-### `ExtractRouteParams`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented
-
-```ts
-export type ExtractRouteParams<TPath extends string> = [ExtractParamNames<TPath>] extends [never] ? RouteParameters : Readonly<{
-    [K in ExtractParamNames<TPath>]: RouteParameterValue;
-} & Record<string, RouteParameterValue>>;
-```
-
-### `ForbiddenError`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented
-
-```ts
-export declare class ForbiddenError extends HttpError {
-    constructor(message?: string, options?: Omit<HttpErrorOptions, "code"> & {
-        code?: string;
-    });
-}
-```
-
-### `getCachedBody`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function getCachedBody(request: HttpRequest): unknown;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-
-### `getStatusTitle`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function getStatusTitle(statusCode: number): string;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `statusCode` | Required | `number` |
-
-### `HandlerContext`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented
-
-```ts
-export type HandlerContext<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> = RouteContext<TRequest, TParams>;
-```
-
-### `html`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function htmlResponse(data: string, init?: HttpResponseInit | number): HttpResponse;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `data` | Required | `string` |
-| `init` | Optional | `HttpResponseInit \| number` |
-
-### `htmlResponse`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function htmlResponse(data: string, init?: HttpResponseInit | number): HttpResponse;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `data` | Required | `string` |
-| `init` | Optional | `HttpResponseInit \| number` |
-
-### `HttpError`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented
-
-```ts
-export declare class HttpError extends Error {
-    readonly code: string;
-    readonly expose: boolean;
-    headers?: Readonly<Record<string, HttpResponseHeaderValue>> | undefined;
-    readonly statusCode: number;
-    readonly title: string;
-    constructor(statusCode: number, message?: string, options?: HttpErrorOptions);
-    withHeaders(newHeaders: Readonly<Record<string, HttpResponseHeaderValue>>): this;
-}
-```
-
-### `HttpErrorOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface HttpErrorOptions {
-    readonly cause?: unknown;
-    readonly code?: string | undefined;
-    readonly expose?: boolean | undefined;
-    readonly headers?: Readonly<Record<string, HttpResponseHeaderValue>> | undefined;
-    readonly title?: string | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `cause` | Optional | `unknown` |
-| `code` | Optional | `string \| undefined` |
-| `expose` | Optional | `boolean \| undefined` |
-| `headers` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| undefined` |
-| `title` | Optional | `string \| undefined` |
-
-### `HttpResponse`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `const` · **Status:** Implemented
-
-```ts
-export interface HttpResponse {
-    readonly body?: string | Uint8Array;
-    readonly headers?: Readonly<Record<string, HttpResponseHeaderValue>>;
-    readonly statusCode: number;
-}
-export declare const HttpResponse: Readonly<{
-    empty: typeof emptyResponse;
-    html: typeof htmlResponse;
-    json: typeof jsonResponse;
-    redirect: typeof redirectResponse;
-    text: typeof textResponse;
-}>;
-```
-
-### `HttpResponseInit`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface HttpResponseInit {
-    readonly headers?: Readonly<Record<string, HttpResponseHeaderValue>> | Record<string, HttpResponseHeaderValue>;
-    readonly statusCode?: number;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `headers` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| Record<string, HttpResponseHeaderValue>` |
-| `statusCode` | Optional | `number` |
-
-### `HttpRouter`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface HttpRouter<TRequest extends HttpRequest = HttpRequest> {
-    readonly findAllowedMethods: (url: string) => readonly string[];
-    readonly handle: HttpHandler<TRequest>;
-    readonly routes: readonly RouteInfo[];
-    match<TParams extends RouteParameters = RouteParameters>(method: string, url: string): RouteMatch<TParams> | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `findAllowedMethods` | Required | `(url: string) => readonly string[]` |
-| `handle` | Required | `HttpHandler<TRequest>` |
-| `routes` | Required | `readonly RouteInfo[]` |
-| `match` | Required | `RouteMatch<TParams> \| undefined` |
-
-### `InternalServerError`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented
-
-```ts
-export declare class InternalServerError extends HttpError {
-    constructor(message?: string, options?: Omit<HttpErrorOptions, "code"> & {
-        code?: string;
-    });
-}
-```
-
-### `isJsonMediaType`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function isJsonMediaType(essence: string): boolean;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
-
-### `isMultipartMediaType`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function isMultipartMediaType(essence: string): boolean;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
-
-### `isTextMediaType`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function isTextMediaType(essence: string): boolean;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
-
-### `isUrlEncodedMediaType`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function isUrlEncodedMediaType(essence: string): boolean;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
-
-### `json`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function jsonResponse(data: unknown, init?: HttpResponseInit | number): HttpResponse;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `data` | Required | `unknown` |
-| `init` | Optional | `HttpResponseInit \| number` |
-
-### `JsonBodyOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface JsonBodyOptions extends BodyReaderOptions {
-    readonly allowEmpty?: boolean | undefined;
-    readonly strictMediaType?: boolean | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `allowEmpty` | Optional | `boolean \| undefined` |
-| `strictMediaType` | Optional | `boolean \| undefined` |
-
-### `jsonResponse`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function jsonResponse(data: unknown, init?: HttpResponseInit | number): HttpResponse;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `data` | Required | `unknown` |
-| `init` | Optional | `HttpResponseInit \| number` |
-
-### `MethodNotAllowedError`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented
-
-```ts
-export declare class MethodNotAllowedError extends HttpError {
-    constructor(message?: string, options?: Omit<HttpErrorOptions, "code"> & {
-        code?: string;
-    });
-}
-```
-
-### `MultipartBodyOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface MultipartBodyOptions extends BodyReaderOptions, MultipartOptions {
-}
-```
-
-### `MultipartData`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface MultipartData {
-    readonly fields: Readonly<Record<string, string | readonly string[]>>;
-    readonly files: readonly MultipartFile[];
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `fields` | Required | `Readonly<Record<string, string \| readonly string[]>>` |
-| `files` | Required | `readonly MultipartFile[]` |
-
-### `MultipartFile`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface MultipartFile {
-    readonly contentType: string;
-    readonly data: Buffer;
-    readonly filename: string;
-    readonly headers: Readonly<Record<string, string>>;
-    readonly name: string;
-    readonly size: number;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `contentType` | Required | `string` |
-| `data` | Required | `Buffer` |
-| `filename` | Required | `string` |
-| `headers` | Required | `Readonly<Record<string, string>>` |
-| `name` | Required | `string` |
-| `size` | Required | `number` |
-
-### `MultipartOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface MultipartOptions {
-    readonly maxFields?: number | undefined;
-    readonly maxFieldsSize?: number | undefined;
-    readonly maxFileSize?: number | undefined;
-    readonly maxFiles?: number | undefined;
-    readonly maxTotalBytes?: number | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `maxFields` | Optional | `number \| undefined` |
-| `maxFieldsSize` | Optional | `number \| undefined` |
-| `maxFileSize` | Optional | `number \| undefined` |
-| `maxFiles` | Optional | `number \| undefined` |
-| `maxTotalBytes` | Optional | `number \| undefined` |
+**Related APIs:** [`NodeHttpServerAdapter`](#nodehttpserveradapter) · [`NodeHttpServerOptions`](#nodehttpserveroptions) · [`HttpResponseError`](#httpresponseerror) · [`HttpServerStartupError`](#httpserverstartuperror) · [`HttpServerShutdownError`](#httpservershutdownerror)
 
 ### `NodeHttpApplication`
 
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { NodeHttpApplication } from "@rovixjs-internal/node";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Full-stack Node.js application interface extending CoreApplication with server access, compiled router, handle(), listen(), close(), and fluent route/middleware registration.
+- **Behavior & Lifecycle:** Fluent methods (use, all, get, post, put, patch, delete, head, options, on, group, controller, registerController) return this and mutate registration queues only while state === 'created'.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface NodeHttpApplication<T = unknown> extends CoreApplication<T> {
@@ -3498,9 +3623,49 @@ export interface NodeHttpApplication<T = unknown> extends CoreApplication<T> {
 }
 ```
 
+**Members:**
+
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `address` | Required | `HttpServerAddress \| undefined` | — |
+| `router` | Required | `HttpRouter<NodeHttpRequest>` | — |
+| `server` | Required | `NodeHttpServerAdapter` | — |
+| `close` | Required | `(signal?: AbortSignal) => Promise<void>` | — |
+| `handle` | Required | `(request: NodeHttpRequest) => Promise<HttpResponse>` | — |
+| `listen` | Required | `(port?: number, host?: string) => Promise<HttpServerAddress>` | — |
+| `use` | Required | `(...middleware: readonly (RouteMiddleware<NodeHttpRequest> \| HttpMiddleware<RouteContext<NodeHttpRequest>>)[]) => this` | — |
+| `all` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `all` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `controller` | Required | `(controller: ControllerDefinition<NodeHttpRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<NodeHttpRequest>) => void), options?: ControllerOptions<NodeHttpRequest>) => this` | — |
+| `delete` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `delete` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `get` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `get` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `group` | Required | `(prefix: string, configure: (routes: RouteRegistry<NodeHttpRequest>) => void) => this` | — |
+| `group` | Required | `(prefix: string, options: RouteGroupOptions<NodeHttpRequest>, configure: (routes: RouteRegistry<NodeHttpRequest>) => void) => this` | — |
+| `head` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `head` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `on` | Required | `<TPath extends string = string>(methods: string \| readonly string[], path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `on` | Required | `<TPath extends string = string>(methods: string \| readonly string[], path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `options` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `options` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `patch` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `patch` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `post` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `post` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `put` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `put` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
+| `registerController` | Required | `(controller: ControllerDefinition<NodeHttpRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<NodeHttpRequest>) => void), options?: ControllerOptions<NodeHttpRequest>) => this` | — |
+
+**Related APIs:** [`createNodeHttpApplication`](#createnodehttpapplication) · [`createApplication`](#createapplication) · [`NodeHttpServerAdapter`](#nodehttpserveradapter)
+
 ### `NodeHttpApplicationHttpOptions`
 
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { NodeHttpApplicationHttpOptions } from "@rovixjs-internal/node";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HTTP server sub-options interface accepted at NodeHttpApplicationOptions.http.
+- **Behavior & Lifecycle:** Configures host, port, handleRequestError (defaults to createHttpErrorHandler), and onError.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface NodeHttpApplicationHttpOptions extends HttpServerConfigurationInput {
@@ -3511,14 +3676,20 @@ export interface NodeHttpApplicationHttpOptions extends HttpServerConfigurationI
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `handleRequestError` | Optional | `NodeHttpErrorHandler \| undefined` |
-| `onError` | Optional | `((cause: unknown) => void) \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `handleRequestError` | Optional | `NodeHttpErrorHandler \| undefined` | — |
+| `onError` | Optional | `((cause: unknown) => void) \| undefined` | — |
+
+**Related APIs:** [`NodeHttpApplicationOptions`](#nodehttpapplicationoptions) · [`NodeHttpServerOptions`](#nodehttpserveroptions)
 
 ### `NodeHttpApplicationOptions`
 
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { NodeHttpApplicationOptions } from "@rovixjs-internal/node";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Top-level configuration interface for createNodeHttpApplication / createApplication uniting Core lifecycle, DI/features, routing, body parsing, observability, and Node HTTP server options.
+- **Behavior & Lifecycle:** All fields optional; providing handler bypasses internal router compilation during request dispatch; observability expects an HttpMiddleware function (not a boolean); bodyParser accepts boolean or BodyParserOptions.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface NodeHttpApplicationOptions<T = unknown> {
@@ -3541,42 +3712,60 @@ export interface NodeHttpApplicationOptions<T = unknown> {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `bodyParser` | Optional | `boolean \| BodyParserOptions \| undefined` |
-| `configuration` | Optional | `ConfigurationDefinition<T> \| undefined` |
-| `features` | Optional | `readonly FeatureDefinition[] \| undefined` |
-| `handler` | Optional | `NodeHttpHandler \| undefined` |
-| `http` | Optional | `NodeHttpApplicationHttpOptions \| undefined` |
-| `initialize` | Optional | `((context: ApplicationInitializationContext<T>) => Promise<void> \| void) \| undefined` |
-| `logger` | Optional | `CoreLogger \| undefined` |
-| `observability` | Optional | `HttpMiddleware<RouteContext<NodeHttpRequest>> \| undefined` |
-| `overrides` | Optional | `readonly ApplicationOverride[] \| undefined` |
-| `providers` | Optional | `readonly (ClassConstructor \| ProviderDefinition)[] \| undefined` |
-| `rollbackTimeoutMs` | Optional | `number \| undefined` |
-| `router` | Optional | `RouterOptions<NodeHttpRequest> \| undefined` |
-| `routes` | Optional | `((routes: RouteRegistry<NodeHttpRequest>) => void) \| undefined` |
-| `shutdownTimeoutMs` | Optional | `number \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `bodyParser` | Optional | `boolean \| BodyParserOptions \| undefined` | — |
+| `configuration` | Optional | `ConfigurationDefinition<T> \| undefined` | — |
+| `features` | Optional | `readonly FeatureDefinition[] \| undefined` | — |
+| `handler` | Optional | `NodeHttpHandler \| undefined` | — |
+| `http` | Optional | `NodeHttpApplicationHttpOptions \| undefined` | — |
+| `initialize` | Optional | `((context: ApplicationInitializationContext<T>) => Promise<void> \| void) \| undefined` | — |
+| `logger` | Optional | `CoreLogger \| undefined` | — |
+| `observability` | Optional | `HttpMiddleware<RouteContext<NodeHttpRequest>> \| undefined` | — |
+| `overrides` | Optional | `readonly ApplicationOverride[] \| undefined` | — |
+| `providers` | Optional | `readonly (ClassConstructor \| ProviderDefinition)[] \| undefined` | — |
+| `rollbackTimeoutMs` | Optional | `number \| undefined` | — |
+| `router` | Optional | `RouterOptions<NodeHttpRequest> \| undefined` | — |
+| `routes` | Optional | `((routes: RouteRegistry<NodeHttpRequest>) => void) \| undefined` | — |
+| `shutdownTimeoutMs` | Optional | `number \| undefined` | — |
+
+**Related APIs:** [`createNodeHttpApplication`](#createnodehttpapplication) · [`createApplication`](#createapplication) · [`NodeHttpApplication`](#nodehttpapplication)
 
 ### `NodeHttpErrorHandler`
 
-- **Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { NodeHttpErrorHandler } from "@rovixjs-internal/node";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Type alias specializing HttpErrorHandler for NodeHttpRequest.
+- **Behavior & Lifecycle:** Accepted as handleRequestError in NodeHttpServerOptions and NodeHttpApplicationHttpOptions.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type NodeHttpErrorHandler = HttpErrorHandler<NodeHttpRequest>;
 ```
 
+**Related APIs:** [`HttpErrorHandler`](#httperrorhandler) · [`NodeHttpRequest`](#nodehttprequest) · [`createHttpErrorHandler`](#createhttperrorhandler)
+
 ### `NodeHttpHandler`
 
-- **Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { NodeHttpHandler } from "@rovixjs-internal/node";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Type alias specializing HttpHandler for NodeHttpRequest.
+- **Behavior & Lifecycle:** Accepted as NodeHttpServerOptions.handler and NodeHttpApplicationOptions.handler.
+- **Errors & Edge Cases:** None (compile-time TypeScript type).
 
 ```ts
 export type NodeHttpHandler = HttpHandler<NodeHttpRequest>;
 ```
 
+**Related APIs:** [`HttpHandler`](#httphandler) · [`NodeHttpRequest`](#nodehttprequest) · [`NodeHttpServerOptions`](#nodehttpserveroptions)
+
 ### `NodeHttpRequest`
 
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { NodeHttpRequest } from "@rovixjs-internal/node";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpRequest extension for Node.js that exposes the underlying IncomingMessage as raw.
+- **Behavior & Lifecycle:** Constructed as a frozen object per incoming request inside NodeHttpServerImplementation.#serve.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface NodeHttpRequest extends HttpRequest {
@@ -3586,13 +3775,19 @@ export interface NodeHttpRequest extends HttpRequest {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `raw` | Required | `IncomingMessage` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `raw` | Required | `IncomingMessage` | — |
+
+**Related APIs:** [`HttpRequest`](#httprequest) · [`NodeHttpHandler`](#nodehttphandler) · [`createNodeHttpServer`](#createnodehttpserver)
 
 ### `NodeHttpServerAdapter`
 
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { NodeHttpServerAdapter } from "@rovixjs-internal/node";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HttpServerAdapter extension for Node.js exposing nativeServer (node:http Server) and listen(override?).
+- **Behavior & Lifecycle:** Returned by createNodeHttpServer and exposed at app.server.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface NodeHttpServerAdapter extends HttpServerAdapter {
@@ -3603,14 +3798,20 @@ export interface NodeHttpServerAdapter extends HttpServerAdapter {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `nativeServer` | Required | `Server` |
-| `listen` | Required | `Promise<HttpServerAddress>` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `nativeServer` | Required | `Server` | — |
+| `listen` | Required | `(override?: HttpServerConfigurationInput) => Promise<HttpServerAddress>` | — |
+
+**Related APIs:** [`HttpServerAdapter`](#httpserveradapter) · [`createNodeHttpServer`](#createnodehttpserver) · [`NodeHttpApplication`](#nodehttpapplication)
 
 ### `NodeHttpServerOptions`
 
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { NodeHttpServerOptions } from "@rovixjs-internal/node";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Options interface extending HttpServerConfigurationInput for configuring createNodeHttpServer.
+- **Behavior & Lifecycle:** Requires handler; optionally sets host, port, handleRequestError, and onError diagnostic hook.
+- **Errors & Edge Cases:** None (compile-time TypeScript interface).
 
 ```ts
 export interface NodeHttpServerOptions extends HttpServerConfigurationInput {
@@ -3622,696 +3823,10 @@ export interface NodeHttpServerOptions extends HttpServerConfigurationInput {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `handleRequestError` | Optional | `NodeHttpErrorHandler \| undefined` |
-| `handler` | Required | `NodeHttpHandler` |
-| `onError` | Optional | `((cause: unknown) => void) \| undefined` |
-
-### `NotFoundError`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented
-
-```ts
-export declare class NotFoundError extends HttpError {
-    constructor(message?: string, options?: Omit<HttpErrorOptions, "code"> & {
-        code?: string;
-    });
-}
-```
-
-### `ParseBodyOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface ParseBodyOptions extends BodyReaderOptions {
-    readonly allowEmpty?: boolean | undefined;
-    readonly allowMissingContentType?: boolean | undefined;
-    readonly defaultEncoding?: BufferEncoding | undefined;
-    readonly maxFields?: number | undefined;
-    readonly maxFieldsSize?: number | undefined;
-    readonly maxFileSize?: number | undefined;
-    readonly maxFiles?: number | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `allowEmpty` | Optional | `boolean \| undefined` |
-| `allowMissingContentType` | Optional | `boolean \| undefined` |
-| `defaultEncoding` | Optional | `BufferEncoding \| undefined` |
-| `maxFields` | Optional | `number \| undefined` |
-| `maxFieldsSize` | Optional | `number \| undefined` |
-| `maxFileSize` | Optional | `number \| undefined` |
-| `maxFiles` | Optional | `number \| undefined` |
-
-### `ParsedMediaType`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface ParsedMediaType {
-    readonly essence: string;
-    readonly parameters: Readonly<Record<string, string>>;
-    readonly type: string;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `essence` | Required | `string` |
-| `parameters` | Required | `Readonly<Record<string, string>>` |
-| `type` | Required | `string` |
-
-### `parseMediaType`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function parseMediaType(headerValue: string | undefined): ParsedMediaType | undefined;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `headerValue` | Required | `string \| undefined` |
-
-### `parseMultipartBuffer`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function parseMultipartBuffer(buffer: Buffer, boundary: string, options?: MultipartOptions): MultipartData;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `buffer` | Required | `Buffer` |
-| `boundary` | Required | `string` |
-| `options` | Optional | `MultipartOptions` |
-
-### `parseQueryString`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function parseQueryString(queryString: string): Readonly<Record<string, string | readonly string[]>>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `queryString` | Required | `string` |
-
-### `parseRequestBody`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function parseRequestBody<T = unknown>(request: HttpRequest, options?: ParseBodyOptions): Promise<T>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `ParseBodyOptions` |
-
-### `PayloadTooLargeError`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented
-
-```ts
-export declare class PayloadTooLargeError extends HttpError {
-    constructor(message?: string, options?: Omit<HttpErrorOptions, "code"> & {
-        code?: string;
-    });
-}
-```
-
-### `ProblemDetails`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface ProblemDetails {
-    readonly code?: string | undefined;
-    readonly correlationId?: string | undefined;
-    readonly detail?: string | undefined;
-    readonly diagnostics?: Readonly<Record<string, unknown>> | undefined;
-    readonly instance?: string | undefined;
-    readonly invalidParams?: readonly unknown[] | undefined;
-    readonly stack?: string | undefined;
-    readonly status: number;
-    readonly title: string;
-    readonly type: string;
-    readonly [key: string]: unknown;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `code` | Optional | `string \| undefined` |
-| `correlationId` | Optional | `string \| undefined` |
-| `detail` | Optional | `string \| undefined` |
-| `diagnostics` | Optional | `Readonly<Record<string, unknown>> \| undefined` |
-| `instance` | Optional | `string \| undefined` |
-| `invalidParams` | Optional | `readonly unknown[] \| undefined` |
-| `stack` | Optional | `string \| undefined` |
-| `status` | Required | `number` |
-| `title` | Required | `string` |
-| `type` | Required | `string` |
-
-### `readBodyBuffer`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function readBodyBuffer(request: HttpRequest, options?: BodyReaderOptions): Promise<Buffer>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `BodyReaderOptions` |
-
-### `readJsonBody`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function readJsonBody<T = unknown>(request: HttpRequest, options?: JsonBodyOptions): Promise<T>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `JsonBodyOptions` |
-
-### `readMultipartBody`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function readMultipartBody(request: HttpRequest, options?: MultipartBodyOptions): Promise<MultipartData>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `MultipartBodyOptions` |
-
-### `readTextBody`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function readTextBody(request: HttpRequest, options?: TextBodyOptions): Promise<string>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `TextBodyOptions` |
-
-### `readUrlEncodedBody`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function readUrlEncodedBody<T = Readonly<Record<string, string | readonly string[]>>>(request: HttpRequest, options?: UrlEncodedBodyOptions): Promise<T>;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `options` | Optional | `UrlEncodedBodyOptions` |
-
-### `redirect`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function redirectResponse(location: string, init?: HttpResponseInit | number): HttpResponse;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `location` | Required | `string` |
-| `init` | Optional | `HttpResponseInit \| number` |
-
-### `redirectResponse`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function redirectResponse(location: string, init?: HttpResponseInit | number): HttpResponse;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `location` | Required | `string` |
-| `init` | Optional | `HttpResponseInit \| number` |
-
-### `registerController`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function registerController<TRequest extends HttpRequest = HttpRequest>(routes: RouteRegistry<TRequest>, controller: ControllerDefinition<TRequest> | ClassConstructor | object | ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>): void;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `routes` | Required | `RouteRegistry<TRequest>` |
-| `controller` | Required | `ControllerDefinition<TRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<TRequest>) => void)` |
-| `options` | Optional | `ControllerOptions<TRequest>` |
-
-### `RequestTimeoutError`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented
-
-```ts
-export declare class RequestTimeoutError extends HttpError {
-    constructor(message?: string, options?: Omit<HttpErrorOptions, "code"> & {
-        code?: string;
-    });
-}
-```
-
-### `RouteContext`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface RouteContext<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> {
-    readonly allowedMethods?: readonly string[] | undefined;
-    body?: unknown;
-    readonly container?: unknown;
-    readonly headers: TRequest["headers"];
-    readonly logger?: unknown;
-    readonly metadata: RouteMetadata;
-    readonly method: string;
-    readonly metrics?: unknown;
-    readonly params: TParams;
-    readonly pathname: string;
-    readonly query: Readonly<Record<string, string | readonly string[]>>;
-    readonly queryString: string;
-    readonly raw?: unknown;
-    readonly request: TRequest;
-    readonly route?: RouteInfo | undefined;
-    readonly signal: AbortSignal;
-    readonly span?: unknown;
-    readonly state: Record<string, unknown>;
-    readonly trace?: unknown;
-    readonly url: string;
-    empty(init?: HttpResponseInit | number): HttpResponse;
-    getHeader(name: string): string | undefined;
-    getParam<K extends keyof TParams>(name: K): TParams[K];
-    getParam(name: string): string | undefined;
-    getQuery(name: string): string | undefined;
-    getQueryAll(name: string): readonly string[];
-    html(data: string, init?: HttpResponseInit | number): HttpResponse;
-    json(data: unknown, init?: HttpResponseInit | number): HttpResponse;
-    parseBody<T = unknown>(options?: ParseBodyOptions): Promise<T>;
-    readBody(options?: BodyReaderOptions): Promise<Buffer>;
-    readJson<T = unknown>(options?: JsonBodyOptions): Promise<T>;
-    // ... additional members declared in .d.ts
-}
-```
-
-### `RouteGroupOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface RouteGroupOptions<TRequest extends HttpRequest = HttpRequest> {
-    readonly middleware?: readonly RouteMiddleware<TRequest>[] | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` |
-
-### `RouteHandler`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented
-
-```ts
-export type RouteHandler<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> = (context: HandlerContext<TRequest, TParams>) => HttpResponse | Promise<HttpResponse>;
-```
-
-### `RouteInfo`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface RouteInfo {
-    readonly id: string;
-    readonly metadata: RouteMetadata;
-    readonly methods: readonly string[];
-    readonly path: string;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `id` | Required | `string` |
-| `metadata` | Required | `RouteMetadata` |
-| `methods` | Required | `readonly string[]` |
-| `path` | Required | `string` |
-
-### `RouteMatch`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface RouteMatch<TParams extends RouteParameters = RouteParameters> {
-    readonly params: TParams;
-    readonly pathname: string;
-    readonly queryString: string;
-    readonly route: RouteInfo;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `params` | Required | `TParams` |
-| `pathname` | Required | `string` |
-| `queryString` | Required | `string` |
-| `route` | Required | `RouteInfo` |
-
-### `RouteMetadata`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface RouteMetadata {
-    readonly [key: string]: unknown;
-}
-```
-
-### `RouteMiddleware`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented
-
-```ts
-export type RouteMiddleware<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> = HttpMiddleware<HandlerContext<TRequest, TParams>>;
-```
-
-### `RouteParameters`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented
-
-```ts
-export type RouteParameters = Readonly<Record<string, RouteParameterValue>>;
-```
-
-### `RouteParameterValue`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `type` · **Status:** Implemented
-
-```ts
-export type RouteParameterValue = string | undefined;
-```
-
-### `RouteRegistrationOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface RouteRegistrationOptions<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> {
-    readonly id?: string | undefined;
-    readonly metadata?: RouteMetadata | undefined;
-    readonly middleware?: readonly RouteMiddleware<TRequest, TParams>[] | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `id` | Optional | `string \| undefined` |
-| `metadata` | Optional | `RouteMetadata \| undefined` |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest, TParams>[] \| undefined` |
-
-### `RouteRegistry`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface RouteRegistry<TRequest extends HttpRequest = HttpRequest> {
-    all<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    all<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    controller(controller: ControllerDefinition<TRequest> | ClassConstructor | object | ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>): void;
-    delete<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    delete<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    get<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    get<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    group(prefix: string, configure: RouteConfigure<TRequest>): void;
-    group(prefix: string, options: RouteGroupOptions<TRequest>, configure: RouteConfigure<TRequest>): void;
-    head<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    head<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    on<TPath extends string = string>(methods: string | readonly string[], path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    on<TPath extends string = string>(methods: string | readonly string[], path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    options<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    options<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    patch<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    patch<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    post<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    post<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    put<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    put<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;
-    registerController(controller: ControllerDefinition<TRequest> | ClassConstructor | object | ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>): void;
-    use(...middleware: readonly (RouteMiddleware<TRequest> | HttpMiddleware<RouteContext<TRequest>>)[]): void;
-}
-```
-
-### `RouterOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface RouterOptions<TRequest extends HttpRequest = HttpRequest> {
-    readonly autoHead?: boolean | undefined;
-    readonly autoOptions?: boolean | undefined;
-    readonly container?: unknown;
-    readonly logger?: unknown;
-    readonly methodNotAllowed?: boolean | RouteMethodNotAllowedHandler<TRequest> | undefined;
-    readonly notFound?: RouteHandler<TRequest> | undefined;
-    readonly trailingSlash?: "ignore" | "strict" | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `autoHead` | Optional | `boolean \| undefined` |
-| `autoOptions` | Optional | `boolean \| undefined` |
-| `container` | Optional | `unknown` |
-| `logger` | Optional | `unknown` |
-| `methodNotAllowed` | Optional | `boolean \| RouteMethodNotAllowedHandler<TRequest> \| undefined` |
-| `notFound` | Optional | `RouteHandler<TRequest> \| undefined` |
-| `trailingSlash` | Optional | `"ignore" \| "strict" \| undefined` |
-
-### `sanitizeFilename`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function sanitizeFilename(filename: string): string;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `filename` | Required | `string` |
-
-### `ServiceUnavailableError`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented
-
-```ts
-export declare class ServiceUnavailableError extends HttpError {
-    constructor(message?: string, options?: Omit<HttpErrorOptions, "code"> & {
-        code?: string;
-    });
-}
-```
-
-### `setCachedBody`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function setCachedBody(request: HttpRequest, body: unknown, type?: string): void;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `request` | Required | `HttpRequest` |
-| `body` | Required | `unknown` |
-| `type` | Optional | `string` |
-
-### `text`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function textResponse(data: string, init?: HttpResponseInit | number): HttpResponse;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `data` | Required | `string` |
-| `init` | Optional | `HttpResponseInit \| number` |
-
-### `TextBodyOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface TextBodyOptions extends BodyReaderOptions {
-    readonly encoding?: BufferEncoding | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `encoding` | Optional | `BufferEncoding \| undefined` |
-
-### `textResponse`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function textResponse(data: string, init?: HttpResponseInit | number): HttpResponse;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `data` | Required | `string` |
-| `init` | Optional | `HttpResponseInit \| number` |
-
-### `TooManyRequestsError`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented
-
-```ts
-export declare class TooManyRequestsError extends HttpError {
-    constructor(message?: string, options?: Omit<HttpErrorOptions, "code"> & {
-        code?: string;
-    });
-}
-```
-
-### `UnauthorizedError`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented
-
-```ts
-export declare class UnauthorizedError extends HttpError {
-    constructor(message?: string, options?: Omit<HttpErrorOptions, "code"> & {
-        code?: string;
-    });
-}
-```
-
-### `UnprocessableEntityError`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented
-
-```ts
-export declare class UnprocessableEntityError extends HttpError {
-    constructor(message?: string, options?: Omit<HttpErrorOptions, "code"> & {
-        code?: string;
-    });
-}
-```
-
-### `UnsupportedMediaTypeError`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `class` · **Status:** Implemented
-
-```ts
-export declare class UnsupportedMediaTypeError extends HttpError {
-    constructor(message?: string, options?: Omit<HttpErrorOptions, "code"> & {
-        code?: string;
-    });
-}
-```
-
-### `UrlEncodedBodyOptions`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `interface` · **Status:** Implemented
-
-```ts
-export interface UrlEncodedBodyOptions extends BodyReaderOptions {
-    readonly maxKeys?: number | undefined;
-}
-```
-
-**Members:**
-
-| Member | Required | Type |
-| --- | --- | --- |
-| `maxKeys` | Optional | `number \| undefined` |
-
-### `validateMultipartBoundary`
-
-- **Package:** `@rovixjs-internal/node` · **Kind:** `function` · **Status:** Implemented
-
-```ts
-export declare function validateMultipartBoundary(boundary: string | undefined): string;
-```
-
-**Parameters:**
-
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `boundary` | Required | `string \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `handleRequestError` | Optional | `NodeHttpErrorHandler \| undefined` | — |
+| `handler` | Required | `NodeHttpHandler` | — |
+| `onError` | Optional | `((cause: unknown) => void) \| undefined` | — |
+
+**Related APIs:** [`createNodeHttpServer`](#createnodehttpserver) · [`NodeHttpHandler`](#nodehttphandler) · [`NodeHttpErrorHandler`](#nodehttperrorhandler)

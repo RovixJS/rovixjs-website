@@ -152,9 +152,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/direct-readers.ts",
         "content": "import { createApplication } from \"@rovixjs-internal/node\";\n\nconst app = createApplication();\n\napp.post(\"/api/users\", async (ctx) => {\n  const user = await ctx.readJson<{ name: string; email: string }>();\n  return ctx.json({ id: 1, ...user }, 201);\n});\n\napp.post(\"/api/logs\", async (ctx) => {\n  const logMessage = await ctx.readText();\n  return ctx.json({ bytes: Buffer.byteLength(logMessage, \"utf8\") });\n});\n\napp.post(\"/api/login\", async (ctx) => {\n  const form = await ctx.readUrlEncoded();\n  const username = form[\"username\"];\n  const hasPassword = typeof form[\"password\"] === \"string\" && form[\"password\"].length > 0;\n  return ctx.json({ status: hasPassword ? \"authenticated\" : \"missing-password\", username });\n});\n\napp.post(\"/api/upload\", async (ctx) => {\n  const multipart = await ctx.readMultipart();\n  const username = multipart.fields[\"username\"];\n  const avatar = multipart.files[0];\n\n  return ctx.json({\n    avatarFilename: avatar?.filename,\n    avatarSize: avatar?.size,\n    username,\n  });\n});\n\nexport { app };",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -166,9 +166,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "request-body-parsing-2.ts",
         "content": "import { createApplication } from \"@rovixjs-internal/node\";\n\nconst app = createApplication();\n\napp.post(\"/api/webhook\", async (ctx) => {\n  const payload = await ctx.parseBody();\n  return ctx.json({ received: payload });\n});\n\nexport { app };",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -180,9 +180,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "request-body-parsing-3.ts",
         "content": "import { bodyParser, createApplication } from \"@rovixjs-internal/node\";\n\nconst globalApp = createApplication({\n  bodyParser: true, // or { limit: 2 * 1024 * 1024 }\n});\n\nconst customApp = createApplication();\ncustomApp.use(bodyParser());\n\ncustomApp.post(\"/api/items\", (ctx) => {\n  const item = ctx.body as { name: string; price: number };\n  return ctx.json({ saved: item });\n});\n\nexport { customApp, globalApp };",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -198,15 +198,28 @@ const doc: DocItem = {
         "`DEFAULT_MAX_BODY_BYTES = 1_048_576` (1 MB) for JSON, Text, and URL-encoded payloads.",
         "`DEFAULT_MAX_MULTIPART_BYTES = 10_485_760` (10 MB) total multipart cap.",
         "`DEFAULT_MAX_FILE_SIZE = 10_485_760` (10 MB), `DEFAULT_MAX_FIELDS_SIZE = 1_048_576` (1 MB), `DEFAULT_MAX_FIELDS = 1000`, `DEFAULT_MAX_FILES = 10`.",
-        "**Two-Stage Enforcement**:"
-      ]
-    },
-    {
-      "list": [
+        "**Two-Stage Enforcement**:",
         "**Fast-fail on `Content-Length`**: Oversized declared lengths reject immediately with `413 Payload Too Large` before consuming chunks.",
         "**Chunk-level tracking**: Deceitful headers or `Transfer-Encoding: chunked` streams abort immediately the byte counter exceeds `maxBytes` (`PayloadTooLargeError`, `ROVIX_BODY_TOO_LARGE`)."
       ],
-      "listOrdered": true
+      "listItems": [
+        {
+          "text": "**Default Limits**:",
+          "children": [
+            "`DEFAULT_MAX_BODY_BYTES = 1_048_576` (1 MB) for JSON, Text, and URL-encoded payloads.",
+            "`DEFAULT_MAX_MULTIPART_BYTES = 10_485_760` (10 MB) total multipart cap.",
+            "`DEFAULT_MAX_FILE_SIZE = 10_485_760` (10 MB), `DEFAULT_MAX_FIELDS_SIZE = 1_048_576` (1 MB), `DEFAULT_MAX_FIELDS = 1000`, `DEFAULT_MAX_FILES = 10`."
+          ]
+        },
+        {
+          "text": "**Two-Stage Enforcement**:",
+          "children": [
+            "**Fast-fail on `Content-Length`**: Oversized declared lengths reject immediately with `413 Payload Too Large` before consuming chunks.",
+            "**Chunk-level tracking**: Deceitful headers or `Transfer-Encoding: chunked` streams abort immediately the byte counter exceeds `maxBytes` (`PayloadTooLargeError`, `ROVIX_BODY_TOO_LARGE`)."
+          ],
+          "childrenOrdered": true
+        }
+      ]
     },
     {
       "title": "Customizing Limits Per Route",
@@ -216,9 +229,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "request-body-parsing-4.ts",
         "content": "import { bodyParser, createApplication } from \"@rovixjs-internal/node\";\n\nconst app = createApplication();\n\napp.post(\"/api/large-import\", async (ctx) => {\n  const data = await ctx.readJson<readonly unknown[]>({ maxBytes: 5 * 1024 * 1024 });\n  return ctx.json({ count: data.length });\n});\n\napp.post(\"/api/uploads\", { middleware: [bodyParser({ limit: 20 * 1024 * 1024 })] }, (ctx) =>\n  ctx.json({ ok: true }),\n);\n\nexport { app };",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -231,7 +244,8 @@ const doc: DocItem = {
         "content": "export interface MultipartFile {\n  readonly contentType: string;\n  readonly data: Buffer;\n  readonly filename: string;\n  readonly headers: Readonly<Record<string, string>>;\n  readonly name: string;\n  readonly size: number;\n}\n\nexport interface MultipartData {\n  readonly fields: Readonly<Record<string, string | readonly string[]>>;\n  readonly files: readonly MultipartFile[];\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "guide-signature",
+        "verificationNotes": "API signature or structural contract overview"
       }
     },
     {
@@ -302,9 +316,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "request-body-parsing-6.ts",
         "content": "import { createApplication } from \"@rovixjs-internal/node\";\nimport { createValidationMiddleware, getValidatedData } from \"@rovixjs-internal/validation\";\n\nconst app = createApplication();\n\napp.post(\n  \"/api/products\",\n  {\n    middleware: [\n      createValidationMiddleware({\n        body: (data) => {\n          const rec = data as { title?: unknown; price?: unknown };\n          if (typeof rec.title !== \"string\" || rec.title.length === 0) {\n            throw new Error(\"Title is required\");\n          }\n          const price = Number(rec.price);\n          if (Number.isNaN(price) || price <= 0) {\n            throw new Error(\"Price must be a positive number\");\n          }\n          return { price, title: rec.title };\n        },\n      }),\n    ],\n  },\n  (ctx) => {\n    const validated = getValidatedData<{ body: { price: number; title: string } }>(ctx);\n    return ctx.json({ created: true, product: validated.body }, 201);\n  },\n);\n\nexport { app };",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -340,8 +354,8 @@ const doc: DocItem = {
               "filename": "src/exercises/ex1-proto-safe.ts",
               "content": "import { createApplication } from \"@rovixjs-internal/node\";\n\nconst app = createApplication();\napp.post(\"/safe\", async (ctx) => {\n  const payload = await ctx.readJson<Record<string, unknown>>();\n  return ctx.json({\n    keys: Object.keys(payload),\n    polluted: ({} as { isAdmin?: unknown }).isAdmin ?? false,\n  });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst res = await fetch(`http://${addr.host}:${String(addr.port)}/safe`, {\n  method: \"POST\",\n  headers: { \"content-type\": \"application/json\" },\n  body: '{\"name\":\"Ada\",\"__proto__\":{\"isAdmin\":true}}',\n});\nconsole.log(res.status, await res.json());\nawait app.shutdown();",
               "executable": true,
-              "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationType": "execute",
+              "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
             }
           },
           {
@@ -352,8 +366,8 @@ const doc: DocItem = {
               "filename": "src/exercises/ex2-body-limit.ts",
               "content": "import { createApplication } from \"@rovixjs-internal/node\";\n\nconst app = createApplication();\napp.post(\"/hook\", async (ctx) => {\n  const text = await ctx.readText({ maxBytes: 128 });\n  return ctx.json({ length: text.length });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${addr.host}:${String(addr.port)}`;\n\nconst small = await fetch(`${baseUrl}/hook`, { method: \"POST\", body: \"hello\" });\nconst large = await fetch(`${baseUrl}/hook`, { method: \"POST\", body: \"x\".repeat(300) });\n\nconsole.log(\"Small:\", small.status, await small.json());\nconsole.log(\"Large:\", large.status, await large.json());\nawait app.shutdown();",
               "executable": true,
-              "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationType": "execute",
+              "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
             }
           }
         ]
@@ -368,8 +382,8 @@ const doc: DocItem = {
         "filename": "src/upload-intake.ts",
         "content": "import { createApplication, sanitizeFilename } from \"@rovixjs-internal/node\";\n\nconst app = createApplication();\n\napp.post(\"/intake/webhook\", async (ctx) => {\n  const event = await ctx.readJson<{ eventType?: string; id?: string }>({ maxBytes: 4096 });\n  return ctx.json({\n    accepted: true,\n    eventType: event.eventType ?? \"unknown\",\n    id: event.id ?? null,\n  });\n});\n\napp.post(\"/intake/documents\", async (ctx) => {\n  const form = await ctx.readMultipart({ maxFiles: 2, maxFileSize: 65_536 });\n  const files = form.files.map((file) => ({\n    field: file.name,\n    safeName: sanitizeFilename(file.filename),\n    size: file.size,\n    contentType: file.contentType,\n  }));\n\n  return ctx.json({ fields: form.fields, files }, 201);\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${addr.host}:${String(addr.port)}`;\n\ntry {\n  const formData = new FormData();\n  formData.append(\"category\", \"invoice\");\n  formData.append(\n    \"doc\",\n    new Blob([\"invoice-contents\"], { type: \"text/plain\" }),\n    \"../../etc/invoice.txt\",\n  );\n\n  const uploadRes = await fetch(`${baseUrl}/intake/documents`, {\n    method: \"POST\",\n    body: formData,\n  });\n  console.log(\"Upload result:\", uploadRes.status, await uploadRes.json());\n} finally {\n  await app.shutdown();\n}",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {

@@ -207,9 +207,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "cli-generators-1.ts",
         "content": "import { defineFeature } from \"@rovixjs-internal/core\";\nimport type { HttpResponse } from \"@rovixjs-internal/http\";\nimport type { NodeHttpRequest } from \"@rovixjs-internal/node\";\nimport type { RouteRegistry } from \"@rovixjs-internal/router\";\n\nexport const ordersFeature = defineFeature({ name: \"orders\" });\n\nexport function registerOrdersRoutes(routes: RouteRegistry<NodeHttpRequest>): void {\n  routes.get(\"/api/orders\", async (): Promise<HttpResponse> => ({\n    body: JSON.stringify({ feature: \"orders\", status: \"ok\", timestamp: Date.now() }),\n    headers: { \"content-type\": \"application/json\" },\n    statusCode: 200,\n  }));\n}",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -222,7 +222,8 @@ const doc: DocItem = {
         "content": "// --style functional -> registerOrdersController(routes)\nexport function registerOrdersController(routes: RouteRegistry<NodeHttpRequest>): void {\n  routes.get(\"/api/orders\", async (): Promise<HttpResponse> => ({\n    body: JSON.stringify({ message: \"List orders items\", timestamp: Date.now() }),\n    headers: { \"content-type\": \"application/json\" },\n    statusCode: 200,\n  }));\n}\n\n// --style class -> OrdersController methods\nexport class OrdersController {\n  async list(context: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {\n    void context;\n    return {\n      body: JSON.stringify({ message: \"List orders items\", timestamp: Date.now() }),\n      headers: { \"content-type\": \"application/json\" },\n      statusCode: 200,\n    };\n  }\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -241,17 +242,15 @@ const doc: DocItem = {
       "list": [
         "`middleware --style functional` returns `createOrdersMiddleware()`; `--style class` emits `OrdersMiddleware` with `readonly handle`.",
         "`validator --style functional` emits `validateOrders(value)` throwing `ValidationError`; `--style class` emits `OrdersValidator implements ValidationSchema`.",
-        "`guard --style functional` emits `createOrdersGuard(options)` reading Bearer header; `--style class` emits `OrdersGuard`."
+        "`guard --style functional` emits `createOrdersGuard(options)` reading Bearer header; `--style class` emits `OrdersGuard` using explicit private fields (`erasableSyntaxOnly: true` compatible across both styles)."
       ]
     },
     {
+      "title": "Six Practical CLI Tutorials",
       "callout": {
-        "type": "warning",
-        "text": "**Known `guard --style class` `erasableSyntaxOnly` Caveat** The current built-in class guard template emits `constructor(private readonly options: ...)` (a TypeScript parameter property). If your project enables `\"erasableSyntaxOnly\": true`, rewrite it to an explicit `readonly #options` field assigned in the constructor body."
+        "type": "note",
+        "text": "**Pre-Release Package Execution Note** `@rovixjs-internal/*` packages are currently pre-release (`0.0.0`, unpublished on public npm; see [Package Identity](/docs/package-identity)). Outside the monorepo, invoke your local `create-rovixjs` / `rovix` binary and pass `--skip-install` unless installing from your `.packages/*.tgz` archive or local workspace."
       }
-    },
-    {
-      "title": "Six Practical CLI Tutorials"
     },
     {
       "title": "Tutorial 1: Minimal API Creation (Non-Interactive)",
@@ -259,10 +258,10 @@ const doc: DocItem = {
       "code": {
         "id": "cli-generators-code-3",
         "language": "bash",
-        "content": "npx create-rovixjs payments-api --starter minimal --package-manager pnpm --yes\ncd payments-api && pnpm run dev",
+        "content": "npx create-rovixjs payments-api --starter minimal --package-manager pnpm --skip-install --yes\ncd payments-api && pnpm install && pnpm run dev",
         "executable": false,
         "verificationType": "cli",
-        "verificationNotes": "Verified against live CLI parser and help output"
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {
@@ -271,10 +270,10 @@ const doc: DocItem = {
       "code": {
         "id": "cli-generators-code-4",
         "language": "bash",
-        "content": "npx create-rovixjs billing-api --starter database --database drizzle --dialect postgresql --yes\ncd billing-api && cp .env.example .env && pnpm run db:generate && pnpm run dev",
+        "content": "npx create-rovixjs billing-api --starter database --database drizzle --dialect postgresql --skip-install --yes\ncd billing-api && pnpm install && cp .env.example .env && pnpm run db:generate && pnpm run dev",
         "executable": false,
         "verificationType": "cli",
-        "verificationNotes": "Verified against live CLI parser and help output"
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {
@@ -283,14 +282,14 @@ const doc: DocItem = {
       "code": {
         "id": "cli-generators-code-5",
         "language": "bash",
-        "content": "npx create-rovixjs billing-api --starter database --database prisma --dialect postgresql --yes --dry-run",
+        "content": "npx create-rovixjs billing-api --starter database --database prisma --dialect postgresql --skip-install --yes --dry-run",
         "executable": false,
         "verificationType": "cli",
-        "verificationNotes": "Verified against live CLI parser and help output"
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {
-      "text": "Inspects target directory validation and outputs exact file plan without creating files on disk."
+      "text": "Inspects target directory validation and outputs the exact file plan without writing files to disk."
     },
     {
       "title": "Tutorial 4: Generate Functional Feature Stack (`orders`)",
@@ -301,7 +300,7 @@ const doc: DocItem = {
         "content": "npx rovix g feature orders\nnpx rovix g repository orders --style functional\nnpx rovix g service orders --style functional\nnpx rovix g validator orders --style functional",
         "executable": false,
         "verificationType": "cli",
-        "verificationNotes": "Verified against live CLI parser and help output"
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {
@@ -313,7 +312,7 @@ const doc: DocItem = {
         "content": "npx rovix g controller invoices --style class\nnpx rovix g service invoices --style class\nnpx rovix g repository invoices --style class\nnpx rovix g guard invoice-auth --style functional",
         "executable": false,
         "verificationType": "cli",
-        "verificationNotes": "Verified against live CLI parser and help output"
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {
@@ -325,7 +324,7 @@ const doc: DocItem = {
         "content": "npx rovix doctor --json",
         "executable": false,
         "verificationType": "cli",
-        "verificationNotes": "Verified against live CLI parser and help output"
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {

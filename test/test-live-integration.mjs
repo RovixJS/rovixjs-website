@@ -205,22 +205,35 @@ try {
   it("Unknown doc topic renders 404 in ErrorBoundary", () =>
     assert(notFoundDoc.text.includes("404")));
 
-  const crashDoc = await rawRequest({ path: "/docs/crash", method: "GET" });
-  it("Crash test route returns 500", () =>
-    assert.strictEqual(crashDoc.statusCode, 500));
-  it("Crash renders 500 in ErrorBoundary", () =>
-    assert(crashDoc.text.includes("500")));
+  const gatedCrashDoc = await rawRequest({ path: "/docs/crash", method: "GET" });
+  it("Gated /docs/crash returns 404 in default production mode", () =>
+    assert.strictEqual(gatedCrashDoc.statusCode, 404));
 
-  // 5. Redirect Handling
-  console.log("\n[5] Redirect Handling");
-  const redirectRes = await rawRequest({
-    path: "/redirect-test",
-    method: "GET",
-  });
-  it("Redirect route returns 302", () =>
-    assert.strictEqual(redirectRes.statusCode, 302));
-  it("Location header is /redirect-target", () =>
-    assert.strictEqual(redirectRes.headers.location, "/redirect-target"));
+  const gatedRedirectRes = await rawRequest({ path: "/redirect-test", method: "GET" });
+  it("Gated /redirect-test returns 404 in default production mode", () =>
+    assert.strictEqual(gatedRedirectRes.statusCode, 404));
+
+  process.env.ROVIX_ENABLE_TEST_ROUTES = "1";
+  try {
+    const crashDoc = await rawRequest({ path: "/docs/crash", method: "GET" });
+    it("Crash test route returns 500 when test routes enabled", () =>
+      assert.strictEqual(crashDoc.statusCode, 500));
+    it("Crash renders 500 in ErrorBoundary", () =>
+      assert(crashDoc.text.includes("500")));
+
+    // 5. Redirect Handling
+    console.log("\n[5] Redirect Handling");
+    const redirectRes = await rawRequest({
+      path: "/redirect-test",
+      method: "GET",
+    });
+    it("Redirect route returns 302 when test routes enabled", () =>
+      assert.strictEqual(redirectRes.statusCode, 302));
+    it("Location header is /redirect-target", () =>
+      assert.strictEqual(redirectRes.headers.location, "/redirect-target"));
+  } finally {
+    delete process.env.ROVIX_ENABLE_TEST_ROUTES;
+  }
 
   const docsIndexRes = await rawRequest({ path: "/docs", method: "GET" });
   it("Docs index redirect returns 302", () =>

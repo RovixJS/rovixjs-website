@@ -215,7 +215,7 @@ export const app = createNodeHttpApplication({
 
 ## 5. Practice, Transactions & Troubleshooting
 
-- **Practice**: Update `createDrizzleFeature` to return an async factory that rejects and set `optional: true`; verify `isDrizzleClientAvailable(getDrizzleToken)` handles degraded mode while `getDrizzleClient(container)` throws `DatabaseConnectionError`.
+- **Practice**: Update `createDrizzleFeature` to return an async factory that rejects and set `optional: true`; verify `isDrizzleClientAvailable(client)` handles degraded mode while `getDrizzleClient(container)` throws `DatabaseConnectionError`.
 - **Transactions & Migrations**: Use Drizzle's native `await db.transaction(async (tx) => { ... })`, `drizzle.config.ts`, and `drizzle-kit generate` / `drizzle-kit migrate`.
 - **Troubleshooting**: If PostgreSQL/MySQL connections keep Node's event loop alive after `await app.shutdown()`, confirm your factory returns `{ db, close: () => pool.end() }` rather than a bare `drizzle(pool)` instance.
 
@@ -240,7 +240,7 @@ export const pgDatabaseFeature = createDrizzleFeature({
     const pool = new Pool({ connectionString: opts?.datasourceUrl ?? process.env["DATABASE_URL"] });
     return { db: drizzle(pool), client: pool, close: () => pool.end() };
   },
-  ping: (db) => db.execute("SELECT 1"),
+  ping: (db) => db.execute?.("SELECT 1"),
 });
 ```
 
@@ -257,7 +257,7 @@ export const mysqlDatabaseFeature = createDrizzleFeature({
     const pool = mysql.createPool(opts?.datasourceUrl ?? process.env["DATABASE_URL"] ?? "");
     return { db: drizzle(pool), client: pool, close: () => pool.end() };
   },
-  ping: (db) => db.execute("SELECT 1"),
+  ping: (db) => db.execute?.("SELECT 1"),
 });
 ```
 
@@ -274,7 +274,7 @@ export const sqliteDatabaseFeature = createDrizzleFeature({
     const sqlite = new Database(opts?.datasourceUrl ?? "./data/app.db");
     return { db: drizzle(sqlite), client: sqlite, close: () => { sqlite.close(); } };
   },
-  ping: (db) => db.execute("SELECT 1"),
+  ping: (db) => db.execute?.("SELECT 1"),
 });
 ```
 
@@ -291,5 +291,5 @@ npx drizzle-kit studio
 
 ## 6. Next Steps
 
-- [Complete Users CRUD Tutorial](../tutorials/CRUD_TUTORIAL.md) — Build a complete feature with Drizzle & PostgreSQL.
+- [Complete Users CRUD Tutorial](../tutorials/CRUD_TUTORIAL.md) — Pair the Users CRUD feature architecture with the `DrizzleRepository` from Section 4.
 - [Database Error Translation](../tutorials/DATABASE_ERROR_TRANSLATION_GUIDE.md) — Translate SQL constraint codes (`23505`, `23503`) into HTTP `400`/`409`.

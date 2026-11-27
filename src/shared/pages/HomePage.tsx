@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLoaderData } from "react-router";
 import type { HomeLoaderData } from "../types.js";
 import { ALL_DOCS_SUMMARY } from "../docs-index.js";
+import { siteSEOConfig, syncClientSeoMetadata } from "../seo.js";
 import { CopyButton } from "../components/CopyButton.js";
 import { CodeBlock } from "../components/CodeBlock.js";
 import { CliAnimation } from "../components/CliAnimation.js";
@@ -26,14 +27,16 @@ import {
 export function HomePage() {
   const data = useLoaderData() as HomeLoaderData;
   const [activeTab, setActiveTab] = useState(0);
-  const [selectedPm, setSelectedPm] = useState<"npm" | "pnpm" | "bun" | "npx">(
+  const [selectedPm, setSelectedPm] = useState<"npm" | "pnpm" | "yarn" | "npx">(
     "npm",
   );
 
   useEffect(() => {
-    if (typeof document !== "undefined") {
-      document.title = "RovixJS — High-Performance Node.js Web Framework";
-    }
+    syncClientSeoMetadata({
+      title: "RovixJS — High-Performance Node.js Web Framework",
+      description: siteSEOConfig.description ?? "Enterprise-grade native Node.js web framework.",
+      canonicalPath: "/",
+    });
   }, []);
 
   const currentCommand =
@@ -41,8 +44,8 @@ export function HomePage() {
       ? "npm create rovixjs@latest my-app"
       : selectedPm === "pnpm"
         ? "pnpm create rovixjs my-app"
-        : selectedPm === "bun"
-          ? "bun create rovixjs my-app"
+        : selectedPm === "yarn"
+          ? "yarn create rovixjs my-app"
           : "npx create-rovixjs my-app";
 
   return (
@@ -152,7 +155,7 @@ export function HomePage() {
             {/* Installation Command Bar with Package Manager Selector */}
             <div className="mt-6 max-w-lg">
               <div className="flex items-center gap-1.5 mb-2 text-xs font-mono">
-                {(["npm", "pnpm", "bun", "npx"] as const).map((pm) => (
+                {(["npm", "pnpm", "yarn", "npx"] as const).map((pm) => (
                   <button
                     key={pm}
                     type="button"
@@ -177,6 +180,20 @@ export function HomePage() {
                 </div>
                 <CopyButton text={currentCommand} />
               </div>
+              <p className="mt-2 text-xs text-[#646A73] dark:text-[#A6A8B0]">
+                Pre-release preview: packages currently ship locally as{" "}
+                <code className="font-mono text-[#D95D39] dark:text-[#E47755]">@rovixjs-internal/*</code>{" "}
+                (supports <span className="font-mono">npm</span>,{" "}
+                <span className="font-mono">pnpm</span>, and{" "}
+                <span className="font-mono">yarn</span>). See{" "}
+                <Link
+                  to="/docs/getting-started"
+                  className="underline decoration-[#D95D39]/50 hover:text-[#D95D39] dark:hover:text-[#E47755]"
+                >
+                  local monorepo setup
+                </Link>
+                .
+              </p>
             </div>
           </div>
 

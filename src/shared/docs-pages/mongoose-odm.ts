@@ -118,8 +118,9 @@ const doc: DocItem = {
         "filename": "src/mongoose-quickstart.example.ts",
         "content": "import mongoose, { Schema, type HydratedDocument, type Model } from \"mongoose\";\nimport { createMongooseFeature, getMongooseModelToken } from \"@rovixjs-internal/db-mongoose\";\nimport { createApplication } from \"@rovixjs-internal/node\";\n\ninterface UserDoc {\n  readonly email: string;\n}\n\nconst UserSchema = new Schema<UserDoc>({\n  email: { type: String, required: true, unique: true },\n});\n\nconst USER_MODEL_TOKEN = getMongooseModelToken<Model<HydratedDocument<UserDoc>>>(\"User\", \"default\");\n\nconst mongoFeature = createMongooseFeature({\n  name: \"default\",\n  connection: (opts) =>\n    mongoose.createConnection(\n      opts?.uri ?? process.env[\"MONGODB_URI\"] ?? \"mongodb://127.0.0.1:27017/rovix\",\n    ),\n  models: [{ name: \"User\", schema: UserSchema }],\n});\n\nconst app = createApplication({ features: [mongoFeature] });\n\napp.get(\"/users\", async (ctx) => {\n  const UserModel = app.container!.get(USER_MODEL_TOKEN);\n  const users = await UserModel.find().lean();\n  return ctx.json({ users });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconsole.log(`Listening on http://${addr.host}:${String(addr.port)}`);\nawait app.shutdown();",
         "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Requires optional peer dependencies (e.g., zod, drizzle-orm, pg, @prisma/client, mongoose, or pino)"
+        "verificationType": "compile",
+        "requiresExternal": true,
+        "verificationNotes": "Compile-verified TypeScript snippet using installed/structural peer definitions"
       }
     },
     {
@@ -135,8 +136,8 @@ const doc: DocItem = {
         "filename": "src/mongoose-structural.ts",
         "content": "import { defineFeature, type FeatureHandlerContext } from \"@rovixjs-internal/core\";\nimport {\n  createMongooseFeature,\n  getMongooseModel,\n  isMongooseClientAvailable,\n  isMongooseModelAvailable,\n  type MongooseConnectionLike,\n  type MongooseModelLike,\n} from \"@rovixjs-internal/db-mongoose\";\nimport { createApplication, type NodeHttpRequest, type RouteContext } from \"@rovixjs-internal/node\";\n\ninterface ActivityModel extends MongooseModelLike {\n  count(): number;\n}\n\nconst registeredModels: Record<string, MongooseModelLike> = {};\nconst fakeConnection: MongooseConnectionLike = {\n  models: registeredModels,\n  readyState: 1,\n  async close() {\n    // Closed on shutdown\n  },\n  model(name: string) {\n    const model: ActivityModel = {\n      modelName: name,\n      count: () => 3,\n    };\n    registeredModels[name] = model;\n    return model;\n  },\n};\n\nconst mongoFeature = createMongooseFeature({\n  name: \"default\",\n  connection: fakeConnection,\n  models: [{ name: \"Activity\", schema: { event: String } }],\n});\n\nconst activityFeature = defineFeature<{ readonly Activity: ActivityModel }>({\n  name: \"activity\",\n  dependencies: [mongoFeature],\n  context: (c) => ({ Activity: getMongooseModel<ActivityModel>(c, \"Activity\", \"default\") }),\n  routes: {\n    routes: {\n      \"GET /activities/count\": (\n        ctx: FeatureHandlerContext<\n          { readonly Activity: ActivityModel },\n          RouteContext<NodeHttpRequest>\n        >,\n      ) => {\n        return ctx.json({\n          clientOk: isMongooseClientAvailable(fakeConnection),\n          modelOk: isMongooseModelAvailable(ctx.context.Activity),\n          count: ctx.context.Activity.count(),\n        });\n      },\n    },\n  },\n});\n\nconst app = createApplication({ features: [mongoFeature, activityFeature] });\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst res = await fetch(`http://${addr.host}:${String(addr.port)}/activities/count`);\nconsole.log(res.status, await res.json());\nawait app.shutdown();",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {
@@ -148,9 +149,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/mongoose-service-di.ts",
         "content": "import {\n  createMongooseFeature,\n  getMongooseModelToken,\n  getMongooseToken,\n  type MongooseConnectionLike,\n  type MongooseModelLike,\n} from \"@rovixjs-internal/db-mongoose\";\n\nconst EXAMPLE_SCHEMA = { paths: [\"email\"] };\nexport const MONGO_CONN_TOKEN = getMongooseToken(\"primary\");\nexport const USER_MODEL_TOKEN = getMongooseModelToken(\"User\", \"primary\");\n\nexport class AccountsService {\n  static readonly inject = [USER_MODEL_TOKEN, MONGO_CONN_TOKEN] as const;\n  private readonly userModel: MongooseModelLike;\n  private readonly connection: MongooseConnectionLike;\n\n  constructor(userModel: MongooseModelLike, connection: MongooseConnectionLike) {\n    this.userModel = userModel;\n    this.connection = connection;\n  }\n\n  async listUsers() {\n    return (await this.userModel.find?.({})) ?? [];\n  }\n}\n\nexport function createMongoAppFeature(customConnection?: MongooseConnectionLike) {\n  return createMongooseFeature({\n    name: \"primary\",\n    token: MONGO_CONN_TOKEN,\n    uri: customConnection ? undefined : process.env[\"MONGODB_URI\"],\n    connection: customConnection,\n    models: [\n      {\n        name: \"User\",\n        schema: EXAMPLE_SCHEMA,\n        collection: \"users\",\n        token: USER_MODEL_TOKEN,\n      },\n    ],\n  });\n}",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {

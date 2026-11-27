@@ -54,9 +54,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "crud-patterns-1.ts",
         "content": "import { createNodeHttpApplication } from \"@rovixjs-internal/node\";\nimport { NotFoundError, createHttpErrorHandler } from \"@rovixjs-internal/http\";\n\nexport function createNotesApp() {\n  const notes = new Map<string, { id: string; title: string }>();\n  const app = createNodeHttpApplication({\n    http: { handleRequestError: createHttpErrorHandler({ environment: \"test\" }) },\n  });\n\n  app.group(\"/api/notes\", (routes) => {\n    routes.get(\"/\", (ctx) => ctx.json({ data: [...notes.values()] }));\n    routes.get(\"/:id\", (ctx) => {\n      const id = ctx.getParam(\"id\") ?? \"\";\n      const item = notes.get(id);\n      if (!item) throw new NotFoundError(`Note '${id}' not found.`);\n      return ctx.json({ data: item });\n    });\n    routes.post(\"/\", async (ctx) => {\n      const body = await ctx.readJson<{ readonly title?: string }>();\n      const id = crypto.randomUUID();\n      const created = { id, title: body.title ?? \"Untitled\" };\n      notes.set(id, created);\n      return ctx.json({ data: created }, 201);\n    });\n  });\n\n  return app;\n}",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -67,9 +67,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "crud-patterns-2.ts",
         "content": "import { NotFoundError } from \"@rovixjs-internal/http\";\nimport {\n  defineController,\n  type ClassConstructor,\n  type RouteContext,\n} from \"@rovixjs-internal/router\";\n\nexport class NotesService {\n  readonly #notes = new Map<string, { id: string; title: string }>();\n\n  list() {\n    return [...this.#notes.values()];\n  }\n\n  getById(id: string) {\n    const note = this.#notes.get(id);\n    if (!note) throw new NotFoundError(`Note '${id}' not found.`);\n    return note;\n  }\n\n  create(title: string) {\n    const created = { id: crypto.randomUUID(), title };\n    this.#notes.set(created.id, created);\n    return created;\n  }\n}\n\nexport class NotesController {\n  static readonly inject = [NotesService] as const;\n  readonly #service: NotesService;\n\n  constructor(service: NotesService) {\n    this.#service = service;\n  }\n\n  list(ctx: RouteContext) {\n    return ctx.json({ data: this.#service.list() });\n  }\n\n  getOne(ctx: RouteContext) {\n    return ctx.json({ data: this.#service.getById(ctx.getParam(\"id\") ?? \"\") });\n  }\n\n  async create(ctx: RouteContext) {\n    const body = await ctx.readJson<{ readonly title?: string }>();\n    return ctx.json({ data: this.#service.create(body.title ?? \"Untitled\") }, 201);\n  }\n}\n\nexport const notesControllerDef = defineController({\n  controller: NotesController as unknown as ClassConstructor,\n  prefix: \"/api/notes\",\n  routes: {\n    \"GET /\": \"list\",\n    \"GET /:id\": \"getOne\",\n    \"POST /\": \"create\",\n  },\n});",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -86,7 +86,7 @@ const doc: DocItem = {
       "list": [
         "[Complete Functional Track (with Users CRUD + Tests)](/docs/functional-development)",
         "[Complete Class-Based Track (with Users CRUD + Tests)](/docs/class-based-development)",
-        "[Full Database-Backed Users CRUD Tutorial](/docs/crud-tutorial)"
+        "[Complete Users CRUD Master Tutorial (Zero-Setup In-Memory + Vitest)](/docs/crud-tutorial)"
       ]
     }
   ]

@@ -36,7 +36,7 @@
 ## 2. Quick Start: Tracing + Logging + `/metrics` Together
 
 > [!NOTE]
-> Under TypeScript `exactOptionalPropertyTypes: true`, type-parameterize `observability<{ readonly request: HttpRequest }>(manager)` when assigning to `createApplication({ observability })`.
+> Under TypeScript `exactOptionalPropertyTypes: true`, type-parameterize `observability<{ readonly request: HttpRequest }>(manager)` when assigning to `createApplication({ observability })`. Running `src/observability-quickstart.ts` with `requestLogger()` also requires installing the optional peer dependency `pino` (`pnpm add pino`).
 
 **File:** `src/observability-quickstart.ts`
 

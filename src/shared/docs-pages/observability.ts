@@ -97,7 +97,9 @@ const doc: DocItem = {
         "language": "text",
         "content": "┌────────────────────────────────────────────────────────────────────────┐\n│                        TELEMETRY TRIAD                                 │\n├──────────────────┬─────────────────────────────┬───────────────────────┤\n│ Logs             │ Traces                      │ Metrics               │\n│ (Discrete Events)│ (Context & Causality Graph) │ (Bounded Aggregates)  │\n├──────────────────┼─────────────────────────────┼───────────────────────┤\n│ What happened?   │ Where and how long?         │ How much / how fast?  │\n│ pino + reqId +   │ Root/child spans shared     │ Counters, gauges,     │\n│ traceId / spanId │ via W3C traceparent         │ latency histograms    │\n└──────────────────┴─────────────────────────────┴───────────────────────┘",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "non-code-artifact",
+        "verificationNotes": "Configuration, template, diagram, or terminal output illustration"
       }
     },
     {
@@ -113,7 +115,7 @@ const doc: DocItem = {
       "title": "2. Quick Start: Tracing + Logging + `/metrics` Together",
       "callout": {
         "type": "note",
-        "text": "Under TypeScript `exactOptionalPropertyTypes: true`, type-parameterize `observability<{ readonly request: HttpRequest }>(manager)` when assigning to `createApplication({ observability })`."
+        "text": "Under TypeScript `exactOptionalPropertyTypes: true`, type-parameterize `observability<{ readonly request: HttpRequest }>(manager)` when assigning to `createApplication({ observability })`. Running `src/observability-quickstart.ts` with `requestLogger()` also requires installing the optional peer dependency `pino` (`pnpm add pino`)."
       }
     },
     {
@@ -124,8 +126,9 @@ const doc: DocItem = {
         "filename": "src/observability-quickstart.ts",
         "content": "import type { HttpRequest } from \"@rovixjs-internal/http\";\nimport { createLogger, getRequestLogger, requestLogger } from \"@rovixjs-internal/logger-pino\";\nimport { createApplication } from \"@rovixjs-internal/node\";\nimport {\n  InMemorySpanExporter,\n  createObservabilityManager,\n  createPrometheusMetricsHandler,\n  getActiveSpan,\n  observability,\n} from \"@rovixjs-internal/observability\";\n\nconst spanExporter = new InMemorySpanExporter();\nconst obsManager = createObservabilityManager({\n  serviceName: \"orders-service\",\n  spanExporters: [spanExporter],\n});\n\nconst logger = createLogger({ level: \"info\", name: \"orders-service\" });\n\nconst app = createApplication({\n  observability: observability<{ readonly request: HttpRequest }>(obsManager),\n});\n\napp.use(requestLogger({ logger }));\n\napp.get(\"/orders/:id\", (ctx) => {\n  const span = getActiveSpan(ctx);\n  span?.setAttribute(\"order.id\", ctx.getParam(\"id\") ?? \"unknown\");\n\n  const log = getRequestLogger(ctx);\n  log.info({ orderId: ctx.getParam(\"id\") }, \"Fetched order\");\n\n  return ctx.json({ id: ctx.getParam(\"id\"), traceId: span?.spanContext.traceId });\n});\n\napp.get(\"/metrics\", createPrometheusMetricsHandler(obsManager.metrics));\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${addr.host}:${String(addr.port)}`;\n\nconst orderRes = await fetch(`${baseUrl}/orders/ord-7`);\nconst metricsRes = await fetch(`${baseUrl}/metrics`);\n\nconsole.log(\"traceparent header:\", orderRes.headers.get(\"traceparent\"));\nconsole.log(\"Order JSON:\", await orderRes.json());\nconsole.log(\"Exported spans:\", spanExporter.getFinishedSpans().length);\nconsole.log(\"Metrics sample:\\n\" + (await metricsRes.text()).split(\"\\n\").slice(0, 6).join(\"\\n\"));\n\nawait app.shutdown();",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "requiresExternal": true,
+        "verificationNotes": "Executable Markdown tutorial (compiles strictly; runtime requires optional peer or external service)"
       }
     },
     {
@@ -213,9 +216,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/tracing-als.ts",
         "content": "import {\n  InMemorySpanExporter,\n  SimpleSpanProcessor,\n  SpanStatusCode,\n  Tracer,\n  enableAsyncLocalStorage,\n  getCurrentSpan,\n  runWithSpan,\n} from \"@rovixjs-internal/observability\";\n\nenableAsyncLocalStorage();\nconst exporter = new InMemorySpanExporter();\nconst tracer = new Tracer(\"payments\", \"1.0.0\", {\n  processors: [new SimpleSpanProcessor(exporter)],\n});\n\nasync function chargeCard(amount: number): Promise<string> {\n  const active = getCurrentSpan();\n  active?.addEvent(\"card.authorized\", { amount });\n  return \"tx_9001\";\n}\n\nconst rootSpan = tracer.startSpan(\"checkout.execute\");\ntry {\n  const txId = await runWithSpan(rootSpan, () => chargeCard(49.5));\n  rootSpan.setAttribute(\"transaction.id\", txId);\n  rootSpan.setStatus({ code: SpanStatusCode.OK });\n} finally {\n  rootSpan.end();\n}\n\nconsole.log(\"Span events:\", exporter.getFinishedSpans()[0]?.events.length);",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -248,9 +251,10 @@ const doc: DocItem = {
               "language": "typescript",
               "filename": "src/exercises/ex1-redact.ts",
               "content": "import { redactSecrets } from \"@rovixjs-internal/logger-pino\";\nimport { sanitizeUrl } from \"@rovixjs-internal/observability\";\n\nconsole.log(sanitizeUrl(\"/login?username=ada&password=secret123&token=abc\"));\nconsole.log(redactSecrets(\"Authorization: Bearer top-secret\"));",
-              "executable": true,
+              "executable": false,
               "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "requiresExternal": true,
+              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
             }
           },
           {
@@ -260,9 +264,9 @@ const doc: DocItem = {
               "language": "typescript",
               "filename": "src/exercises/ex2-custom-metric.ts",
               "content": "import { MetricsRegistry, formatPrometheus } from \"@rovixjs-internal/observability\";\n\nconst registry = new MetricsRegistry();\nconst ordersCounter = registry.createCounter(\"orders.created\", {\n  description: \"Total completed orders\",\n});\n\nordersCounter.add(3, { tier: \"pro\" });\nconsole.log(formatPrometheus(registry.getMetrics()));",
-              "executable": true,
+              "executable": false,
               "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
             }
           }
         ]
@@ -284,8 +288,9 @@ const doc: DocItem = {
         "filename": "src/server.ts",
         "content": "import { Writable } from \"node:stream\";\nimport type { HttpRequest } from \"@rovixjs-internal/http\";\nimport { createLogger, getRequestLogger, requestLogger } from \"@rovixjs-internal/logger-pino\";\nimport { BadRequestError, createApplication } from \"@rovixjs-internal/node\";\nimport {\n  InMemorySpanExporter,\n  SpanKind,\n  SpanStatusCode,\n  createObservabilityManager,\n  createPrometheusMetricsHandler,\n  getActiveSpan,\n  observability,\n} from \"@rovixjs-internal/observability\";\n\nconst logLines: string[] = [];\nconst memoryLogStream = new Writable({\n  write(chunk: Buffer, _encoding, callback) {\n    logLines.push(chunk.toString(\"utf8\").trim());\n    callback();\n  },\n});\n\nconst logger = createLogger({\n  destination: memoryLogStream,\n  level: \"info\",\n  name: \"checkout-api\",\n});\n\nconst spanExporter = new InMemorySpanExporter();\nconst manager = createObservabilityManager({\n  serviceName: \"checkout-api\",\n  spanExporters: [spanExporter],\n});\nconst checkoutCounter = manager.metrics.createCounter(\"checkout.completed\");\n\nconst app = createApplication({\n  bodyParser: true,\n  logger: logger.asCoreLogger(),\n  observability: observability<{ readonly request: HttpRequest }>(manager),\n});\n\napp.use(requestLogger({ logger }));\n\napp.post(\"/checkout\", async (ctx) => {\n  const reqLog = getRequestLogger(ctx);\n  const parentSpan = getActiveSpan(ctx);\n\n  const body = await ctx.readJson<{ itemId?: unknown; quantity?: unknown }>();\n  if (typeof body?.itemId !== \"string\" || typeof body.quantity !== \"number\" || body.quantity <= 0) {\n    throw new BadRequestError(\"itemId and positive quantity are required.\");\n  }\n\n  const childSpan = manager.tracer.startSpan(\n    \"inventory.reserve\",\n    { kind: SpanKind.INTERNAL, attributes: { \"item.id\": body.itemId, quantity: body.quantity } },\n    parentSpan?.spanContext,\n  );\n  childSpan.setStatus({ code: SpanStatusCode.OK });\n  childSpan.end();\n\n  checkoutCounter.add(1, { item: body.itemId });\n  reqLog.info({ itemId: body.itemId, quantity: body.quantity }, \"Checkout processed\");\n\n  return ctx.json(\n    { accepted: true, itemId: body.itemId, traceId: parentSpan?.spanContext.traceId },\n    201,\n  );\n});\n\napp.get(\"/metrics\", createPrometheusMetricsHandler(manager.metrics));\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${addr.host}:${String(addr.port)}`;\n\ntry {\n  const res = await fetch(`${baseUrl}/checkout`, {\n    method: \"POST\",\n    headers: { \"content-type\": \"application/json\" },\n    body: JSON.stringify({ itemId: \"sku-42\", quantity: 2 }),\n  });\n\n  console.log(\"POST /checkout:\", res.status, await res.json());\n  console.log(\n    \"Spans recorded:\",\n    spanExporter.getFinishedSpans().map((s) => s.name),\n  );\n  console.log(\"Structured log entry:\", logLines.at(-1));\n} finally {\n  await app.shutdown();\n  await manager.shutdown();\n}",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "requiresExternal": true,
+        "verificationNotes": "Executable Markdown tutorial (compiles strictly; runtime requires optional peer or external service)"
       }
     },
     {

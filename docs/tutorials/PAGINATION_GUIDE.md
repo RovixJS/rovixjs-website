@@ -23,6 +23,7 @@ Unbounded list endpoints return entire tables at once, causing memory spikes and
 **File:** `src/pagination-app.ts`
 
 ```ts
+import { createHttpErrorHandler } from "@rovixjs-internal/http";
 import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs-internal/node";
 import type { RouteContext } from "@rovixjs-internal/router";
 import { createValidationMiddleware, getValidatedData, type ValidationSchema } from "@rovixjs-internal/validation";
@@ -77,6 +78,9 @@ export const PaginationQuerySchema: ValidationSchema<unknown, PaginationQuery> =
 };
 
 export const app = createNodeHttpApplication({
+  http: {
+    handleRequestError: createHttpErrorHandler(),
+  },
   routes: (r) => {
     r.get(
       "/api/products",
@@ -104,6 +108,39 @@ export const app = createNodeHttpApplication({
     );
   },
 });
+```
+
+### Run & Verify Pagination Bounds + Error Payload
+
+**File:** `src/pagination-verify.ts`
+
+```ts
+import assert from "node:assert/strict";
+import { app } from "./pagination-app.js";
+
+const addr = await app.listen(0, "127.0.0.1");
+const baseUrl = `http://${addr.host}:${String(addr.port)}`;
+
+try {
+  const okRes = await fetch(`${baseUrl}/api/products?page=2&limit=10&sort=price&order=asc`);
+  assert.equal(okRes.status, 200);
+  const okBody = (await okRes.json()) as {
+    meta: { offset: number; sort: string; order: string };
+    pagination: { page: number; totalPages: number; hasNextPage: boolean; hasPrevPage: boolean };
+  };
+  assert.equal(okBody.meta.offset, 10);
+  assert.equal(okBody.pagination.totalPages, 6);
+  assert.equal(okBody.pagination.hasNextPage, true);
+  assert.equal(okBody.pagination.hasPrevPage, true);
+
+  const badRes = await fetch(`${baseUrl}/api/products?sort=drop_table`);
+  assert.equal(badRes.status, 400);
+  const badBody = (await badRes.json()) as { code: string };
+  assert.equal(badBody.code, "ROVIX_VALIDATION_ERROR");
+  console.log("Pagination allowlist & RFC 7807 validation verified cleanly!");
+} finally {
+  await app.shutdown();
+}
 ```
 
 ---

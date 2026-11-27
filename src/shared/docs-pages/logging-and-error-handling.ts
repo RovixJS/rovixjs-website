@@ -70,7 +70,7 @@ const doc: DocItem = {
     {
       "callout": {
         "type": "important",
-        "text": "**`pino` Optional Peer Note**: `@rovixjs-internal/logger-pino` delegates formatting to `pino` (and optional `pino-pretty` in development) when installed, and ships strict redaction/serializer contracts cleanly in TypeScript."
+        "text": "**Installing the Optional `pino` Peer Dependency** `@rovixjs-internal/logger-pino` delegates formatting to `pino` at runtime via Node module resolution (and optional `pino-pretty` in development), and is not automatically bundled into the `minimal` starter. Install `pino` explicitly before calling `createLogger()` or `createLoggingFeature()`: ```bash pnpm add pino # or: npm install pino ```"
       }
     },
     {
@@ -82,8 +82,9 @@ const doc: DocItem = {
         "filename": "src/logger-quickstart.ts",
         "content": "import { Writable } from \"node:stream\";\nimport { createLogger, getRequestLogger, requestLogger } from \"@rovixjs-internal/logger-pino\";\nimport { createApplication } from \"@rovixjs-internal/node\";\n\nconst entries: string[] = [];\nconst destination = new Writable({\n  write(chunk: Buffer, _enc, cb) {\n    entries.push(chunk.toString(\"utf8\").trim());\n    cb();\n  },\n});\n\nconst logger = createLogger({\n  destination,\n  level: \"info\",\n  name: \"quickstart-api\",\n});\n\nconst app = createApplication({ logger: logger.asCoreLogger() });\napp.use(requestLogger({ logger }));\n\napp.get(\"/users/:id\", (ctx) => {\n  const reqLog = getRequestLogger(ctx);\n  reqLog.info({ userId: ctx.getParam(\"id\"), authorization: \"Bearer should-redact\" }, \"User read\");\n  return ctx.json({ id: ctx.getParam(\"id\") });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nawait fetch(`http://${addr.host}:${String(addr.port)}/users/42`);\nawait app.shutdown();\nawait logger.flush();\n\nconsole.log(\"Captured log records:\", entries.length);\nconsole.log(\"Last entry:\", entries.at(-1));",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "requiresExternal": true,
+        "verificationNotes": "Executable Markdown tutorial (compiles strictly; runtime requires optional peer or external service)"
       }
     },
     {
@@ -110,9 +111,10 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/correlated-logging.ts",
         "content": "import { createNodeHttpApplication } from \"@rovixjs-internal/node\";\nimport { createHttpErrorHandler, NotFoundError } from \"@rovixjs-internal/http\";\nimport {\n  createLogger,\n  createLoggingFeature,\n  requestLogger,\n  getRequestLogger,\n  LOGGER_TOKEN,\n} from \"@rovixjs-internal/logger-pino\";\n\nconst rootLogger = createLogger({\n  name: \"billing-api\",\n  level: \"info\",\n  redact: [\"req.headers.authorization\", \"password\", \"token\"],\n});\n\nexport const app = createNodeHttpApplication({\n  logger: rootLogger.asCoreLogger(),\n  features: [\n    createLoggingFeature({\n      logger: rootLogger,\n    }),\n  ],\n  http: {\n    handleRequestError: createHttpErrorHandler({\n      logger: (event) => {\n        rootLogger.error(\n          { err: event.error, correlationId: event.correlationId, level: event.level },\n          event.message,\n        );\n      },\n    }),\n  },\n  routes: (r) => {\n    r.use(requestLogger({ logger: rootLogger }));\n\n    r.get(\"/api/users/:id\", (ctx) => {\n      const log = getRequestLogger(ctx);\n      const id = ctx.getParam(\"id\");\n      log.info({ userId: id }, \"Looking up user\");\n      if (id === \"missing\") {\n        throw new NotFoundError(\"User not found\");\n      }\n      return ctx.json({ id });\n    });\n  },\n});\n\nvoid LOGGER_TOKEN;",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "requiresExternal": true,
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -134,8 +136,9 @@ const doc: DocItem = {
               "filename": "src/exercises/ex-logging.ts",
               "content": "import { createApplication } from \"@rovixjs-internal/core\";\nimport { LOGGER_TOKEN, createLoggingFeature, redactSecrets } from \"@rovixjs-internal/logger-pino\";\n\nconsole.log(redactSecrets(\"Authorization: Bearer topsecret\"));\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createLoggingFeature({ options: { level: \"debug\", name: \"worker\" } })],\n});\n\nawait app.initialize();\napp.container!.get(LOGGER_TOKEN).info(\"Worker initialized via DI\");\nawait app.shutdown();",
               "executable": true,
-              "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationType": "execute",
+              "requiresExternal": true,
+              "verificationNotes": "Executable Markdown tutorial (compiles strictly; runtime requires optional peer or external service)"
             }
           }
         ]

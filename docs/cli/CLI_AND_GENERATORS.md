@@ -49,10 +49,11 @@ Neither CLI duplicates package-manager lifecycle commands (`dev`, `build`, `star
   "dialect": "postgresql",
   "packageManager": "pnpm",
   "installDependencies": false,
-  "initGit": true,
+  "initializeGit": true,
   "packageScope": "@rovixjs-internal"
 }
 ```
+*(Note: `--plan` also accepts legacy `"initGit"` as an alias for `"initializeGit"`.)*
 
 ### Generated Starter Structures
 
@@ -90,7 +91,7 @@ All database starters share `src/server.ts`, `src/config.ts`, `src/app.ts`, `src
 | :--- | :--- | :--- |
 | **`drizzle`** | `drizzle.config.ts`, `src/database/schema.ts`, `src/database/connection.ts`, `src/features/users/`, `db:generate`, `db:migrate`, `db:studio` | `getDrizzleToken()` from `@rovixjs-internal/db-drizzle` |
 | **`prisma`** | `prisma/schema.prisma`, `src/database/prisma.ts`, `src/features/users/`, `db:generate`, `db:migrate`, `db:studio` | `getPrismaToken()` from `@rovixjs-internal/db-prisma` |
-| **`mongoose`** | `src/database/connection.ts`, `src/database/models/user.model.ts`, `src/features/users/`, `db:seed` | `getMongooseToken()` / `getMongooseModelToken()` from `@rovixjs-internal/db-mongoose` |
+| **`mongoose`** | `src/database/connection.ts`, `src/database/models/user.model.ts`, `src/features/users/` *(no `db:*` CLI scripts generated)* | `getMongooseToken()` / `getMongooseModelToken()` from `@rovixjs-internal/db-mongoose` |
 
 ---
 
@@ -191,12 +192,12 @@ Run the generator commands inside your project to create validator, repository, 
 pnpm exec rovix generate validator create-user --style class
 pnpm exec rovix generate repository users
 pnpm exec rovix generate service users
-pnpm exec rovix generate guard auth
+pnpm exec rovix generate guard auth --style class
 pnpm exec rovix generate controller users
 pnpm exec rovix generate feature users
 ```
 
-Wire the generated class controller with `static readonly inject` and explicit fields (`erasableSyntaxOnly` safe):
+Wire the generated files cleanly with `static readonly inject` and explicit private fields (`erasableSyntaxOnly` safe):
 
 **File:** `src/validators/create-user.validator.ts`
 
@@ -246,26 +247,47 @@ export class CreateUserValidator implements ValidationSchema<unknown, CreateUser
 **File:** `src/guards/auth.guard.ts`
 
 ```ts
-import { UnauthorizedError, type RouteMiddleware } from "@rovixjs-internal/node";
+import { UnauthorizedError, type HttpMiddleware, type HttpResponse } from "@rovixjs-internal/http";
+import type { NodeHttpRequest } from "@rovixjs-internal/node";
+import type { RouteContext } from "@rovixjs-internal/router";
 
-export function createAuthGuard(): RouteMiddleware {
-  return async (ctx, next) => {
-    const header = ctx.getHeader("authorization");
-    if (!header?.startsWith("Bearer ")) {
-      throw new UnauthorizedError("Missing Bearer token.");
+export interface AuthGuardOptions {
+  readonly requiredRole?: string;
+}
+
+export class AuthGuard {
+  readonly #options: AuthGuardOptions;
+
+  constructor(options: AuthGuardOptions = {}) {
+    this.#options = options;
+  }
+
+  readonly handle: HttpMiddleware<RouteContext<NodeHttpRequest>, HttpResponse> = async (
+    context,
+    next,
+  ) => {
+    const authHeader = context.request.headers["authorization"];
+    if (typeof authHeader !== "string" || !authHeader.startsWith("Bearer ")) {
+      throw new UnauthorizedError("Missing or invalid authorization header.");
     }
+
+    const token = authHeader.slice(7).trim();
+    if (token.length === 0) {
+      throw new UnauthorizedError("Bearer token must not be empty.");
+    }
+
+    if (this.#options.requiredRole !== undefined) {
+      // Validate role claims against verified identity
+    }
+
     return next();
   };
 }
 ```
 
-**File:** `src/features/users/users.controller.ts`
+**File:** `src/features/users/users.repository.ts`
 
 ```ts
-import { NotFoundError, type HttpResponse } from "@rovixjs-internal/http";
-import type { NodeHttpRequest } from "@rovixjs-internal/node";
-import type { RouteContext } from "@rovixjs-internal/router";
-import { getValidatedData } from "@rovixjs-internal/validation";
 import type { CreateUserInput } from "../../validators/create-user.validator.js";
 
 export interface UserEntity {
@@ -285,49 +307,67 @@ export class UsersRepository {
     return this.#records.get(id) ?? null;
   }
 
-  async save(entity: Omit<UserEntity, "id">): Promise<UserEntity> {
+  async save(entity: CreateUserInput): Promise<UserEntity> {
     const created: UserEntity = { id: crypto.randomUUID(), ...entity };
     this.#records.set(created.id, created);
     return created;
   }
 }
+```
+
+**File:** `src/features/users/users.service.ts`
+
+```ts
+import type { CreateUserInput } from "../../validators/create-user.validator.js";
+import { UsersRepository } from "./users.repository.js";
 
 export class UsersService {
   static readonly inject = [UsersRepository] as const;
-  private readonly repository: UsersRepository;
+  readonly #repository: UsersRepository;
 
   constructor(repository: UsersRepository) {
-    this.repository = repository;
+    this.#repository = repository;
   }
 
   findAll() {
-    return this.repository.findAll();
+    return this.#repository.findAll();
   }
 
   findById(id: string) {
-    return this.repository.findById(id);
+    return this.#repository.findById(id);
   }
 
   create(data: CreateUserInput) {
-    return this.repository.save(data);
+    return this.#repository.save(data);
   }
 }
+```
+
+**File:** `src/features/users/users.controller.ts`
+
+```ts
+import { NotFoundError, type HttpResponse } from "@rovixjs-internal/http";
+import type { NodeHttpRequest } from "@rovixjs-internal/node";
+import type { RouteContext } from "@rovixjs-internal/router";
+import { getValidatedData } from "@rovixjs-internal/validation";
+import type { CreateUserInput } from "../../validators/create-user.validator.js";
+import { UsersService } from "./users.service.js";
 
 export class UsersController {
   static readonly inject = [UsersService] as const;
-  private readonly usersService: UsersService;
+  readonly #usersService: UsersService;
 
   constructor(usersService: UsersService) {
-    this.usersService = usersService;
+    this.#usersService = usersService;
   }
 
   async list(context: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {
-    return context.json({ users: await this.usersService.findAll() });
+    return context.json({ users: await this.#usersService.findAll() });
   }
 
   async getById(context: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {
     const id = context.params["id"] ?? "";
-    const user = await this.usersService.findById(id);
+    const user = await this.#usersService.findById(id);
     if (!user) {
       throw new NotFoundError(`User "${id}" was not found.`);
     }
@@ -336,7 +376,7 @@ export class UsersController {
 
   async create(context: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {
     const { body } = getValidatedData<{ readonly body: CreateUserInput }>(context);
-    return context.json({ user: await this.usersService.create(body) }, 201);
+    return context.json({ user: await this.#usersService.create(body) }, 201);
   }
 }
 ```
@@ -346,9 +386,13 @@ export class UsersController {
 ```ts
 import { defineFeature } from "@rovixjs-internal/core";
 import { createValidationMiddleware } from "@rovixjs-internal/validation";
-import { createAuthGuard } from "../../guards/auth.guard.js";
+import { AuthGuard } from "../../guards/auth.guard.js";
 import { CreateUserValidator } from "../../validators/create-user.validator.js";
-import { UsersController, UsersRepository, UsersService } from "./users.controller.js";
+import { UsersController } from "./users.controller.js";
+import { UsersRepository } from "./users.repository.js";
+import { UsersService } from "./users.service.js";
+
+const authGuard = new AuthGuard();
 
 export const usersFeature = defineFeature({
   name: "users",
@@ -362,7 +406,7 @@ export const usersFeature = defineFeature({
       "POST /": {
         action: "create",
         middleware: [
-          createAuthGuard(),
+          authGuard.handle,
           createValidationMiddleware({ body: new CreateUserValidator() }),
         ],
       },

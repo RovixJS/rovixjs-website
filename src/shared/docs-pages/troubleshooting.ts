@@ -264,7 +264,8 @@ const doc: DocItem = {
         "content": "  npm create rovixjs@latest my-api -- --starter minimal --yes",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Shell/curl workflow command"
+        "skipReason": "shell-workflow",
+        "verificationNotes": "Shell/curl/container workflow reference command"
       }
     },
     {
@@ -282,7 +283,7 @@ const doc: DocItem = {
         "**Cause:** Framework `tsconfig` uses `\"module\": \"NodeNext\"` and `\"moduleResolution\": \"NodeNext\"`, requiring explicit `.js` extensions on relative ESM imports.",
         "**Diagnosis:** Search for extensionless relative imports (`from \"./users.service\"`).",
         "**Solution:** Change imports to `.js` (`import { UsersService } from \"./users.service.js\"`), matching on-disk `.ts` sources.",
-        "**Verification:** Run `npm run typecheck` and `npm run build` followed by `node dist/server.js`."
+        "**Verification:** Run `npm run typecheck` and `npm run build` followed by `node dist/src/server.js` (or `node dist/server.js` if `tsconfig.json` uses `\"rootDir\": \"src\"`)."
       ]
     },
     {
@@ -313,7 +314,8 @@ const doc: DocItem = {
         "content": "  readonly #service: UsersService;\n  constructor(service: UsersService) {\n    this.#service = service;\n  }",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {

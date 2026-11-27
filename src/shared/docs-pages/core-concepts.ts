@@ -233,10 +233,10 @@ const doc: DocItem = {
         "id": "core-concepts-code-1",
         "language": "typescript",
         "filename": "src/di-quickstart.ts",
-        "content": "import {\n  createToken,\n  defineFeature,\n  defineProvider,\n  type FeatureHandlerContext,\n  type ProviderDefinition,\n} from \"@rovixjs-internal/core\";\nimport { createApplication, type NodeHttpRequest, type RouteContext } from \"@rovixjs-internal/node\";\n\ninterface Clock {\n  nowIso(): string;\n}\n\nconst CLOCK_TOKEN = createToken<Clock>(\"Clock\");\n\nclass GreetingService {\n  static readonly inject = [CLOCK_TOKEN] as const;\n  private readonly clock: Clock;\n\n  constructor(clock: Clock) {\n    this.clock = clock;\n  }\n\n  greet(name: string) {\n    return { message: `Hello, ${name}!`, at: this.clock.nowIso() };\n  }\n}\n\nconst GREETING_SERVICE_TOKEN = createToken<GreetingService>(\"GreetingService\");\n\ninterface GreetingContext {\n  readonly greetings: GreetingService;\n}\n\nconst greetingFeature = defineFeature<GreetingContext>({\n  name: \"greeting\",\n  providers: [\n    defineProvider({\n      provide: CLOCK_TOKEN,\n      useValue: { nowIso: () => new Date().toISOString() },\n    }) as ProviderDefinition,\n    defineProvider({\n      provide: GREETING_SERVICE_TOKEN,\n      useClass: GreetingService,\n      inject: [CLOCK_TOKEN],\n    }) as ProviderDefinition,\n  ],\n  context: (container) => ({\n    greetings: container.get(GREETING_SERVICE_TOKEN),\n  }),\n  routes: {\n    prefix: \"/api\",\n    routes: {\n      \"GET /hello/:name\": (\n        ctx: FeatureHandlerContext<GreetingContext, RouteContext<NodeHttpRequest>>,\n      ) => {\n        const name = ctx.getParam(\"name\") ?? \"world\";\n        return ctx.json(ctx.context.greetings.greet(name));\n      },\n    },\n  },\n});\n\nconst app = createApplication({ features: [greetingFeature] });\nawait app.initialize();\n\nconst response = await app.handle({\n  body: (async function* () {})(),\n  headers: {},\n  method: \"GET\",\n  raw: {} as never,\n  signal: new AbortController().signal,\n  url: \"/api/hello/Rovix\",\n});\n\nconsole.log(response.statusCode, response.body);\nawait app.shutdown();",
+        "content": "import {\n  createToken,\n  defineFeature,\n  defineProvider,\n  type FeatureHandlerContext,\n  type ProviderDefinition,\n} from \"@rovixjs-internal/core\";\nimport { createApplication, type NodeHttpRequest, type RouteContext } from \"@rovixjs-internal/node\";\n\ninterface Clock {\n  nowIso(): string;\n}\n\nconst CLOCK_TOKEN = createToken<Clock>(\"Clock\");\n\nclass GreetingService {\n  static readonly inject = [CLOCK_TOKEN] as const;\n  private readonly clock: Clock;\n\n  constructor(clock: Clock) {\n    this.clock = clock;\n  }\n\n  greet(name: string) {\n    return { message: `Hello, ${name}!`, at: this.clock.nowIso() };\n  }\n}\n\nconst GREETING_SERVICE_TOKEN = createToken<GreetingService>(\"GreetingService\");\n\ninterface GreetingContext {\n  readonly greetings: GreetingService;\n}\n\nconst greetingFeature = defineFeature<GreetingContext>({\n  name: \"greeting\",\n  providers: [\n    defineProvider({\n      provide: CLOCK_TOKEN,\n      useValue: { nowIso: () => new Date().toISOString() },\n    }) as ProviderDefinition,\n    defineProvider({\n      provide: GREETING_SERVICE_TOKEN,\n      useClass: GreetingService,\n      inject: [CLOCK_TOKEN],\n    }) as ProviderDefinition,\n  ],\n  context: (container) => ({\n    greetings: container.get(GREETING_SERVICE_TOKEN),\n  }),\n  routes: {\n    prefix: \"/api\",\n    routes: {\n      \"GET /hello/:name\": (\n        ctx: FeatureHandlerContext<GreetingContext, RouteContext<NodeHttpRequest>>,\n      ) => {\n        const name = ctx.getParam(\"name\") ?? \"world\";\n        return ctx.json(ctx.context.greetings.greet(name));\n      },\n    },\n  },\n});\n\nconst app = createApplication({ features: [greetingFeature], http: { port: 0 } });\nawait app.initialize();\n\nconst response = await app.handle({\n  body: (async function* () {})(),\n  headers: {},\n  method: \"GET\",\n  raw: {} as never,\n  signal: new AbortController().signal,\n  url: \"/api/hello/Rovix\",\n});\n\nconsole.log(response.statusCode, response.body);\nawait app.shutdown();",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {
@@ -253,7 +253,8 @@ const doc: DocItem = {
         "content": "export function createToken<T>(description: string): Token<T>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -273,7 +274,8 @@ const doc: DocItem = {
         "content": "export function defineProvider<T>(options: DefineProviderOptions<T>): ProviderDefinition<T>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -306,7 +308,8 @@ const doc: DocItem = {
         "content": "export function defineFeature<TContext = unknown>(\n  definition: FeatureDefinition<TContext>,\n): FeatureDefinition<TContext>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -321,6 +324,22 @@ const doc: DocItem = {
         "`middleware` (`readonly unknown[]`): Middleware prepended to routes inside this feature.",
         "`routes`: Object route map (`{ prefix?, controller?, routes: { \"GET /path\": handler | { handler, middleware } | \"actionName\" } }`) compiled automatically by `compileFeatureRoutes` at startup. *(Note: callback-form functions on `feature.routes` are skipped by `compileFeatureRoutes`; pass builder callbacks via `createApplication({ routes })` or mount `app.controller(...)` instead.)*",
         "`initialize` / `dispose`: Feature-level lifecycle hooks."
+      ],
+      "listItems": [
+        {
+          "text": "**Key Properties**:",
+          "children": [
+            "`name` (`string`, required non-empty)",
+            "`dependencies` (`readonly FeatureDefinition[]`): Imported peer features whose `exports` become visible here.",
+            "`providers` (`readonly (ClassConstructor | ProviderDefinition)[]`)",
+            "`exports` (`readonly ProviderToken[]`): Subset of this feature's tokens exposed to dependents.",
+            "`global` (`boolean`): Makes `exports` visible to all features without listing `dependencies`.",
+            "`context` (`(container: Container) => TContext`): Builds `ctx.context` **once at startup** during `compileFeatureRoutes` using the application `Container`. Resolving `\"request\"`-scoped tokens inside `feature.context` throws `ProviderScopeError`; resolve `\"singleton\"`/`\"transient\"` services here and resolve `\"request\"`-scoped services per request inside handlers or middleware.",
+            "`middleware` (`readonly unknown[]`): Middleware prepended to routes inside this feature.",
+            "`routes`: Object route map (`{ prefix?, controller?, routes: { \"GET /path\": handler | { handler, middleware } | \"actionName\" } }`) compiled automatically by `compileFeatureRoutes` at startup. *(Note: callback-form functions on `feature.routes` are skipped by `compileFeatureRoutes`; pass builder callbacks via `createApplication({ routes })` or mount `app.controller(...)` instead.)*",
+            "`initialize` / `dispose`: Feature-level lifecycle hooks."
+          ]
+        }
       ]
     },
     {
@@ -351,9 +370,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/services/mailer.service.ts",
         "content": "import { createToken } from \"@rovixjs-internal/core\";\n\nexport interface MailConfig {\n  readonly fromAddress: string;\n}\n\nexport const MAIL_CONFIG_TOKEN = createToken<MailConfig>(\"MailConfig\");\n\nexport class MailerService {\n  static readonly inject = [MAIL_CONFIG_TOKEN] as const;\n  readonly sent: Array<{ readonly to: string; readonly from: string }> = [];\n  private readonly config: MailConfig;\n\n  constructor(config: MailConfig) {\n    this.config = config;\n  }\n\n  sendWelcome(to: string): void {\n    this.sent.push({ from: this.config.fromAddress, to });\n  }\n}",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -371,9 +390,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/features/shared-audit.ts",
         "content": "import {\n  createToken,\n  defineFeature,\n  defineProvider,\n  type ProviderDefinition,\n} from \"@rovixjs-internal/core\";\n\nexport const AUDIT_LOG_TOKEN = createToken<string[]>(\"AuditLog\");\n\nexport const sharedAuditFeature = defineFeature({\n  name: \"audit\",\n  providers: [defineProvider({ provide: AUDIT_LOG_TOKEN, useValue: [] }) as ProviderDefinition],\n  exports: [AUDIT_LOG_TOKEN],\n});",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -391,9 +410,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/features/overrides-demo.ts",
         "content": "import { createToken, defineFeature, defineProvider } from \"@rovixjs-internal/core\";\nimport { createApplication } from \"@rovixjs-internal/node\";\n\nconst CLOCK_TOKEN = createToken<() => string>(\"clock\");\n\nconst clockFeature = defineFeature({\n  name: \"clock\",\n  providers: [\n    defineProvider<unknown>({\n      provide: CLOCK_TOKEN,\n      useValue: () => new Date().toISOString(),\n    }),\n  ],\n  exports: [CLOCK_TOKEN],\n});\n\nexport const testApp = createApplication({\n  features: [clockFeature],\n  overrides: [\n    {\n      action: \"replace\",\n      token: CLOCK_TOKEN,\n      useValue: () => \"2026-01-01T00:00:00.000Z\",\n    },\n  ],\n});",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -404,19 +423,26 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Objective**: Observe lifetime isolation between `\"singleton\"` and `\"request\"` scopes.",
-        "**Requirements**:"
-      ]
-    },
-    {
-      "list": [
+        "**Requirements**:",
         "Define `REQUEST_ID = createToken<string>(\"RequestId\")` using a factory with `scope: \"request\"` generating a UUID (`randomUUID()`).",
-        "Resolve the token twice inside the **same** `RequestScopeContainer` (confirm identical IDs) and once inside a **second** `RequestScopeContainer` (confirm distinct IDs)."
-      ],
-      "listOrdered": true
-    },
-    {
-      "list": [
+        "Resolve the token twice inside the **same** `RequestScopeContainer` (confirm identical IDs) and once inside a **second** `RequestScopeContainer` (confirm distinct IDs).",
         "**Suggested File**: `src/exercises/ex1-request-scope.ts`"
+      ],
+      "listItems": [
+        {
+          "text": "**Objective**: Observe lifetime isolation between `\"singleton\"` and `\"request\"` scopes."
+        },
+        {
+          "text": "**Requirements**:",
+          "children": [
+            "Define `REQUEST_ID = createToken<string>(\"RequestId\")` using a factory with `scope: \"request\"` generating a UUID (`randomUUID()`).",
+            "Resolve the token twice inside the **same** `RequestScopeContainer` (confirm identical IDs) and once inside a **second** `RequestScopeContainer` (confirm distinct IDs)."
+          ],
+          "childrenOrdered": true
+        },
+        {
+          "text": "**Suggested File**: `src/exercises/ex1-request-scope.ts`"
+        }
       ]
     },
     {
@@ -424,20 +450,28 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Objective**: Verify RovixJS blocks unexported provider access between features.",
-        "**Requirements**:"
-      ]
-    },
-    {
-      "list": [
+        "**Requirements**:",
         "Create a `billingFeature` registering `INTERNAL_KEY` **with** `exports: [INTERNAL_KEY]`.",
         "Create a `reportingFeature` with `dependencies: [billingFeature]` consuming `INTERNAL_KEY`.",
-        "Boot Core `createApplication`, confirm startup succeeds, then test removing `INTERNAL_KEY` from `exports` locally to observe `ApplicationInitializationError` caused by `FeatureVisibilityError`."
-      ],
-      "listOrdered": true
-    },
-    {
-      "list": [
+        "Boot Core `createApplication`, confirm startup succeeds, then test removing `INTERNAL_KEY` from `exports` locally to observe `ApplicationInitializationError` caused by `FeatureVisibilityError`.",
         "**Suggested File**: `src/exercises/ex2-visibility.ts`"
+      ],
+      "listItems": [
+        {
+          "text": "**Objective**: Verify RovixJS blocks unexported provider access between features."
+        },
+        {
+          "text": "**Requirements**:",
+          "children": [
+            "Create a `billingFeature` registering `INTERNAL_KEY` **with** `exports: [INTERNAL_KEY]`.",
+            "Create a `reportingFeature` with `dependencies: [billingFeature]` consuming `INTERNAL_KEY`.",
+            "Boot Core `createApplication`, confirm startup succeeds, then test removing `INTERNAL_KEY` from `exports` locally to observe `ApplicationInitializationError` caused by `FeatureVisibilityError`."
+          ],
+          "childrenOrdered": true
+        },
+        {
+          "text": "**Suggested File**: `src/exercises/ex2-visibility.ts`"
+        }
       ]
     },
     {
@@ -452,8 +486,8 @@ const doc: DocItem = {
               "filename": "src/exercises/ex1-request-scope.ts",
               "content": "import { randomUUID } from \"node:crypto\";\nimport {\n  createApplication,\n  createToken,\n  defineProvider,\n  type ProviderDefinition,\n} from \"@rovixjs-internal/core\";\n\nconst REQUEST_ID = createToken<string>(\"RequestId\");\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  providers: [\n    defineProvider({\n      provide: REQUEST_ID,\n      scope: \"request\",\n      factory: () => randomUUID(),\n    }) as ProviderDefinition,\n  ],\n});\n\nawait app.initialize();\nconst scopeA = app.container!.createRequestScope();\nconst scopeB = app.container!.createRequestScope();\n\nconsole.log(\"Same scope matches:\", scopeA.get(REQUEST_ID) === scopeA.get(REQUEST_ID));\nconsole.log(\"Different scopes differ:\", scopeA.get(REQUEST_ID) !== scopeB.get(REQUEST_ID));\n\nawait scopeA.dispose();\nawait scopeB.dispose();\nawait app.shutdown();",
               "executable": true,
-              "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationType": "execute",
+              "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
             }
           },
           {
@@ -464,8 +498,8 @@ const doc: DocItem = {
               "filename": "src/exercises/ex2-visibility.ts",
               "content": "import {\n  createApplication,\n  createToken,\n  defineFeature,\n  defineProvider,\n  type ProviderDefinition,\n} from \"@rovixjs-internal/core\";\n\nconst INTERNAL_KEY = createToken<string>(\"InternalKey\");\nconst REPORT = createToken<string>(\"Report\");\n\nconst billingFeature = defineFeature({\n  name: \"billing\",\n  providers: [defineProvider({ provide: INTERNAL_KEY, useValue: \"v1\" }) as ProviderDefinition],\n  exports: [INTERNAL_KEY],\n});\n\nconst reportingFeature = defineFeature({\n  name: \"reporting\",\n  dependencies: [billingFeature],\n  providers: [\n    defineProvider({\n      provide: REPORT,\n      inject: [INTERNAL_KEY],\n      factory: (key) => `report-${String(key)}`,\n    }) as ProviderDefinition,\n  ],\n});\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [billingFeature, reportingFeature],\n});\n\nawait app.initialize();\nconsole.log(\"Compiled cleanly; features encapsulated.\");\nawait app.shutdown();",
               "executable": true,
-              "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationType": "execute",
+              "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
             }
           }
         ]
@@ -487,7 +521,9 @@ const doc: DocItem = {
         "language": "text",
         "content": "di-suite/\n└── src/\n    ├── notifications.feature.ts\n    ├── billing.feature.ts\n    └── main.ts",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "non-code-artifact",
+        "verificationNotes": "Configuration, template, diagram, or terminal output illustration"
       }
     },
     {
@@ -499,9 +535,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/notifications.feature.ts",
         "content": "import {\n  createToken,\n  defineFeature,\n  defineProvider,\n  type ProviderDefinition,\n} from \"@rovixjs-internal/core\";\n\nexport interface DeliveryRecord {\n  readonly recipient: string;\n  readonly message: string;\n}\n\nexport class NotificationService {\n  readonly sent: DeliveryRecord[] = [];\n\n  notify(recipient: string, message: string): DeliveryRecord {\n    const entry = { recipient, message };\n    this.sent.push(entry);\n    return entry;\n  }\n}\n\nexport const NOTIFICATION_TOKEN = createToken<NotificationService>(\"NotificationService\");\n\nexport const notificationsFeature = defineFeature({\n  name: \"notifications\",\n  providers: [\n    defineProvider({\n      provide: NOTIFICATION_TOKEN,\n      useClass: NotificationService,\n    }) as ProviderDefinition,\n  ],\n  exports: [NOTIFICATION_TOKEN],\n});",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -511,9 +547,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/billing.feature.ts",
         "content": "import {\n  createToken,\n  defineFeature,\n  defineProvider,\n  type FeatureHandlerContext,\n  type ProviderDefinition,\n} from \"@rovixjs-internal/core\";\nimport { readJsonBody, type NodeHttpRequest, type RouteContext } from \"@rovixjs-internal/node\";\nimport {\n  NOTIFICATION_TOKEN,\n  NotificationService,\n  notificationsFeature,\n} from \"./notifications.feature.js\";\n\nexport class BillingService {\n  static readonly inject = [NOTIFICATION_TOKEN] as const;\n  private readonly notifications: NotificationService;\n\n  constructor(notifications: NotificationService) {\n    this.notifications = notifications;\n  }\n\n  charge(customerEmail: string, amountCents: number) {\n    const receipt = this.notifications.notify(\n      customerEmail,\n      `Charged $${(amountCents / 100).toFixed(2)}`,\n    );\n    return { paid: true, amountCents, receipt };\n  }\n}\n\nexport const BILLING_SERVICE_TOKEN = createToken<BillingService>(\"BillingService\");\n\ninterface BillingContext {\n  readonly billing: BillingService;\n}\n\nexport const billingFeature = defineFeature<BillingContext>({\n  name: \"billing\",\n  dependencies: [notificationsFeature],\n  providers: [\n    defineProvider({\n      provide: BILLING_SERVICE_TOKEN,\n      useClass: BillingService,\n      inject: [NOTIFICATION_TOKEN],\n    }) as ProviderDefinition,\n  ],\n  context: (container) => ({\n    billing: container.get(BILLING_SERVICE_TOKEN),\n  }),\n  routes: {\n    prefix: \"/billing\",\n    routes: {\n      \"POST /charge\": async (\n        ctx: FeatureHandlerContext<BillingContext, RouteContext<NodeHttpRequest>>,\n      ) => {\n        const body = await readJsonBody<{ email?: string; amountCents?: number }>(ctx.request);\n        const result = ctx.context.billing.charge(\n          body?.email ?? \"unknown@example.com\",\n          body?.amountCents ?? 0,\n        );\n        return ctx.json(result, 201);\n      },\n    },\n  },\n});",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -524,8 +560,8 @@ const doc: DocItem = {
         "filename": "src/main.ts",
         "content": "import { createApplication } from \"@rovixjs-internal/node\";\nimport { billingFeature } from \"./billing.feature.js\";\nimport { NOTIFICATION_TOKEN, notificationsFeature } from \"./notifications.feature.js\";\n\nconst app = createApplication({\n  bodyParser: true,\n  features: [notificationsFeature, billingFeature],\n});\n\nconst address = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${address.host}:${String(address.port)}`;\n\nconst res = await fetch(`${baseUrl}/billing/charge`, {\n  method: \"POST\",\n  headers: { \"content-type\": \"application/json\" },\n  body: JSON.stringify({ email: \"alex@example.com\", amountCents: 2500 }),\n});\n\nconsole.log(\"HTTP response:\", res.status, await res.json());\nconsole.log(\"Stored notifications:\", app.container?.get(NOTIFICATION_TOKEN).sent.length);\n\nawait app.shutdown();",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {

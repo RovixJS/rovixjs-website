@@ -18,7 +18,7 @@ interface LearningPathCard {
 const LEARNING_PATHS: readonly LearningPathCard[] = [
   {
     title: "Beginner Start",
-    audience: "0 -> First API in 15 min",
+    audience: "0 → First API in 15 min",
     description:
       "Install Node/TypeScript, scaffold your first starter with create-rovixjs, understand all 15 files, and write clean route tests.",
     href: "/docs/installation",
@@ -214,7 +214,7 @@ const created = await svc.createUser(parseUser(input));`,
 }
 
 const svc = new UsersService(stubRepo);`,
-    keyDifference: "Identical runtime ValidationError (400) -> RFC 7807 Problem Details serialization.",
+    keyDifference: "Identical runtime ValidationError (400) → RFC 7807 Problem Details serialization.",
   },
 ];
 
@@ -333,7 +333,7 @@ const REQUEST_STEPS: readonly LifecycleStep[] = [
     number: "04",
     name: "Radix Trie Matching",
     pkg: "@rovixjs-internal/router",
-    summary: "Matches exact static table O(1) -> :param -> /*wildcard, or dispatches 405 / 404.",
+    summary: "Matches exact static table O(1) → :param → /*wildcard, or dispatches 405 / 404.",
     detail:
       "Compiled once at app.initialize() time. Automatically handles HEAD via GET when autoHead is enabled.",
   },
@@ -349,7 +349,7 @@ const REQUEST_STEPS: readonly LifecycleStep[] = [
     number: "06",
     name: "Handler Response or RFC 7807 Boundary",
     pkg: "@rovixjs-internal/http",
-    summary: "Returns immutable HttpResponse or catches HttpError/unknown throw -> problem+json.",
+    summary: "Returns immutable HttpResponse or catches HttpError/unknown throw → problem+json.",
     detail:
       "Correlation ID attached cleanly; 5xx internal error messages and stack traces are redacted automatically when environment === 'production'.",
   },
@@ -519,7 +519,7 @@ export function CliCommandExplorer() {
     builtCmd = `npx rovix generate ${genType} orders --style ${genStyle}${dryRun ? " --dry-run" : ""}`;
     outputNote =
       genType === "middleware" || genType === "guard" || genType === "validator"
-        ? `Emits src/${genType}s/orders.${genType}.ts (${genStyle} template). Note: review guard --style class for erasableSyntaxOnly fields.`
+        ? `Emits src/${genType}s/orders.${genType}.ts (${genStyle} template, erasableSyntaxOnly safe).`
         : `Emits src/features/orders/orders.${genType}.ts (${genStyle} template).`;
   } else {
     builtCmd = "npx rovix doctor --json";
@@ -695,7 +695,7 @@ export function ProjectStructureExplorer() {
       className="my-8 rounded-xl border border-[var(--border-default)] bg-[var(--bg-secondary)] p-6 dark:bg-[#20232B]"
     >
       <h3 className="text-xl font-bold text-[var(--text-primary)]">
-        Inspect Starter Files (`create-rovixjs --starter minimal`)
+        Inspect Starter Files (<code className="font-mono text-[var(--accent-primary)]">create-rovixjs --starter minimal</code>)
       </h3>
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-1.5">
@@ -782,7 +782,7 @@ export function Rfc7807ErrorExplorer() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-xl font-bold text-[var(--text-primary)]">
-          RFC 7807 `application/problem+json` Explorer
+          RFC 7807 <code className="font-mono text-[var(--accent-primary)]">application/problem+json</code> Explorer
         </h3>
         <div className="flex flex-wrap gap-2">
           {(["validation", "not_found", "internal"] as const).map((k) => (
@@ -827,7 +827,7 @@ const TUTORIAL_ITEMS = [
   { slug: "beginner-projects", title: "Level 1: Hello World & Tasks REST API" },
   { slug: "functional-development", title: "Level 1B: Functional Users API" },
   { slug: "class-based-development", title: "Level 1C: Class-Based Users API" },
-  { slug: "crud-tutorial", title: "Level 2: Database-Backed Users CRUD" },
+  { slug: "crud-tutorial", title: "Level 2: Complete Users CRUD Architecture" },
   { slug: "ecommerce-api-tutorial", title: "Level 2B: Multi-Feature E-Commerce Orders API" },
   { slug: "production-api-tutorial", title: "Level 3: Production Security, Logs & Metrics API" },
 ];
@@ -897,16 +897,23 @@ export function TutorialProgressTracker() {
                 >
                   {isDone && <CheckIcon className="h-3.5 w-3.5" />}
                 </span>
-                <span className={isDone ? "line-through text-[var(--text-muted)]" : ""}>
+                <span className={isDone ? "font-semibold text-[var(--text-primary)]" : ""}>
                   {item.title}
                 </span>
               </button>
-              <Link
-                to={`/docs/${item.slug}`}
-                className="shrink-0 text-base text-[var(--accent-primary)] hover:underline"
-              >
-                Open
-              </Link>
+              <div className="flex shrink-0 items-center gap-2">
+                {isDone && (
+                  <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    Done
+                  </span>
+                )}
+                <Link
+                  to={`/docs/${item.slug}`}
+                  className="shrink-0 text-base text-[var(--accent-primary)] hover:underline"
+                >
+                  Open
+                </Link>
+              </div>
             </div>
           );
         })}

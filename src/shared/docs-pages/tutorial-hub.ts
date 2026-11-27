@@ -92,15 +92,15 @@ const doc: DocItem = {
         ],
         "rows": [
           [
-            "**4. Database-Backed Users CRUD API**",
-            "Drizzle / database repositories, validated inputs, integration assertions",
+            "**4. Feature-Structured In-Memory Users CRUD API**",
+            "Feature boundaries, `HttpError` (`404`/`409`), swappable repository interface, integration assertions",
             "Class-Based",
             "[CRUD Tutorial](/docs/crud-tutorial)"
           ],
           [
             "**5. Authentication & RBAC Guards**",
             "Bearer token extraction, route-level role guards, `401`/`403` boundaries",
-            "Functional & Class",
+            "Functional",
             "[Authentication & RBAC](/docs/authentication-guide)"
           ],
           [
@@ -153,18 +153,18 @@ const doc: DocItem = {
     },
     {
       "title": "How to Run Every Tutorial Locally",
-      "text": "Because workspace packages currently use `@rovixjs-internal/*` (see [Package Identity](/docs/package-identity)), scaffold a clean sandbox project first:",
+      "text": "Because workspace packages are currently pre-release (`@rovixjs-internal/*` at `0.0.0`, see [Package Identity](/docs/package-identity)), `create-rovixjs` is **not published to public npm yet**. Run it from your local monorepo checkout (or tarball `.packages` directory) with `--skip-install`, wire workspace/tarball dependencies, and install any optional peers needed by a tutorial (such as `pino` for Tutorial 9):",
       "code": {
         "id": "tutorial-hub-code-1",
         "language": "bash",
-        "content": "npm create rovixjs@latest tutorial-sandbox -- --starter minimal --package-manager pnpm\ncd tutorial-sandbox",
+        "content": "node packages/create-rovixjs/bin/create-rovixjs.js tutorial-sandbox --starter minimal --package-manager pnpm --skip-install --yes\ncd tutorial-sandbox\npnpm install\n# Optional peer required by @rovixjs-internal/logger-pino (Tutorial 9 / Logging guide):\npnpm add pino",
         "executable": false,
-        "verificationType": "none",
-        "verificationNotes": "Shell/curl workflow command"
+        "verificationType": "cli",
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {
-      "text": "Then place each tutorial's files inside `src/` and run `npm run typecheck` + `npm run test` (or `node --import tsx src/server.ts`). Every code block in these tutorials that imports `@rovixjs-internal/*` directly is continuously compiled by `test/test-docs-examples.mjs` on every repository change."
+      "text": "Then place each tutorial's files inside `src/`, compile with `npx tsc`, and run the emitted JavaScript (`node dist/...`, or use `npx tsx src/...` in development). Every runnable code block and multi-file tutorial is continuously verified by `npm run verify:docs`."
     }
   ]
 };

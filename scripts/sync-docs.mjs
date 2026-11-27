@@ -556,41 +556,85 @@ function rewriteLinks(str, currentMdDir) {
 const HAS_UNINSTALLED_PEER =
   /\bfrom\s+["'](?:zod|valibot|arktype|pg|drizzle-orm(?:\/[^"']*)?|drizzle-kit|@prisma\/client|mongoose|mysql2(?:\/[^"']*)?|better-sqlite3|pino)["']/;
 
+const REQUIRES_EXTERNAL_RUNTIME_PEER =
+  /@rovixjs(?:-internal)?\/logger-pino|\bfrom\s+["'](?:pg|drizzle-orm(?:\/[^"']*)?|drizzle-kit|@prisma\/client|mongoose|mysql2(?:\/[^"']*)?|better-sqlite3|pino)["']/;
+
+const IS_EXECUTABLE_TS = (slug, explicitFilename, content) => {
+  if (!/\bimport\s+/.test(content)) return false;
+  if (HAS_UNINSTALLED_PEER.test(content)) return false;
+  if (explicitFilename && /\.(?:verify|test)\.ts$/.test(explicitFilename) && !/from\s+["']vitest["']/.test(content)) {
+    return true;
+  }
+  if (
+    slug === "ecommerce-api-tutorial" && explicitFilename === "src/main.ts" ||
+    slug === "production-api-tutorial" && (explicitFilename === "src/production-server.ts" || /Production REST API verified cleanly/.test(content)) ||
+    slug === "deployment" && explicitFilename === "src/verify-prod.ts" ||
+    slug === "beginner-projects" && /listen\(0/.test(content) && /assert\./.test(content)
+  ) {
+    return true;
+  }
+  return (
+    /(?:await\s+(?:app|server)\.listen\(0|await\s+app\.initialize\(\))/.test(content) &&
+    /(?:await\s+(?:app|server)\.(?:shutdown|close)\(|assert\.)/.test(content)
+  );
+};
+
 function classifyCodeBlock(slug, blockIndex, language, content, explicitFilename) {
   const normLang = (language || "text").toLowerCase().trim();
   const baseId = `${slug}-code-${blockIndex + 1}`;
   if (normLang === "ts" || normLang === "typescript") {
     const filename = explicitFilename || `${slug}-${blockIndex + 1}.ts`;
-    if (HAS_UNINSTALLED_PEER.test(content)) {
+    const hasImport = /\bimport\s+/.test(content);
+    const hasRovixOrRelative = /@rovixjs(?:-internal)?\/|from\s+["']\.\.?\//.test(content);
+    const usesPeer = HAS_UNINSTALLED_PEER.test(content);
+    const usesRuntimePeer = REQUIRES_EXTERNAL_RUNTIME_PEER.test(content);
+
+    if (hasImport && (hasRovixOrRelative || usesPeer || Boolean(explicitFilename))) {
+      const exec = IS_EXECUTABLE_TS(slug, explicitFilename, content);
       return {
         id: baseId,
         language: "typescript",
         filename,
         content,
-        executable: false,
-        verificationType: "none",
-        verificationNotes:
-          "Requires optional peer dependencies (e.g., zod, drizzle-orm, pg, @prisma/client, mongoose, or pino)",
+        executable: exec,
+        verificationType: exec ? "execute" : "compile",
+        ...(usesRuntimePeer ? { requiresExternal: true } : {}),
+        verificationNotes: exec
+          ? usesRuntimePeer
+            ? "Executable Markdown tutorial (compiles strictly; runtime requires optional peer or external service)"
+            : "Executable Markdown code example compiled and run against RovixJS runtime"
+          : usesPeer
+            ? "Compile-verified TypeScript snippet using installed/structural peer definitions"
+            : "TypeScript snippet compiled against installed @rovixjs-internal/* definitions",
       };
     }
 
-    const hasImport = /\bimport\s+/.test(content);
-    const hasRovixOrRelative = /@rovixjs(?:-internal)?\/|from\s+["']\.\.?\//.test(content);
-    const shouldCompile = hasImport && (hasRovixOrRelative || Boolean(explicitFilename));
+    let skipReason = "inline-fragment";
+    let verificationNotes = "Partial inline TypeScript fragment without module imports";
+    if (slug.startsWith("api-")) {
+      skipReason = "api-declaration";
+      verificationNotes = "AST-extracted .d.ts type/API declaration signature";
+    } else if (/Anti-pattern|^\s*\/\/\s*BAD\b|❌/i.test(content)) {
+      skipReason = "anti-pattern-illustration";
+      verificationNotes = "Intentional anti-pattern illustration (non-compilable by design)";
+    } else if (/\bexport\s+(?:declare|interface|type)\b|^(?:interface|type)\s+/m.test(content)) {
+      skipReason = "guide-signature";
+      verificationNotes = "API signature or structural contract overview";
+    }
+
     return {
       id: baseId,
       language: "typescript",
       filename,
       content,
-      executable: shouldCompile,
-      verificationType: shouldCompile ? "compile" : "none",
-      verificationNotes: shouldCompile
-        ? "TypeScript snippet compiled against installed @rovixjs/* definitions"
-        : "Type definition, API signature, or structural TypeScript snippet",
+      executable: false,
+      verificationType: "none",
+      skipReason,
+      verificationNotes,
     };
   }
   if (normLang === "sh" || normLang === "bash" || normLang === "shell") {
-    const hasCli = /create-rovixjs|rovix\s+/.test(content);
+    const hasCli = /create-rovixjs|\brovix\s+/.test(content);
     return {
       id: baseId,
       language: "bash",
@@ -598,9 +642,10 @@ function classifyCodeBlock(slug, blockIndex, language, content, explicitFilename
       content,
       executable: false,
       verificationType: hasCli ? "cli" : "none",
+      ...(hasCli ? {} : { skipReason: "shell-workflow" }),
       verificationNotes: hasCli
-        ? "Verified against live CLI parser and help output"
-        : "Shell/curl workflow command",
+        ? "Verified against live CLI parser, execution, and help output"
+        : "Shell/curl/container workflow reference command",
     };
   }
   const normalizedLanguage =
@@ -612,6 +657,11 @@ function classifyCodeBlock(slug, blockIndex, language, content, explicitFilename
     content,
     executable: false,
     verificationType: "none",
+    skipReason: normalizedLanguage === "json" ? "json-config" : "non-code-artifact",
+    verificationNotes:
+      normalizedLanguage === "json"
+        ? "JSON configuration validated via JSON.parse"
+        : "Configuration, template, diagram, or terminal output illustration",
   };
 }
 
@@ -659,7 +709,20 @@ function parseLinesToSections(
 
   function flushList() {
     if (listBuf.length === 0) return;
-    const items = listBuf.map((item) => rewriteLinks(item, currentMdDir));
+    const resolvedItems = listBuf.map((entry) => ({
+      text: rewriteLinks(entry.text, currentMdDir),
+      children: entry.children.map((child) => rewriteLinks(child, currentMdDir)),
+      childrenOrdered: entry.childrenOrdered,
+    }));
+    const items = resolvedItems.flatMap((entry) => [entry.text, ...entry.children]);
+    const hasNested = resolvedItems.some((entry) => entry.children.length > 0);
+    const listItems = hasNested
+      ? resolvedItems.map((entry) => ({
+          text: entry.text,
+          ...(entry.children.length > 0 ? { children: entry.children } : {}),
+          ...(entry.children.length > 0 && entry.childrenOrdered ? { childrenOrdered: true } : {}),
+        }))
+      : undefined;
     const ordered = listOrdered;
     listBuf = [];
     listOrdered = false;
@@ -667,11 +730,37 @@ function parseLinesToSections(
     const sec = ensureSection(undefined);
     if (!sec.list && !sec.code && !sec.table && !sec.details) {
       sec.list = items;
+      if (listItems) sec.listItems = listItems;
       if (ordered) sec.listOrdered = true;
     } else {
-      currentSection = ordered ? { list: items, listOrdered: true } : { list: items };
+      currentSection = {
+        list: items,
+        ...(listItems ? { listItems } : {}),
+        ...(ordered ? { listOrdered: true } : {}),
+      };
       sections.push(currentSection);
     }
+  }
+
+  function consumeListContinuation(initialText) {
+    let acc = initialText;
+    i++;
+    while (
+      i < lines.length &&
+      lines[i].trim() !== "" &&
+      !/^[-*]\s+/.test(lines[i].trim()) &&
+      !/^\d+\.\s+/.test(lines[i].trim()) &&
+      !lines[i].trim().startsWith("#") &&
+      !lines[i].trim().startsWith("```") &&
+      !lines[i].trim().startsWith(">") &&
+      !lines[i].trim().startsWith("|") &&
+      !/^<\/?details/i.test(lines[i].trim()) &&
+      lines[i].startsWith("  ")
+    ) {
+      acc += " " + lines[i].trim();
+      i++;
+    }
+    return acc.replace(/\s+/g, " ").trim();
   }
 
   let i = 0;
@@ -805,7 +894,9 @@ function parseLinesToSections(
       const level = rawLevel >= 4 ? 4 : rawLevel;
       const rawTitle = headingMatch[2].trim();
       const cleanTitle = rewriteLinks(rawTitle, currentMdDir).replace(/\s*\(`[^`]+`\)\s*$/, (m) => m);
-      const headingFileMatch = rawTitle.match(/^(?:\*\*)?File:(?:\*\*)?\s*`([^`\s]+)`/i);
+      const headingFileMatch =
+        rawTitle.match(/^(?:\*\*)?File:(?:\*\*)?\s*`([^`\s]+)`/i) ??
+        rawTitle.match(/\(`([^`\s]+\.(?:ts|js|json))`\)/i);
       pendingFilename = headingFileMatch ? headingFileMatch[1] : undefined;
       if (allowHeadingsInToc && (level === 2 || level === 3)) {
         const id = nextHeadingId(cleanTitle);
@@ -904,35 +995,25 @@ function parseLinesToSections(
       continue;
     }
 
-    // List item (- / * / 1.)
+    // List item (- / * / 1.) with nested indented sub-items preserved
     const ulMatch = trimmed.match(/^[-*]\s+(.*)$/);
     const olMatch = !ulMatch ? trimmed.match(/^\d+\.\s+(.*)$/) : null;
     if (ulMatch || olMatch) {
       flushParagraph();
       const itemIsOrdered = Boolean(olMatch);
+      const indent = line.length - line.trimStart().length;
+      const itemText = consumeListContinuation((ulMatch || olMatch)[1]);
+      if (indent >= 2 && listBuf.length > 0) {
+        const parentItem = listBuf[listBuf.length - 1];
+        parentItem.children.push(itemText);
+        if (itemIsOrdered) parentItem.childrenOrdered = true;
+        continue;
+      }
       if (listBuf.length > 0 && listOrdered !== itemIsOrdered) {
         flushList();
       }
       listOrdered = itemIsOrdered;
-      let itemText = (ulMatch || olMatch)[1];
-      i++;
-      while (
-        i < lines.length &&
-        lines[i].trim() !== "" &&
-        !lines[i].trim().startsWith("-") &&
-        !lines[i].trim().startsWith("*") &&
-        !/^\d+\.\s+/.test(lines[i].trim()) &&
-        !lines[i].trim().startsWith("#") &&
-        !lines[i].trim().startsWith("```") &&
-        !lines[i].trim().startsWith(">") &&
-        !lines[i].trim().startsWith("|") &&
-        !/^<\/?details/i.test(lines[i].trim()) &&
-        lines[i].startsWith("  ")
-      ) {
-        itemText += " " + lines[i].trim();
-        i++;
-      }
-      listBuf.push(itemText.replace(/\s+/g, " ").trim());
+      listBuf.push({ text: itemText, children: [], childrenOrdered: false });
       continue;
     }
 
@@ -1003,6 +1084,21 @@ export function parseMarkdownToDoc(entry) {
   };
 }
 
+export const SECTION_ORDER = [
+  "Introduction",
+  "Getting Started",
+  "Core Concepts",
+  "Programming Styles",
+  "HTTP & Routing",
+  "Validation & Security",
+  "Database",
+  "Observability",
+  "CLI & Tooling",
+  "Tutorials",
+  "Operations",
+  "API Reference",
+];
+
 export function syncAllDocs() {
   fs.mkdirSync(OUT_PAGES_DIR, { recursive: true });
   for (const oldFile of fs.readdirSync(OUT_PAGES_DIR)) {
@@ -1011,8 +1107,19 @@ export function syncAllDocs() {
     }
   }
 
+  const orderedManifest = DOCS_MANIFEST
+    .map((entry, idx) => ({ entry, idx }))
+    .sort((a, b) => {
+      const sa = SECTION_ORDER.indexOf(a.entry.section);
+      const sb = SECTION_ORDER.indexOf(b.entry.section);
+      const oa = sa === -1 ? 999 : sa;
+      const ob = sb === -1 ? 999 : sb;
+      return oa !== ob ? oa - ob : a.idx - b.idx;
+    })
+    .map((item) => item.entry);
+
   const docs = [];
-  for (const entry of DOCS_MANIFEST) {
+  for (const entry of orderedManifest) {
     const doc = parseMarkdownToDoc(entry);
     docs.push(doc);
 
@@ -1024,6 +1131,7 @@ export function syncAllDocs() {
   function collectSearchIndexData(doc) {
     const sectionSnippets = [];
     const symbolSet = new Set();
+    const claimedHeadingIds = new Set();
 
     function extractBackticks(str) {
       if (!str) return;
@@ -1032,8 +1140,18 @@ export function syncAllDocs() {
       }
     }
 
-    function walk(secs) {
+    function walk(secs, allowHeadingMatch) {
       for (const s of secs) {
+        let matchedHeadingId;
+        if (allowHeadingMatch && s.title && s.headingLevel !== 4) {
+          const match = doc.headings?.find(
+            (h) => h.text === s.title && !claimedHeadingIds.has(h.id),
+          );
+          if (match) {
+            claimedHeadingIds.add(match.id);
+            matchedHeadingId = match.id;
+          }
+        }
         if (s.title) extractBackticks(s.title);
         if (s.text) extractBackticks(s.text);
         if (s.callout?.text) extractBackticks(s.callout.text);
@@ -1060,18 +1178,19 @@ export function syncAllDocs() {
             ? rawPreview.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").slice(0, 220)
             : undefined;
           sectionSnippets.push({
+            ...(matchedHeadingId ? { id: matchedHeadingId } : {}),
             title: s.title,
             text: cleanPreview,
           });
         }
         if (s.details?.sections) {
-          walk(s.details.sections);
+          walk(s.details.sections, false);
         }
       }
     }
 
-    walk(doc.sections);
-    const symbols = Array.from(symbolSet).slice(0, 90);
+    walk(doc.sections, true);
+    const symbols = Array.from(symbolSet);
     return {
       slug: doc.slug,
       title: doc.title,
@@ -1090,6 +1209,7 @@ import type { DocNavSummary } from "./types.js";
 
 export interface SearchResult {
   slug: string;
+  anchorId?: string;
   title: string;
   section: string;
   matchContext: string;
@@ -1114,7 +1234,7 @@ interface SearchDocEntry {
   description: string;
   keywords: string[];
   symbols: string[];
-  sections: { title?: string; text?: string }[];
+  sections: { id?: string; title?: string; text?: string }[];
 }
 
 const DOCS_SEARCH_INDEX: SearchDocEntry[] = ${JSON.stringify(searchEntries, null, 2)};
@@ -1195,11 +1315,15 @@ export function searchDocs(query: string, category: SearchCategory = "all"): Sea
       score += 40;
     }
 
+    let matchedAnchorId: string | undefined;
     for (const sec of doc.sections) {
       const secTitleLow = sec.title?.toLowerCase() || "";
       const secTextLow = sec.text?.toLowerCase() || "";
       if (terms.every((t) => secTitleLow.includes(t))) {
         score += 50;
+        if (!matchedAnchorId && sec.id) {
+          matchedAnchorId = sec.id;
+        }
         if (score < 85) {
           matchContext = \`Section: \${sec.title} — \${sec.text?.slice(0, 100) || ""}\`;
         }
@@ -1207,6 +1331,9 @@ export function searchDocs(query: string, category: SearchCategory = "all"): Sea
       }
       if (secTextLow.includes(q)) {
         score += 25;
+        if (!matchedAnchorId && sec.id) {
+          matchedAnchorId = sec.id;
+        }
         if (score < 70) {
           const idx = secTextLow.indexOf(q);
           const start = Math.max(0, idx - 40);
@@ -1226,6 +1353,7 @@ export function searchDocs(query: string, category: SearchCategory = "all"): Sea
       score,
       result: {
         slug: doc.slug,
+        ...(matchedAnchorId ? { anchorId: matchedAnchorId } : {}),
         title: doc.title,
         section: doc.section,
         matchContext,

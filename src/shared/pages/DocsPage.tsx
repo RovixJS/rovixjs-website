@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Link, useLoaderData } from "react-router";
-import type { DocItem, DocSectionContent, DocsLoaderData } from "../types.js";
+import { Link, useLoaderData, useLocation } from "react-router";
+import type { DocItem, DocListItem, DocSectionContent, DocsLoaderData } from "../types.js";
+import { syncClientSeoMetadata } from "../seo.js";
 import { CodeBlock } from "../components/CodeBlock.js";
 import { DocInteractiveCompanion } from "../components/InteractiveLearningWidgets.js";
 import { OnThisPage } from "../components/OnThisPage.js";
@@ -45,10 +46,10 @@ export function FormattedText({ text }: { text: string }) {
   if (!text) return null;
 
   // Tokenize text into inline code `...`, bold **...** (allowing inner `...`),
-  // word-bounded emphasis _..._, links [label](url), and plain text.
+  // word-bounded italic _..._ or *...*, links [label](url), and plain text.
   const parts: React.ReactNode[] = [];
   const tokenRegex =
-    /(`[^`\n]+`|\*\*[^*\n]+?\*\*|(?<![A-Za-z0-9_])_[^_\n]+?_(?![A-Za-z0-9_])|\[[^\]]+\]\([^)]+\))/g;
+    /(`[^`\n]+`|\*\*[^*\n]+?\*\*|(?<![A-Za-z0-9_])_[^_\n]+?_(?![A-Za-z0-9_])|(?<![A-Za-z0-9*])\*[^*\n]+?\*(?![A-Za-z0-9*])|\[[^\]]+\]\([^)]+\))/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
 
@@ -75,7 +76,10 @@ export function FormattedText({ text }: { text: string }) {
           {formatInlineCode(boldContent)}
         </strong>,
       );
-    } else if (token.startsWith("_") && token.endsWith("_")) {
+    } else if (
+      (token.startsWith("_") && token.endsWith("_")) ||
+      (token.startsWith("*") && token.endsWith("*") && !token.startsWith("**"))
+    ) {
       const emContent = token.slice(1, -1);
       parts.push(
         <em key={match.index} className="italic">
@@ -128,14 +132,29 @@ export function FormattedText({ text }: { text: string }) {
 export function DocsPage() {
   const data = useLoaderData() as DocsLoaderData;
   const { currentDoc, prevDoc, nextDoc } = data;
+  const location = useLocation();
   const [copiedAnchor, setCopiedAnchor] = useState<string | null>(null);
   const [readProgress, setReadProgress] = useState<number>(0);
 
   useEffect(() => {
-    if (typeof document !== "undefined" && currentDoc) {
-      document.title = `${currentDoc.title} — RovixJS Documentation`;
+    if (currentDoc) {
+      syncClientSeoMetadata({
+        title: `${currentDoc.title} — RovixJS Documentation`,
+        description: currentDoc.description,
+        canonicalPath: `/docs/${currentDoc.slug}`,
+      });
     }
   }, [currentDoc]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !location.hash) return;
+    const targetId = location.hash.replace(/^#/, "");
+    if (!targetId) return;
+    const raf = window.requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [currentDoc.slug, location.hash]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -159,8 +178,17 @@ export function DocsPage() {
     return sectionsList.reduce((acc, s) => {
       const textWords = s.text ? s.text.split(/\s+/).length : 0;
       const listWords = s.list ? s.list.join(" ").split(/\s+/).length : 0;
+      const tableWords = s.table
+        ? [...s.table.headers, ...s.table.rows.flat()].join(" ").split(/\s+/).filter(Boolean).length
+        : 0;
+      const codeWords = s.code
+        ? Math.max(
+            s.code.content.split(/\s+/).filter(Boolean).length,
+            s.code.content.split(/\r?\n/).length * 6,
+          )
+        : 0;
       const detailsWords = s.details ? countSectionWords(s.details.sections) : 0;
-      return acc + textWords + listWords + detailsWords;
+      return acc + textWords + listWords + tableWords + codeWords + detailsWords;
     }, 0);
   }
 
@@ -206,6 +234,69 @@ export function DocsPage() {
     }
   };
 
+  const claimedHeadingIds = new Set<string>();
+  const claimedDomIds = new Set<string>(resolvedHeadings.map((h) => h.id));
+
+  const allocateUniqueId = (base: string): string => {
+    const stem = base || "section";
+    let candidate = stem;
+    let idx = 2;
+    while (claimedDomIds.has(candidate)) {
+      candidate = `${stem}-${idx++}`;
+    }
+    claimedDomIds.add(candidate);
+    return candidate;
+  };
+
+  const renderListBlock = (
+    list: readonly string[],
+    listItems: readonly DocListItem[] | undefined,
+    listOrdered: boolean | undefined,
+  ): React.ReactNode => {
+    const ListTag = listOrdered ? "ol" : "ul";
+    const listClass = `space-y-3 text-base text-[#646A73] dark:text-[#A6A8B0] ${
+      listOrdered ? "list-decimal" : "list-disc"
+    } list-outside pl-6 leading-relaxed max-w-[75ch]`;
+
+    if (listItems && listItems.length > 0) {
+      return (
+        <ListTag className={listClass}>
+          {listItems.map((item, i) => {
+            const SubTag = item.childrenOrdered ? "ol" : "ul";
+            return (
+              <li key={i} className="leading-relaxed">
+                <FormattedText text={item.text} />
+                {item.children && item.children.length > 0 && (
+                  <SubTag
+                    className={`mt-2 space-y-1.5 ${
+                      item.childrenOrdered ? "list-decimal" : "list-[circle]"
+                    } list-outside pl-6`}
+                  >
+                    {item.children.map((subItem, subIdx) => (
+                      <li key={subIdx} className="leading-relaxed">
+                        <FormattedText text={subItem} />
+                      </li>
+                    ))}
+                  </SubTag>
+                )}
+              </li>
+            );
+          })}
+        </ListTag>
+      );
+    }
+
+    return (
+      <ListTag className={listClass}>
+        {list.map((item, i) => (
+          <li key={i} className="leading-relaxed">
+            <FormattedText text={item} />
+          </li>
+        ))}
+      </ListTag>
+    );
+  };
+
   const renderSectionBlock = (
     sec: DocSectionContent,
     keyId: string,
@@ -214,16 +305,22 @@ export function DocsPage() {
   ): React.ReactNode => {
     const headingMatch =
       allowAnchorIds && sec.title && sec.headingLevel !== 4
-        ? currentDoc.headings?.find((h) => h.text === sec.title)
+        ? currentDoc.headings?.find((h) => h.text === sec.title && !claimedHeadingIds.has(h.id))
         : undefined;
+    if (headingMatch) {
+      claimedHeadingIds.add(headingMatch.id);
+    }
     const resolvedLevel =
       sec.headingLevel ?? (headingMatch?.level === 3 ? 3 : 2);
     const headingId = headingMatch?.id;
     const genId = sec.title
       ? sec.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
       : `section-${indexNum}`;
-    const primaryId = headingId || genId;
-    const secondaryId = allowAnchorIds && genId !== primaryId ? genId : null;
+    const primaryId = allowAnchorIds ? (headingId ?? allocateUniqueId(genId)) : genId;
+    const secondaryId =
+      allowAnchorIds && genId && genId !== primaryId && !claimedDomIds.has(genId)
+        ? (claimedDomIds.add(genId), genId)
+        : null;
 
     const stepMatch = sec.title?.match(/^(Step\s+\d+|Part\s+\d+):?\s*(.*)$/i);
     const stepBadge = stepMatch ? stepMatch[1] : null;
@@ -350,24 +447,7 @@ export function DocsPage() {
           </div>
         )}
 
-        {sec.list &&
-          (sec.listOrdered ? (
-            <ol className="space-y-3 text-base text-[#646A73] dark:text-[#A6A8B0] list-decimal list-outside pl-6 leading-relaxed max-w-[75ch]">
-              {sec.list.map((item, i) => (
-                <li key={i} className="leading-relaxed">
-                  <FormattedText text={item} />
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <ul className="space-y-3 text-base text-[#646A73] dark:text-[#A6A8B0] list-disc list-outside pl-6 leading-relaxed max-w-[75ch]">
-              {sec.list.map((item, i) => (
-                <li key={i} className="leading-relaxed">
-                  <FormattedText text={item} />
-                </li>
-              ))}
-            </ul>
-          ))}
+        {sec.list && renderListBlock(sec.list, sec.listItems, sec.listOrdered)}
 
         {sec.code && (
           <CodeBlock
@@ -396,7 +476,7 @@ export function DocsPage() {
                     className="hover:bg-[#FDF1ED]/40 dark:hover:bg-[#30343E]/50 transition-colors"
                   >
                     {row.map((cell, cIdx) => (
-                      <td key={cIdx} className="px-5 py-4 font-mono text-sm sm:text-base">
+                      <td key={cIdx} className="px-5 py-4 text-sm sm:text-base">
                         <FormattedText text={cell} />
                       </td>
                     ))}
@@ -512,7 +592,7 @@ export function DocsPage() {
                   }}
                   className="px-3 py-1 rounded-xl bg-white dark:bg-[#262A33] text-[#181A1F] dark:text-[#F5F2ED] hover:text-[#D95D39] dark:hover:text-[#E47755] hover:bg-[#FDF1ED] dark:hover:bg-[#30343E] border border-[#EAE7E1] dark:border-[#3B3F49] transition-colors font-medium text-sm shadow-2xs"
                 >
-                  {h.text}
+                  {h.text.replace(/`([^`]+)`/g, "$1")}
                 </a>
               ))}
             </div>

@@ -10,7 +10,7 @@
 
 ## 1. Learn: What We Are Building
 
-In this tutorial you will build a feature-oriented, production-structured Users CRUD API (`GET`, `POST`, `PUT`, `DELETE`) backed by RovixJS's dependency injection container, `createValidationMiddleware`, typed `HttpError` RFC 7807 responses, security headers, and automated Vitest integration tests.
+In this tutorial you will build a feature-oriented, production-structured Users CRUD API (`GET`, `POST`, `PUT`, `DELETE`) backed by RovixJS's dependency injection container, `createValidationMiddleware`, typed `HttpError` RFC 7807 responses, security headers, and automated Vitest integration tests. It starts with a zero-setup in-memory `UsersService` `Map` store so you can run every endpoint and test immediately, and pairs cleanly with `@rovixjs-internal/db-drizzle` or `@rovixjs-internal/db-prisma` repositories.
 
 Every class uses explicit field declarations (`erasableSyntaxOnly` compatible) and pure ESM `.js` relative imports.
 

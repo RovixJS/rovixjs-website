@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 import { DOCS_MANIFEST, parseMarkdownToDoc } from "../../scripts/sync-docs.mjs";
 import type { DiscoveredExample, ExampleCatalog } from "./types.ts";
 
@@ -12,6 +13,8 @@ interface ParsedDocSection {
     readonly content: string;
     readonly executable?: boolean;
     readonly verificationType: DiscoveredExample["verificationType"];
+    readonly skipReason?: string;
+    readonly requiresExternal?: boolean;
     readonly expectedOutput?: string;
     readonly verificationNotes?: string;
   };
@@ -77,6 +80,8 @@ export function discoverAllDocumentationExamples(rootDir = process.cwd()): Examp
             content: sec.code.content,
             executable: Boolean(sec.code.executable),
             verificationType: sec.code.verificationType,
+            skipReason: sec.code.skipReason,
+            requiresExternal: sec.code.requiresExternal,
             expectedOutput: sec.code.expectedOutput,
             verificationNotes: sec.code.verificationNotes,
           };
@@ -118,4 +123,48 @@ export function discoverAllDocumentationExamples(rootDir = process.cwd()): Examp
     cli,
     nonExecutable,
   };
+}
+
+export interface HomepageDiscoveredExample {
+  readonly id: string;
+  readonly filename: string;
+  readonly language: string;
+  readonly verificationType: string;
+  readonly code: string;
+}
+
+export function discoverHomepageRouteExamples(rootDir = process.cwd()): HomepageDiscoveredExample[] {
+  const routesPath = path.resolve(rootDir, "src/shared/routes.tsx");
+  const text = fs.readFileSync(routesPath, "utf8");
+  const sf = ts.createSourceFile("routes.tsx", text, ts.ScriptTarget.Latest, true);
+  const found: HomepageDiscoveredExample[] = [];
+
+  function visit(node: ts.Node): void {
+    if (ts.isObjectLiteralExpression(node)) {
+      const props = new Map<string, string>();
+      for (const prop of node.properties) {
+        if (!ts.isPropertyAssignment(prop)) continue;
+        const key = ts.isIdentifier(prop.name) ? prop.name.text : prop.name.getText(sf);
+        if (ts.isStringLiteral(prop.initializer) || ts.isNoSubstitutionTemplateLiteral(prop.initializer)) {
+          props.set(key, prop.initializer.text);
+        }
+      }
+      const id = props.get("id");
+      const code = props.get("code");
+      const filename = props.get("filename");
+      const language = props.get("language");
+      if (id && code !== undefined && filename && language) {
+        found.push({
+          id,
+          filename,
+          language,
+          verificationType: props.get("verificationType") ?? "none",
+          code,
+        });
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(sf);
+  return found;
 }

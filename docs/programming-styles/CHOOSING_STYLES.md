@@ -12,7 +12,7 @@ In RovixJS, **functional** and **class-based** code execute through the **exact 
 | Dimension | Track A: Functional Style | Track B: Class-Based Style |
 | --- | --- | --- |
 | **Route Binding** | `app.group("/api/users", r => ...)` or object-form `feature.routes` | `defineController({ controller, prefix, routes })` + `app.controller(...)` |
-| **Service Definition** | `createUsersService(repo)` returning frozen object literal | `class UsersService` with `static readonly inject = [USER_REPO_TOKEN]` |
+| **Service Definition** | `createUsersService(repo)` returning frozen object literal | `class UsersService` with `static readonly inject = [USER_REPOSITORY_TOKEN]` |
 | **DI Wiring** | `defineProvider({ provide, inject, factory })` | `defineProvider({ provide, useClass, inject })` or bare `ServiceClass` |
 | **Encapsulation** | JavaScript closures + `Object.freeze(...)` | Private ES fields (`#repo`) + explicit class methods |
 | **Testing** | Call factory directly (`createUsersService(stubRepo)`) or use `overrides` | Instantiate `new UsersService(stubRepo)` or use `overrides` |
@@ -36,7 +36,7 @@ Measurable throughput and routing performance are governed by the compiled radix
 Look closely at what **changed** and what **stayed identical** between the Functional Users API ([Track A](./FUNCTIONAL_DEVELOPMENT.md)) and Class-Based Users API ([Track B](./CLASS_BASED_DEVELOPMENT.md)):
 
 ### What Remained Identical
-1. **Feature Boundary & DI Tokens**: Both export `USER_REPO_TOKEN` and `USERS_SERVICE_TOKEN` via `defineFeature({ name, providers, exports })`.
+1. **Feature Boundary & DI Tokens**: Both declare `USER_REPOSITORY_TOKEN` internally and export `USERS_SERVICE_TOKEN` via `defineFeature({ name, providers, exports: [USERS_SERVICE_TOKEN] })`.
 2. **Error Handling**: Both throw `NotFoundError` (404), `ConflictError` (409), and `ValidationError` (400), serialized by `createHttpErrorHandler` into identical RFC 7807 `application/problem+json`.
 3. **Validation Engine**: Both call `validateRequest(payload, validator)` from `@rovixjs-internal/validation`.
 4. **Testing Surface**: Both execute in-memory via `app.handle(req)` and live TCP via `app.listen()`.
@@ -46,7 +46,7 @@ Look closely at what **changed** and what **stayed identical** between the Funct
 | Layer | Functional Track A | Class-Based Track B |
 | --- | --- | --- |
 | **Repository** | `createUserRepository()` closure capturing `Map` | `InMemoryUserRepository implements IUserRepository` with `#rows` |
-| **Service** | `createUsersService(repo)` | `class UsersService` + `static readonly inject = [USER_REPO_TOKEN]` |
+| **Service** | `createUsersService(repo)` | `class UsersService` + `static readonly inject = [USER_REPOSITORY_TOKEN]` |
 | **Validator** | Pure parser function `validateCreateUser(raw)` | `class CreateUserValidator implements ValidationSchema` |
 | **HTTP Wiring** | `app.group("/api/users", r => { r.post("/", ...); })` | `UsersController` + `defineController({ controller, prefix, routes })` + `app.controller(...)` |
 
@@ -70,7 +70,7 @@ Look closely at what **changed** and what **stayed identical** between the Funct
 
 Because DI visibility operates purely through typed `Token<T>` values, you **can mix styles without friction**:
 
-- **Example 1**: Infrastructure features (functional database factories like `createDrizzleFeature`, functional logger `createLoggerFeature`) exported as `global: true` tokens -> injected into **class-based controllers and services**.
+- **Example 1**: Infrastructure features (functional database factories like `createDrizzleFeature`, functional logger `createLoggingFeature`) exported as `global: true` tokens -> injected into **class-based controllers and services**.
 - **Example 2**: A **class-based `OrdersService`** exported under `ORDERS_SERVICE_TOKEN` -> consumed inside a **functional webhook route group** via `app.container!.get(ORDERS_SERVICE_TOKEN)`.
 
 ### Rules for Clean Hybrid Codebases

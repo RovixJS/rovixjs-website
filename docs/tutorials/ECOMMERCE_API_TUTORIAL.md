@@ -8,7 +8,14 @@ In this intermediate project, you will build a **two-feature backend** combining
 - Strict **feature visibility boundaries** (`catalogFeature` exports `CATALOG_PORT_TOKEN`; `ordersFeature` declares `dependencies: [catalogFeature]`)
 - Transactional inventory reservation with rollback on failure (`ConflictError` `409`, `NotFoundError` `404`)
 - Request validation (`@rovixjs-internal/validation`) and RFC 7807 Problem Details
-- In-memory end-to-end integration tests via `app.handle(req)`
+- In-memory end-to-end verification via `app.handle(req)` with ephemeral `http: { port: 0 }` binding and guaranteed teardown
+
+> [!NOTE]
+> **How to Run This Tutorial**
+> Place `src/catalog.feature.ts`, `src/orders.feature.ts`, and `src/main.ts` inside a TypeScript ESM project (`"type": "module"`, `"module": "NodeNext"`), then compile and execute:
+> ```bash
+> npx tsc --noEmit && npx tsc && node dist/main.js
+> ```
 
 ---
 
@@ -203,6 +210,8 @@ export const ordersFeature = defineFeature({
       inject: [CATALOG_PORT_TOKEN],
       scope: "singleton",
     }) as ProviderDefinition,
+    // Register controller class in DI so app.controller(ordersControllerDef) injects ORDERS_SERVICE_TOKEN
+    OrdersController,
   ],
   exports: [ORDERS_SERVICE_TOKEN],
 });
@@ -220,12 +229,21 @@ import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs-intern
 import { catalogFeature } from "./catalog.feature.js";
 import { ordersControllerDef, ordersFeature } from "./orders.feature.js";
 
+const errorHandler = createHttpErrorHandler({ environment: "test" });
 const app = createNodeHttpApplication({
   features: [catalogFeature, ordersFeature],
-  http: { handleRequestError: createHttpErrorHandler({ environment: "test" }) },
+  http: { port: 0, handleRequestError: errorHandler },
+});
+
+// Ensure RFC 7807 error formatting applies during direct app.handle(req) calls as well as TCP transport
+app.use(async (ctx, next) => {
+  try {
+    return await next();
+  } catch (error) {
+    return errorHandler(error, ctx.request);
+  }
 });
 app.controller(ordersControllerDef);
-await app.initialize();
 
 function makeReq(method: string, url: string, json?: unknown): NodeHttpRequest {
   const payload = json !== undefined ? JSON.stringify(json) : "";
@@ -239,6 +257,7 @@ function makeReq(method: string, url: string, json?: unknown): NodeHttpRequest {
   };
 }
 
+await app.initialize();
 try {
   // 1) Successful stock reservation & order calculation
   const okRes = await app.handle(makeReq("POST", "/api/orders", { sku: "SKU-MSE-02", quantity: 2 }));

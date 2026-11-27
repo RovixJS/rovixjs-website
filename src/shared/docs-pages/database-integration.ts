@@ -174,8 +174,8 @@ const doc: DocItem = {
         "filename": "src/database-quickstart.ts",
         "content": "import {\n  createDatabaseFeature,\n  createMockDatabaseAdapter,\n  getDatabaseConnectionToken,\n  getDatabaseToken,\n  type DatabaseConnection,\n  type MockDatabaseClient,\n} from \"@rovixjs-internal/database\";\nimport { defineFeature, type FeatureHandlerContext } from \"@rovixjs-internal/core\";\nimport { createApplication, type NodeHttpRequest, type RouteContext } from \"@rovixjs-internal/node\";\n\nconst mockAdapter = createMockDatabaseAdapter({ name: \"primary\" });\n\ninterface NotesContext {\n  readonly connection: DatabaseConnection<MockDatabaseClient>;\n  readonly db: MockDatabaseClient;\n}\n\nconst dbToken = getDatabaseToken<MockDatabaseClient>(\"primary\");\nconst connToken = getDatabaseConnectionToken<MockDatabaseClient>(\"primary\");\n\nconst databaseFeature = createDatabaseFeature({\n  adapter: mockAdapter,\n  name: \"primary\",\n  options: { url: \"postgres://user:supersecret@localhost:5432/notes\" },\n});\n\nconst appFeature = defineFeature<NotesContext>({\n  name: \"notes\",\n  dependencies: [databaseFeature],\n  context: (c) => ({\n    connection: c.get(connToken),\n    db: c.get(dbToken),\n  }),\n  routes: {\n    routes: {\n      \"GET /db-health\": async (\n        ctx: FeatureHandlerContext<NotesContext, RouteContext<NodeHttpRequest>>,\n      ) => {\n        const health = await ctx.context.connection.ping();\n        const result = await ctx.context.db.query(\"SELECT 1\");\n        return ctx.json({ health, rowCount: result.rowCount });\n      },\n    },\n  },\n});\n\nconst app = createApplication({ features: [databaseFeature, appFeature] });\nconst addr = await app.listen(0, \"127.0.0.1\");\n\nconst res = await fetch(`http://${addr.host}:${String(addr.port)}/db-health`);\nconsole.log(\"Response:\", res.status, await res.json());\n\nawait app.shutdown();\nconsole.log(\"Connect calls:\", mockAdapter.connectCalls, \"Close calls:\", mockAdapter.closeCalls);",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {
@@ -260,9 +260,9 @@ const doc: DocItem = {
               "language": "typescript",
               "filename": "src/exercises/ex1-redact-db.ts",
               "content": "import { redactDatabaseSecrets, redactDatabaseUrl } from \"@rovixjs-internal/database\";\n\nconsole.log(redactDatabaseUrl(\"postgresql://appuser:s3cr3tPass@db.internal:5432/prod\"));\nconsole.log(redactDatabaseSecrets(\"Error: failed auth password=topsecret token=abc\"));",
-              "executable": true,
+              "executable": false,
               "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
             }
           },
           {
@@ -273,8 +273,8 @@ const doc: DocItem = {
               "filename": "src/exercises/ex2-multi-health.ts",
               "content": "import { createApplication } from \"@rovixjs-internal/core\";\nimport {\n  createDatabaseHealthChecker,\n  createDatabaseRegistry,\n  createMockDatabaseAdapter,\n  getDatabaseConnectionToken,\n} from \"@rovixjs-internal/database\";\n\nconst registry = createDatabaseRegistry()\n  .register({\n    name: \"primary\",\n    adapter: createMockDatabaseAdapter({ name: \"primary\" }),\n    options: {},\n  })\n  .register({\n    name: \"analytics\",\n    adapter: createMockDatabaseAdapter({ name: \"analytics\", shouldFailConnect: true }),\n    options: { optional: true },\n  });\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [registry.toFeature()],\n});\n\nawait app.initialize();\nconst checker = createDatabaseHealthChecker([\n  app.container!.get(getDatabaseConnectionToken(\"primary\")),\n  app.container!.get(getDatabaseConnectionToken(\"analytics\")),\n]);\n\nconst summary = await checker.checkAll();\nconsole.log(\"Aggregate status:\", summary.status, \"Healthy:\", summary.healthyConnections);\nawait app.shutdown();",
               "executable": true,
-              "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationType": "execute",
+              "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
             }
           }
         ]
@@ -297,9 +297,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/notes.feature.ts",
         "content": "import {\n  createToken,\n  defineFeature,\n  defineProvider,\n  type FeatureHandlerContext,\n  type ProviderDefinition,\n} from \"@rovixjs-internal/core\";\nimport {\n  createDatabaseHealthChecker,\n  getDatabaseConnectionToken,\n  getDatabaseToken,\n  type DatabaseConnection,\n  type MockDatabaseClient,\n} from \"@rovixjs-internal/database\";\nimport {\n  BadRequestError,\n  NotFoundError,\n  readJsonBody,\n  type NodeHttpRequest,\n  type RouteContext,\n} from \"@rovixjs-internal/node\";\n\nexport interface NoteRecord {\n  readonly id: string;\n  readonly title: string;\n}\n\nexport class NotesService {\n  static readonly inject = [getDatabaseToken<MockDatabaseClient>(\"notes\")] as const;\n  readonly #notes = new Map<string, NoteRecord>();\n  private readonly db: MockDatabaseClient;\n\n  constructor(db: MockDatabaseClient) {\n    this.db = db;\n  }\n\n  async list(): Promise<readonly NoteRecord[]> {\n    await this.db.query(\"SELECT id, title FROM notes\");\n    return Array.from(this.#notes.values());\n  }\n\n  async create(title: string): Promise<NoteRecord> {\n    await this.db.query(\"INSERT INTO notes (title) VALUES ($1)\");\n    const note: NoteRecord = { id: `note-${String(this.#notes.size + 1)}`, title };\n    this.#notes.set(note.id, note);\n    return note;\n  }\n\n  async findById(id: string): Promise<NoteRecord> {\n    await this.db.query(\"SELECT id, title FROM notes WHERE id = $1\");\n    const found = this.#notes.get(id);\n    if (found === undefined) {\n      throw new NotFoundError(`Note \"${id}\" was not found.`);\n    }\n    return found;\n  }\n}\n\nexport const NOTES_SERVICE_TOKEN = createToken<NotesService>(\"NotesService\");\n\ninterface NotesContext {\n  readonly connection: DatabaseConnection<MockDatabaseClient>;\n  readonly notes: NotesService;\n}\n\nexport const notesFeature = defineFeature<NotesContext>({\n  name: \"notes\",\n  providers: [\n    defineProvider({\n      provide: NOTES_SERVICE_TOKEN,\n      useClass: NotesService,\n      inject: [getDatabaseToken<MockDatabaseClient>(\"notes\")],\n    }) as ProviderDefinition,\n  ],\n  context: (c) => ({\n    connection: c.get(getDatabaseConnectionToken<MockDatabaseClient>(\"notes\")),\n    notes: c.get(NOTES_SERVICE_TOKEN),\n  }),\n  routes: {\n    routes: {\n      \"GET /notes\": async (\n        ctx: FeatureHandlerContext<NotesContext, RouteContext<NodeHttpRequest>>,\n      ) => {\n        return ctx.json({ items: await ctx.context.notes.list() });\n      },\n      \"POST /notes\": async (\n        ctx: FeatureHandlerContext<NotesContext, RouteContext<NodeHttpRequest>>,\n      ) => {\n        const body = await readJsonBody<{ title?: unknown }>(ctx.request);\n        if (typeof body?.title !== \"string\" || body.title.trim().length === 0) {\n          throw new BadRequestError(\"Note title is required.\");\n        }\n        return ctx.json(await ctx.context.notes.create(body.title.trim()), 201);\n      },\n      \"GET /notes/:id\": async (\n        ctx: FeatureHandlerContext<NotesContext, RouteContext<NodeHttpRequest>>,\n      ) => {\n        return ctx.json(await ctx.context.notes.findById(ctx.getParam(\"id\") ?? \"\"));\n      },\n      \"GET /health/db\": async (\n        ctx: FeatureHandlerContext<NotesContext, RouteContext<NodeHttpRequest>>,\n      ) => {\n        const checker = createDatabaseHealthChecker([ctx.context.connection]);\n        return ctx.json(await checker.checkAll());\n      },\n    },\n  },\n});",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -310,8 +310,8 @@ const doc: DocItem = {
         "filename": "src/server.ts",
         "content": "import {\n  createDatabaseRegistry,\n  createMockDatabaseAdapter,\n  getDatabaseToken,\n  type MockDatabaseClient,\n} from \"@rovixjs-internal/database\";\nimport { createApplication } from \"@rovixjs-internal/node\";\nimport { notesFeature } from \"./notes.feature.js\";\n\nconst mockAdapter = createMockDatabaseAdapter({ name: \"notes\" });\nconst dbFeature = createDatabaseRegistry()\n  .register({ adapter: mockAdapter, name: \"notes\", options: {} })\n  .toFeature();\n\nconst app = createApplication({\n  bodyParser: true,\n  features: [dbFeature, notesFeature],\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${addr.host}:${String(addr.port)}`;\n\ntry {\n  const created = await fetch(`${baseUrl}/notes`, {\n    method: \"POST\",\n    headers: { \"content-type\": \"application/json\" },\n    body: JSON.stringify({ title: \"Verify ADR-017 lifecycle\" }),\n  });\n  const list = await fetch(`${baseUrl}/notes`);\n  const health = await fetch(`${baseUrl}/health/db`);\n  console.log(\"POST /notes:\", created.status, await created.json());\n  console.log(\"GET /notes:\", list.status, await list.json());\n  console.log(\"GET /health/db:\", health.status, await health.json());\n  console.log(\n    \"Recorded SQL count:\",\n    app.container?.get(getDatabaseToken<MockDatabaseClient>(\"notes\")).queries.length,\n  );\n} finally {\n  await app.shutdown();\n}",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {

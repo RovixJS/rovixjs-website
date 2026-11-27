@@ -39,3 +39,30 @@ export const organizationJsonLd = createOrganizationSchema({
   url: "https://rovixjs.dev",
   logo: "https://rovixjs.dev/assets/rovixjs-logo.svg",
 });
+
+function setMetaContent(selector: string, content: string): void {
+  const el = document.head.querySelector<HTMLMetaElement>(selector);
+  if (el) {
+    el.setAttribute("content", content);
+  }
+}
+
+export function syncClientSeoMetadata(opts: {
+  readonly title: string;
+  readonly description: string;
+  readonly canonicalPath: string;
+}): void {
+  if (typeof document === "undefined") return;
+  const canonicalUrl = `https://rovixjs.dev${opts.canonicalPath}`;
+  document.title = opts.title;
+  setMetaContent('meta[name="description"]', opts.description);
+  setMetaContent('meta[property="og:title"]', opts.title);
+  setMetaContent('meta[property="og:description"]', opts.description);
+  setMetaContent('meta[property="og:url"]', canonicalUrl);
+  setMetaContent('meta[name="twitter:title"]', opts.title);
+  setMetaContent('meta[name="twitter:description"]', opts.description);
+  const canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (canonicalLink) {
+    canonicalLink.setAttribute("href", canonicalUrl);
+  }
+}

@@ -246,7 +246,7 @@ terminationGracePeriodSeconds: 30
 ```bash
 pnpm build                    # Compile TypeScript ESM build targets to dist/
 npx rovix doctor              # Verify TS strictness, ESM module resolution, and packages
-NODE_ENV=production node dist/entrypoint.js
+NODE_ENV=production node dist/src/entrypoint.js
 ```
 
 ### Horizontal Scaling Operational Notes
@@ -254,6 +254,38 @@ NODE_ENV=production node dist/entrypoint.js
 - **`MemoryRateLimitStore` is single-process**: Replace with a shared external `RateLimitStore` (such as Redis or Valkey) when scaling multiple replicas.
 - **Metrics Scraping**: `createPrometheusMetricsHandler` emits per-pod metrics; scrape each instance via Prometheus rather than aggregating across replicas in app memory.
 - **Database Pools**: Size PostgreSQL / MySQL / MongoDB pools so `replicaCount * maxPoolSize <= dbMaxConnections`.
+
+### Verified Runtime Behavior vs. Recommended Infrastructure Templates
+
+| Concern | Verified in `@rovixjs-internal/*` | Infrastructure You Supply |
+| --- | --- | --- |
+| **Listening Port & Host** | `HOST` (`127.0.0.1` / `0.0.0.0`) & `PORT` via `app.listen(port, host)` | Container port mapping / load balancer upstream target |
+| **Health Probes** | Starter endpoints `/health/live` & `/health/ready` + `createDatabaseHealthChecker` | Kubernetes `livenessProbe` / `readinessProbe` HTTP GET paths |
+| **Graceful Shutdown** | `SIGINT`/`SIGTERM` trapping -> `app.close(signal)` HTTP drain -> reverse DI disposal within `shutdownTimeoutMs` | Docker `STOPSIGNAL SIGTERM` + K8s `terminationGracePeriodSeconds` > `shutdownTimeoutMs` |
+| **Forwarded Client IP** | `resolveClientIp(req, trustProxy)` & `resolveClientProtocol(req, trustProxy)` | Nginx/Caddy `X-Forwarded-For` / `X-Forwarded-Proto` proxy headers |
+
+### Recommended Production Dockerfile (`node:22-alpine`)
+
+```dockerfile
+FROM node:22-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:22-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=builder /app/package*.json ./
+RUN npm ci --omit=dev
+COPY --from=builder /app/dist ./dist
+USER node
+EXPOSE 3000
+CMD ["node", "dist/src/entrypoint.js"]
+```
+
+Ensure `trustProxy` in `rateLimit(...)` lists only your reverse proxy's internal IP/CIDR (`["127.0.0.1", "10.0.0.0/8"]`).
 
 ---
 
@@ -291,56 +323,5 @@ try {
 
 ## 7. Next Steps
 
-- [Troubleshooting Guide](./TROUBLESHOOTING.md)
----
-
-## Verified Runtime Behavior vs. Recommended Infrastructure Templates
-
-| Concern | Verified in `@rovixjs-internal/*` | Infrastructure You Supply |
-| --- | --- | --- |
-| **Listening Port & Host** | `HOST` (`127.0.0.1` / `0.0.0.0`) & `PORT` via `app.listen(port, host)` | Container port mapping / load balancer upstream target |
-| **Health Probes** | Starter endpoints `/health/live` & `/health/ready` + `createDatabaseHealthChecker` | Kubernetes `livenessProbe` / `readinessProbe` HTTP GET paths |
-| **Graceful Shutdown** | `SIGINT`/`SIGTERM` trapping -> `app.close(signal)` HTTP drain -> reverse DI disposal within `shutdownTimeoutMs` | Docker `STOPSIGNAL SIGTERM` + K8s `terminationGracePeriodSeconds` > `shutdownTimeoutMs` |
-| **Forwarded Client IP** | `resolveClientIp(req, trustProxy)` & `resolveClientProtocol(req, trustProxy)` | Nginx/Caddy `X-Forwarded-For` / `X-Forwarded-Proto` proxy headers |
-
-### Recommended Production Dockerfile (`node:22-alpine`)
-
-```dockerfile
-FROM node:22-alpine AS builder
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
-
-FROM node:22-alpine AS runner
-WORKDIR /app
-ENV NODE_ENV=production
-COPY --from=builder /app/package*.json ./
-RUN npm ci --omit=dev
-COPY --from=builder /app/dist ./dist
-USER node
-EXPOSE 3000
-CMD ["node", "dist/server.js"]
-```
-
-### Recommended Nginx / Caddy Upstream Snippet
-
-```nginx
-server {
-  listen 443 ssl http2;
-  server_name api.example.com;
-
-  location / {
-    proxy_pass http://127.0.0.1:3000;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-  }
-}
-```
-
-Ensure `trustProxy` in `rateLimit(...)` lists only your reverse proxy's internal IP/CIDR (`["127.0.0.1", "10.0.0.0/8"]`).
-
 - [Observability, Tracing & Metrics](../observability/OBSERVABILITY_METRICS.md)
+- [Troubleshooting Guide](./TROUBLESHOOTING.md)

@@ -361,6 +361,10 @@ export function MonitorIcon({ className = "w-4 h-4", size = 16, ...props }: Icon
 }
 
 export function RovixLogo({ className = "w-8 h-8", ...props }: React.SVGProps<SVGSVGElement>) {
+  const gradUid = React.useId().replace(/:/g, "");
+  const terracottaId = `${gradUid}-rovix-terracotta`;
+  const crestGoldId = `${gradUid}-rovix-crest-gold`;
+  const strideId = `${gradUid}-rovix-stride-highlight`;
   return (
     <svg
       viewBox="0 0 64 64"
@@ -372,17 +376,17 @@ export function RovixLogo({ className = "w-8 h-8", ...props }: React.SVGProps<SV
       {...props}
     >
       <defs>
-        <linearGradient id="rovix-terracotta" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+        <linearGradient id={terracottaId} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FF7E55" />
           <stop offset="45%" stopColor="#D95D39" />
           <stop offset="100%" stopColor="#B84625" />
         </linearGradient>
-        <linearGradient id="rovix-crest-gold" x1="26" y1="6" x2="62" y2="30" gradientUnits="userSpaceOnUse">
+        <linearGradient id={crestGoldId} x1="26" y1="6" x2="62" y2="30" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FDE047" />
           <stop offset="45%" stopColor="#F59E0B" />
           <stop offset="100%" stopColor="#C59B6D" />
         </linearGradient>
-        <linearGradient id="rovix-stride-highlight" x1="38" y1="32" x2="60" y2="56" gradientUnits="userSpaceOnUse">
+        <linearGradient id={strideId} x1="38" y1="32" x2="60" y2="56" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFA07A" />
           <stop offset="100%" stopColor="#F59E0B" />
         </linearGradient>
@@ -390,7 +394,7 @@ export function RovixLogo({ className = "w-8 h-8", ...props }: React.SVGProps<SV
       {/* Aerodynamic Roadrunner Crest Plume */}
       <path
         d="M27 6 C38 4 50 7 60 14 L53 18 C45 13 36 10 27 12 Z"
-        fill="url(#rovix-crest-gold)"
+        fill={`url(#${crestGoldId})`}
       />
       <path
         d="M36 3 C44 2 53 5 60 10 L56 13 C50 9 43 7 36 8 Z"
@@ -402,18 +406,18 @@ export function RovixLogo({ className = "w-8 h-8", ...props }: React.SVGProps<SV
         fillRule="evenodd"
         clipRule="evenodd"
         d="M13 10 H48 C57.5 10 63 16.5 63 25 C63 32.5 57 38.5 47 39 H35.5 L46.5 54 H33.5 L24 40 H20.5 L17.5 54 H6 L13 10 Z M26.5 17 L22 33 H44 C49 33 53 30 53 25 C53 20 49 17 44 17 H26.5 Z M8.5 21 L16 21 L14.5 26 L7.5 26 Z M6.5 30 L14 30 L12.5 35 L5.5 35 Z"
-        fill="url(#rovix-terracotta)"
+        fill={`url(#${terracottaId})`}
       />
       {/* Supersonic Forward Beak */}
-      <path d="M57 21 L64 25.5 L57 30 Z" fill="url(#rovix-crest-gold)" />
+      <path d="M57 21 L64 25.5 L57 30 Z" fill={`url(#${crestGoldId})`} />
       {/* Propulsion Stride Leg & Highlight Bevel */}
       <path
         d="M35.5 39 H47 L60 54 H47 L35.5 39 Z"
-        fill="url(#rovix-terracotta)"
+        fill={`url(#${terracottaId})`}
       />
       <path
         d="M47 39 L60 54 H54 L42 39 Z"
-        fill="url(#rovix-stride-highlight)"
+        fill={`url(#${strideId})`}
       />
       {/* Leading Edge Light Catch */}
       <path d="M13 10 H17 L10 54 H6 L13 10 Z" fill="#FFA07A" opacity="0.4" />

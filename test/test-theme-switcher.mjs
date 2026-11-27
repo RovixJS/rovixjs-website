@@ -61,12 +61,20 @@ try {
   });
 
   console.log("[1] Default Theme Initialization (No Stored Preference)");
-  await it("Homepage loads and defaults to light theme", async () => {
+  await it("Homepage loads and defaults to light theme even when OS prefers dark without stored choice", async () => {
+    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }]);
     await page.goto(BASE_URL, { waitUntil: "networkidle0" });
-    const isLight = await page.evaluate(() => document.documentElement.classList.contains("light"));
-    assert.strictEqual(isLight, true, "Default theme must be light");
-    const themeAttr = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-    assert.strictEqual(themeAttr, "light", "data-theme attribute must be 'light'");
+    const state = await page.evaluate(() => ({
+      isLight: document.documentElement.classList.contains("light"),
+      isDark: document.documentElement.classList.contains("dark"),
+      themeAttr: document.documentElement.getAttribute("data-theme"),
+      prefAttr: document.documentElement.getAttribute("data-theme-preference"),
+    }));
+    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
+    assert.strictEqual(state.isLight, true, "Default theme must be light");
+    assert.strictEqual(state.isDark, false, "Default theme must not flash dark when OS prefers dark");
+    assert.strictEqual(state.themeAttr, "light", "data-theme attribute must be 'light'");
+    assert.strictEqual(state.prefAttr, "light", "data-theme-preference attribute must be 'light'");
   });
 
   await it("Desktop theme switcher button is present and accessible", async () => {

@@ -22,7 +22,12 @@ Notice every middleware takes **two** parameters `(ctx, next)`, and every route 
 
 ```ts
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { ForbiddenError, UnauthorizedError, type HttpMiddleware } from "@rovixjs-internal/http";
+import {
+  ForbiddenError,
+  UnauthorizedError,
+  createHttpErrorHandler,
+  type HttpMiddleware,
+} from "@rovixjs-internal/http";
 import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs-internal/node";
 import type { RouteContext } from "@rovixjs-internal/router";
 
@@ -83,6 +88,9 @@ export function requireRole(
 
 export function createProtectedApp(signingSecret: string) {
   return createNodeHttpApplication({
+    http: {
+      handleRequestError: createHttpErrorHandler(),
+    },
     routes: (r) => {
       r.get("/health", (ctx) => ctx.json({ status: "ok" }));
 
@@ -99,6 +107,54 @@ export function createProtectedApp(signingSecret: string) {
       });
     },
   });
+}
+```
+
+### Verify with Ephemeral HTTP Assertions
+
+**File:** `src/auth-verify.ts`
+
+```ts
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import { createProtectedApp, type AuthUser } from "./auth-app.js";
+
+function signToken(claims: AuthUser, secret: string): string {
+  const payloadB64 = Buffer.from(JSON.stringify(claims), "utf8").toString("base64url");
+  const sigB64 = createHmac("sha256", secret).update(payloadB64).digest("base64url");
+  return `${payloadB64}.${sigB64}`;
+}
+
+const SECRET = "test-signing-secret";
+const app = createProtectedApp(SECRET);
+const addr = await app.listen(0, "127.0.0.1");
+const baseUrl = `http://${addr.host}:${String(addr.port)}`;
+
+try {
+  const unauthRes = await fetch(`${baseUrl}/api/account/profile`);
+  assert.equal(unauthRes.status, 401);
+
+  const memberToken = signToken({ sub: "user-1", role: "member" }, SECRET);
+  const profileRes = await fetch(`${baseUrl}/api/account/profile`, {
+    headers: { authorization: `Bearer ${memberToken}` },
+  });
+  assert.equal(profileRes.status, 200);
+
+  const deniedRes = await fetch(`${baseUrl}/api/account/purge`, {
+    method: "DELETE",
+    headers: { authorization: `Bearer ${memberToken}` },
+  });
+  assert.equal(deniedRes.status, 403);
+
+  const adminToken = signToken({ sub: "admin-1", role: "admin" }, SECRET);
+  const purgedRes = await fetch(`${baseUrl}/api/account/purge`, {
+    method: "DELETE",
+    headers: { authorization: `Bearer ${adminToken}` },
+  });
+  assert.equal(purgedRes.status, 200);
+  console.log("Authentication & RBAC guards verified cleanly!");
+} finally {
+  await app.shutdown();
 }
 ```
 

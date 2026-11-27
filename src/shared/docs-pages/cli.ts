@@ -202,10 +202,15 @@ const doc: DocItem = {
       "code": {
         "id": "cli-code-1",
         "language": "json",
-        "content": "{\n  \"projectName\": \"orders-api\",\n  \"starter\": \"database\",\n  \"database\": \"drizzle\",\n  \"dialect\": \"postgresql\",\n  \"packageManager\": \"pnpm\",\n  \"installDependencies\": false,\n  \"initGit\": true,\n  \"packageScope\": \"@rovixjs-internal\"\n}",
+        "content": "{\n  \"projectName\": \"orders-api\",\n  \"starter\": \"database\",\n  \"database\": \"drizzle\",\n  \"dialect\": \"postgresql\",\n  \"packageManager\": \"pnpm\",\n  \"installDependencies\": false,\n  \"initializeGit\": true,\n  \"packageScope\": \"@rovixjs-internal\"\n}",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "json-config",
+        "verificationNotes": "JSON configuration validated via JSON.parse"
       }
+    },
+    {
+      "text": "*(Note: `--plan` also accepts legacy `\"initGit\"` as an alias for `\"initializeGit\"`.)*"
     },
     {
       "title": "Generated Starter Structures",
@@ -219,7 +224,9 @@ const doc: DocItem = {
         "language": "text",
         "content": "my-api/\n├── .env.example\n├── .gitignore\n├── .prettierrc\n├── package.json\n├── README.md\n├── tsconfig.json\n├── vitest.config.ts\n├── src/\n│   ├── app.ts\n│   ├── config.ts\n│   ├── server.ts\n│   └── features/\n│       ├── greeting/\n│       │   ├── greeting.feature.ts\n│       │   └── greeting.test.ts\n│       └── health/\n│           ├── health.feature.ts\n│           └── health.test.ts\n└── tests/\n    └── app.test.ts",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "non-code-artifact",
+        "verificationNotes": "Configuration, template, diagram, or terminal output illustration"
       }
     },
     {
@@ -245,7 +252,7 @@ const doc: DocItem = {
           ],
           [
             "**`mongoose`**",
-            "`src/database/connection.ts`, `src/database/models/user.model.ts`, `src/features/users/`, `db:seed`",
+            "`src/database/connection.ts`, `src/database/models/user.model.ts`, `src/features/users/` *(no `db:*` CLI scripts generated)*",
             "`getMongooseToken()` / `getMongooseModelToken()` from `@rovixjs-internal/db-mongoose`"
           ]
         ]
@@ -371,7 +378,7 @@ const doc: DocItem = {
         "content": "rovix generate route orders\nrovix g service billing --style functional\nrovix g repository orders --style class --dry-run\nrovix doctor --json",
         "executable": false,
         "verificationType": "cli",
-        "verificationNotes": "Verified against live CLI parser and help output"
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {
@@ -397,7 +404,7 @@ const doc: DocItem = {
         "content": "node /path/to/rovixjs/packages/create-rovixjs/bin/create-rovixjs.js my-api --starter minimal --skip-install --yes\ncd my-api\n# Install local tarballs or workspace links, then verify:\npnpm test\npnpm run dev",
         "executable": false,
         "verificationType": "cli",
-        "verificationNotes": "Verified against live CLI parser and help output"
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {
@@ -412,7 +419,7 @@ const doc: DocItem = {
         "content": "node /path/to/rovixjs/packages/create-rovixjs/bin/create-rovixjs.js my-drizzle-api \\\n  --starter database \\\n  --database drizzle \\\n  --dialect postgresql \\\n  --skip-install \\\n  --yes\ncd my-drizzle-api\ncp .env.example .env\n# Generate & apply SQL migrations using native drizzle-kit scripts:\npnpm run db:generate\npnpm run db:migrate",
         "executable": false,
         "verificationType": "cli",
-        "verificationNotes": "Verified against live CLI parser and help output"
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {
@@ -422,14 +429,14 @@ const doc: DocItem = {
       "code": {
         "id": "cli-code-6",
         "language": "bash",
-        "content": "pnpm exec rovix generate validator create-user --style class\npnpm exec rovix generate repository users\npnpm exec rovix generate service users\npnpm exec rovix generate guard auth\npnpm exec rovix generate controller users\npnpm exec rovix generate feature users",
+        "content": "pnpm exec rovix generate validator create-user --style class\npnpm exec rovix generate repository users\npnpm exec rovix generate service users\npnpm exec rovix generate guard auth --style class\npnpm exec rovix generate controller users\npnpm exec rovix generate feature users",
         "executable": false,
         "verificationType": "cli",
-        "verificationNotes": "Verified against live CLI parser and help output"
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {
-      "text": "Wire the generated class controller with `static readonly inject` and explicit fields (`erasableSyntaxOnly` safe):"
+      "text": "Wire the generated files cleanly with `static readonly inject` and explicit private fields (`erasableSyntaxOnly` safe):"
     },
     {
       "text": "**File:** `src/validators/create-user.validator.ts`",
@@ -438,9 +445,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/validators/create-user.validator.ts",
         "content": "import type { ValidationResult, ValidationSchema } from \"@rovixjs-internal/validation\";\n\nexport interface CreateUserInput {\n  readonly email: string;\n  readonly name?: string | undefined;\n}\n\nexport class CreateUserValidator implements ValidationSchema<unknown, CreateUserInput> {\n  validate(value: unknown): ValidationResult<CreateUserInput> {\n    if (typeof value !== \"object\" || value === null) {\n      return {\n        issues: [{ message: \"Payload must be a non-null object.\", path: [] }],\n        success: false,\n      };\n    }\n\n    const record = value as Record<string, unknown>;\n    if (typeof record[\"email\"] !== \"string\" || !record[\"email\"].includes(\"@\")) {\n      return {\n        issues: [{ message: \"Field 'email' must be a valid email address.\", path: [\"email\"] }],\n        success: false,\n      };\n    }\n\n    if (record[\"name\"] !== undefined && typeof record[\"name\"] !== \"string\") {\n      return {\n        issues: [{ message: \"Field 'name' must be a string.\", path: [\"name\"] }],\n        success: false,\n      };\n    }\n\n    return {\n      data: {\n        email: record[\"email\"].trim(),\n        name: record[\"name\"],\n      },\n      success: true,\n    };\n  }\n}",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -449,34 +456,58 @@ const doc: DocItem = {
         "id": "cli-code-8",
         "language": "typescript",
         "filename": "src/guards/auth.guard.ts",
-        "content": "import { UnauthorizedError, type RouteMiddleware } from \"@rovixjs-internal/node\";\n\nexport function createAuthGuard(): RouteMiddleware {\n  return async (ctx, next) => {\n    const header = ctx.getHeader(\"authorization\");\n    if (!header?.startsWith(\"Bearer \")) {\n      throw new UnauthorizedError(\"Missing Bearer token.\");\n    }\n    return next();\n  };\n}",
-        "executable": true,
+        "content": "import { UnauthorizedError, type HttpMiddleware, type HttpResponse } from \"@rovixjs-internal/http\";\nimport type { NodeHttpRequest } from \"@rovixjs-internal/node\";\nimport type { RouteContext } from \"@rovixjs-internal/router\";\n\nexport interface AuthGuardOptions {\n  readonly requiredRole?: string;\n}\n\nexport class AuthGuard {\n  readonly #options: AuthGuardOptions;\n\n  constructor(options: AuthGuardOptions = {}) {\n    this.#options = options;\n  }\n\n  readonly handle: HttpMiddleware<RouteContext<NodeHttpRequest>, HttpResponse> = async (\n    context,\n    next,\n  ) => {\n    const authHeader = context.request.headers[\"authorization\"];\n    if (typeof authHeader !== \"string\" || !authHeader.startsWith(\"Bearer \")) {\n      throw new UnauthorizedError(\"Missing or invalid authorization header.\");\n    }\n\n    const token = authHeader.slice(7).trim();\n    if (token.length === 0) {\n      throw new UnauthorizedError(\"Bearer token must not be empty.\");\n    }\n\n    if (this.#options.requiredRole !== undefined) {\n      // Validate role claims against verified identity\n    }\n\n    return next();\n  };\n}",
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
+      "text": "**File:** `src/features/users/users.repository.ts`",
+      "code": {
+        "id": "cli-code-9",
+        "language": "typescript",
+        "filename": "src/features/users/users.repository.ts",
+        "content": "import type { CreateUserInput } from \"../../validators/create-user.validator.js\";\n\nexport interface UserEntity {\n  readonly id: string;\n  readonly email: string;\n  readonly name?: string | undefined;\n}\n\nexport class UsersRepository {\n  readonly #records = new Map<string, UserEntity>();\n\n  async findAll(): Promise<readonly UserEntity[]> {\n    return Array.from(this.#records.values());\n  }\n\n  async findById(id: string): Promise<UserEntity | null> {\n    return this.#records.get(id) ?? null;\n  }\n\n  async save(entity: CreateUserInput): Promise<UserEntity> {\n    const created: UserEntity = { id: crypto.randomUUID(), ...entity };\n    this.#records.set(created.id, created);\n    return created;\n  }\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
+      "text": "**File:** `src/features/users/users.service.ts`",
+      "code": {
+        "id": "cli-code-10",
+        "language": "typescript",
+        "filename": "src/features/users/users.service.ts",
+        "content": "import type { CreateUserInput } from \"../../validators/create-user.validator.js\";\nimport { UsersRepository } from \"./users.repository.js\";\n\nexport class UsersService {\n  static readonly inject = [UsersRepository] as const;\n  readonly #repository: UsersRepository;\n\n  constructor(repository: UsersRepository) {\n    this.#repository = repository;\n  }\n\n  findAll() {\n    return this.#repository.findAll();\n  }\n\n  findById(id: string) {\n    return this.#repository.findById(id);\n  }\n\n  create(data: CreateUserInput) {\n    return this.#repository.save(data);\n  }\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
       "text": "**File:** `src/features/users/users.controller.ts`",
       "code": {
-        "id": "cli-code-9",
+        "id": "cli-code-11",
         "language": "typescript",
         "filename": "src/features/users/users.controller.ts",
-        "content": "import { NotFoundError, type HttpResponse } from \"@rovixjs-internal/http\";\nimport type { NodeHttpRequest } from \"@rovixjs-internal/node\";\nimport type { RouteContext } from \"@rovixjs-internal/router\";\nimport { getValidatedData } from \"@rovixjs-internal/validation\";\nimport type { CreateUserInput } from \"../../validators/create-user.validator.js\";\n\nexport interface UserEntity {\n  readonly id: string;\n  readonly email: string;\n  readonly name?: string | undefined;\n}\n\nexport class UsersRepository {\n  readonly #records = new Map<string, UserEntity>();\n\n  async findAll(): Promise<readonly UserEntity[]> {\n    return Array.from(this.#records.values());\n  }\n\n  async findById(id: string): Promise<UserEntity | null> {\n    return this.#records.get(id) ?? null;\n  }\n\n  async save(entity: Omit<UserEntity, \"id\">): Promise<UserEntity> {\n    const created: UserEntity = { id: crypto.randomUUID(), ...entity };\n    this.#records.set(created.id, created);\n    return created;\n  }\n}\n\nexport class UsersService {\n  static readonly inject = [UsersRepository] as const;\n  private readonly repository: UsersRepository;\n\n  constructor(repository: UsersRepository) {\n    this.repository = repository;\n  }\n\n  findAll() {\n    return this.repository.findAll();\n  }\n\n  findById(id: string) {\n    return this.repository.findById(id);\n  }\n\n  create(data: CreateUserInput) {\n    return this.repository.save(data);\n  }\n}\n\nexport class UsersController {\n  static readonly inject = [UsersService] as const;\n  private readonly usersService: UsersService;\n\n  constructor(usersService: UsersService) {\n    this.usersService = usersService;\n  }\n\n  async list(context: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {\n    return context.json({ users: await this.usersService.findAll() });\n  }\n\n  async getById(context: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {\n    const id = context.params[\"id\"] ?? \"\";\n    const user = await this.usersService.findById(id);\n    if (!user) {\n      throw new NotFoundError(`User \"${id}\" was not found.`);\n    }\n    return context.json({ user });\n  }\n\n  async create(context: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {\n    const { body } = getValidatedData<{ readonly body: CreateUserInput }>(context);\n    return context.json({ user: await this.usersService.create(body) }, 201);\n  }\n}",
-        "executable": true,
+        "content": "import { NotFoundError, type HttpResponse } from \"@rovixjs-internal/http\";\nimport type { NodeHttpRequest } from \"@rovixjs-internal/node\";\nimport type { RouteContext } from \"@rovixjs-internal/router\";\nimport { getValidatedData } from \"@rovixjs-internal/validation\";\nimport type { CreateUserInput } from \"../../validators/create-user.validator.js\";\nimport { UsersService } from \"./users.service.js\";\n\nexport class UsersController {\n  static readonly inject = [UsersService] as const;\n  readonly #usersService: UsersService;\n\n  constructor(usersService: UsersService) {\n    this.#usersService = usersService;\n  }\n\n  async list(context: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {\n    return context.json({ users: await this.#usersService.findAll() });\n  }\n\n  async getById(context: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {\n    const id = context.params[\"id\"] ?? \"\";\n    const user = await this.#usersService.findById(id);\n    if (!user) {\n      throw new NotFoundError(`User \"${id}\" was not found.`);\n    }\n    return context.json({ user });\n  }\n\n  async create(context: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {\n    const { body } = getValidatedData<{ readonly body: CreateUserInput }>(context);\n    return context.json({ user: await this.#usersService.create(body) }, 201);\n  }\n}",
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
       "text": "**File:** `src/features/users/users.feature.ts`",
       "code": {
-        "id": "cli-code-10",
+        "id": "cli-code-12",
         "language": "typescript",
         "filename": "src/features/users/users.feature.ts",
-        "content": "import { defineFeature } from \"@rovixjs-internal/core\";\nimport { createValidationMiddleware } from \"@rovixjs-internal/validation\";\nimport { createAuthGuard } from \"../../guards/auth.guard.js\";\nimport { CreateUserValidator } from \"../../validators/create-user.validator.js\";\nimport { UsersController, UsersRepository, UsersService } from \"./users.controller.js\";\n\nexport const usersFeature = defineFeature({\n  name: \"users\",\n  providers: [UsersRepository, UsersService, UsersController],\n  routes: {\n    controller: UsersController,\n    prefix: \"/api/users\",\n    routes: {\n      \"GET /\": \"list\",\n      \"GET /:id\": \"getById\",\n      \"POST /\": {\n        action: \"create\",\n        middleware: [\n          createAuthGuard(),\n          createValidationMiddleware({ body: new CreateUserValidator() }),\n        ],\n      },\n    },\n  },\n});",
-        "executable": true,
+        "content": "import { defineFeature } from \"@rovixjs-internal/core\";\nimport { createValidationMiddleware } from \"@rovixjs-internal/validation\";\nimport { AuthGuard } from \"../../guards/auth.guard.js\";\nimport { CreateUserValidator } from \"../../validators/create-user.validator.js\";\nimport { UsersController } from \"./users.controller.js\";\nimport { UsersRepository } from \"./users.repository.js\";\nimport { UsersService } from \"./users.service.js\";\n\nconst authGuard = new AuthGuard();\n\nexport const usersFeature = defineFeature({\n  name: \"users\",\n  providers: [UsersRepository, UsersService, UsersController],\n  routes: {\n    controller: UsersController,\n    prefix: \"/api/users\",\n    routes: {\n      \"GET /\": \"list\",\n      \"GET /:id\": \"getById\",\n      \"POST /\": {\n        action: \"create\",\n        middleware: [\n          authGuard.handle,\n          createValidationMiddleware({ body: new CreateUserValidator() }),\n        ],\n      },\n    },\n  },\n});",
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {

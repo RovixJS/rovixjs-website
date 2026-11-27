@@ -1,7 +1,7 @@
 # API Reference — Logging & Observability
 
 - **Section:** 15 — API Reference
-- **Verified Scope:** `@rovixjs-internal/*` `0.0.0` (Private pre-release) · **AST Exports:** 119
+- **Verified Scope:** `@rovixjs-internal/*` `0.0.0` (Private pre-release) · **AST Exports:** 119 (119 canonical, 0 re-exports) · **Documented:** 119/119
 - **Companion Guide:** [Observability & Logging](../observability/OBSERVABILITY_METRICS.md) · [All Packages Portal](./API_REFERENCE.md)
 
 Complete AST-verified API reference for @rovixjs-internal/logger-pino and @rovixjs-internal/observability: redacting Pino structured logging, OpenTelemetry-compatible tracing, W3C traceparent, metrics, and Prometheus exposition.
@@ -10,52 +10,56 @@ Complete AST-verified API reference for @rovixjs-internal/logger-pino and @rovix
 
 ## Packages Covered
 
-| Package | AST Exports | Status | Role |
-| --- | ---: | --- | --- |
-| `@rovixjs-internal/logger-pino` | 29 | Implemented | Structured Pino logger wrapper, secret key redaction, serializers, and requestLogger middleware. |
-| `@rovixjs-internal/observability` | 90 | Implemented | Tracer, W3C propagation, samplers, MetricsRegistry, cardinality capping, and Prometheus handler. |
+| Package | Canonical | Re-exports | Total AST | Status | Role |
+| --- | ---: | ---: | ---: | --- | --- |
+| `@rovixjs-internal/logger-pino` | 29 | 0 | 29 | Implemented | Structured Pino logger wrapper, secret key redaction, serializers, and requestLogger middleware. |
+| `@rovixjs-internal/observability` | 90 | 0 | 90 | Implemented | Tracer, W3C propagation, samplers, MetricsRegistry, cardinality capping, and Prometheus handler. |
 
 ---
 
 ## `@rovixjs-internal/logger-pino`
 
-Structured Pino logger wrapper, secret key redaction, serializers, and requestLogger middleware. Total AST-verified exports: **29**.
+Structured Pino logger wrapper, secret key redaction, serializers, and requestLogger middleware. Total AST-verified exports: **29** (**29** canonical, **0** re-exports).
 
-| Symbol | Kind | Summary |
-| --- | --- | --- |
-| `ChildLoggerOptions` | `interface` | Exported interface from `@rovixjs-internal/logger-pino`. |
-| `createErrorSerializer` | `function` | Exported function from `@rovixjs-internal/logger-pino`. |
-| `createLogger` | `function` | Exported function from `@rovixjs-internal/logger-pino`. |
-| `createLoggingFeature` | `function` | Exported function from `@rovixjs-internal/logger-pino`. |
-| `DEFAULT_CENSOR` | `const` | Exported const from `@rovixjs-internal/logger-pino`. |
-| `DEFAULT_REDACT_PATHS` | `const` | Exported const from `@rovixjs-internal/logger-pino`. |
-| `frameworkErrorSerializer` | `const` | Exported const from `@rovixjs-internal/logger-pino`. |
-| `getLoggerToken` | `function` | Exported function from `@rovixjs-internal/logger-pino`. |
-| `getRequestLogger` | `function` | Exported function from `@rovixjs-internal/logger-pino`. |
-| `hasRequestLogger` | `function` | Exported function from `@rovixjs-internal/logger-pino`. |
-| `LogBindings` | `type` | Exported type from `@rovixjs-internal/logger-pino`. |
-| `LogFn` | `interface` | Exported interface from `@rovixjs-internal/logger-pino`. |
-| `Logger` | `interface` | Exported interface from `@rovixjs-internal/logger-pino`. |
-| `LOGGER_TOKEN` | `const` | Exported const from `@rovixjs-internal/logger-pino`. |
-| `LoggerOptions` | `interface` | Exported interface from `@rovixjs-internal/logger-pino`. |
-| `LoggingFeatureOptions` | `interface` | Exported interface from `@rovixjs-internal/logger-pino`. |
-| `LogLevel` | `type` | Exported type from `@rovixjs-internal/logger-pino`. |
-| `LogSerializer` | `type` | Exported type from `@rovixjs-internal/logger-pino`. |
-| `PrettyOptions` | `interface` | Exported interface from `@rovixjs-internal/logger-pino`. |
-| `RedactionOptions` | `interface` | Exported interface from `@rovixjs-internal/logger-pino`. |
-| `redactSecrets` | `function` | Exported function from `@rovixjs-internal/logger-pino`. |
-| `REQUEST_LOGGER_TOKEN` | `const` | Exported const from `@rovixjs-internal/logger-pino`. |
-| `requestLogger` | `function` | Exported function from `@rovixjs-internal/logger-pino`. |
-| `RequestLoggerOptions` | `interface` | Exported interface from `@rovixjs-internal/logger-pino`. |
-| `requestSerializer` | `function` | Exported function from `@rovixjs-internal/logger-pino`. |
-| `ResolvedRedaction` | `interface` | Exported interface from `@rovixjs-internal/logger-pino`. |
-| `resolveRedaction` | `function` | Exported function from `@rovixjs-internal/logger-pino`. |
-| `responseSerializer` | `function` | Exported function from `@rovixjs-internal/logger-pino`. |
-| `setRequestLogger` | `function` | Exported function from `@rovixjs-internal/logger-pino`. |
+| Symbol | Kind | Stability | Summary |
+| --- | --- | --- | --- |
+| [`ChildLoggerOptions`](#childloggeroptions) | `interface` | Public | Configuration options accepted by Logger.child() to customize a child logger. |
+| [`createErrorSerializer`](#createerrorserializer) | `function` | Public | Factory creating a recursive Error serializer that extracts framework diagnostics and redacts sensitive text. |
+| [`createLogger`](#createlogger) | `function` | Public | Creates a Pino-backed Logger with default secret redaction, framework serializers, and optional pino-pretty transport. |
+| [`createLoggingFeature`](#createloggingfeature) | `function` | Public | Builds a Core FeatureDefinition providing singleton, default-alias, and request-scoped logger tokens with graceful flush on shutdown. |
+| [`DEFAULT_CENSOR`](#defaultcensor) | `const` | Public | Default replacement string ('[REDACTED]') used by Pino path redaction. |
+| [`DEFAULT_REDACT_PATHS`](#defaultredactpaths) | `const` | Public | Frozen baseline list of 54 Pino redaction paths covering auth headers, passwords, tokens, and database URLs. |
+| [`frameworkErrorSerializer`](#frameworkerrorserializer) | `const` | Public | Default prebuilt Error serializer instance bound to 'err' in createLogger(). |
+| [`getLoggerToken`](#getloggertoken) | `function` | Public | Returns a memoized DI Token for a named Logger instance. |
+| [`getRequestLogger`](#getrequestlogger) | `function` | Public | Retrieves the request-scoped child Logger associated with an HTTP context or request object. |
+| [`hasRequestLogger`](#hasrequestlogger) | `function` | Public | Checks whether a request-scoped Logger is attached to the given context or its nested request. |
+| [`LogBindings`](#logbindings) | `type` | Public | Readonly key-value bindings map attached to child logger entries. |
+| [`LogFn`](#logfn) | `interface` | Public | Overloaded log method signature supporting string-first or structured object-first logging. |
+| [`Logger`](#logger) | `interface` | Public | Framework structured logger interface wrapping Pino with child loggers, flushing, and CoreLogger interop. |
+| [`LOGGER_TOKEN`](#loggertoken) | `const` | Public | Default singleton DI Token for the primary Logger ('default'). |
+| [`LoggerOptions`](#loggeroptions) | `interface` | Public | Configuration interface for createLogger(). |
+| [`LoggingFeatureOptions`](#loggingfeatureoptions) | `interface` | Public | Configuration options for createLoggingFeature(). |
+| [`LogLevel`](#loglevel) | `type` | Public | Union of supported Pino log severity levels including 'silent'. |
+| [`LogSerializer`](#logserializer) | `type` | Public | Transform function applied by Pino serializers to sanitize or shape logged field values. |
+| [`PrettyOptions`](#prettyoptions) | `interface` | Public | Transport formatting options forwarded to pino-pretty when pretty logging is enabled. |
+| [`RedactionOptions`](#redactionoptions) | `interface` | Public | Structured Pino redaction configuration merged with DEFAULT_REDACT_PATHS by resolveRedaction(). |
+| [`redactSecrets`](#redactsecrets) | `function` | Public | Scrubs inline URI passwords, query secrets, key=value/key:value secrets, bearer/basic/token headers, and cookie strings from text. |
+| [`REQUEST_LOGGER_TOKEN`](#requestloggertoken) | `const` | Public | Dedicated DI Token representing the request-scoped logger provider registered by createLoggingFeature(). |
+| [`requestLogger`](#requestlogger) | `function` | Public | HTTP middleware that binds a correlated child logger per request, emits completion/failure logs, and echoes the request ID header. |
+| [`RequestLoggerOptions`](#requestloggeroptions) | `interface` | Public | Configuration options for the requestLogger() HTTP middleware. |
+| [`requestSerializer`](#requestserializer) | `function` | Public | Serializes HTTP request objects into safe log records with redacted URLs and masked auth/cookie headers. |
+| [`ResolvedRedaction`](#resolvedredaction) | `interface` | Public | Normalized frozen redaction configuration produced by resolveRedaction(). |
+| [`resolveRedaction`](#resolveredaction) | `function` | Public | Merges custom redaction paths or RedactionOptions with DEFAULT_REDACT_PATHS and DEFAULT_CENSOR. |
+| [`responseSerializer`](#responseserializer) | `function` | Public | Serializes HTTP response objects into safe log records while masking set-cookie headers. |
+| [`setRequestLogger`](#setrequestlogger) | `function` | Public | Associates a request-scoped Logger with a context object in an internal WeakMap and optionally defines a 'logger' property. |
 
 ### `ChildLoggerOptions`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { ChildLoggerOptions } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Configuration options accepted by Logger.child() to customize a child logger.
+- **Behavior & Lifecycle:** Supports overriding level, serializers, and redact rules (merged with defaults via resolveRedaction when provided).
+- **Errors & Edge Cases:** None (compile-time interface).
 
 ```ts
 export interface ChildLoggerOptions {
@@ -67,23 +71,37 @@ export interface ChildLoggerOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `level` | Optional | `LogLevel \| undefined` |
-| `redact` | Optional | `readonly string[] \| RedactionOptions \| undefined` |
-| `serializers` | Optional | `Readonly<Record<string, LogSerializer>> \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `level` | Optional | `LogLevel \| undefined` | — |
+| `redact` | Optional | `readonly string[] \| RedactionOptions \| undefined` | — |
+| `serializers` | Optional | `Readonly<Record<string, LogSerializer>> \| undefined` | — |
+
+**Related APIs:** [`Logger`](#logger) · [`RedactionOptions`](#redactionoptions) · [`LogSerializer`](#logserializer)
 
 ### `createErrorSerializer`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { createErrorSerializer } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Factory creating a recursive Error serializer that extracts framework diagnostics and redacts sensitive text.
+- **Behavior & Lifecycle:** For non-Errors, returns { message: redactSecrets(err) | String(err), type: 'Error' }. For Error instances, extracts redacted message and stack, type (err.name || 'Error'), string code/title/category/connectionName, numeric statusCode, array issues, sanitized toDiagnostic() output (swallowing throws), sanitized context record, and recursively serialized cause when non-nullish.
+- **Returns:** Serializer function `(err: unknown) => Record<string, unknown>`.
+- **Errors & Edge Cases:** Does not throw during toDiagnostic() invocation; catches and omits failing diagnostic calls.
 
 ```ts
 export declare function createErrorSerializer(): (err: unknown) => Record<string, unknown>;
 ```
 
+**Related APIs:** [`frameworkErrorSerializer`](#frameworkerrorserializer) · [`redactSecrets`](#redactsecrets) · [`createLogger`](#createlogger)
+
 ### `createLogger`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { createLogger } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Creates a Pino-backed Logger with default secret redaction, framework serializers, and optional pino-pretty transport.
+- **Behavior & Lifecycle:** If options.pinoInstance is provided, wraps it directly without loading pino. Otherwise lazily loads 'pino' via createRequire(import.meta.url) (cached in module-level cachedPino, checking .default ?? .pino ?? module). Resolves level from options.level, LOG_LEVEL env, or 'info' (production) / 'debug'. Checks 'pino-pretty' availability via req.resolve('pino-pretty'); if absent, silently omits pretty transport. Redacts string log messages and Error messages via redactSecrets() in RovixLogger, merges default err/req/res serializers, and promisifies flush().
+- **Returns:** Logger instance (also satisfying CoreLogger via asCoreLogger()).
+- **Errors & Edge Cases:** Throws RangeError if options.level (or child level / level setter) is invalid; throws Error instructing `npm install pino` if pino cannot be required.
 
 ```ts
 export declare function createLogger(options?: LoggerOptions): Logger;
@@ -91,13 +109,34 @@ export declare function createLogger(options?: LoggerOptions): Logger;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `options` | Optional | `LoggerOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `options` | Optional | `LoggerOptions` | Optional LoggerOptions (defaults to {}). |
+
+**Example:**
+
+```ts
+import { createLogger } from "@rovixjs-internal/logger-pino";
+
+const chunks: string[] = [];
+const logger = createLogger({
+  name: "api",
+  level: "info",
+  destination: { write: (s: string) => { chunks.push(s); } },
+});
+logger.info({ password: "secret" }, "Started");
+```
+
+**Related APIs:** [`Logger`](#logger) · [`LoggerOptions`](#loggeroptions) · [`createLoggingFeature`](#createloggingfeature)
 
 ### `createLoggingFeature`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { createLoggingFeature } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Builds a Core FeatureDefinition providing singleton, default-alias, and request-scoped logger tokens with graceful flush on shutdown.
+- **Behavior & Lifecycle:** Resolves loggerToken via getLoggerToken(featureName === 'logging' ? 'default' : featureName). Registers singleton loggerToken value provider, aliases LOGGER_TOKEN via useExisting when featureName !== 'logging', registers request-scoped REQUEST_LOGGER_TOKEN factory returning loggerInstance, and attaches dispose hook awaiting loggerInstance.flush() inside a swallowing try/catch.
+- **Returns:** FeatureDefinition exporting loggerToken, LOGGER_TOKEN, and REQUEST_LOGGER_TOKEN.
+- **Errors & Edge Cases:** Propagates createLogger() errors (e.g. missing pino or invalid log level) if no prebuilt options.logger is passed; dispose never throws.
 
 ```ts
 export declare function createLoggingFeature(options?: LoggingFeatureOptions): FeatureDefinition;
@@ -105,37 +144,78 @@ export declare function createLoggingFeature(options?: LoggingFeatureOptions): F
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `options` | Optional | `LoggingFeatureOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `options` | Optional | `LoggingFeatureOptions` | Optional LoggingFeatureOptions (defaults to {}) specifying name ('logging'), global (true), logger instance, or LoggerOptions. |
+
+**Example:**
+
+```ts
+import { createApplication } from "@rovixjs-internal/core";
+import { createLoggingFeature, LOGGER_TOKEN } from "@rovixjs-internal/logger-pino";
+
+const app = createApplication({
+  configuration: { input: {}, validate: (v) => v },
+  features: [createLoggingFeature({ options: { name: "worker", level: "info" } })],
+});
+await app.initialize();
+app.container!.get(LOGGER_TOKEN).info("Ready");
+await app.shutdown();
+```
+
+**Related APIs:** [`LoggingFeatureOptions`](#loggingfeatureoptions) · [`createLogger`](#createlogger) · [`LOGGER_TOKEN`](#loggertoken)
 
 ### `DEFAULT_CENSOR`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { DEFAULT_CENSOR } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Default replacement string ('[REDACTED]') used by Pino path redaction.
+- **Behavior & Lifecycle:** Frozen constant string '[REDACTED]'.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare const DEFAULT_CENSOR = "[REDACTED]";
 ```
 
+**Related APIs:** [`DEFAULT_REDACT_PATHS`](#defaultredactpaths) · [`resolveRedaction`](#resolveredaction)
+
 ### `DEFAULT_REDACT_PATHS`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { DEFAULT_REDACT_PATHS } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Frozen baseline list of 54 Pino redaction paths covering auth headers, passwords, tokens, and database URLs.
+- **Behavior & Lifecycle:** Covers req.headers/headers/top-level authorization, cookie, set-cookie, and 0-to-2 nested keys for password, passwd, secret, client_secret, token, accessToken/access_token, refreshToken/refresh_token, apiKey/api_key, credential/credentials, databaseUrl/database_url, datasourceUrl, and connectionString/connection_string.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare const DEFAULT_REDACT_PATHS: readonly string[];
 ```
 
+**Related APIs:** [`resolveRedaction`](#resolveredaction) · [`DEFAULT_CENSOR`](#defaultcensor) · [`redactSecrets`](#redactsecrets)
+
 ### `frameworkErrorSerializer`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { frameworkErrorSerializer } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Default prebuilt Error serializer instance bound to 'err' in createLogger().
+- **Behavior & Lifecycle:** Initialized once as `createErrorSerializer()`.
+- **Returns:** Normalized, secret-redacted Record<string, unknown> error payload.
+- **Errors & Edge Cases:** Catches and skips failing toDiagnostic() calls.
 
 ```ts
 export declare const frameworkErrorSerializer: (err: unknown) => Record<string, unknown>;
 ```
 
+**Related APIs:** [`createErrorSerializer`](#createerrorserializer) · [`requestSerializer`](#requestserializer) · [`responseSerializer`](#responseserializer)
+
 ### `getLoggerToken`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { getLoggerToken } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Returns a memoized DI Token for a named Logger instance.
+- **Behavior & Lifecycle:** Trims name when non-empty string, falling back silently to 'default' otherwise, and caches Tokens in module-level tokenCache Map.
+- **Returns:** Cached Token<Logger> keyed by 'logger.pino.<normalized>'.
+- **Errors & Edge Cases:** Never throws.
 
 ```ts
 export declare function getLoggerToken(name?: string): Token<Logger>;
@@ -143,13 +223,20 @@ export declare function getLoggerToken(name?: string): Token<Logger>;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `name` | Optional | `string` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Optional | `string` | Logger name (defaults to 'default'). |
+
+**Related APIs:** [`LOGGER_TOKEN`](#loggertoken) · [`REQUEST_LOGGER_TOKEN`](#requestloggertoken) · [`createLoggingFeature`](#createloggingfeature)
 
 ### `getRequestLogger`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { getRequestLogger } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Retrieves the request-scoped child Logger associated with an HTTP context or request object.
+- **Behavior & Lifecycle:** Checks internal WeakMap for context first, then context.logger (if non-null object), then internal WeakMap for context.request.
+- **Returns:** Bound request-scoped Logger.
+- **Errors & Edge Cases:** Throws Error('No request-scoped logger found on the provided context.') if no logger is attached.
 
 ```ts
 export declare function getRequestLogger(context: object): Logger;
@@ -157,13 +244,20 @@ export declare function getRequestLogger(context: object): Logger;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `context` | Required | `object` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `context` | Required | `object` | Request handler context or request object. |
+
+**Related APIs:** [`setRequestLogger`](#setrequestlogger) · [`hasRequestLogger`](#hasrequestlogger) · [`requestLogger`](#requestlogger)
 
 ### `hasRequestLogger`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { hasRequestLogger } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Checks whether a request-scoped Logger is attached to the given context or its nested request.
+- **Behavior & Lifecycle:** Performs non-throwing presence check mirroring getRequestLogger lookup order.
+- **Returns:** true if present in WeakMap for context, as context.logger !== undefined, or in WeakMap for context.request; else false.
+- **Errors & Edge Cases:** Never throws for valid object arguments.
 
 ```ts
 export declare function hasRequestLogger(context: object): boolean;
@@ -171,21 +265,34 @@ export declare function hasRequestLogger(context: object): boolean;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `context` | Required | `object` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `context` | Required | `object` | Request handler context or request object. |
+
+**Related APIs:** [`getRequestLogger`](#getrequestlogger) · [`setRequestLogger`](#setrequestlogger) · [`requestLogger`](#requestlogger)
 
 ### `LogBindings`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { LogBindings } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Readonly key-value bindings map attached to child logger entries.
+- **Behavior & Lifecycle:** Type alias for Readonly<Record<string, unknown>>.
+- **Errors & Edge Cases:** None (compile-time type).
 
 ```ts
 export type LogBindings = Readonly<Record<string, unknown>>;
 ```
 
+**Related APIs:** [`Logger`](#logger) · [`ChildLoggerOptions`](#childloggeroptions)
+
 ### `LogFn`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { LogFn } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Overloaded log method signature supporting string-first or structured object-first logging.
+- **Behavior & Lifecycle:** Implemented in RovixLogger to redact string messages via redactSecrets() and normalize leading Error arguments to { err }.
+- **Returns:** void
+- **Errors & Edge Cases:** None (compile-time interface).
 
 ```ts
 export interface LogFn {
@@ -194,9 +301,22 @@ export interface LogFn {
 }
 ```
 
+**Members:**
+
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `(call)` | Required | `(message: string, ...args: readonly unknown[]) => void` | — |
+| `(call)` | Required | `(object: Record<string, unknown> \| object, message?: string, ...args: readonly unknown[]) => void` | — |
+
+**Related APIs:** [`Logger`](#logger) · [`LogLevel`](#loglevel) · [`createLogger`](#createlogger)
+
 ### `Logger`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { Logger } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Framework structured logger interface wrapping Pino with child loggers, flushing, and CoreLogger interop.
+- **Behavior & Lifecycle:** Exposes level, raw underlying Pino instance, trace/debug/info/warn/error/fatal LogFn methods, child(), flush(), and asCoreLogger().
+- **Errors & Edge Cases:** Setting an invalid level or creating a child with an invalid level throws RangeError in RovixLogger.
 
 ```ts
 export interface Logger {
@@ -216,31 +336,43 @@ export interface Logger {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `level` | Required | `LogLevel` |
-| `raw` | Required | `unknown` |
-| `trace` | Required | `LogFn` |
-| `debug` | Required | `LogFn` |
-| `info` | Required | `LogFn` |
-| `warn` | Required | `LogFn` |
-| `error` | Required | `LogFn` |
-| `fatal` | Required | `LogFn` |
-| `child` | Required | `Logger` |
-| `flush` | Required | `Promise<void>` |
-| `asCoreLogger` | Required | `CoreLogger` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `level` | Required | `LogLevel` | — |
+| `raw` | Required | `unknown` | — |
+| `trace` | Required | `LogFn` | — |
+| `debug` | Required | `LogFn` | — |
+| `info` | Required | `LogFn` | — |
+| `warn` | Required | `LogFn` | — |
+| `error` | Required | `LogFn` | — |
+| `fatal` | Required | `LogFn` | — |
+| `child` | Required | `(bindings: LogBindings, options?: ChildLoggerOptions) => Logger` | — |
+| `flush` | Required | `() => Promise<void>` | — |
+| `asCoreLogger` | Required | `() => CoreLogger` | — |
+
+**Related APIs:** [`createLogger`](#createlogger) · [`ChildLoggerOptions`](#childloggeroptions) · [`LogFn`](#logfn)
 
 ### `LOGGER_TOKEN`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { LOGGER_TOKEN } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Default singleton DI Token for the primary Logger ('default').
+- **Behavior & Lifecycle:** Pre-initialized constant equal to getLoggerToken('default').
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare const LOGGER_TOKEN: Token<Logger>;
 ```
 
+**Related APIs:** [`getLoggerToken`](#getloggertoken) · [`REQUEST_LOGGER_TOKEN`](#requestloggertoken) · [`createLoggingFeature`](#createloggingfeature)
+
 ### `LoggerOptions`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { LoggerOptions } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Configuration interface for createLogger().
+- **Behavior & Lifecycle:** Supports base, destination, enabled, formatters, level, messageKey, name, pinoInstance bypass, pretty (boolean or PrettyOptions), redact, serializers, and timestamp.
+- **Errors & Edge Cases:** None (compile-time interface).
 
 ```ts
 export interface LoggerOptions {
@@ -261,24 +393,30 @@ export interface LoggerOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `base` | Optional | `LogBindings \| null \| undefined` |
-| `destination` | Optional | `unknown` |
-| `enabled` | Optional | `boolean \| undefined` |
-| `formatters` | Optional | `Readonly<Record<string, unknown>> \| undefined` |
-| `level` | Optional | `LogLevel \| undefined` |
-| `messageKey` | Optional | `string \| undefined` |
-| `name` | Optional | `string \| undefined` |
-| `pinoInstance` | Optional | `unknown` |
-| `pretty` | Optional | `boolean \| PrettyOptions \| undefined` |
-| `redact` | Optional | `readonly string[] \| RedactionOptions \| undefined` |
-| `serializers` | Optional | `Readonly<Record<string, LogSerializer>> \| undefined` |
-| `timestamp` | Optional | `boolean \| (() => string) \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `base` | Optional | `LogBindings \| null \| undefined` | — |
+| `destination` | Optional | `unknown` | — |
+| `enabled` | Optional | `boolean \| undefined` | — |
+| `formatters` | Optional | `Readonly<Record<string, unknown>> \| undefined` | — |
+| `level` | Optional | `LogLevel \| undefined` | — |
+| `messageKey` | Optional | `string \| undefined` | — |
+| `name` | Optional | `string \| undefined` | — |
+| `pinoInstance` | Optional | `unknown` | — |
+| `pretty` | Optional | `boolean \| PrettyOptions \| undefined` | — |
+| `redact` | Optional | `readonly string[] \| RedactionOptions \| undefined` | — |
+| `serializers` | Optional | `Readonly<Record<string, LogSerializer>> \| undefined` | — |
+| `timestamp` | Optional | `boolean \| (() => string) \| undefined` | — |
+
+**Related APIs:** [`createLogger`](#createlogger) · [`PrettyOptions`](#prettyoptions) · [`RedactionOptions`](#redactionoptions)
 
 ### `LoggingFeatureOptions`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { LoggingFeatureOptions } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Configuration options for createLoggingFeature().
+- **Behavior & Lifecycle:** Allows global (defaults true), prebuilt logger instance, feature name (defaults 'logging'), and options (LoggerOptions).
+- **Errors & Edge Cases:** None (compile-time interface).
 
 ```ts
 export interface LoggingFeatureOptions {
@@ -291,32 +429,51 @@ export interface LoggingFeatureOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `global` | Optional | `boolean \| undefined` |
-| `logger` | Optional | `Logger \| undefined` |
-| `name` | Optional | `string \| undefined` |
-| `options` | Optional | `LoggerOptions \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `global` | Optional | `boolean \| undefined` | — |
+| `logger` | Optional | `Logger \| undefined` | — |
+| `name` | Optional | `string \| undefined` | — |
+| `options` | Optional | `LoggerOptions \| undefined` | — |
+
+**Related APIs:** [`createLoggingFeature`](#createloggingfeature) · [`LoggerOptions`](#loggeroptions) · [`LOGGER_TOKEN`](#loggertoken)
 
 ### `LogLevel`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { LogLevel } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Union of supported Pino log severity levels including 'silent'.
+- **Behavior & Lifecycle:** Permits 'trace', 'debug', 'info', 'warn', 'error', 'fatal', and 'silent'.
+- **Errors & Edge Cases:** Runtime validation in createLogger/RovixLogger throws RangeError for unsupported values.
 
 ```ts
 export type LogLevel = "trace" | "debug" | "info" | "warn" | "error" | "fatal" | "silent";
 ```
 
+**Related APIs:** [`Logger`](#logger) · [`LoggerOptions`](#loggeroptions) · [`createLogger`](#createlogger)
+
 ### `LogSerializer`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { LogSerializer } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Transform function applied by Pino serializers to sanitize or shape logged field values.
+- **Behavior & Lifecycle:** Used for default err/req/res serializers and user-supplied serializers in LoggerOptions/ChildLoggerOptions.
+- **Returns:** Serialized representation to emit in the log record.
+- **Errors & Edge Cases:** None (compile-time type).
 
 ```ts
 export type LogSerializer = (value: unknown) => unknown;
 ```
 
+**Related APIs:** [`createErrorSerializer`](#createerrorserializer) · [`requestSerializer`](#requestserializer) · [`responseSerializer`](#responseserializer)
+
 ### `PrettyOptions`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { PrettyOptions } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Transport formatting options forwarded to pino-pretty when pretty logging is enabled.
+- **Behavior & Lifecycle:** Configures colorize (defaults true in buildPrettyTransport), errorLikeObjectKeys, hideObject, ignore, minimumLevel, singleLine, sync, and translateTime.
+- **Errors & Edge Cases:** None (compile-time interface).
 
 ```ts
 export interface PrettyOptions {
@@ -333,20 +490,26 @@ export interface PrettyOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `colorize` | Optional | `boolean \| undefined` |
-| `errorLikeObjectKeys` | Optional | `readonly string[] \| undefined` |
-| `hideObject` | Optional | `boolean \| undefined` |
-| `ignore` | Optional | `string \| undefined` |
-| `minimumLevel` | Optional | `LogLevel \| undefined` |
-| `singleLine` | Optional | `boolean \| undefined` |
-| `sync` | Optional | `boolean \| undefined` |
-| `translateTime` | Optional | `boolean \| string \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `colorize` | Optional | `boolean \| undefined` | — |
+| `errorLikeObjectKeys` | Optional | `readonly string[] \| undefined` | — |
+| `hideObject` | Optional | `boolean \| undefined` | — |
+| `ignore` | Optional | `string \| undefined` | — |
+| `minimumLevel` | Optional | `LogLevel \| undefined` | — |
+| `singleLine` | Optional | `boolean \| undefined` | — |
+| `sync` | Optional | `boolean \| undefined` | — |
+| `translateTime` | Optional | `boolean \| string \| undefined` | — |
+
+**Related APIs:** [`LoggerOptions`](#loggeroptions) · [`createLogger`](#createlogger)
 
 ### `RedactionOptions`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { RedactionOptions } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Structured Pino redaction configuration merged with DEFAULT_REDACT_PATHS by resolveRedaction().
+- **Behavior & Lifecycle:** Supports censor string or callback, additional paths array, and remove boolean.
+- **Errors & Edge Cases:** None (compile-time interface).
 
 ```ts
 export interface RedactionOptions {
@@ -358,15 +521,22 @@ export interface RedactionOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `censor` | Optional | `string \| ((value: unknown, path: readonly string[]) => unknown) \| undefined` |
-| `paths` | Optional | `readonly string[] \| undefined` |
-| `remove` | Optional | `boolean \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `censor` | Optional | `string \| ((value: unknown, path: readonly string[]) => unknown) \| undefined` | — |
+| `paths` | Optional | `readonly string[] \| undefined` | — |
+| `remove` | Optional | `boolean \| undefined` | — |
+
+**Related APIs:** [`resolveRedaction`](#resolveredaction) · [`DEFAULT_REDACT_PATHS`](#defaultredactpaths) · [`DEFAULT_CENSOR`](#defaultcensor)
 
 ### `redactSecrets`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { redactSecrets } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Scrubs inline URI passwords, query secrets, key=value/key:value secrets, bearer/basic/token headers, and cookie strings from text.
+- **Behavior & Lifecycle:** Applies 5 regexes: URI credentials ($1:***@$3), query secrets ($1***), key[:=]value pairs ($1***), Bearer/Basic/Token credentials ($1***), and cookie/set-cookie headers ($1***).
+- **Returns:** Redacted string, or '' if input is non-string or empty.
+- **Errors & Edge Cases:** Never throws; returns '' on non-string input.
 
 ```ts
 export declare function redactSecrets(text: string): string;
@@ -374,21 +544,42 @@ export declare function redactSecrets(text: string): string;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `text` | Required | `string` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `text` | Required | `string` | Raw string (log message, error message, stack, or URL) to sanitize. |
+
+**Example:**
+
+```ts
+import { redactSecrets } from "@rovixjs-internal/logger-pino";
+
+console.log(redactSecrets("Authorization: Bearer secret-jwt-token"));
+```
+
+**Related APIs:** [`DEFAULT_REDACT_PATHS`](#defaultredactpaths) · [`createErrorSerializer`](#createerrorserializer) · [`requestSerializer`](#requestserializer)
 
 ### `REQUEST_LOGGER_TOKEN`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { REQUEST_LOGGER_TOKEN } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Dedicated DI Token representing the request-scoped logger provider registered by createLoggingFeature().
+- **Behavior & Lifecycle:** Created via createToken<Logger>('logger.pino.request') outside tokenCache.
+- **Errors & Edge Cases:** None.
 
 ```ts
 export declare const REQUEST_LOGGER_TOKEN: Token<Logger>;
 ```
 
+**Related APIs:** [`LOGGER_TOKEN`](#loggertoken) · [`getLoggerToken`](#getloggertoken) · [`createLoggingFeature`](#createloggingfeature)
+
 ### `requestLogger`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { requestLogger } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** HTTP middleware that binds a correlated child logger per request, emits completion/failure logs, and echoes the request ID header.
+- **Behavior & Lifecycle:** Uses WeakSet (loggedRequests) to prevent duplicate logging if invoked more than once on the same HttpRequest. Resolves requestId via custom generator (falling back silently on error), headerName (default 'x-request-id'), 'x-request-id', 'x-correlation-id', or randomUUID(). Extracts traceId/spanId from context.trace, request.trace, or W3C traceparent ('00-<32>-<16>-...'). Binds child logger on both context and request via setRequestLogger. Logs durationMs, req, res/err, and customProps unless resolved level is 'silent', rethrows errors, and returns frozen response with headerName when includeResponseHeaders !== false and header is unset.
+- **Returns:** HttpMiddleware<TContext> executing around next().
+- **Errors & Edge Cases:** Propagates errors thrown by next() after logging; createLogger() inside setup throws if pino is unavailable.
 
 ```ts
 export declare function requestLogger<TContext extends {
@@ -400,13 +591,34 @@ export declare function requestLogger<TContext extends {
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `options` | Optional | `RequestLoggerOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `options` | Optional | `RequestLoggerOptions` | Optional RequestLoggerOptions (defaults to {}) configuring logger, headerName, ID generator, hooks, and response header emission. |
+
+**Example:**
+
+```ts
+import { createNodeHttpApplication } from "@rovixjs-internal/node";
+import { createLogger, getRequestLogger, requestLogger } from "@rovixjs-internal/logger-pino";
+
+const logger = createLogger({ name: "orders" });
+const app = createNodeHttpApplication({ http: { port: 0 } });
+app.use(requestLogger({ logger }));
+app.get("/ping", (ctx) => {
+  getRequestLogger(ctx).info("ping handled");
+  return ctx.json({ ok: true });
+});
+```
+
+**Related APIs:** [`RequestLoggerOptions`](#requestloggeroptions) · [`setRequestLogger`](#setrequestlogger) · [`getRequestLogger`](#getrequestlogger)
 
 ### `RequestLoggerOptions`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { RequestLoggerOptions } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Configuration options for the requestLogger() HTTP middleware.
+- **Behavior & Lifecycle:** Supports custom logger, headerName (defaults 'x-request-id'), generateRequestId, includeResponseHeaders (defaults true), and customLogLevel/customSuccessMessage/customErrorMessage/customProps hooks.
+- **Errors & Edge Cases:** None (compile-time interface).
 
 ```ts
 export interface RequestLoggerOptions {
@@ -423,20 +635,27 @@ export interface RequestLoggerOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `customErrorMessage` | Optional | `((context: unknown, error: unknown, durationMs: number) => string) \| undefined` |
-| `customLogLevel` | Optional | `((context: unknown, durationMs: number, error?: unknown) => LogLevel) \| undefined` |
-| `customProps` | Optional | `((context: unknown, error?: unknown) => Record<string, unknown>) \| undefined` |
-| `customSuccessMessage` | Optional | `((context: unknown, durationMs: number) => string) \| undefined` |
-| `generateRequestId` | Optional | `((request: HttpRequest) => string) \| undefined` |
-| `headerName` | Optional | `string \| undefined` |
-| `includeResponseHeaders` | Optional | `boolean \| undefined` |
-| `logger` | Optional | `Logger \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `customErrorMessage` | Optional | `((context: unknown, error: unknown, durationMs: number) => string) \| undefined` | — |
+| `customLogLevel` | Optional | `((context: unknown, durationMs: number, error?: unknown) => LogLevel) \| undefined` | — |
+| `customProps` | Optional | `((context: unknown, error?: unknown) => Record<string, unknown>) \| undefined` | — |
+| `customSuccessMessage` | Optional | `((context: unknown, durationMs: number) => string) \| undefined` | — |
+| `generateRequestId` | Optional | `((request: HttpRequest) => string) \| undefined` | — |
+| `headerName` | Optional | `string \| undefined` | — |
+| `includeResponseHeaders` | Optional | `boolean \| undefined` | — |
+| `logger` | Optional | `Logger \| undefined` | — |
+
+**Related APIs:** [`requestLogger`](#requestlogger) · [`getRequestLogger`](#getrequestlogger) · [`Logger`](#logger)
 
 ### `requestSerializer`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { requestSerializer } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Serializes HTTP request objects into safe log records with redacted URLs and masked auth/cookie headers.
+- **Behavior & Lifecycle:** Extracts method, redactSecrets(url), id (checking id, requestId, reqId, x-request-id, x-correlation-id), traceId/spanId (direct or nested trace), frozen headers replacing authorization/cookie/set-cookie/proxy-authorization (case-insensitive) with '[REDACTED]', and raw.socket remoteAddress/remotePort.
+- **Returns:** Plain Record<string, unknown>; returns { raw: String(req) } if req is not a non-array object.
+- **Errors & Edge Cases:** Never throws on malformed non-object inputs.
 
 ```ts
 export declare function requestSerializer(req: unknown): Record<string, unknown>;
@@ -444,13 +663,19 @@ export declare function requestSerializer(req: unknown): Record<string, unknown>
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `req` | Required | `unknown` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `req` | Required | `unknown` | Unknown request object (typically HttpRequest or Pino req binding). |
+
+**Related APIs:** [`responseSerializer`](#responseserializer) · [`frameworkErrorSerializer`](#frameworkerrorserializer) · [`redactSecrets`](#redactsecrets)
 
 ### `ResolvedRedaction`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { ResolvedRedaction } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Normalized frozen redaction configuration produced by resolveRedaction().
+- **Behavior & Lifecycle:** Contains censor, frozen paths array, and remove boolean.
+- **Errors & Edge Cases:** None (compile-time interface).
 
 ```ts
 export interface ResolvedRedaction {
@@ -462,15 +687,22 @@ export interface ResolvedRedaction {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `censor` | Required | `string \| ((value: unknown, path: readonly string[]) => unknown)` |
-| `paths` | Required | `readonly string[]` |
-| `remove` | Required | `boolean` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `censor` | Required | `string \| ((value: unknown, path: readonly string[]) => unknown)` | — |
+| `paths` | Required | `readonly string[]` | — |
+| `remove` | Required | `boolean` | — |
+
+**Related APIs:** [`resolveRedaction`](#resolveredaction) · [`RedactionOptions`](#redactionoptions) · [`DEFAULT_CENSOR`](#defaultcensor)
 
 ### `resolveRedaction`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { resolveRedaction } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Merges custom redaction paths or RedactionOptions with DEFAULT_REDACT_PATHS and DEFAULT_CENSOR.
+- **Behavior & Lifecycle:** Always starts from a Set seeded with DEFAULT_REDACT_PATHS so user paths extend rather than erase default protections; trims and ignores empty path strings; defaults censor to DEFAULT_CENSOR and remove to false.
+- **Returns:** Frozen ResolvedRedaction object containing censor, frozen merged paths array, and remove boolean.
+- **Errors & Edge Cases:** Never throws.
 
 ```ts
 export declare function resolveRedaction(redact?: readonly string[] | RedactionOptions): ResolvedRedaction;
@@ -478,13 +710,20 @@ export declare function resolveRedaction(redact?: readonly string[] | RedactionO
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `redact` | Optional | `readonly string[] \| RedactionOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `redact` | Optional | `readonly string[] \| RedactionOptions` | Optional array of extra path strings or RedactionOptions object. |
+
+**Related APIs:** [`ResolvedRedaction`](#resolvedredaction) · [`DEFAULT_REDACT_PATHS`](#defaultredactpaths) · [`DEFAULT_CENSOR`](#defaultcensor)
 
 ### `responseSerializer`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { responseSerializer } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Serializes HTTP response objects into safe log records while masking set-cookie headers.
+- **Behavior & Lifecycle:** Extracts numeric statusCode and frozen headers object replacing 'set-cookie' (case-insensitive) with '[REDACTED]'.
+- **Returns:** Plain Record<string, unknown>; returns { raw: String(res) } if res is not a non-array object.
+- **Errors & Edge Cases:** Never throws on malformed non-object inputs.
 
 ```ts
 export declare function responseSerializer(res: unknown): Record<string, unknown>;
@@ -492,13 +731,20 @@ export declare function responseSerializer(res: unknown): Record<string, unknown
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `res` | Required | `unknown` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `res` | Required | `unknown` | Unknown response object. |
+
+**Related APIs:** [`requestSerializer`](#requestserializer) · [`frameworkErrorSerializer`](#frameworkerrorserializer)
 
 ### `setRequestLogger`
 
-- **Package:** `@rovixjs-internal/logger-pino` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { setRequestLogger } from "@rovixjs-internal/logger-pino";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Associates a request-scoped Logger with a context object in an internal WeakMap and optionally defines a 'logger' property.
+- **Behavior & Lifecycle:** Always records (context, logger) in the internal WeakMap; if Object.isExtensible(context) and !Object.hasOwn(context, 'logger'), also defines configurable, enumerable, writable 'logger' property (ignoring errors on restricted objects).
+- **Returns:** void
+- **Errors & Edge Cases:** Does not throw on frozen or non-extensible objects.
 
 ```ts
 export declare function setRequestLogger(context: object, logger: Logger): void;
@@ -506,130 +752,147 @@ export declare function setRequestLogger(context: object, logger: Logger): void;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `context` | Required | `object` |
-| `logger` | Required | `Logger` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `context` | Required | `object` | Target context or request object. |
+| `logger` | Required | `Logger` | Logger instance to bind. |
+
+**Related APIs:** [`getRequestLogger`](#getrequestlogger) · [`hasRequestLogger`](#hasrequestlogger) · [`requestLogger`](#requestlogger)
 
 ---
 
 ## `@rovixjs-internal/observability`
 
-Tracer, W3C propagation, samplers, MetricsRegistry, cardinality capping, and Prometheus handler. Total AST-verified exports: **90**.
+Tracer, W3C propagation, samplers, MetricsRegistry, cardinality capping, and Prometheus handler. Total AST-verified exports: **90** (**90** canonical, **0** re-exports).
 
-| Symbol | Kind | Summary |
-| --- | --- | --- |
-| `ALWAYS_OFF` | `const` | Exported const from `@rovixjs-internal/observability`. |
-| `ALWAYS_ON` | `const` | Exported const from `@rovixjs-internal/observability`. |
-| `AlwaysOffSampler` | `class` | Sampler that never samples any trace or span. |
-| `AlwaysOnSampler` | `class` | Sampler that always samples every trace and span. |
-| `ApplicationWithUse` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `attachObservability` | `function` | Attaches observability to an application via its .use() method. |
-| `BatchSpanProcessor` | `class` | Batch span processor that buffers completed spans and flushes them in batches. |
-| `BatchSpanProcessorOptions` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `ConsoleMetricExporter` | `class` | Console metric exporter for local development. |
-| `ConsoleSpanExporter` | `class` | Console span exporter for local development. |
-| `Counter` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `CounterValueSnapshot` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `createObservabilityFeature` | `function` | Exported function from `@rovixjs-internal/observability`. |
-| `createObservabilityManager` | `function` | Exported function from `@rovixjs-internal/observability`. |
-| `createPrometheusMetricsHandler` | `function` | Creates an HTTP route handler that exposes metrics in Prometheus text format. |
-| `createRootTraceContext` | `function` | Creates a fresh root TraceContext. |
-| `DEFAULT_REDACT_HEADERS` | `const` | Exported const from `@rovixjs-internal/observability`. |
-| `DEFAULT_REDACT_QUERY_KEYS` | `const` | Exported const from `@rovixjs-internal/observability`. |
-| `disableAsyncLocalStorage` | `function` | Exported function from `@rovixjs-internal/observability`. |
-| `enableAsyncLocalStorage` | `function` | Opt-in AsyncLocalStorage configuration. |
-| `formatPrometheus` | `function` | Formats metrics in the standard Prometheus text exposition format (version 0.0.4). |
-| `Gauge` | `type` | Exported type from `@rovixjs-internal/observability`. |
-| `generateSpanId` | `function` | Generates a valid 8-byte (16 hex characters) span ID. |
-| `generateTraceId` | `function` | Generates a valid 16-byte (32 hex characters) trace ID. |
-| `getActiveSpan` | `function` | Exported function from `@rovixjs-internal/observability`. |
-| `getCurrentSpan` | `function` | Exported function from `@rovixjs-internal/observability`. |
-| `getCurrentTraceContext` | `function` | Exported function from `@rovixjs-internal/observability`. |
-| `getMetricsRegistry` | `function` | Exported function from `@rovixjs-internal/observability`. |
-| `getTraceContext` | `function` | Exported function from `@rovixjs-internal/observability`. |
-| `hasActiveSpan` | `function` | Exported function from `@rovixjs-internal/observability`. |
-| `Histogram` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `HistogramBucketSnapshot` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `HistogramOptions` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `HistogramValueSnapshot` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `InMemoryMetricExporter` | `class` | In-memory metric exporter for testing. |
-| `InMemorySpanExporter` | `class` | In-memory span exporter for testing and diagnostics. |
-| `isAsyncLocalStorageEnabled` | `function` | Exported function from `@rovixjs-internal/observability`. |
-| `isValidSpanId` | `function` | Validates a span ID. |
-| `isValidTraceId` | `function` | Validates a trace ID. |
-| `MetricAttributes` | `type` | Exported type from `@rovixjs-internal/observability`. |
-| `MetricAttributeValue` | `type` | Exported type from `@rovixjs-internal/observability`. |
-| `MetricExporter` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `MetricOptions` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `METRICS_TOKEN` | `const` | Exported const from `@rovixjs-internal/observability`. |
-| `MetricSnapshot` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `MetricsRegistry` | `class` | Exported class from `@rovixjs-internal/observability`. |
-| `MetricsRegistryOptions` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `MetricType` | `type` | Exported type from `@rovixjs-internal/observability`. |
-| `observability` | `function` | Observability middleware for RovixJS HTTP request lifecycle. |
-| `OBSERVABILITY_TOKEN` | `const` | Exported const from `@rovixjs-internal/observability`. |
-| `ObservabilityFeatureOptions` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `ObservabilityManager` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `ObservabilityOptions` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `PARENT_BASED` | `const` | Exported const from `@rovixjs-internal/observability`. |
-| `ParentBasedSampler` | `class` | Sampler that honors the parent's sampling decision if present, otherwise falls back to a root sampler (default: AlwaysOn). |
-| `parseTraceParent` | `function` | Parses a W3C traceparent header value. Format: {version}-{traceId}-{parentSpanId}-{traceFlags} Returns undefined if invalid. |
-| `parseTraceState` | `function` | Parses and sanitizes a W3C tracestate header value. |
-| `ReadableSpan` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `redactSecretsInString` | `function` | Redacts database URLs and bearer tokens in strings (e.g. error messages). |
-| `runWithSpan` | `function` | Exported function from `@rovixjs-internal/observability`. |
-| `Sampler` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `SamplingDecision` | `const` | Exported const from `@rovixjs-internal/observability`. |
-| `SamplingResult` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `sanitizeHeaders` | `function` | Redacts sensitive headers from a header record. |
-| `sanitizeQueryString` | `function` | Sanitizes and redacts sensitive query parameters from a URL query string. |
-| `sanitizeUrl` | `function` | Sanitizes a URL path and query, redacting basic auth and sensitive query parameters. |
-| `serializeTraceParent` | `function` | Serializes a TraceContext to a W3C traceparent header string. |
-| `setActiveSpan` | `function` | Exported function from `@rovixjs-internal/observability`. |
-| `setMetricsRegistry` | `function` | Exported function from `@rovixjs-internal/observability`. |
-| `setTraceContext` | `function` | Exported function from `@rovixjs-internal/observability`. |
-| `SimpleSpanProcessor` | `class` | Simple span processor that synchronously forwards completed spans to an exporter. |
-| `Span` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `SpanAttributes` | `type` | Exported type from `@rovixjs-internal/observability`. |
-| `SpanAttributeValue` | `type` | Exported type from `@rovixjs-internal/observability`. |
-| `SpanEvent` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `SpanExporter` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `SpanImpl` | `class` | Exported class from `@rovixjs-internal/observability`. |
-| `SpanKind` | `const` | Exported const from `@rovixjs-internal/observability`. |
-| `SpanOptions` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `SpanProcessor` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `SpanStatus` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `SpanStatusCode` | `const` | Exported const from `@rovixjs-internal/observability`. |
-| `TRACE_FLAGS_NONE` | `const` | Exported const from `@rovixjs-internal/observability`. |
-| `TRACE_FLAGS_SAMPLED` | `const` | OpenTelemetry and W3C Trace Context compatible contracts and types. |
-| `TraceContext` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `TraceIdRatioBasedSampler` | `class` | Sampler that deterministically samples a fraction of traces based on traceId. |
-| `Tracer` | `class` | Exported class from `@rovixjs-internal/observability`. |
-| `TRACER_TOKEN` | `const` | Exported const from `@rovixjs-internal/observability`. |
-| `TracerOptions` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
-| `UpDownCounter` | `interface` | Exported interface from `@rovixjs-internal/observability`. |
+| Symbol | Kind | Stability | Summary |
+| --- | --- | --- | --- |
+| [`ALWAYS_OFF`](#alwaysoff) | `const` | Public | Frozen singleton instance of AlwaysOffSampler that drops all spans. |
+| [`ALWAYS_ON`](#alwayson) | `const` | Public | Frozen singleton instance of AlwaysOnSampler that samples every span. |
+| [`AlwaysOffSampler`](#alwaysoffsampler) | `class` | Public | Sampler implementation that never records or samples any span. |
+| [`AlwaysOnSampler`](#alwaysonsampler) | `class` | Public | Sampler implementation that always records and samples every span. |
+| [`ApplicationWithUse`](#applicationwithuse) | `interface` | Public | Minimal structural interface representing an application or router with a .use() middleware registration method. |
+| [`attachObservability`](#attachobservability) | `function` | Public | Creates an ObservabilityManager and mounts observability() middleware onto an application exposing .use(). |
+| [`BatchSpanProcessor`](#batchspanprocessor) | `class` | Public | Buffered SpanProcessor that queues ended spans and flushes them in bounded batches on a timer or batch threshold. |
+| [`BatchSpanProcessorOptions`](#batchspanprocessoroptions) | `interface` | Public | Configuration options controlling queue capacity, flush interval, and batch size for BatchSpanProcessor. |
+| [`ConsoleMetricExporter`](#consolemetricexporter) | `class` | Public | MetricExporter that writes formatted metric snapshot lines to process.stdout for local development. |
+| [`ConsoleSpanExporter`](#consolespanexporter) | `class` | Public | SpanExporter that writes JSON-serialized finished span summaries to process.stdout for local development. |
+| [`Counter`](#counter) | `interface` | Public | Monotonically increasing numeric metric instrument contract for cumulative event or request counts. |
+| [`CounterValueSnapshot`](#countervaluesnapshot) | `interface` | Public | Immutable point-in-time snapshot of a single Counter or Gauge label series and its numeric value. |
+| [`createObservabilityFeature`](#createobservabilityfeature) | `function` | Public | Creates a RovixJS Core FeatureDefinition that registers and exports OBSERVABILITY_TOKEN, TRACER_TOKEN, and METRICS_TOKEN. |
+| [`createObservabilityManager`](#createobservabilitymanager) | `function` | Public | Constructs a frozen ObservabilityManager bundling a configured Tracer, MetricsRegistry, and flush/shutdown controls. |
+| [`createPrometheusMetricsHandler`](#createprometheusmetricshandler) | `function` | Public | Creates a zero-argument HTTP route handler returning Prometheus text exposition format (version 0.0.4) responses. |
+| [`createRootTraceContext`](#createroottracecontext) | `function` | Public | Creates a fresh frozen local root TraceContext with newly generated trace and span IDs. |
+| [`DEFAULT_REDACT_HEADERS`](#defaultredactheaders) | `const` | Public | Frozen default list of lowercase HTTP header names masked by sanitizeHeaders(). |
+| [`DEFAULT_REDACT_QUERY_KEYS`](#defaultredactquerykeys) | `const` | Public | Frozen default list of sensitive URL query parameter names masked by sanitizeQueryString() and sanitizeUrl(). |
+| [`disableAsyncLocalStorage`](#disableasynclocalstorage) | `function` | Public | Disables global AsyncLocalStorage span propagation by clearing the singleton AsyncLocalStorage instance. |
+| [`enableAsyncLocalStorage`](#enableasynclocalstorage) | `function` | Public | Opts in to global Node.js AsyncLocalStorage tracking for active spans across async call chains. |
+| [`formatPrometheus`](#formatprometheus) | `function` | Public | Serializes a MetricsRegistry or snapshot array into the Prometheus 0.0.4 text exposition format. |
+| [`Gauge`](#gauge) | `type` | Public | Type alias for UpDownCounter representing a gauge metric whose value can increase, decrease, or be explicitly set. |
+| [`generateSpanId`](#generatespanid) | `function` | Public | Generates a cryptographically random non-zero 8-byte (16 lowercase hex character) W3C span ID. |
+| [`generateTraceId`](#generatetraceid) | `function` | Public | Generates a cryptographically random non-zero 16-byte (32 lowercase hex character) W3C trace ID. |
+| [`getActiveSpan`](#getactivespan) | `function` | Public | Retrieves the active Span associated with a request/context object or falls back to AsyncLocalStorage when enabled. |
+| [`getCurrentSpan`](#getcurrentspan) | `function` | Public | Returns the current Span stored in AsyncLocalStorage for the active asynchronous execution context. |
+| [`getCurrentTraceContext`](#getcurrenttracecontext) | `function` | Public | Returns the TraceContext of the current AsyncLocalStorage Span if one is active. |
+| [`getMetricsRegistry`](#getmetricsregistry) | `function` | Public | Retrieves the MetricsRegistry attached to a context or request object. |
+| [`getTraceContext`](#gettracecontext) | `function` | Public | Retrieves the TraceContext associated with a request/context object or falls back to AsyncLocalStorage when enabled. |
+| [`hasActiveSpan`](#hasactivespan) | `function` | Public | Checks whether an active Span can be resolved for the given target object or active AsyncLocalStorage scope. |
+| [`Histogram`](#histogram) | `interface` | Public | Numeric distribution metric instrument that records observations into sorted cumulative upper-bound buckets. |
+| [`HistogramBucketSnapshot`](#histogrambucketsnapshot) | `interface` | Public | Snapshot entry representing a single upper-bound threshold and cumulative observation count in a histogram. |
+| [`HistogramOptions`](#histogramoptions) | `interface` | Public | Configuration options extending MetricOptions with optional explicit histogram bucket boundaries. |
+| [`HistogramValueSnapshot`](#histogramvaluesnapshot) | `interface` | Public | Snapshot of a single histogram label series including count, sum, min, max, and cumulative bucket counts. |
+| [`InMemoryMetricExporter`](#inmemorymetricexporter) | `class` | Public | In-memory MetricExporter that stores exported MetricSnapshot records for tests and diagnostics. |
+| [`InMemorySpanExporter`](#inmemoryspanexporter) | `class` | Public | In-memory SpanExporter that buffers finished ReadableSpan instances for tests and local inspection. |
+| [`isAsyncLocalStorageEnabled`](#isasynclocalstorageenabled) | `function` | Public | Reports whether global AsyncLocalStorage span propagation is currently enabled. |
+| [`isValidSpanId`](#isvalidspanid) | `function` | Public | Validates that a string is a 16-character hexadecimal W3C span ID and not all zeros. |
+| [`isValidTraceId`](#isvalidtraceid) | `function` | Public | Validates that a string is a 32-character hexadecimal W3C trace ID and not all zeros. |
+| [`MetricAttributes`](#metricattributes) | `type` | Public | Readonly key-value map of primitive label dimensions attached to metric observations. |
+| [`MetricAttributeValue`](#metricattributevalue) | `type` | Public | Allowed primitive value types (string, number, or boolean) for metric attribute labels. |
+| [`MetricExporter`](#metricexporter) | `interface` | Public | Contract for exporting collected MetricSnapshot batches with flush and shutdown lifecycle hooks. |
+| [`MetricOptions`](#metricoptions) | `interface` | Public | Metadata options specifying an optional human description and measurement unit for a metric instrument. |
+| [`METRICS_TOKEN`](#metricstoken) | `const` | Public | DI injection token binding the singleton MetricsRegistry provided by createObservabilityFeature(). |
+| [`MetricSnapshot`](#metricsnapshot) | `interface` | Public | Immutable snapshot of a single named metric instrument containing its type, metadata, and all recorded label series. |
+| [`MetricsRegistry`](#metricsregistry) | `class` | Public | Registry creating and caching Counter, Gauge (UpDownCounter), and Histogram instruments with cardinality protection and exporter flushing. |
+| [`MetricsRegistryOptions`](#metricsregistryoptions) | `interface` | Public | Configuration options for MetricsRegistry controlling per-instrument label cardinality limits and MetricExporter targets. |
+| [`MetricType`](#metrictype) | `type` | Public | Union of supported metric instrument types: "counter", "gauge", or "histogram". |
+| [`observability`](#observability) | `function` | Public | Creates RovixJS HTTP middleware that manages W3C trace propagation, server spans, request metrics, logger correlation, and abort tracking. |
+| [`OBSERVABILITY_TOKEN`](#observabilitytoken) | `const` | Public | DI injection token binding the singleton ObservabilityManager provided by createObservabilityFeature(). |
+| [`ObservabilityFeatureOptions`](#observabilityfeatureoptions) | `interface` | Public | Options extending ObservabilityOptions for customizing the DI feature created by createObservabilityFeature(). |
+| [`ObservabilityManager`](#observabilitymanager) | `interface` | Public | Coordinator interface exposing a Tracer, MetricsRegistry, and asynchronous forceFlush() and shutdown() methods. |
+| [`ObservabilityOptions`](#observabilityoptions) | `interface` | Public | Configuration object accepted by createObservabilityManager(), observability(), attachObservability(), and createObservabilityFeature(). |
+| [`PARENT_BASED`](#parentbased) | `const` | Public | Frozen singleton ParentBasedSampler defaulting root traces to AlwaysOnSampler. |
+| [`ParentBasedSampler`](#parentbasedsampler) | `class` | Public | Sampler that propagates a parent TraceContext's sampled bit when present, or delegates root spans to a fallback sampler. |
+| [`parseTraceParent`](#parsetraceparent) | `function` | Public | Parses and validates a W3C traceparent HTTP header value into an immutable remote TraceContext. |
+| [`parseTraceState`](#parsetracestate) | `function` | Public | Parses and sanitizes a W3C tracestate HTTP header into a bounded comma-separated list of key=value members. |
+| [`ReadableSpan`](#readablespan) | `interface` | Public | Read-only view of a span exposed to processors and exporters when a span completes. |
+| [`redactSecretsInString`](#redactsecretsinstring) | `function` | Public | Masks Bearer tokens and userinfo credentials inside URL connection strings within arbitrary text such as error messages or stack traces. |
+| [`runWithSpan`](#runwithspan) | `function` | Public | Executes a callback with the given Span bound into AsyncLocalStorage when AsyncLocalStorage is enabled. |
+| [`Sampler`](#sampler) | `interface` | Public | Contract for deciding whether a new span should be dropped, recorded only, or recorded and sampled. |
+| [`SamplingDecision`](#samplingdecision) | `const` | Public | Frozen enum-like constant mapping NOT_RECORD (0), RECORD_ONLY (1), and RECORD_AND_SAMPLE (2). |
+| [`SamplingResult`](#samplingresult) | `interface` | Public | Output returned by Sampler.shouldSample() specifying the SamplingDecision and optional extra span attributes. |
+| [`sanitizeHeaders`](#sanitizeheaders) | `function` | Public | Normalizes HTTP header keys to lowercase and replaces sensitive header values with "[REDACTED]". |
+| [`sanitizeQueryString`](#sanitizequerystring) | `function` | Public | Redacts sensitive query parameter values in a URL query string with "[REDACTED]". |
+| [`sanitizeUrl`](#sanitizeurl) | `function` | Public | Strips basic-auth credentials and redacts sensitive query parameters from a full URL or relative request path. |
+| [`serializeTraceParent`](#serializetraceparent) | `function` | Public | Serializes a TraceContext into a W3C traceparent version 00 header string. |
+| [`setActiveSpan`](#setactivespan) | `function` | Public | Attaches an active Span and its TraceContext to a target object via WeakMap and an enumerable "span" property. |
+| [`setMetricsRegistry`](#setmetricsregistry) | `function` | Public | Attaches a MetricsRegistry to a target object via WeakMap and an enumerable "metrics" property. |
+| [`setTraceContext`](#settracecontext) | `function` | Public | Attaches a TraceContext to a target object via WeakMap and an enumerable "trace" property. |
+| [`SimpleSpanProcessor`](#simplespanprocessor) | `class` | Public | SpanProcessor that immediately forwards each completed span to its configured SpanExporter on span end. |
+| [`Span`](#span) | `interface` | Public | Mutable span interface extending ReadableSpan with methods to annotate attributes, events, exceptions, status, and end timing. |
+| [`SpanAttributes`](#spanattributes) | `type` | Public | Readonly record mapping span attribute names to valid SpanAttributeValue values. |
+| [`SpanAttributeValue`](#spanattributevalue) | `type` | Public | Supported scalar or homogeneous readonly array primitive types for span attributes. |
+| [`SpanEvent`](#spanevent) | `interface` | Public | Timestamped named event entry attached to a span with optional event attributes. |
+| [`SpanExporter`](#spanexporter) | `interface` | Public | Contract for exporting batches of completed ReadableSpan records to a destination sink. |
+| [`SpanImpl`](#spanimpl) | `class` | Internal / Plumbing | Concrete Span implementation tracking timing, attributes, events, status, recording flag, and completion callback. |
+| [`SpanKind`](#spankind) | `const` | Public | Frozen enum-like constant defining span roles: INTERNAL (0), SERVER (1), CLIENT (2), PRODUCER (3), and CONSUMER (4). |
+| [`SpanOptions`](#spanoptions) | `interface` | Public | Optional settings for starting a new span including SpanKind, initial attributes, explicit startTime, and parent TraceContext. |
+| [`SpanProcessor`](#spanprocessor) | `interface` | Public | Lifecycle hook contract receiving span start and end notifications and coordinating flushing and shutdown. |
+| [`SpanStatus`](#spanstatus) | `interface` | Public | Status object containing a SpanStatusCode and optional diagnostic message. |
+| [`SpanStatusCode`](#spanstatuscode) | `const` | Public | Frozen enum-like constant defining span status codes: UNSET (0), OK (1), and ERROR (2). |
+| [`TRACE_FLAGS_NONE`](#traceflagsnone) | `const` | Public | W3C trace flags byte constant (0x00) indicating an unsampled trace. |
+| [`TRACE_FLAGS_SAMPLED`](#traceflagssampled) | `const` | Public | W3C trace flags bitmask constant (0x01) indicating a sampled trace. |
+| [`TraceContext`](#tracecontext) | `interface` | Public | Immutable W3C trace context carrier holding traceId, spanId, traceFlags, optional traceState, and optional isRemote flag. |
+| [`TraceIdRatioBasedSampler`](#traceidratiobasedsampler) | `class` | Public | Deterministic sampler that samples a configured fraction of traces based on the first 64 bits of traceId. |
+| [`Tracer`](#tracer) | `class` | Public | Creates and manages Span lifecycles using a configured Sampler and list of SpanProcessor instances. |
+| [`TRACER_TOKEN`](#tracertoken) | `const` | Public | DI injection token binding the singleton Tracer provided by createObservabilityFeature(). |
+| [`TracerOptions`](#traceroptions) | `interface` | Public | Configuration options for Tracer specifying a Sampler and readonly array of SpanProcessor instances. |
+| [`UpDownCounter`](#updowncounter) | `interface` | Public | Numeric metric instrument supporting both additive deltas (positive or negative) and direct value assignment. |
 
 ### `ALWAYS_OFF`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { ALWAYS_OFF } from "@rovixjs-internal/observability";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Frozen singleton instance of AlwaysOffSampler that drops all spans.
+- **Behavior & Lifecycle:** Always returns { decision: SamplingDecision.NOT_RECORD }.
+- **Errors & Edge Cases:** Frozen instance; property assignment throws TypeError in strict mode.
 
 ```ts
 export declare const ALWAYS_OFF: Readonly<AlwaysOffSampler>;
 ```
 
+**Related APIs:** [`AlwaysOffSampler`](#alwaysoffsampler) · [`ALWAYS_ON`](#alwayson) · [`PARENT_BASED`](#parentbased)
+
 ### `ALWAYS_ON`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { ALWAYS_ON } from "@rovixjs-internal/observability";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Frozen singleton instance of AlwaysOnSampler that samples every span.
+- **Behavior & Lifecycle:** Default sampler in createObservabilityManager() when serviceName is omitted; always returns { decision: SamplingDecision.RECORD_AND_SAMPLE }.
+- **Errors & Edge Cases:** Frozen instance; property assignment throws TypeError in strict mode.
 
 ```ts
 export declare const ALWAYS_ON: Readonly<AlwaysOnSampler>;
 ```
 
+**Related APIs:** [`AlwaysOnSampler`](#alwaysonsampler) · [`ALWAYS_OFF`](#alwaysoff) · [`PARENT_BASED`](#parentbased) · [`createObservabilityManager`](#createobservabilitymanager)
+
 ### `AlwaysOffSampler`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented
-- **Description:** Sampler that never samples any trace or span.
+- **Import:** `import { AlwaysOffSampler } from "@rovixjs-internal/observability";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Sampler implementation that never records or samples any span.
+- **Behavior & Lifecycle:** shouldSample() ignores all arguments and returns a frozen SamplingResult with SamplingDecision.NOT_RECORD.
+- **Errors & Edge Cases:** Throws no runtime errors.
 
 ```ts
 export declare class AlwaysOffSampler implements Sampler {
@@ -637,10 +900,21 @@ export declare class AlwaysOffSampler implements Sampler {
 }
 ```
 
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `shouldSample` | method | `shouldSample(): SamplingResult` | — |
+
+**Related APIs:** [`ALWAYS_OFF`](#alwaysoff) · [`AlwaysOnSampler`](#alwaysonsampler) · [`Sampler`](#sampler) · [`SamplingDecision`](#samplingdecision)
+
 ### `AlwaysOnSampler`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented
-- **Description:** Sampler that always samples every trace and span.
+- **Import:** `import { AlwaysOnSampler } from "@rovixjs-internal/observability";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Sampler implementation that always records and samples every span.
+- **Behavior & Lifecycle:** shouldSample() ignores all arguments and returns a frozen SamplingResult with SamplingDecision.RECORD_AND_SAMPLE.
+- **Errors & Edge Cases:** Throws no runtime errors.
 
 ```ts
 export declare class AlwaysOnSampler implements Sampler {
@@ -648,9 +922,21 @@ export declare class AlwaysOnSampler implements Sampler {
 }
 ```
 
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `shouldSample` | method | `shouldSample(): SamplingResult` | — |
+
+**Related APIs:** [`ALWAYS_ON`](#alwayson) · [`AlwaysOffSampler`](#alwaysoffsampler) · [`ParentBasedSampler`](#parentbasedsampler) · [`Sampler`](#sampler)
+
 ### `ApplicationWithUse`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { ApplicationWithUse } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Minimal structural interface representing an application or router with a .use() middleware registration method.
+- **Behavior & Lifecycle:** Accepted as the first parameter to attachObservability().
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface ApplicationWithUse<TContext = unknown> {
@@ -660,14 +946,20 @@ export interface ApplicationWithUse<TContext = unknown> {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `use` | Required | `unknown` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `use` | Required | `(...middleware: readonly HttpMiddleware<TContext>[]) => unknown` | — |
+
+**Related APIs:** [`attachObservability`](#attachobservability) · [`observability`](#observability)
 
 ### `attachObservability`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Attaches observability to an application via its .use() method.
+- **Import:** `import { attachObservability } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Creates an ObservabilityManager and mounts observability() middleware onto an application exposing .use().
+- **Behavior & Lifecycle:** Calls createObservabilityManager(options) and registers observability(manager) via app.use().
+- **Returns:** The created ObservabilityManager instance for metric scraping, flushing, and shutdown.
+- **Errors & Edge Cases:** Propagates errors thrown by app.use().
 
 ```ts
 export declare function attachObservability<TContext extends {
@@ -679,15 +971,20 @@ export declare function attachObservability<TContext extends {
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `app` | Required | `ApplicationWithUse<TContext>` |
-| `options` | Optional | `ObservabilityOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `app` | Required | `ApplicationWithUse<TContext>` | Application instance implementing ApplicationWithUse<TContext>. |
+| `options` | Optional | `ObservabilityOptions` | Optional ObservabilityOptions forwarded to createObservabilityManager(). |
+
+**Related APIs:** [`ApplicationWithUse`](#applicationwithuse) · [`createObservabilityManager`](#createobservabilitymanager) · [`observability`](#observability)
 
 ### `BatchSpanProcessor`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented
-- **Description:** Batch span processor that buffers completed spans and flushes them in batches.
+- **Import:** `import { BatchSpanProcessor } from "@rovixjs-internal/observability";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Buffered SpanProcessor that queues ended spans and flushes them in bounded batches on a timer or batch threshold.
+- **Behavior & Lifecycle:** Starts an unref()ed setInterval timer; onEnd() silently drops new spans when queue.length >= maxQueueSize or shut down, and triggers async batch flush when queue reaches maxExportBatchSize; forceFlush() drains the queue sequentially; shutdown() stops the timer, flushes, and shuts down the exporter.
+- **Errors & Edge Cases:** Swallows all errors thrown/rejected by exporter.export(), forceFlush(), and shutdown() so telemetry never disrupts requests.
 
 ```ts
 export declare class BatchSpanProcessor implements SpanProcessor {
@@ -700,9 +997,31 @@ export declare class BatchSpanProcessor implements SpanProcessor {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `exporter` | Required | `SpanExporter` | SpanExporter receiving flushed batches. |
+| `options` | Optional | `BatchSpanProcessorOptions` | Optional BatchSpanProcessorOptions configuring maxQueueSize (default 2048), scheduledDelayMillis (default 5000), and maxExportBatchSize (default 512). |
+
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `onStart` | method | `onStart(): void` | — |
+| `onEnd` | method | `onEnd(span: ReadableSpan): void` | — |
+| `forceFlush` | method | `forceFlush(): Promise<void>` | — |
+| `shutdown` | method | `shutdown(): Promise<void>` | — |
+
+**Related APIs:** [`BatchSpanProcessorOptions`](#batchspanprocessoroptions) · [`SimpleSpanProcessor`](#simplespanprocessor) · [`SpanProcessor`](#spanprocessor) · [`SpanExporter`](#spanexporter)
+
 ### `BatchSpanProcessorOptions`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { BatchSpanProcessorOptions } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Configuration options controlling queue capacity, flush interval, and batch size for BatchSpanProcessor.
+- **Behavior & Lifecycle:** Passed as the optional second constructor parameter to BatchSpanProcessor.
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface BatchSpanProcessorOptions {
@@ -714,16 +1033,21 @@ export interface BatchSpanProcessorOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `maxQueueSize` | Optional | `number \| undefined` |
-| `scheduledDelayMillis` | Optional | `number \| undefined` |
-| `maxExportBatchSize` | Optional | `number \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `maxQueueSize` | Optional | `number \| undefined` | — |
+| `scheduledDelayMillis` | Optional | `number \| undefined` | — |
+| `maxExportBatchSize` | Optional | `number \| undefined` | — |
+
+**Related APIs:** [`BatchSpanProcessor`](#batchspanprocessor) · [`SpanProcessor`](#spanprocessor)
 
 ### `ConsoleMetricExporter`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented
-- **Description:** Console metric exporter for local development.
+- **Import:** `import { ConsoleMetricExporter } from "@rovixjs-internal/observability";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** MetricExporter that writes formatted metric snapshot lines to process.stdout for local development.
+- **Behavior & Lifecycle:** export() prints "[METRIC] <name> (<type>): <JSON values>\n" for each MetricSnapshot; becomes a no-op after shutdown(); forceFlush() is a no-op.
+- **Errors & Edge Cases:** Throws if JSON.stringify fails on non-serializable values; ignores exports after shutdown.
 
 ```ts
 export declare class ConsoleMetricExporter implements MetricExporter {
@@ -734,10 +1058,23 @@ export declare class ConsoleMetricExporter implements MetricExporter {
 }
 ```
 
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `export` | method | `export(metrics: readonly MetricSnapshot[]): void` | — |
+| `shutdown` | method | `shutdown(): void` | — |
+| `forceFlush` | method | `forceFlush(): void` | — |
+
+**Related APIs:** [`MetricExporter`](#metricexporter) · [`InMemoryMetricExporter`](#inmemorymetricexporter) · [`MetricsRegistry`](#metricsregistry)
+
 ### `ConsoleSpanExporter`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented
-- **Description:** Console span exporter for local development.
+- **Import:** `import { ConsoleSpanExporter } from "@rovixjs-internal/observability";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** SpanExporter that writes JSON-serialized finished span summaries to process.stdout for local development.
+- **Behavior & Lifecycle:** export() prints "[TRACE] <JSON>\n" containing attributes, durationMs, events, name, spanId, status, and traceId; becomes a no-op after shutdown(); forceFlush() is a no-op.
+- **Errors & Edge Cases:** Throws if JSON.stringify fails on span data (e.g. BigInt in event attributes); ignores exports after shutdown.
 
 ```ts
 export declare class ConsoleSpanExporter implements SpanExporter {
@@ -748,9 +1085,23 @@ export declare class ConsoleSpanExporter implements SpanExporter {
 }
 ```
 
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `export` | method | `export(spans: readonly ReadableSpan[]): void` | — |
+| `shutdown` | method | `shutdown(): void` | — |
+| `forceFlush` | method | `forceFlush(): void` | — |
+
+**Related APIs:** [`SpanExporter`](#spanexporter) · [`InMemorySpanExporter`](#inmemoryspanexporter) · [`SimpleSpanProcessor`](#simplespanprocessor) · [`BatchSpanProcessor`](#batchspanprocessor)
+
 ### `Counter`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { Counter } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Monotonically increasing numeric metric instrument contract for cumulative event or request counts.
+- **Behavior & Lifecycle:** Created via MetricsRegistry.createCounter(); tracks distinct attribute-set time series up to maxCardinality and collapses excess label combinations into { overflow: "true" }.
+- **Errors & Edge Cases:** Implementations (CounterImpl.add) throw an Error if a negative value is passed to add().
 
 ```ts
 export interface Counter {
@@ -763,16 +1114,22 @@ export interface Counter {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `name` | Required | `string` |
-| `description` | Optional | `string \| undefined` |
-| `unit` | Optional | `string \| undefined` |
-| `add` | Required | `void` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Required | `string` | — |
+| `description` | Optional | `string \| undefined` | — |
+| `unit` | Optional | `string \| undefined` | — |
+| `add` | Required | `(value: number, attributes?: MetricAttributes) => void` | — |
+
+**Related APIs:** [`MetricsRegistry`](#metricsregistry) · [`UpDownCounter`](#updowncounter) · [`CounterValueSnapshot`](#countervaluesnapshot) · [`MetricOptions`](#metricoptions)
 
 ### `CounterValueSnapshot`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { CounterValueSnapshot } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Immutable point-in-time snapshot of a single Counter or Gauge label series and its numeric value.
+- **Behavior & Lifecycle:** Produced inside MetricSnapshot.values by CounterImpl.getSnapshot() and UpDownCounterImpl.getSnapshot().
+- **Errors & Edge Cases:** Type-only contract; throws no runtime errors.
 
 ```ts
 export interface CounterValueSnapshot {
@@ -783,14 +1140,21 @@ export interface CounterValueSnapshot {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `attributes` | Required | `MetricAttributes` |
-| `value` | Required | `number` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `attributes` | Required | `MetricAttributes` | — |
+| `value` | Required | `number` | — |
+
+**Related APIs:** [`Counter`](#counter) · [`UpDownCounter`](#updowncounter) · [`MetricSnapshot`](#metricsnapshot) · [`MetricAttributes`](#metricattributes)
 
 ### `createObservabilityFeature`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { createObservabilityFeature } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Creates a RovixJS Core FeatureDefinition that registers and exports OBSERVABILITY_TOKEN, TRACER_TOKEN, and METRICS_TOKEN.
+- **Behavior & Lifecycle:** Reuses options.manager or creates one via createObservabilityManager(options); on feature disposal, calls manager.shutdown().
+- **Returns:** A FeatureDefinition providing singleton OBSERVABILITY_TOKEN, TRACER_TOKEN, and METRICS_TOKEN bindings with shutdown disposal.
+- **Errors & Edge Cases:** Suppresses any errors thrown by manager.shutdown() during feature disposal.
 
 ```ts
 export declare function createObservabilityFeature(options?: ObservabilityFeatureOptions): FeatureDefinition;
@@ -798,13 +1162,20 @@ export declare function createObservabilityFeature(options?: ObservabilityFeatur
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `options` | Optional | `ObservabilityFeatureOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `options` | Optional | `ObservabilityFeatureOptions` | Optional ObservabilityFeatureOptions setting feature name (default "observability"), global visibility (default true), an existing manager, or ObservabilityOptions. |
+
+**Related APIs:** [`ObservabilityFeatureOptions`](#observabilityfeatureoptions) · [`OBSERVABILITY_TOKEN`](#observabilitytoken) · [`TRACER_TOKEN`](#tracertoken) · [`METRICS_TOKEN`](#metricstoken) · [`createObservabilityManager`](#createobservabilitymanager)
 
 ### `createObservabilityManager`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { createObservabilityManager } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Constructs a frozen ObservabilityManager bundling a configured Tracer, MetricsRegistry, and flush/shutdown controls.
+- **Behavior & Lifecycle:** Wraps each spanExporter in SimpleSpanProcessor, defaults to SimpleSpanProcessor(new InMemorySpanExporter()) when no processors/exporters are provided, defaults tracer name to options.serviceName ?? "rovix-http-server" ("0.0.0"), and defaults sampler to ParentBasedSampler when serviceName is truthy or ALWAYS_ON otherwise.
+- **Returns:** A frozen ObservabilityManager exposing tracer, metrics, forceFlush(), and shutdown().
+- **Errors & Edge Cases:** Does not throw during creation; forceFlush() and shutdown() forward to processors and metrics registry.
 
 ```ts
 export declare function createObservabilityManager(options?: ObservabilityOptions): ObservabilityManager;
@@ -812,14 +1183,32 @@ export declare function createObservabilityManager(options?: ObservabilityOption
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `options` | Optional | `ObservabilityOptions` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `options` | Optional | `ObservabilityOptions` | Optional ObservabilityOptions configuring serviceName, sampler, spanProcessors, spanExporters, metricExporters, and maxMetricCardinality. |
+
+**Example:**
+
+```ts
+import { createObservabilityManager, InMemorySpanExporter } from "@rovixjs-internal/observability";
+
+const exporter = new InMemorySpanExporter();
+const obs = createObservabilityManager({ serviceName: "billing", spanExporters: [exporter] });
+await obs.tracer.startActiveSpan("compute", () => 42);
+console.log(exporter.getFinishedSpans().length);
+await obs.shutdown();
+```
+
+**Related APIs:** [`ObservabilityManager`](#observabilitymanager) · [`ObservabilityOptions`](#observabilityoptions) · [`observability`](#observability) · [`createObservabilityFeature`](#createobservabilityfeature)
 
 ### `createPrometheusMetricsHandler`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Creates an HTTP route handler that exposes metrics in Prometheus text format.
+- **Import:** `import { createPrometheusMetricsHandler } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Creates a zero-argument HTTP route handler returning Prometheus text exposition format (version 0.0.4) responses.
+- **Behavior & Lifecycle:** Invokes formatPrometheus(registry) dynamically on every request.
+- **Returns:** A () => HttpResponse handler returning a frozen statusCode 200 response with content-type "text/plain; version=0.0.4; charset=utf-8" and formatted metrics body.
+- **Errors & Edge Cases:** Throws no explicit errors; propagates only unexpected errors from formatPrometheus.
 
 ```ts
 export declare function createPrometheusMetricsHandler(registry: MetricsRegistry): () => HttpResponse;
@@ -827,14 +1216,31 @@ export declare function createPrometheusMetricsHandler(registry: MetricsRegistry
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `registry` | Required | `MetricsRegistry` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `registry` | Required | `MetricsRegistry` | MetricsRegistry instance read on each scrape request. |
+
+**Example:**
+
+```ts
+import { createNodeHttpApplication } from "@rovixjs-internal/node";
+import { createObservabilityManager, createPrometheusMetricsHandler } from "@rovixjs-internal/observability";
+
+const obs = createObservabilityManager({ serviceName: "metrics-demo" });
+const app = createNodeHttpApplication({ http: { port: 0 } });
+app.get("/metrics", createPrometheusMetricsHandler(obs.metrics));
+```
+
+**Related APIs:** [`formatPrometheus`](#formatprometheus) · [`MetricsRegistry`](#metricsregistry)
 
 ### `createRootTraceContext`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Creates a fresh root TraceContext.
+- **Import:** `import { createRootTraceContext } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Creates a fresh frozen local root TraceContext with newly generated trace and span IDs.
+- **Behavior & Lifecycle:** Calls generateTraceId() and generateSpanId() and freezes the returned object.
+- **Returns:** A frozen TraceContext with isRemote: false, generated 32-hex traceId, generated 16-hex spanId, and traceFlags 0x01 or 0x00.
+- **Errors & Edge Cases:** May throw only if Node.js crypto.randomBytes fails.
 
 ```ts
 export declare function createRootTraceContext(sampled?: boolean): TraceContext;
@@ -842,47 +1248,78 @@ export declare function createRootTraceContext(sampled?: boolean): TraceContext;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `sampled` | Optional | `boolean` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `sampled` | Optional | `boolean` | Whether the sampled flag bit (0x01) should be set; defaults to true. |
+
+**Related APIs:** [`TraceContext`](#tracecontext) · [`generateTraceId`](#generatetraceid) · [`generateSpanId`](#generatespanid) · [`serializeTraceParent`](#serializetraceparent)
 
 ### `DEFAULT_REDACT_HEADERS`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { DEFAULT_REDACT_HEADERS } from "@rovixjs-internal/observability";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Frozen default list of lowercase HTTP header names masked by sanitizeHeaders().
+- **Behavior & Lifecycle:** Contains authorization, cookie, set-cookie, proxy-authorization, x-api-key, api-key, session-token, and x-auth-token.
+- **Errors & Edge Cases:** Frozen array; mutations throw TypeError in strict mode.
 
 ```ts
 export declare const DEFAULT_REDACT_HEADERS: readonly string[];
 ```
 
+**Related APIs:** [`sanitizeHeaders`](#sanitizeheaders) · [`DEFAULT_REDACT_QUERY_KEYS`](#defaultredactquerykeys)
+
 ### `DEFAULT_REDACT_QUERY_KEYS`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { DEFAULT_REDACT_QUERY_KEYS } from "@rovixjs-internal/observability";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Frozen default list of sensitive URL query parameter names masked by sanitizeQueryString() and sanitizeUrl().
+- **Behavior & Lifecycle:** Contains 17 keys including password, pass, pwd, token, access_token, refresh_token, secret, key, apikey, api_key, auth, authorization, credit_card, cvv, session, sessionid, and sid.
+- **Errors & Edge Cases:** Frozen array; mutations throw TypeError in strict mode.
 
 ```ts
 export declare const DEFAULT_REDACT_QUERY_KEYS: readonly string[];
 ```
 
+**Related APIs:** [`sanitizeQueryString`](#sanitizequerystring) · [`sanitizeUrl`](#sanitizeurl) · [`DEFAULT_REDACT_HEADERS`](#defaultredactheaders) · [`observability`](#observability)
+
 ### `disableAsyncLocalStorage`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { disableAsyncLocalStorage } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Disables global AsyncLocalStorage span propagation by clearing the singleton AsyncLocalStorage instance.
+- **Behavior & Lifecycle:** Sets the module-level AsyncLocalStorage instance to undefined so runWithSpan() executes directly and getCurrentSpan()/getCurrentTraceContext() return undefined.
+- **Returns:** void.
+- **Errors & Edge Cases:** Throws no runtime errors.
 
 ```ts
 export declare function disableAsyncLocalStorage(): void;
 ```
 
+**Related APIs:** [`enableAsyncLocalStorage`](#enableasynclocalstorage) · [`isAsyncLocalStorageEnabled`](#isasynclocalstorageenabled) · [`runWithSpan`](#runwithspan)
+
 ### `enableAsyncLocalStorage`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Opt-in AsyncLocalStorage configuration.
+- **Import:** `import { enableAsyncLocalStorage } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Opts in to global Node.js AsyncLocalStorage tracking for active spans across async call chains.
+- **Behavior & Lifecycle:** Lazily allocates a singleton AsyncLocalStorage<Span> if not already enabled; disabled by default to avoid overhead unless explicitly called.
+- **Returns:** void.
+- **Errors & Edge Cases:** Throws no runtime errors.
 
 ```ts
 export declare function enableAsyncLocalStorage(): void;
 ```
 
+**Related APIs:** [`disableAsyncLocalStorage`](#disableasynclocalstorage) · [`isAsyncLocalStorageEnabled`](#isasynclocalstorageenabled) · [`runWithSpan`](#runwithspan) · [`getCurrentSpan`](#getcurrentspan)
+
 ### `formatPrometheus`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Formats metrics in the standard Prometheus text exposition format (version 0.0.4).
+- **Import:** `import { formatPrometheus } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Serializes a MetricsRegistry or snapshot array into the Prometheus 0.0.4 text exposition format.
+- **Behavior & Lifecycle:** Sanitizes metric names ([^a-zA-Z0-9_:] -> _), sanitizes label names ([^a-zA-Z0-9_] -> _, leading digit prefixed with _), escapes \, ", and \n in label values, emits # HELP/# TYPE, renders counter/gauge values, and renders cumulative histogram _bucket (plus le="+Inf"), _sum, and _count lines.
+- **Returns:** Prometheus text exposition string ending with "\n", or "" when there are no metrics.
+- **Errors & Edge Cases:** Does not throw for empty inputs or non-standard metric/label characters.
 
 ```ts
 export declare function formatPrometheus(registryOrSnapshots: MetricsRegistry | readonly MetricSnapshot[]): string;
@@ -890,39 +1327,64 @@ export declare function formatPrometheus(registryOrSnapshots: MetricsRegistry | 
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `registryOrSnapshots` | Required | `MetricsRegistry \| readonly MetricSnapshot[]` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `registryOrSnapshots` | Required | `MetricsRegistry \| readonly MetricSnapshot[]` | MetricsRegistry instance or readonly MetricSnapshot[] array to serialize. |
+
+**Related APIs:** [`createPrometheusMetricsHandler`](#createprometheusmetricshandler) · [`MetricsRegistry`](#metricsregistry) · [`MetricSnapshot`](#metricsnapshot)
 
 ### `Gauge`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { Gauge } from "@rovixjs-internal/observability";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Type alias for UpDownCounter representing a gauge metric whose value can increase, decrease, or be explicitly set.
+- **Behavior & Lifecycle:** Returned by MetricsRegistry.createGauge() and exported in snapshots with MetricSnapshot.type set to "gauge".
+- **Errors & Edge Cases:** Type-only alias; throws no runtime errors.
 
 ```ts
 export type Gauge = UpDownCounter;
 ```
 
+**Related APIs:** [`UpDownCounter`](#updowncounter) · [`MetricsRegistry`](#metricsregistry) · [`MetricType`](#metrictype)
+
 ### `generateSpanId`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Generates a valid 8-byte (16 hex characters) span ID.
+- **Import:** `import { generateSpanId } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Generates a cryptographically random non-zero 8-byte (16 lowercase hex character) W3C span ID.
+- **Behavior & Lifecycle:** Loops with crypto.randomBytes(8).toString("hex") until the result is not "0000000000000000".
+- **Returns:** A 16-character lowercase hexadecimal string guaranteed not to be all zeros.
+- **Errors & Edge Cases:** Propagates crypto.randomBytes errors if entropy generation fails.
 
 ```ts
 export declare function generateSpanId(): string;
 ```
 
+**Related APIs:** [`generateTraceId`](#generatetraceid) · [`isValidSpanId`](#isvalidspanid) · [`createRootTraceContext`](#createroottracecontext)
+
 ### `generateTraceId`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Generates a valid 16-byte (32 hex characters) trace ID.
+- **Import:** `import { generateTraceId } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Generates a cryptographically random non-zero 16-byte (32 lowercase hex character) W3C trace ID.
+- **Behavior & Lifecycle:** Loops with crypto.randomBytes(16).toString("hex") until the result is not 32 zeros.
+- **Returns:** A 32-character lowercase hexadecimal string guaranteed not to be all zeros.
+- **Errors & Edge Cases:** Propagates crypto.randomBytes errors if entropy generation fails.
 
 ```ts
 export declare function generateTraceId(): string;
 ```
 
+**Related APIs:** [`generateSpanId`](#generatespanid) · [`isValidTraceId`](#isvalidtraceid) · [`createRootTraceContext`](#createroottracecontext)
+
 ### `getActiveSpan`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { getActiveSpan } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Retrieves the active Span associated with a request/context object or falls back to AsyncLocalStorage when enabled.
+- **Behavior & Lifecycle:** Checks WeakMap direct lookup, then target.span property, then WeakMap lookup on target.request, then getCurrentSpan() when AsyncLocalStorage is enabled.
+- **Returns:** The associated Span if found, or undefined.
+- **Errors & Edge Cases:** Does not throw.
 
 ```ts
 export declare function getActiveSpan(target: object): Span | undefined;
@@ -930,29 +1392,50 @@ export declare function getActiveSpan(target: object): Span | undefined;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `target` | Required | `object` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `target` | Required | `object` | Context, request, or arbitrary object used to look up the active span. |
+
+**Related APIs:** [`setActiveSpan`](#setactivespan) · [`hasActiveSpan`](#hasactivespan) · [`getCurrentSpan`](#getcurrentspan) · [`getTraceContext`](#gettracecontext)
 
 ### `getCurrentSpan`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { getCurrentSpan } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Returns the current Span stored in AsyncLocalStorage for the active asynchronous execution context.
+- **Behavior & Lifecycle:** Reads asyncLocalStorageInstance?.getStore() without mutating state.
+- **Returns:** The active Span inside runWithSpan(), or undefined when AsyncLocalStorage is disabled or outside a runWithSpan() scope.
+- **Errors & Edge Cases:** Does not throw.
 
 ```ts
 export declare function getCurrentSpan(): Span | undefined;
 ```
 
+**Related APIs:** [`getCurrentTraceContext`](#getcurrenttracecontext) · [`runWithSpan`](#runwithspan) · [`enableAsyncLocalStorage`](#enableasynclocalstorage) · [`getActiveSpan`](#getactivespan)
+
 ### `getCurrentTraceContext`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { getCurrentTraceContext } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Returns the TraceContext of the current AsyncLocalStorage Span if one is active.
+- **Behavior & Lifecycle:** Delegates to getCurrentSpan() and reads its spanContext.
+- **Returns:** getCurrentSpan()?.spanContext, or undefined when AsyncLocalStorage is disabled or no span is active.
+- **Errors & Edge Cases:** Does not throw.
 
 ```ts
 export declare function getCurrentTraceContext(): TraceContext | undefined;
 ```
 
+**Related APIs:** [`getCurrentSpan`](#getcurrentspan) · [`getTraceContext`](#gettracecontext) · [`runWithSpan`](#runwithspan) · [`enableAsyncLocalStorage`](#enableasynclocalstorage)
+
 ### `getMetricsRegistry`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { getMetricsRegistry } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Retrieves the MetricsRegistry attached to a context or request object.
+- **Behavior & Lifecycle:** Checks WeakMap direct lookup, then target.metrics property, then WeakMap lookup on target.request (does not fall back to AsyncLocalStorage).
+- **Returns:** The attached MetricsRegistry, or undefined if not found.
+- **Errors & Edge Cases:** Does not throw.
 
 ```ts
 export declare function getMetricsRegistry(target: object): MetricsRegistry | undefined;
@@ -960,13 +1443,20 @@ export declare function getMetricsRegistry(target: object): MetricsRegistry | un
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `target` | Required | `object` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `target` | Required | `object` | Context, request, or object whose MetricsRegistry was attached via setMetricsRegistry(). |
+
+**Related APIs:** [`setMetricsRegistry`](#setmetricsregistry) · [`MetricsRegistry`](#metricsregistry) · [`observability`](#observability)
 
 ### `getTraceContext`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { getTraceContext } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Retrieves the TraceContext associated with a request/context object or falls back to AsyncLocalStorage when enabled.
+- **Behavior & Lifecycle:** Checks WeakMap direct lookup, then target.trace property, then WeakMap lookup on target.request, then getCurrentSpan()?.spanContext if AsyncLocalStorage is enabled.
+- **Returns:** The associated TraceContext, or undefined.
+- **Errors & Edge Cases:** Does not throw.
 
 ```ts
 export declare function getTraceContext(target: object): TraceContext | undefined;
@@ -974,13 +1464,20 @@ export declare function getTraceContext(target: object): TraceContext | undefine
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `target` | Required | `object` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `target` | Required | `object` | Context, request, or object from which to resolve TraceContext. |
+
+**Related APIs:** [`setTraceContext`](#settracecontext) · [`getCurrentTraceContext`](#getcurrenttracecontext) · [`getActiveSpan`](#getactivespan) · [`TraceContext`](#tracecontext)
 
 ### `hasActiveSpan`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { hasActiveSpan } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Checks whether an active Span can be resolved for the given target object or active AsyncLocalStorage scope.
+- **Behavior & Lifecycle:** Convenience predicate wrapping getActiveSpan(target) !== undefined.
+- **Returns:** true if getActiveSpan(target) returns a Span; otherwise false.
+- **Errors & Edge Cases:** Does not throw.
 
 ```ts
 export declare function hasActiveSpan(target: object): boolean;
@@ -988,13 +1485,19 @@ export declare function hasActiveSpan(target: object): boolean;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `target` | Required | `object` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `target` | Required | `object` | Context or request object passed to getActiveSpan(). |
+
+**Related APIs:** [`getActiveSpan`](#getactivespan) · [`setActiveSpan`](#setactivespan)
 
 ### `Histogram`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { Histogram } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Numeric distribution metric instrument that records observations into sorted cumulative upper-bound buckets.
+- **Behavior & Lifecycle:** Created via MetricsRegistry.createHistogram(); tracks count, sum, min, max, and cumulative bucket counts across sorted boundaries (defaulting to [0.005..10]) with overflow-bucket cardinality protection.
+- **Errors & Edge Cases:** No explicit validation error thrown on record(); NaN values will not match value <= boundary and corrupt sum.
 
 ```ts
 export interface Histogram {
@@ -1008,17 +1511,23 @@ export interface Histogram {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `name` | Required | `string` |
-| `description` | Optional | `string \| undefined` |
-| `unit` | Optional | `string \| undefined` |
-| `boundaries` | Required | `readonly number[]` |
-| `record` | Required | `void` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Required | `string` | — |
+| `description` | Optional | `string \| undefined` | — |
+| `unit` | Optional | `string \| undefined` | — |
+| `boundaries` | Required | `readonly number[]` | — |
+| `record` | Required | `(value: number, attributes?: MetricAttributes) => void` | — |
+
+**Related APIs:** [`HistogramOptions`](#histogramoptions) · [`HistogramValueSnapshot`](#histogramvaluesnapshot) · [`HistogramBucketSnapshot`](#histogrambucketsnapshot) · [`MetricsRegistry`](#metricsregistry)
 
 ### `HistogramBucketSnapshot`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { HistogramBucketSnapshot } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Snapshot entry representing a single upper-bound threshold and cumulative observation count in a histogram.
+- **Behavior & Lifecycle:** Populated in HistogramValueSnapshot.buckets in ascending boundary order; counts include all values <= boundary.
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface HistogramBucketSnapshot {
@@ -1029,14 +1538,20 @@ export interface HistogramBucketSnapshot {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `boundary` | Required | `number` |
-| `count` | Required | `number` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `boundary` | Required | `number` | — |
+| `count` | Required | `number` | — |
+
+**Related APIs:** [`HistogramValueSnapshot`](#histogramvaluesnapshot) · [`Histogram`](#histogram) · [`formatPrometheus`](#formatprometheus)
 
 ### `HistogramOptions`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { HistogramOptions } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Configuration options extending MetricOptions with optional explicit histogram bucket boundaries.
+- **Behavior & Lifecycle:** Passed to MetricsRegistry.createHistogram(); boundaries are copied and sorted ascending, defaulting to [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10].
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface HistogramOptions extends MetricOptions {
@@ -1046,13 +1561,19 @@ export interface HistogramOptions extends MetricOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `boundaries` | Optional | `readonly number[] \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `boundaries` | Optional | `readonly number[] \| undefined` | — |
+
+**Related APIs:** [`MetricOptions`](#metricoptions) · [`Histogram`](#histogram) · [`MetricsRegistry`](#metricsregistry)
 
 ### `HistogramValueSnapshot`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { HistogramValueSnapshot } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Snapshot of a single histogram label series including count, sum, min, max, and cumulative bucket counts.
+- **Behavior & Lifecycle:** Emitted in MetricSnapshot.values for histogram instruments; min and max normalize to 0 when count is 0.
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface HistogramValueSnapshot {
@@ -1067,19 +1588,24 @@ export interface HistogramValueSnapshot {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `attributes` | Required | `MetricAttributes` |
-| `count` | Required | `number` |
-| `sum` | Required | `number` |
-| `min` | Required | `number` |
-| `max` | Required | `number` |
-| `buckets` | Required | `readonly HistogramBucketSnapshot[]` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `attributes` | Required | `MetricAttributes` | — |
+| `count` | Required | `number` | — |
+| `sum` | Required | `number` | — |
+| `min` | Required | `number` | — |
+| `max` | Required | `number` | — |
+| `buckets` | Required | `readonly HistogramBucketSnapshot[]` | — |
+
+**Related APIs:** [`Histogram`](#histogram) · [`HistogramBucketSnapshot`](#histogrambucketsnapshot) · [`MetricSnapshot`](#metricsnapshot)
 
 ### `InMemoryMetricExporter`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented
-- **Description:** In-memory metric exporter for testing.
+- **Import:** `import { InMemoryMetricExporter } from "@rovixjs-internal/observability";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** In-memory MetricExporter that stores exported MetricSnapshot records for tests and diagnostics.
+- **Behavior & Lifecycle:** Appends exported snapshots while active; getExportedMetrics() returns a frozen shallow copy; reset() clears stored snapshots; shutdown() marks shut down and calls reset().
+- **Errors & Edge Cases:** Throws no runtime errors; silently ignores export() calls after shutdown().
 
 ```ts
 export declare class InMemoryMetricExporter implements MetricExporter {
@@ -1092,10 +1618,25 @@ export declare class InMemoryMetricExporter implements MetricExporter {
 }
 ```
 
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `getExportedMetrics` | method | `getExportedMetrics(): readonly MetricSnapshot[]` | — |
+| `export` | method | `export(metrics: readonly MetricSnapshot[]): void` | — |
+| `reset` | method | `reset(): void` | — |
+| `shutdown` | method | `shutdown(): void` | — |
+| `forceFlush` | method | `forceFlush(): void` | — |
+
+**Related APIs:** [`MetricExporter`](#metricexporter) · [`ConsoleMetricExporter`](#consolemetricexporter) · [`MetricsRegistry`](#metricsregistry)
+
 ### `InMemorySpanExporter`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented
-- **Description:** In-memory span exporter for testing and diagnostics.
+- **Import:** `import { InMemorySpanExporter } from "@rovixjs-internal/observability";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** In-memory SpanExporter that buffers finished ReadableSpan instances for tests and local inspection.
+- **Behavior & Lifecycle:** Default exporter instantiated by createObservabilityManager() when no spanProcessors or spanExporters are configured; getFinishedSpans() returns a frozen copy; reset() clears stored spans; shutdown() disables export and resets.
+- **Errors & Edge Cases:** Throws no runtime errors; silently ignores export() calls after shutdown().
 
 ```ts
 export declare class InMemorySpanExporter implements SpanExporter {
@@ -1108,18 +1649,41 @@ export declare class InMemorySpanExporter implements SpanExporter {
 }
 ```
 
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `getFinishedSpans` | method | `getFinishedSpans(): readonly ReadableSpan[]` | — |
+| `export` | method | `export(spans: readonly ReadableSpan[]): void` | — |
+| `reset` | method | `reset(): void` | — |
+| `shutdown` | method | `shutdown(): void` | — |
+| `forceFlush` | method | `forceFlush(): void` | — |
+
+**Related APIs:** [`SpanExporter`](#spanexporter) · [`ConsoleSpanExporter`](#consolespanexporter) · [`SimpleSpanProcessor`](#simplespanprocessor) · [`createObservabilityManager`](#createobservabilitymanager)
+
 ### `isAsyncLocalStorageEnabled`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { isAsyncLocalStorageEnabled } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Reports whether global AsyncLocalStorage span propagation is currently enabled.
+- **Behavior & Lifecycle:** Checks whether the internal AsyncLocalStorage singleton is defined.
+- **Returns:** true if enableAsyncLocalStorage() is active; false if disabled or not yet enabled.
+- **Errors & Edge Cases:** Does not throw.
 
 ```ts
 export declare function isAsyncLocalStorageEnabled(): boolean;
 ```
 
+**Related APIs:** [`enableAsyncLocalStorage`](#enableasynclocalstorage) · [`disableAsyncLocalStorage`](#disableasynclocalstorage) · [`runWithSpan`](#runwithspan)
+
 ### `isValidSpanId`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Validates a span ID.
+- **Import:** `import { isValidSpanId } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Validates that a string is a 16-character hexadecimal W3C span ID and not all zeros.
+- **Behavior & Lifecycle:** Accepts both lowercase and uppercase hex digits; returns false for non-16-char or all-zero IDs.
+- **Returns:** true if spanId matches /^[0-9a-f]{16}$/i and is not "0000000000000000"; otherwise false.
+- **Errors & Edge Cases:** Does not throw for malformed strings.
 
 ```ts
 export declare function isValidSpanId(spanId: string): boolean;
@@ -1127,14 +1691,20 @@ export declare function isValidSpanId(spanId: string): boolean;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `spanId` | Required | `string` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `spanId` | Required | `string` | Candidate span ID string to validate. |
+
+**Related APIs:** [`generateSpanId`](#generatespanid) · [`isValidTraceId`](#isvalidtraceid) · [`parseTraceParent`](#parsetraceparent)
 
 ### `isValidTraceId`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Validates a trace ID.
+- **Import:** `import { isValidTraceId } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Validates that a string is a 32-character hexadecimal W3C trace ID and not all zeros.
+- **Behavior & Lifecycle:** Accepts both lowercase and uppercase hex digits; rejects all-zero 32-char strings.
+- **Returns:** true if traceId matches /^[0-9a-f]{32}$/i and is not all zeros; otherwise false.
+- **Errors & Edge Cases:** Does not throw for malformed strings.
 
 ```ts
 export declare function isValidTraceId(traceId: string): boolean;
@@ -1142,29 +1712,47 @@ export declare function isValidTraceId(traceId: string): boolean;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `traceId` | Required | `string` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `traceId` | Required | `string` | Candidate trace ID string to validate. |
+
+**Related APIs:** [`generateTraceId`](#generatetraceid) · [`isValidSpanId`](#isvalidspanid) · [`parseTraceParent`](#parsetraceparent)
 
 ### `MetricAttributes`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { MetricAttributes } from "@rovixjs-internal/observability";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Readonly key-value map of primitive label dimensions attached to metric observations.
+- **Behavior & Lifecycle:** Serialized by sorted keys (k=val,...) inside metric instruments to uniquely key time series.
+- **Errors & Edge Cases:** Type-only alias; throws no runtime errors.
 
 ```ts
 export type MetricAttributes = Readonly<Record<string, MetricAttributeValue>>;
 ```
 
+**Related APIs:** [`MetricAttributeValue`](#metricattributevalue) · [`Counter`](#counter) · [`UpDownCounter`](#updowncounter) · [`Histogram`](#histogram)
+
 ### `MetricAttributeValue`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { MetricAttributeValue } from "@rovixjs-internal/observability";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Allowed primitive value types (string, number, or boolean) for metric attribute labels.
+- **Behavior & Lifecycle:** Converted via String(value) for series keying and escaped during Prometheus text serialization.
+- **Errors & Edge Cases:** Type-only union; throws no runtime errors.
 
 ```ts
 export type MetricAttributeValue = string | number | boolean;
 ```
 
+**Related APIs:** [`MetricAttributes`](#metricattributes) · [`SpanAttributeValue`](#spanattributevalue)
+
 ### `MetricExporter`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { MetricExporter } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Contract for exporting collected MetricSnapshot batches with flush and shutdown lifecycle hooks.
+- **Behavior & Lifecycle:** Invoked by MetricsRegistry.flush() and shutdown(); export/forceFlush/shutdown may return void or Promise<void>.
+- **Errors & Edge Cases:** MetricsRegistry catches and suppresses exporter errors during flush() and shutdown().
 
 ```ts
 export interface MetricExporter {
@@ -1176,15 +1764,21 @@ export interface MetricExporter {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `export` | Required | `Promise<void> \| void` |
-| `shutdown` | Required | `Promise<void> \| void` |
-| `forceFlush` | Required | `Promise<void> \| void` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `export` | Required | `(metrics: readonly MetricSnapshot[]) => Promise<void> \| void` | — |
+| `shutdown` | Required | `() => Promise<void> \| void` | — |
+| `forceFlush` | Required | `() => Promise<void> \| void` | — |
+
+**Related APIs:** [`InMemoryMetricExporter`](#inmemorymetricexporter) · [`ConsoleMetricExporter`](#consolemetricexporter) · [`MetricsRegistry`](#metricsregistry) · [`MetricSnapshot`](#metricsnapshot)
 
 ### `MetricOptions`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { MetricOptions } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Metadata options specifying an optional human description and measurement unit for a metric instrument.
+- **Behavior & Lifecycle:** Used when creating counters and gauges; description is emitted as # HELP in formatPrometheus() when non-empty.
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface MetricOptions {
@@ -1195,22 +1789,34 @@ export interface MetricOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `description` | Optional | `string \| undefined` |
-| `unit` | Optional | `string \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `description` | Optional | `string \| undefined` | — |
+| `unit` | Optional | `string \| undefined` | — |
+
+**Related APIs:** [`HistogramOptions`](#histogramoptions) · [`MetricsRegistry`](#metricsregistry) · [`Counter`](#counter) · [`UpDownCounter`](#updowncounter)
 
 ### `METRICS_TOKEN`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { METRICS_TOKEN } from "@rovixjs-internal/observability";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** DI injection token binding the singleton MetricsRegistry provided by createObservabilityFeature().
+- **Behavior & Lifecycle:** Created via createToken<MetricsRegistry>("observability.metrics") from @rovixjs-internal/core.
+- **Errors & Edge Cases:** Throws no runtime errors.
 
 ```ts
 export declare const METRICS_TOKEN: Token<MetricsRegistry>;
 ```
 
+**Related APIs:** [`createObservabilityFeature`](#createobservabilityfeature) · [`OBSERVABILITY_TOKEN`](#observabilitytoken) · [`TRACER_TOKEN`](#tracertoken) · [`MetricsRegistry`](#metricsregistry)
+
 ### `MetricSnapshot`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { MetricSnapshot } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Immutable snapshot of a single named metric instrument containing its type, metadata, and all recorded label series.
+- **Behavior & Lifecycle:** Returned by MetricsRegistry.getMetrics() and consumed by MetricExporter.export() and formatPrometheus().
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface MetricSnapshot {
@@ -1224,17 +1830,23 @@ export interface MetricSnapshot {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `name` | Required | `string` |
-| `type` | Required | `MetricType` |
-| `description` | Optional | `string \| undefined` |
-| `unit` | Optional | `string \| undefined` |
-| `values` | Required | `readonly (CounterValueSnapshot \| HistogramValueSnapshot)[]` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Required | `string` | — |
+| `type` | Required | `MetricType` | — |
+| `description` | Optional | `string \| undefined` | — |
+| `unit` | Optional | `string \| undefined` | — |
+| `values` | Required | `readonly (CounterValueSnapshot \| HistogramValueSnapshot)[]` | — |
+
+**Related APIs:** [`MetricType`](#metrictype) · [`CounterValueSnapshot`](#countervaluesnapshot) · [`HistogramValueSnapshot`](#histogramvaluesnapshot) · [`formatPrometheus`](#formatprometheus)
 
 ### `MetricsRegistry`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { MetricsRegistry } from "@rovixjs-internal/observability";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Registry creating and caching Counter, Gauge (UpDownCounter), and Histogram instruments with cardinality protection and exporter flushing.
+- **Behavior & Lifecycle:** Caches instruments per type by name (returning existing instances on repeat create* calls without updating options), enforces maxCardinality per instrument using an overflow bucket ({ overflow: "true" }), exposes frozen MetricSnapshot lists via getMetrics(), resets series via reset(), and exports via flush()/shutdown().
+- **Errors & Edge Cases:** CounterImpl.add() throws an Error if value < 0; flush() and shutdown() catch and suppress exporter errors.
 
 ```ts
 export declare class MetricsRegistry {
@@ -1250,9 +1862,44 @@ export declare class MetricsRegistry {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `options` | Optional | `MetricsRegistryOptions` | Optional MetricsRegistryOptions specifying maxCardinality (default 1000) and exporters (default []). |
+
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `createCounter` | method | `createCounter(name: string, options?: MetricOptions): Counter` | — |
+| `createGauge` | method | `createGauge(name: string, options?: MetricOptions): Gauge` | — |
+| `createHistogram` | method | `createHistogram(name: string, options?: HistogramOptions): Histogram` | — |
+| `getMetrics` | method | `getMetrics(): readonly MetricSnapshot[]` | — |
+| `flush` | method | `flush(): Promise<void>` | — |
+| `reset` | method | `reset(): void` | — |
+| `shutdown` | method | `shutdown(): Promise<void>` | — |
+
+**Example:**
+
+```ts
+import { formatPrometheus, MetricsRegistry } from "@rovixjs-internal/observability";
+
+const registry = new MetricsRegistry({ maxCardinality: 200 });
+const counter = registry.createCounter("jobs_processed_total");
+counter.add(1, { queue: "emails" });
+console.log(formatPrometheus(registry));
+```
+
+**Related APIs:** [`MetricsRegistryOptions`](#metricsregistryoptions) · [`Counter`](#counter) · [`Gauge`](#gauge) · [`Histogram`](#histogram) · [`formatPrometheus`](#formatprometheus)
+
 ### `MetricsRegistryOptions`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { MetricsRegistryOptions } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Configuration options for MetricsRegistry controlling per-instrument label cardinality limits and MetricExporter targets.
+- **Behavior & Lifecycle:** Passed to new MetricsRegistry(); defaults maxCardinality to 1000 and exporters to [].
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface MetricsRegistryOptions {
@@ -1263,23 +1910,35 @@ export interface MetricsRegistryOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `maxCardinality` | Optional | `number \| undefined` |
-| `exporters` | Optional | `readonly MetricExporter[] \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `maxCardinality` | Optional | `number \| undefined` | — |
+| `exporters` | Optional | `readonly MetricExporter[] \| undefined` | — |
+
+**Related APIs:** [`MetricsRegistry`](#metricsregistry) · [`MetricExporter`](#metricexporter)
 
 ### `MetricType`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { MetricType } from "@rovixjs-internal/observability";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Union of supported metric instrument types: "counter", "gauge", or "histogram".
+- **Behavior & Lifecycle:** Discriminator on MetricSnapshot determining value snapshot layout and Prometheus # TYPE exposition.
+- **Errors & Edge Cases:** Type-only union; throws no runtime errors.
 
 ```ts
 export type MetricType = "counter" | "gauge" | "histogram";
 ```
 
+**Related APIs:** [`MetricSnapshot`](#metricsnapshot) · [`formatPrometheus`](#formatprometheus)
+
 ### `observability`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Observability middleware for RovixJS HTTP request lifecycle.
+- **Import:** `import { observability } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Creates RovixJS HTTP middleware that manages W3C trace propagation, server spans, request metrics, logger correlation, and abort tracking.
+- **Behavior & Lifecycle:** Extracts traceparent/tracestate, starts SpanKind.SERVER span (sanitizing query strings with redactQueryKeys), attaches span/trace/metrics to context & request, correlates child logger { spanId, traceId }, tracks http.server.request.count, duration, active_requests, and errors.count, listens for request.signal abort, runs next() inside runWithSpan(), updates span name to "<METHOD> <route.path|UNMATCHED>", and injects lowercase traceparent/tracestate headers unless propagateResponseHeaders is false.
+- **Returns:** An HttpMiddleware<TContext> tracing each request and optionally propagating response trace headers.
+- **Errors & Edge Cases:** Catches and rethrows errors from next() after recording the exception, setting HTTP 500 attributes/metrics, and ending the span; note asyncLocalStorage/redactHeaders/recordRequestSize/recordResponseSize on ObservabilityOptions are not applied by this middleware.
 
 ```ts
 export declare function observability<TContext extends {
@@ -1297,21 +1956,47 @@ export declare function observability<TContext extends {
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `options` | Optional | `ObservabilityOptions \| ObservabilityManager` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `options` | Optional | `ObservabilityOptions \| ObservabilityManager` | Optional ObservabilityOptions or pre-built ObservabilityManager (defaults to {}). |
+
+**Example:**
+
+```ts
+import type { HttpRequest } from "@rovixjs-internal/http";
+import { createNodeHttpApplication } from "@rovixjs-internal/node";
+import { observability } from "@rovixjs-internal/observability";
+
+const app = createNodeHttpApplication({
+  http: { port: 0 },
+  observability: observability<{ readonly request: HttpRequest }>({ serviceName: "svc" }),
+});
+void app;
+```
+
+**Related APIs:** [`createObservabilityManager`](#createobservabilitymanager) · [`attachObservability`](#attachobservability) · [`ObservabilityOptions`](#observabilityoptions) · [`runWithSpan`](#runwithspan) · [`parseTraceParent`](#parsetraceparent)
 
 ### `OBSERVABILITY_TOKEN`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { OBSERVABILITY_TOKEN } from "@rovixjs-internal/observability";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** DI injection token binding the singleton ObservabilityManager provided by createObservabilityFeature().
+- **Behavior & Lifecycle:** Created via createToken<ObservabilityManager>("observability.manager") from @rovixjs-internal/core.
+- **Errors & Edge Cases:** Throws no runtime errors.
 
 ```ts
 export declare const OBSERVABILITY_TOKEN: Token<ObservabilityManager>;
 ```
 
+**Related APIs:** [`createObservabilityFeature`](#createobservabilityfeature) · [`TRACER_TOKEN`](#tracertoken) · [`METRICS_TOKEN`](#metricstoken) · [`ObservabilityManager`](#observabilitymanager)
+
 ### `ObservabilityFeatureOptions`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { ObservabilityFeatureOptions } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Options extending ObservabilityOptions for customizing the DI feature created by createObservabilityFeature().
+- **Behavior & Lifecycle:** Adds optional name, global, and pre-constructed manager fields to ObservabilityOptions.
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface ObservabilityFeatureOptions extends ObservabilityOptions {
@@ -1323,15 +2008,21 @@ export interface ObservabilityFeatureOptions extends ObservabilityOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `name` | Optional | `string \| undefined` |
-| `global` | Optional | `boolean \| undefined` |
-| `manager` | Optional | `ObservabilityManager \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Optional | `string \| undefined` | — |
+| `global` | Optional | `boolean \| undefined` | — |
+| `manager` | Optional | `ObservabilityManager \| undefined` | — |
+
+**Related APIs:** [`createObservabilityFeature`](#createobservabilityfeature) · [`ObservabilityOptions`](#observabilityoptions) · [`ObservabilityManager`](#observabilitymanager)
 
 ### `ObservabilityManager`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { ObservabilityManager } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Coordinator interface exposing a Tracer, MetricsRegistry, and asynchronous forceFlush() and shutdown() methods.
+- **Behavior & Lifecycle:** Returned by createObservabilityManager() and attachObservability(), and accepted directly by observability() and createObservabilityFeature().
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface ObservabilityManager {
@@ -1344,16 +2035,22 @@ export interface ObservabilityManager {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `tracer` | Required | `Tracer` |
-| `metrics` | Required | `MetricsRegistry` |
-| `shutdown` | Required | `Promise<void>` |
-| `forceFlush` | Required | `Promise<void>` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `tracer` | Required | `Tracer` | — |
+| `metrics` | Required | `MetricsRegistry` | — |
+| `shutdown` | Required | `() => Promise<void>` | — |
+| `forceFlush` | Required | `() => Promise<void>` | — |
+
+**Related APIs:** [`createObservabilityManager`](#createobservabilitymanager) · [`attachObservability`](#attachobservability) · [`observability`](#observability) · [`createObservabilityFeature`](#createobservabilityfeature)
 
 ### `ObservabilityOptions`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { ObservabilityOptions } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Configuration object accepted by createObservabilityManager(), observability(), attachObservability(), and createObservabilityFeature().
+- **Behavior & Lifecycle:** Configures serviceName, sampler, spanProcessors, spanExporters, metricExporters, propagateResponseHeaders, redactQueryKeys, and maxMetricCardinality. Note: redactHeaders, recordRequestSize, recordResponseSize, and asyncLocalStorage are declared on this interface in contracts.ts but are not read by middleware.ts.
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface ObservabilityOptions {
@@ -1374,33 +2071,44 @@ export interface ObservabilityOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `serviceName` | Optional | `string \| undefined` |
-| `sampler` | Optional | `Sampler \| undefined` |
-| `spanProcessors` | Optional | `readonly SpanProcessor[] \| undefined` |
-| `spanExporters` | Optional | `readonly SpanExporter[] \| undefined` |
-| `metricExporters` | Optional | `readonly MetricExporter[] \| undefined` |
-| `propagateResponseHeaders` | Optional | `boolean \| undefined` |
-| `redactHeaders` | Optional | `readonly string[] \| undefined` |
-| `redactQueryKeys` | Optional | `readonly string[] \| undefined` |
-| `recordRequestSize` | Optional | `boolean \| undefined` |
-| `recordResponseSize` | Optional | `boolean \| undefined` |
-| `maxMetricCardinality` | Optional | `number \| undefined` |
-| `asyncLocalStorage` | Optional | `boolean \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `serviceName` | Optional | `string \| undefined` | — |
+| `sampler` | Optional | `Sampler \| undefined` | — |
+| `spanProcessors` | Optional | `readonly SpanProcessor[] \| undefined` | — |
+| `spanExporters` | Optional | `readonly SpanExporter[] \| undefined` | — |
+| `metricExporters` | Optional | `readonly MetricExporter[] \| undefined` | — |
+| `propagateResponseHeaders` | Optional | `boolean \| undefined` | — |
+| `redactHeaders` | Optional | `readonly string[] \| undefined` | — |
+| `redactQueryKeys` | Optional | `readonly string[] \| undefined` | — |
+| `recordRequestSize` | Optional | `boolean \| undefined` | — |
+| `recordResponseSize` | Optional | `boolean \| undefined` | — |
+| `maxMetricCardinality` | Optional | `number \| undefined` | — |
+| `asyncLocalStorage` | Optional | `boolean \| undefined` | — |
+
+**Related APIs:** [`createObservabilityManager`](#createobservabilitymanager) · [`observability`](#observability) · [`attachObservability`](#attachobservability) · [`ObservabilityFeatureOptions`](#observabilityfeatureoptions)
 
 ### `PARENT_BASED`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { PARENT_BASED } from "@rovixjs-internal/observability";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Frozen singleton ParentBasedSampler defaulting root traces to AlwaysOnSampler.
+- **Behavior & Lifecycle:** Default sampler used by new Tracer() when no sampler option is supplied.
+- **Errors & Edge Cases:** Frozen instance; property assignment throws TypeError in strict mode.
 
 ```ts
 export declare const PARENT_BASED: Readonly<ParentBasedSampler>;
 ```
 
+**Related APIs:** [`ParentBasedSampler`](#parentbasedsampler) · [`Tracer`](#tracer) · [`ALWAYS_ON`](#alwayson) · [`ALWAYS_OFF`](#alwaysoff)
+
 ### `ParentBasedSampler`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented
-- **Description:** Sampler that honors the parent's sampling decision if present, otherwise falls back to a root sampler (default: AlwaysOn).
+- **Import:** `import { ParentBasedSampler } from "@rovixjs-internal/observability";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Sampler that propagates a parent TraceContext's sampled bit when present, or delegates root spans to a fallback sampler.
+- **Behavior & Lifecycle:** When parentContext is defined, samples if (parentContext.traceFlags & 0x01) === 0x01 and drops otherwise without distinguishing remote vs local parents; when undefined, calls root.shouldSample().
+- **Errors & Edge Cases:** Propagates errors only if a custom root sampler throws.
 
 ```ts
 export declare class ParentBasedSampler implements Sampler {
@@ -1412,10 +2120,28 @@ export declare class ParentBasedSampler implements Sampler {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `options` | Optional | `{ root?: Sampler; }` | Optional configuration object containing root?: Sampler (defaults to new AlwaysOnSampler()). |
+
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `shouldSample` | method | `shouldSample(parentContext: TraceContext \| undefined, traceId: string, spanName: string, spanKind: SpanKind, attributes?: Readonly<Record<string, SpanAttributeValue>>): SamplingResult` | — |
+
+**Related APIs:** [`PARENT_BASED`](#parentbased) · [`AlwaysOnSampler`](#alwaysonsampler) · [`TraceIdRatioBasedSampler`](#traceidratiobasedsampler) · [`Sampler`](#sampler)
+
 ### `parseTraceParent`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Parses a W3C traceparent header value. Format: {version}-{traceId}-{parentSpanId}-{traceFlags} Returns undefined if invalid.
+- **Import:** `import { parseTraceParent } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Parses and validates a W3C traceparent HTTP header value into an immutable remote TraceContext.
+- **Behavior & Lifecycle:** Trims input, requires length >= 55, rejects version "ff", enforces exact 55-char length for version "00" (allowing trailing -... fields on other non-ff versions), rejects all-zero traceId or parentSpanId, and parses 2-hex traceFlags.
+- **Returns:** A frozen TraceContext with isRemote: true and lowercased traceId/spanId, or undefined if missing or invalid.
+- **Errors & Edge Cases:** Never throws; returns undefined for undefined, non-string, malformed, version "ff", all-zero, or non-55-char v00 headers.
 
 ```ts
 export declare function parseTraceParent(headerValue?: string | readonly string[]): TraceContext | undefined;
@@ -1423,14 +2149,20 @@ export declare function parseTraceParent(headerValue?: string | readonly string[
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `headerValue` | Optional | `string \| readonly string[]` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `headerValue` | Optional | `string \| readonly string[]` | Optional raw header string or array of header strings (only the first element is inspected when an array). |
+
+**Related APIs:** [`serializeTraceParent`](#serializetraceparent) · [`parseTraceState`](#parsetracestate) · [`TraceContext`](#tracecontext) · [`observability`](#observability)
 
 ### `parseTraceState`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Parses and sanitizes a W3C tracestate header value.
+- **Import:** `import { parseTraceState } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Parses and sanitizes a W3C tracestate HTTP header into a bounded comma-separated list of key=value members.
+- **Behavior & Lifecycle:** Joins array headers with ",", trims whitespace, rejects total trimmed length === 0 or > 512, splits on ",", retains trimmed entries containing "=", and slices to at most 32 members.
+- **Returns:** A normalized comma-separated tracestate string (at most 32 members), or undefined if empty, >512 chars, or without valid key=value pairs.
+- **Errors & Edge Cases:** Never throws; returns undefined on invalid or oversized (>512 chars) inputs without validating strict key/value character sets.
 
 ```ts
 export declare function parseTraceState(headerValue?: string | readonly string[]): string | undefined;
@@ -1438,13 +2170,19 @@ export declare function parseTraceState(headerValue?: string | readonly string[]
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `headerValue` | Optional | `string \| readonly string[]` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `headerValue` | Optional | `string \| readonly string[]` | Optional raw tracestate string or array of header strings (joined with commas when an array). |
+
+**Related APIs:** [`parseTraceParent`](#parsetraceparent) · [`TraceContext`](#tracecontext) · [`observability`](#observability)
 
 ### `ReadableSpan`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { ReadableSpan } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Read-only view of a span exposed to processors and exporters when a span completes.
+- **Behavior & Lifecycle:** Passed to SpanProcessor.onEnd() and SpanExporter.export() containing timing, status, attributes, events, and spanContext.
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface ReadableSpan {
@@ -1464,24 +2202,30 @@ export interface ReadableSpan {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `name` | Required | `string` |
-| `kind` | Required | `SpanKind` |
-| `spanContext` | Required | `TraceContext` |
-| `parentSpanId` | Optional | `string \| undefined` |
-| `startTime` | Required | `number` |
-| `endTime` | Optional | `number \| undefined` |
-| `durationMs` | Optional | `number \| undefined` |
-| `status` | Required | `SpanStatus` |
-| `attributes` | Required | `SpanAttributes` |
-| `events` | Required | `readonly SpanEvent[]` |
-| `ended` | Required | `boolean` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Required | `string` | — |
+| `kind` | Required | `SpanKind` | — |
+| `spanContext` | Required | `TraceContext` | — |
+| `parentSpanId` | Optional | `string \| undefined` | — |
+| `startTime` | Required | `number` | — |
+| `endTime` | Optional | `number \| undefined` | — |
+| `durationMs` | Optional | `number \| undefined` | — |
+| `status` | Required | `SpanStatus` | — |
+| `attributes` | Required | `SpanAttributes` | — |
+| `events` | Required | `readonly SpanEvent[]` | — |
+| `ended` | Required | `boolean` | — |
+
+**Related APIs:** [`Span`](#span) · [`SpanImpl`](#spanimpl) · [`SpanProcessor`](#spanprocessor) · [`SpanExporter`](#spanexporter)
 
 ### `redactSecretsInString`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Redacts database URLs and bearer tokens in strings (e.g. error messages).
+- **Import:** `import { redactSecretsInString } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Masks Bearer tokens and userinfo credentials inside URL connection strings within arbitrary text such as error messages or stack traces.
+- **Behavior & Lifecycle:** Applies case-insensitive Bearer token regex and scheme://user:pass@ credential regex sequentially; used automatically by SpanImpl.recordException().
+- **Returns:** A string with Bearer tokens replaced by "Bearer [REDACTED]" and scheme://user:pass@ credentials replaced by "scheme://[REDACTED]:[REDACTED]@"; returns empty string if text is empty.
+- **Errors & Edge Cases:** Throws TypeError if text is not a string (e.g. undefined at runtime).
 
 ```ts
 export declare function redactSecretsInString(text: string): string;
@@ -1489,13 +2233,20 @@ export declare function redactSecretsInString(text: string): string;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `text` | Required | `string` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `text` | Required | `string` | Input string to scan and redact. |
+
+**Related APIs:** [`SpanImpl`](#spanimpl) · [`sanitizeUrl`](#sanitizeurl) · [`sanitizeHeaders`](#sanitizeheaders)
 
 ### `runWithSpan`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { runWithSpan } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Executes a callback with the given Span bound into AsyncLocalStorage when AsyncLocalStorage is enabled.
+- **Behavior & Lifecycle:** Runs asyncLocalStorageInstance.run(span, fn) when ALS is enabled; otherwise invokes fn() directly without AsyncLocalStorage overhead.
+- **Returns:** The return value or Promise returned by fn.
+- **Errors & Edge Cases:** Propagates any error thrown or rejected by fn.
 
 ```ts
 export declare function runWithSpan<T>(span: Span, fn: () => T | Promise<T>): T | Promise<T>;
@@ -1503,14 +2254,20 @@ export declare function runWithSpan<T>(span: Span, fn: () => T | Promise<T>): T 
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `span` | Required | `Span` |
-| `fn` | Required | `() => T \| Promise<T>` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `span` | Required | `Span` | Span instance to bind as the current store for the duration of fn. |
+| `fn` | Required | `() => T \| Promise<T>` | Synchronous or asynchronous callback to execute. |
+
+**Related APIs:** [`enableAsyncLocalStorage`](#enableasynclocalstorage) · [`getCurrentSpan`](#getcurrentspan) · [`observability`](#observability)
 
 ### `Sampler`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { Sampler } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Contract for deciding whether a new span should be dropped, recorded only, or recorded and sampled.
+- **Behavior & Lifecycle:** Called by Tracer.startSpan() via shouldSample(parentContext, traceId, spanName, spanKind, attributes) returning a SamplingResult.
+- **Errors & Edge Cases:** Type-only interface; exceptions from custom samplers propagate out of Tracer.startSpan().
 
 ```ts
 export interface Sampler {
@@ -1520,13 +2277,19 @@ export interface Sampler {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `shouldSample` | Required | `SamplingResult` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `shouldSample` | Required | `(parentContext: TraceContext \| undefined, traceId: string, spanName: string, spanKind: SpanKind, attributes?: Readonly<Record<string, SpanAttributeValue>>) => SamplingResult` | — |
+
+**Related APIs:** [`SamplingResult`](#samplingresult) · [`SamplingDecision`](#samplingdecision) · [`AlwaysOnSampler`](#alwaysonsampler) · [`AlwaysOffSampler`](#alwaysoffsampler) · [`ParentBasedSampler`](#parentbasedsampler) · [`TraceIdRatioBasedSampler`](#traceidratiobasedsampler)
 
 ### `SamplingDecision`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { SamplingDecision } from "@rovixjs-internal/observability";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Frozen enum-like constant mapping NOT_RECORD (0), RECORD_ONLY (1), and RECORD_AND_SAMPLE (2).
+- **Behavior & Lifecycle:** Tracer maps RECORD_AND_SAMPLE to traceFlags 0x01 and sets SpanImpl recording=true unless decision is NOT_RECORD.
+- **Errors & Edge Cases:** Frozen object; property mutation throws TypeError in strict mode.
 
 ```ts
 export declare const SamplingDecision: {
@@ -1537,9 +2300,15 @@ export declare const SamplingDecision: {
 export type SamplingDecision = (typeof SamplingDecision)[keyof typeof SamplingDecision];
 ```
 
+**Related APIs:** [`SamplingResult`](#samplingresult) · [`Sampler`](#sampler) · [`Tracer`](#tracer)
+
 ### `SamplingResult`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { SamplingResult } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Output returned by Sampler.shouldSample() specifying the SamplingDecision and optional extra span attributes.
+- **Behavior & Lifecycle:** Tracer merges SamplingResult.attributes over SpanOptions.attributes when creating SpanImpl.
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface SamplingResult {
@@ -1550,15 +2319,21 @@ export interface SamplingResult {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `decision` | Required | `SamplingDecision` |
-| `attributes` | Optional | `Readonly<Record<string, SpanAttributeValue>> \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `decision` | Required | `SamplingDecision` | — |
+| `attributes` | Optional | `Readonly<Record<string, SpanAttributeValue>> \| undefined` | — |
+
+**Related APIs:** [`Sampler`](#sampler) · [`SamplingDecision`](#samplingdecision) · [`Tracer`](#tracer)
 
 ### `sanitizeHeaders`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Redacts sensitive headers from a header record.
+- **Import:** `import { sanitizeHeaders } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Normalizes HTTP header keys to lowercase and replaces sensitive header values with "[REDACTED]".
+- **Behavior & Lifecycle:** Joins array values with ", ", converts numbers/booleans via String(), and serializes other objects via JSON.stringify().
+- **Returns:** A null-prototype Record<string, string> with undefined entries omitted and sensitive headers set to "[REDACTED]".
+- **Errors & Edge Cases:** JSON.stringify() throws TypeError on non-redacted object header values containing circular references or BigInt.
 
 ```ts
 export declare function sanitizeHeaders(headers: Readonly<Record<string, unknown>>, redactHeaderNames?: readonly string[]): Record<string, string>;
@@ -1566,15 +2341,21 @@ export declare function sanitizeHeaders(headers: Readonly<Record<string, unknown
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `headers` | Required | `Readonly<Record<string, unknown>>` |
-| `redactHeaderNames` | Optional | `readonly string[]` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `headers` | Required | `Readonly<Record<string, unknown>>` | Header record whose own enumerable properties are copied and normalized. |
+| `redactHeaderNames` | Optional | `readonly string[]` | Optional header names to mask case-insensitively; defaults to DEFAULT_REDACT_HEADERS. |
+
+**Related APIs:** [`DEFAULT_REDACT_HEADERS`](#defaultredactheaders) · [`sanitizeUrl`](#sanitizeurl) · [`sanitizeQueryString`](#sanitizequerystring)
 
 ### `sanitizeQueryString`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Sanitizes and redacts sensitive query parameters from a URL query string.
+- **Import:** `import { sanitizeQueryString } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Redacts sensitive query parameter values in a URL query string with "[REDACTED]".
+- **Behavior & Lifecycle:** Parses clean query via URLSearchParams and sets matching keys to "[REDACTED]", which URLSearchParams percent-encodes on serialization when modified.
+- **Returns:** Empty string if empty or "?", the original query string (without leading "?") if no keys match, or URLSearchParams.toString() with matched values set to "[REDACTED]".
+- **Errors & Edge Cases:** Throws TypeError if queryString is not a string or redactKeys is not iterable.
 
 ```ts
 export declare function sanitizeQueryString(queryString: string, redactKeys?: readonly string[]): string;
@@ -1582,15 +2363,21 @@ export declare function sanitizeQueryString(queryString: string, redactKeys?: re
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `queryString` | Required | `string` |
-| `redactKeys` | Optional | `readonly string[]` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `queryString` | Required | `string` | Raw query string with or without a leading "?". |
+| `redactKeys` | Optional | `readonly string[]` | Optional query parameter names to redact case-insensitively; defaults to DEFAULT_REDACT_QUERY_KEYS. |
+
+**Related APIs:** [`DEFAULT_REDACT_QUERY_KEYS`](#defaultredactquerykeys) · [`sanitizeUrl`](#sanitizeurl) · [`observability`](#observability)
 
 ### `sanitizeUrl`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Sanitizes a URL path and query, redacting basic auth and sensitive query parameters.
+- **Import:** `import { sanitizeUrl } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Strips basic-auth credentials and redacts sensitive query parameters from a full URL or relative request path.
+- **Behavior & Lifecycle:** Fast-paths returning url unchanged if neither "?" nor "@" appears; otherwise parses via new URL(url, "http://localhost"), clears username/password, and sanitizes search via sanitizeQueryString().
+- **Returns:** Sanitized full URL (when starting with http:// or https://) or sanitized pathname+search for relative URLs.
+- **Errors & Edge Cases:** Catches URL parse errors and falls back to splitting at the first "?" and calling sanitizeQueryString() (basic-auth credentials without a valid URL are not stripped in that fallback).
 
 ```ts
 export declare function sanitizeUrl(url: string, redactKeys?: readonly string[]): string;
@@ -1598,15 +2385,21 @@ export declare function sanitizeUrl(url: string, redactKeys?: readonly string[])
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `url` | Required | `string` |
-| `redactKeys` | Optional | `readonly string[]` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `url` | Required | `string` | Full http/https URL or relative path+query string to sanitize. |
+| `redactKeys` | Optional | `readonly string[]` | Optional query parameter names to redact; defaults to DEFAULT_REDACT_QUERY_KEYS. |
+
+**Related APIs:** [`sanitizeQueryString`](#sanitizequerystring) · [`DEFAULT_REDACT_QUERY_KEYS`](#defaultredactquerykeys) · [`redactSecretsInString`](#redactsecretsinstring)
 
 ### `serializeTraceParent`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
-- **Description:** Serializes a TraceContext to a W3C traceparent header string.
+- **Import:** `import { serializeTraceParent } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Serializes a TraceContext into a W3C traceparent version 00 header string.
+- **Behavior & Lifecycle:** Masks traceFlags with 0xff and zero-pads to 2 lowercase hex digits; always writes version "00".
+- **Returns:** A traceparent header formatted as "00-<traceId>-<spanId>-<2-hex-flags>".
+- **Errors & Edge Cases:** Does not validate context.traceId or context.spanId format; invalid IDs are interpolated verbatim.
 
 ```ts
 export declare function serializeTraceParent(context: TraceContext): string;
@@ -1614,13 +2407,20 @@ export declare function serializeTraceParent(context: TraceContext): string;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `context` | Required | `TraceContext` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `context` | Required | `TraceContext` | TraceContext whose traceId, spanId, and traceFlags are formatted. |
+
+**Related APIs:** [`parseTraceParent`](#parsetraceparent) · [`TraceContext`](#tracecontext) · [`observability`](#observability)
 
 ### `setActiveSpan`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { setActiveSpan } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Attaches an active Span and its TraceContext to a target object via WeakMap and an enumerable "span" property.
+- **Behavior & Lifecycle:** Stores span in activeSpanStore WeakMap, calls setTraceContext(target, span.spanContext), and defines target.span when target is extensible and lacks own "span".
+- **Returns:** void.
+- **Errors & Edge Cases:** Catches property definition errors (e.g. non-extensible objects) and falls back to WeakMap storage; WeakMap.set throws TypeError if target is not an object.
 
 ```ts
 export declare function setActiveSpan(target: object, span: Span): void;
@@ -1628,14 +2428,21 @@ export declare function setActiveSpan(target: object, span: Span): void;
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `target` | Required | `object` |
-| `span` | Required | `Span` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `target` | Required | `object` | Target context or request object. |
+| `span` | Required | `Span` | Active Span to associate with target. |
+
+**Related APIs:** [`getActiveSpan`](#getactivespan) · [`hasActiveSpan`](#hasactivespan) · [`setTraceContext`](#settracecontext)
 
 ### `setMetricsRegistry`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { setMetricsRegistry } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Attaches a MetricsRegistry to a target object via WeakMap and an enumerable "metrics" property.
+- **Behavior & Lifecycle:** Stores registry in metricsRegistryStore WeakMap and defines target.metrics when target is extensible and lacks own "metrics".
+- **Returns:** void.
+- **Errors & Edge Cases:** Catches property definition errors and retains WeakMap entry; WeakMap.set throws TypeError if target is not an object.
 
 ```ts
 export declare function setMetricsRegistry(target: object, registry: MetricsRegistry): void;
@@ -1643,14 +2450,21 @@ export declare function setMetricsRegistry(target: object, registry: MetricsRegi
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `target` | Required | `object` |
-| `registry` | Required | `MetricsRegistry` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `target` | Required | `object` | Target context or request object. |
+| `registry` | Required | `MetricsRegistry` | MetricsRegistry instance to associate with target. |
+
+**Related APIs:** [`getMetricsRegistry`](#getmetricsregistry) · [`MetricsRegistry`](#metricsregistry) · [`observability`](#observability)
 
 ### `setTraceContext`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `function` · **Status:** Implemented
+- **Import:** `import { setTraceContext } from "@rovixjs-internal/observability";`
+- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Attaches a TraceContext to a target object via WeakMap and an enumerable "trace" property.
+- **Behavior & Lifecycle:** Stores context in traceContextStore WeakMap and defines target.trace when target is extensible and lacks own "trace".
+- **Returns:** void.
+- **Errors & Edge Cases:** Catches property definition errors and retains WeakMap entry; WeakMap.set throws TypeError if target is not an object.
 
 ```ts
 export declare function setTraceContext(target: object, context: TraceContext): void;
@@ -1658,15 +2472,20 @@ export declare function setTraceContext(target: object, context: TraceContext): 
 
 **Parameters:**
 
-| Parameter | Required | Type |
-| --- | --- | --- |
-| `target` | Required | `object` |
-| `context` | Required | `TraceContext` |
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `target` | Required | `object` | Target context or request object. |
+| `context` | Required | `TraceContext` | TraceContext to associate with target. |
+
+**Related APIs:** [`getTraceContext`](#gettracecontext) · [`setActiveSpan`](#setactivespan) · [`TraceContext`](#tracecontext)
 
 ### `SimpleSpanProcessor`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented
-- **Description:** Simple span processor that synchronously forwards completed spans to an exporter.
+- **Import:** `import { SimpleSpanProcessor } from "@rovixjs-internal/observability";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** SpanProcessor that immediately forwards each completed span to its configured SpanExporter on span end.
+- **Behavior & Lifecycle:** Default processor wrapper used by createObservabilityManager() for spanExporters; onStart() is a no-op, onEnd() invokes exporter.export([span]) without awaiting, and shutdown()/forceFlush() forward to the exporter idempotently.
+- **Errors & Edge Cases:** Catches and suppresses synchronous errors in onEnd() and async errors in forceFlush()/shutdown().
 
 ```ts
 export declare class SimpleSpanProcessor implements SpanProcessor {
@@ -1679,9 +2498,30 @@ export declare class SimpleSpanProcessor implements SpanProcessor {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `exporter` | Required | `SpanExporter` | SpanExporter receiving single-element [span] arrays upon span end. |
+
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `onStart` | method | `onStart(): void` | — |
+| `onEnd` | method | `onEnd(span: ReadableSpan): void` | — |
+| `shutdown` | method | `shutdown(): Promise<void>` | — |
+| `forceFlush` | method | `forceFlush(): Promise<void>` | — |
+
+**Related APIs:** [`BatchSpanProcessor`](#batchspanprocessor) · [`SpanProcessor`](#spanprocessor) · [`SpanExporter`](#spanexporter) · [`createObservabilityManager`](#createobservabilitymanager)
+
 ### `Span`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { Span } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Mutable span interface extending ReadableSpan with methods to annotate attributes, events, exceptions, status, and end timing.
+- **Behavior & Lifecycle:** Returned by Tracer.startSpan() and passed to startActiveSpan() callbacks; mutators return this for chaining.
+- **Errors & Edge Cases:** Type-only interface; implemented by SpanImpl.
 
 ```ts
 export interface Span extends ReadableSpan {
@@ -1698,36 +2538,54 @@ export interface Span extends ReadableSpan {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `updateName` | Required | `this` |
-| `setAttribute` | Required | `this` |
-| `setAttributes` | Required | `this` |
-| `setStatus` | Required | `this` |
-| `recordException` | Required | `this` |
-| `addEvent` | Required | `this` |
-| `end` | Required | `void` |
-| `isRecording` | Required | `boolean` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `updateName` | Required | `(name: string) => this` | — |
+| `setAttribute` | Required | `(key: string, value: SpanAttributeValue) => this` | — |
+| `setAttributes` | Required | `(attributes: Record<string, SpanAttributeValue>) => this` | — |
+| `setStatus` | Required | `(status: SpanStatus) => this` | — |
+| `recordException` | Required | `(exception: unknown, time?: number) => this` | — |
+| `addEvent` | Required | `(name: string, attributes?: Record<string, unknown>, time?: number) => this` | — |
+| `end` | Required | `(endTime?: number) => void` | — |
+| `isRecording` | Required | `() => boolean` | — |
+
+**Related APIs:** [`ReadableSpan`](#readablespan) · [`SpanImpl`](#spanimpl) · [`Tracer`](#tracer) · [`SpanOptions`](#spanoptions)
 
 ### `SpanAttributes`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { SpanAttributes } from "@rovixjs-internal/observability";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Readonly record mapping span attribute names to valid SpanAttributeValue values.
+- **Behavior & Lifecycle:** Returned as a frozen shallow copy by SpanImpl.attributes.
+- **Errors & Edge Cases:** Type-only alias; throws no runtime errors.
 
 ```ts
 export type SpanAttributes = Readonly<Record<string, SpanAttributeValue>>;
 ```
 
+**Related APIs:** [`SpanAttributeValue`](#spanattributevalue) · [`ReadableSpan`](#readablespan) · [`SpanOptions`](#spanoptions)
+
 ### `SpanAttributeValue`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `type` · **Status:** Implemented
+- **Import:** `import type { SpanAttributeValue } from "@rovixjs-internal/observability";`
+- **Kind:** `type` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Supported scalar or homogeneous readonly array primitive types for span attributes.
+- **Behavior & Lifecycle:** Permits string, number, boolean, readonly string[], readonly number[], or readonly boolean[].
+- **Errors & Edge Cases:** Type-only union; throws no runtime errors.
 
 ```ts
 export type SpanAttributeValue = string | number | boolean | readonly string[] | readonly number[] | readonly boolean[];
 ```
 
+**Related APIs:** [`SpanAttributes`](#spanattributes) · [`MetricAttributeValue`](#metricattributevalue)
+
 ### `SpanEvent`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { SpanEvent } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Timestamped named event entry attached to a span with optional event attributes.
+- **Behavior & Lifecycle:** Created via Span.addEvent() and Span.recordException() (using event name "exception") with performance.now() default timestamps.
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface SpanEvent {
@@ -1739,15 +2597,21 @@ export interface SpanEvent {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `name` | Required | `string` |
-| `time` | Required | `number` |
-| `attributes` | Optional | `Readonly<Record<string, unknown>> \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Required | `string` | — |
+| `time` | Required | `number` | — |
+| `attributes` | Optional | `Readonly<Record<string, unknown>> \| undefined` | — |
+
+**Related APIs:** [`Span`](#span) · [`ReadableSpan`](#readablespan) · [`SpanImpl`](#spanimpl)
 
 ### `SpanExporter`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { SpanExporter } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Contract for exporting batches of completed ReadableSpan records to a destination sink.
+- **Behavior & Lifecycle:** Driven by SimpleSpanProcessor or BatchSpanProcessor through export(), forceFlush(), and shutdown().
+- **Errors & Edge Cases:** Built-in SimpleSpanProcessor and BatchSpanProcessor catch and ignore exporter errors.
 
 ```ts
 export interface SpanExporter {
@@ -1759,15 +2623,21 @@ export interface SpanExporter {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `export` | Required | `Promise<void> \| void` |
-| `shutdown` | Required | `Promise<void> \| void` |
-| `forceFlush` | Required | `Promise<void> \| void` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `export` | Required | `(spans: readonly ReadableSpan[]) => Promise<void> \| void` | — |
+| `shutdown` | Required | `() => Promise<void> \| void` | — |
+| `forceFlush` | Required | `() => Promise<void> \| void` | — |
+
+**Related APIs:** [`InMemorySpanExporter`](#inmemoryspanexporter) · [`ConsoleSpanExporter`](#consolespanexporter) · [`SimpleSpanProcessor`](#simplespanprocessor) · [`BatchSpanProcessor`](#batchspanprocessor)
 
 ### `SpanImpl`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { SpanImpl } from "@rovixjs-internal/observability";`
+- **Kind:** `class` · **Stability:** Internal / Plumbing · **Status:** Implemented
+- **Purpose:** Concrete Span implementation tracking timing, attributes, events, status, recording flag, and completion callback.
+- **Behavior & Lifecycle:** Mutators (except updateName, which only checks !ended) no-op when ended or not recording; setStatus refuses to overwrite ERROR with non-ERROR; recordException redacts secrets in message/stacktrace, adds an "exception" event, and sets ERROR; end() is idempotent, rounds durationMs to 2 decimals, and invokes onEnd(this).
+- **Errors & Edge Cases:** Does not throw during normal span operations; JSON.stringify failure on circular exception objects falls back to Object.prototype.toString.call().
 
 ```ts
 export declare class SpanImpl implements Span {
@@ -1802,9 +2672,47 @@ export declare class SpanImpl implements Span {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Required | `string` | Initial span name. |
+| `spanContext` | Required | `TraceContext` | Immutable TraceContext assigned to this span. |
+| `options` | Required | `{ parentSpanId?: string \| undefined; kind?: SpanKind \| undefined; startTime?: number \| undefined; recording?: boolean \| undefined; attributes?: Record<string, SpanAttributeValue> \| undefined; onEnd: (span: ReadableSpan) => void; }` | Span construction options including optional parentSpanId, kind (default INTERNAL), startTime (default performance.now()), recording (default true), attributes, and required onEnd callback. |
+
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `name` | getter | `string` | Initial span name. |
+| `updateName` | method | `updateName(value: string): this` | — |
+| `kind` | getter | `SpanKind` | — |
+| `spanContext` | getter | `TraceContext` | Immutable TraceContext assigned to this span. |
+| `parentSpanId` | getter | `string \| undefined` | — |
+| `startTime` | getter | `number` | — |
+| `endTime` | getter | `number \| undefined` | — |
+| `durationMs` | getter | `number \| undefined` | — |
+| `status` | getter | `SpanStatus` | — |
+| `attributes` | getter | `SpanAttributes` | — |
+| `events` | getter | `readonly SpanEvent[]` | — |
+| `ended` | getter | `boolean` | — |
+| `isRecording` | method | `isRecording(): boolean` | — |
+| `setAttribute` | method | `setAttribute(key: string, value: SpanAttributeValue): this` | — |
+| `setAttributes` | method | `setAttributes(attributes: Record<string, SpanAttributeValue>): this` | — |
+| `setStatus` | method | `setStatus(status: SpanStatus): this` | — |
+| `recordException` | method | `recordException(exception: unknown, time?: number): this` | — |
+| `addEvent` | method | `addEvent(name: string, attributes?: Record<string, unknown>, time?: number): this` | — |
+| `end` | method | `end(endTime?: number): void` | — |
+
+**Related APIs:** [`Span`](#span) · [`ReadableSpan`](#readablespan) · [`Tracer`](#tracer) · [`redactSecretsInString`](#redactsecretsinstring)
+
 ### `SpanKind`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { SpanKind } from "@rovixjs-internal/observability";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Frozen enum-like constant defining span roles: INTERNAL (0), SERVER (1), CLIENT (2), PRODUCER (3), and CONSUMER (4).
+- **Behavior & Lifecycle:** Used in SpanOptions.kind (defaults to INTERNAL); observability() middleware sets SpanKind.SERVER.
+- **Errors & Edge Cases:** Frozen object; property mutation throws TypeError in strict mode.
 
 ```ts
 export declare const SpanKind: {
@@ -1817,9 +2725,15 @@ export declare const SpanKind: {
 export type SpanKind = (typeof SpanKind)[keyof typeof SpanKind];
 ```
 
+**Related APIs:** [`SpanOptions`](#spanoptions) · [`ReadableSpan`](#readablespan) · [`Tracer`](#tracer) · [`observability`](#observability)
+
 ### `SpanOptions`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { SpanOptions } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Optional settings for starting a new span including SpanKind, initial attributes, explicit startTime, and parent TraceContext.
+- **Behavior & Lifecycle:** Passed to Tracer.startSpan() and Tracer.startActiveSpan(); options.parent takes precedence over the explicit parentContext argument.
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface SpanOptions {
@@ -1832,16 +2746,22 @@ export interface SpanOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `kind` | Optional | `SpanKind \| undefined` |
-| `attributes` | Optional | `Record<string, SpanAttributeValue> \| undefined` |
-| `startTime` | Optional | `number \| undefined` |
-| `parent` | Optional | `TraceContext \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `kind` | Optional | `SpanKind \| undefined` | — |
+| `attributes` | Optional | `Record<string, SpanAttributeValue> \| undefined` | — |
+| `startTime` | Optional | `number \| undefined` | — |
+| `parent` | Optional | `TraceContext \| undefined` | — |
+
+**Related APIs:** [`Tracer`](#tracer) · [`SpanKind`](#spankind) · [`TraceContext`](#tracecontext)
 
 ### `SpanProcessor`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { SpanProcessor } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Lifecycle hook contract receiving span start and end notifications and coordinating flushing and shutdown.
+- **Behavior & Lifecycle:** Tracer calls onStart(span, parent) for every started span and onEnd(endedSpan) when span.end() is called.
+- **Errors & Edge Cases:** Type-only interface; built-in processors never throw from onStart/onEnd/forceFlush/shutdown.
 
 ```ts
 export interface SpanProcessor {
@@ -1854,16 +2774,22 @@ export interface SpanProcessor {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `onStart` | Required | `void` |
-| `onEnd` | Required | `void` |
-| `shutdown` | Required | `Promise<void>` |
-| `forceFlush` | Required | `Promise<void>` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `onStart` | Required | `(span: Span, parentContext?: TraceContext) => void` | — |
+| `onEnd` | Required | `(span: ReadableSpan) => void` | — |
+| `shutdown` | Required | `() => Promise<void>` | — |
+| `forceFlush` | Required | `() => Promise<void>` | — |
+
+**Related APIs:** [`SimpleSpanProcessor`](#simplespanprocessor) · [`BatchSpanProcessor`](#batchspanprocessor) · [`Tracer`](#tracer) · [`SpanExporter`](#spanexporter)
 
 ### `SpanStatus`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { SpanStatus } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Status object containing a SpanStatusCode and optional diagnostic message.
+- **Behavior & Lifecycle:** Defaults to { code: SpanStatusCode.UNSET }; once set to ERROR on SpanImpl, non-ERROR updates are ignored.
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface SpanStatus {
@@ -1874,14 +2800,20 @@ export interface SpanStatus {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `code` | Required | `SpanStatusCode` |
-| `message` | Optional | `string \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `code` | Required | `SpanStatusCode` | — |
+| `message` | Optional | `string \| undefined` | — |
+
+**Related APIs:** [`SpanStatusCode`](#spanstatuscode) · [`Span`](#span) · [`SpanImpl`](#spanimpl)
 
 ### `SpanStatusCode`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { SpanStatusCode } from "@rovixjs-internal/observability";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Frozen enum-like constant defining span status codes: UNSET (0), OK (1), and ERROR (2).
+- **Behavior & Lifecycle:** Used in SpanStatus; startActiveSpan() transitions UNSET to OK on completion and recordException() sets ERROR.
+- **Errors & Edge Cases:** Frozen object; property mutation throws TypeError in strict mode.
 
 ```ts
 export declare const SpanStatusCode: {
@@ -1892,26 +2824,43 @@ export declare const SpanStatusCode: {
 export type SpanStatusCode = (typeof SpanStatusCode)[keyof typeof SpanStatusCode];
 ```
 
+**Related APIs:** [`SpanStatus`](#spanstatus) · [`SpanImpl`](#spanimpl) · [`Tracer`](#tracer)
+
 ### `TRACE_FLAGS_NONE`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { TRACE_FLAGS_NONE } from "@rovixjs-internal/observability";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** W3C trace flags byte constant (0x00) indicating an unsampled trace.
+- **Behavior & Lifecycle:** Used by createRootTraceContext(false) and Tracer when a span is not sampled.
+- **Errors & Edge Cases:** Primitive constant; throws no errors.
 
 ```ts
 export declare const TRACE_FLAGS_NONE = 0;
 ```
 
+**Related APIs:** [`TRACE_FLAGS_SAMPLED`](#traceflagssampled) · [`TraceContext`](#tracecontext) · [`createRootTraceContext`](#createroottracecontext)
+
 ### `TRACE_FLAGS_SAMPLED`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented
-- **Description:** OpenTelemetry and W3C Trace Context compatible contracts and types.
+- **Import:** `import { TRACE_FLAGS_SAMPLED } from "@rovixjs-internal/observability";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** W3C trace flags bitmask constant (0x01) indicating a sampled trace.
+- **Behavior & Lifecycle:** Indicates the sampled bit checked by ParentBasedSampler and serialized by serializeTraceParent().
+- **Errors & Edge Cases:** Primitive constant; throws no errors.
 
 ```ts
 export declare const TRACE_FLAGS_SAMPLED = 1;
 ```
 
+**Related APIs:** [`TRACE_FLAGS_NONE`](#traceflagsnone) · [`TraceContext`](#tracecontext) · [`ParentBasedSampler`](#parentbasedsampler)
+
 ### `TraceContext`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { TraceContext } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Immutable W3C trace context carrier holding traceId, spanId, traceFlags, optional traceState, and optional isRemote flag.
+- **Behavior & Lifecycle:** Produced by parseTraceParent(), createRootTraceContext(), and Tracer.startSpan() and serialized via serializeTraceParent().
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface TraceContext {
@@ -1925,18 +2874,23 @@ export interface TraceContext {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `traceId` | Required | `string` |
-| `spanId` | Required | `string` |
-| `traceFlags` | Required | `number` |
-| `traceState` | Optional | `string \| undefined` |
-| `isRemote` | Optional | `boolean \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `traceId` | Required | `string` | — |
+| `spanId` | Required | `string` | — |
+| `traceFlags` | Required | `number` | — |
+| `traceState` | Optional | `string \| undefined` | — |
+| `isRemote` | Optional | `boolean \| undefined` | — |
+
+**Related APIs:** [`parseTraceParent`](#parsetraceparent) · [`serializeTraceParent`](#serializetraceparent) · [`createRootTraceContext`](#createroottracecontext) · [`getTraceContext`](#gettracecontext)
 
 ### `TraceIdRatioBasedSampler`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented
-- **Description:** Sampler that deterministically samples a fraction of traces based on traceId.
+- **Import:** `import { TraceIdRatioBasedSampler } from "@rovixjs-internal/observability";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Deterministic sampler that samples a configured fraction of traces based on the first 64 bits of traceId.
+- **Behavior & Lifecycle:** Exposes get ratio(): number; computes 64-bit threshold via BigInt(Math.floor(clamped * Number(0xffffffffffffffffn))) and samples when BigInt("0x" + traceId.slice(0, 16)) < threshold (note JS Number loses precision above 53 bits). Ignores parentContext.
+- **Errors & Edge Cases:** Catches BigInt parse errors on non-hex traceIds and defaults to SamplingDecision.RECORD_AND_SAMPLE; NaN ratio yields NaN clamp and falls through to comparison.
 
 ```ts
 export declare class TraceIdRatioBasedSampler implements Sampler {
@@ -1947,9 +2901,28 @@ export declare class TraceIdRatioBasedSampler implements Sampler {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `ratio` | Required | `number` | Target sampling probability clamped into [0, 1]. |
+
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `ratio` | getter | `number` | Target sampling probability clamped into [0, 1]. |
+| `shouldSample` | method | `shouldSample(_parentContext: TraceContext \| undefined, traceId: string): SamplingResult` | — |
+
+**Related APIs:** [`ParentBasedSampler`](#parentbasedsampler) · [`Sampler`](#sampler) · [`SamplingDecision`](#samplingdecision)
+
 ### `Tracer`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `class` · **Status:** Implemented
+- **Import:** `import { Tracer } from "@rovixjs-internal/observability";`
+- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Creates and manages Span lifecycles using a configured Sampler and list of SpanProcessor instances.
+- **Behavior & Lifecycle:** startSpan() resolves parent via options.parent ?? parentContext, reuses traceId or generates a new one, runs sampler.shouldSample(), merges SamplingResult.attributes over options.attributes, notifies all processor.onStart() hooks, and hooks end() to processor.onEnd(). startActiveSpan() wraps async/sync fn, sets status OK if UNSET, records/rethrows errors, and ends the span (does not bind ALS automatically).
+- **Errors & Edge Cases:** startActiveSpan() catches errors from fn, records the exception on the span, ends the span, and rethrows the original cause.
 
 ```ts
 export declare class Tracer {
@@ -1962,17 +2935,58 @@ export declare class Tracer {
 }
 ```
 
+**Constructor Parameters:**
+
+| Parameter | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Required | `string` | Instrumentation scope or service name exposed via tracer.name. |
+| `version` | Optional | `string` | Optional instrumentation/service version exposed via tracer.version. |
+| `options` | Optional | `TracerOptions` | Optional TracerOptions configuring sampler (default PARENT_BASED) and processors (default []). |
+
+**Members:**
+
+| Member | Kind | Type / Signature | Description |
+| --- | --- | --- | --- |
+| `name` | getter | `string` | Instrumentation scope or service name exposed via tracer.name. |
+| `version` | getter | `string \| undefined` | Optional instrumentation/service version exposed via tracer.version. |
+| `startSpan` | method | `startSpan(name: string, options?: SpanOptions, parentContext?: TraceContext): Span` | — |
+| `startActiveSpan` | method | `startActiveSpan<T>(name: string, fn: (span: Span) => Promise<T> \| T, options?: SpanOptions, parentContext?: TraceContext): Promise<T>` | — |
+
+**Example:**
+
+```ts
+import { InMemorySpanExporter, SimpleSpanProcessor, Tracer } from "@rovixjs-internal/observability";
+
+const exporter = new InMemorySpanExporter();
+const tracer = new Tracer("payments", "1.0.0", { processors: [new SimpleSpanProcessor(exporter)] });
+const span = tracer.startSpan("charge");
+span.setAttribute("amount", 1000);
+span.end();
+```
+
+**Related APIs:** [`TracerOptions`](#traceroptions) · [`SpanImpl`](#spanimpl) · [`Span`](#span) · [`SpanOptions`](#spanoptions) · [`PARENT_BASED`](#parentbased)
+
 ### `TRACER_TOKEN`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `const` · **Status:** Implemented
+- **Import:** `import { TRACER_TOKEN } from "@rovixjs-internal/observability";`
+- **Kind:** `const` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** DI injection token binding the singleton Tracer provided by createObservabilityFeature().
+- **Behavior & Lifecycle:** Created via createToken<Tracer>("observability.tracer") from @rovixjs-internal/core.
+- **Errors & Edge Cases:** Throws no runtime errors.
 
 ```ts
 export declare const TRACER_TOKEN: Token<Tracer>;
 ```
 
+**Related APIs:** [`createObservabilityFeature`](#createobservabilityfeature) · [`OBSERVABILITY_TOKEN`](#observabilitytoken) · [`METRICS_TOKEN`](#metricstoken) · [`Tracer`](#tracer)
+
 ### `TracerOptions`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { TracerOptions } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Configuration options for Tracer specifying a Sampler and readonly array of SpanProcessor instances.
+- **Behavior & Lifecycle:** Passed as the optional third argument to new Tracer().
+- **Errors & Edge Cases:** Type-only interface; throws no runtime errors.
 
 ```ts
 export interface TracerOptions {
@@ -1983,14 +2997,20 @@ export interface TracerOptions {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `sampler` | Optional | `Sampler \| undefined` |
-| `processors` | Optional | `readonly SpanProcessor[] \| undefined` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `sampler` | Optional | `Sampler \| undefined` | — |
+| `processors` | Optional | `readonly SpanProcessor[] \| undefined` | — |
+
+**Related APIs:** [`Tracer`](#tracer) · [`Sampler`](#sampler) · [`SpanProcessor`](#spanprocessor)
 
 ### `UpDownCounter`
 
-- **Package:** `@rovixjs-internal/observability` · **Kind:** `interface` · **Status:** Implemented
+- **Import:** `import type { UpDownCounter } from "@rovixjs-internal/observability";`
+- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Purpose:** Numeric metric instrument supporting both additive deltas (positive or negative) and direct value assignment.
+- **Behavior & Lifecycle:** Implemented by UpDownCounterImpl (used for Gauge via createGauge()); enforces maxCardinality with { overflow: "true" } fallback on both add() and set().
+- **Errors & Edge Cases:** Accepts negative deltas without throwing.
 
 ```ts
 export interface UpDownCounter {
@@ -2004,10 +3024,12 @@ export interface UpDownCounter {
 
 **Members:**
 
-| Member | Required | Type |
-| --- | --- | --- |
-| `name` | Required | `string` |
-| `description` | Optional | `string \| undefined` |
-| `unit` | Optional | `string \| undefined` |
-| `add` | Required | `void` |
-| `set` | Required | `void` |
+| Member | Required | Type | Description |
+| --- | --- | --- | --- |
+| `name` | Required | `string` | — |
+| `description` | Optional | `string \| undefined` | — |
+| `unit` | Optional | `string \| undefined` | — |
+| `add` | Required | `(value: number, attributes?: MetricAttributes) => void` | — |
+| `set` | Required | `(value: number, attributes?: MetricAttributes) => void` | — |
+
+**Related APIs:** [`Gauge`](#gauge) · [`MetricsRegistry`](#metricsregistry) · [`Counter`](#counter) · [`CounterValueSnapshot`](#countervaluesnapshot)

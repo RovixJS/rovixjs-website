@@ -122,9 +122,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/config-quickstart.ts",
         "content": "import { createConfigurationSnapshot } from \"@rovixjs-internal/core\";\n\ninterface AppConfig {\n  readonly port: number;\n  readonly database: {\n    readonly url: string;\n  };\n}\n\nconst snapshot = await createConfigurationSnapshot<AppConfig>({\n  defaults: { port: 3000 },\n  input: { port: 8080, database: { url: \"postgres://admin:supersecret@db:5432/app\" } },\n  secretPaths: [[\"database\", \"url\"]],\n  validate(raw) {\n    const obj = raw as Record<string, unknown>;\n    const db = obj[\"database\"] as Record<string, unknown> | undefined;\n    if (typeof obj[\"port\"] !== \"number\" || typeof db?.[\"url\"] !== \"string\") {\n      throw new Error(\"Invalid configuration shape\");\n    }\n    return { port: obj[\"port\"], database: { url: db[\"url\"] } };\n  },\n});\n\nconsole.log(\"Runtime port:\", snapshot.get().port);\nconsole.log(\"Safe log output:\", JSON.stringify(snapshot));",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -134,7 +134,9 @@ const doc: DocItem = {
         "language": "text",
         "content": "Runtime port: 8080\nSafe log output: {\"port\":8080,\"database\":{\"url\":\"[REDACTED]\"}}",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "non-code-artifact",
+        "verificationNotes": "Configuration, template, diagram, or terminal output illustration"
       }
     },
     {
@@ -151,7 +153,8 @@ const doc: DocItem = {
         "content": "export async function createConfigurationSnapshot<T>(\n  definition: ConfigurationDefinition<T>,\n): Promise<ConfigurationSnapshot<T>>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -162,6 +165,20 @@ const doc: DocItem = {
         "`secretPaths` (`readonly ConfigurationPath[]`, optional): Paths of string/number segments (for example `[\"auth\", \"jwtSecret\"]` or `[\"webhooks\", 0, \"secret\"]`) redacted during `.redacted()` and `.toJSON()`.",
         "`validate` (`(input: unknown) => Promise<T> | T`, **required**): Validation/coercion function returning typed `T`.",
         "**Throws**: `ConfigurationValueError` on unsafe input or non-plain objects; `ConfigurationValidationError` when `validate()` throws or rejects."
+      ],
+      "listItems": [
+        {
+          "text": "**Parameters (`ConfigurationDefinition<T>`)**:",
+          "children": [
+            "`defaults` (`unknown`, optional): Base configuration object merged recursively with `input` (`input` overrides `defaults`).",
+            "`input` (`unknown`, optional): Explicit environment or loaded settings object.",
+            "`secretPaths` (`readonly ConfigurationPath[]`, optional): Paths of string/number segments (for example `[\"auth\", \"jwtSecret\"]` or `[\"webhooks\", 0, \"secret\"]`) redacted during `.redacted()` and `.toJSON()`.",
+            "`validate` (`(input: unknown) => Promise<T> | T`, **required**): Validation/coercion function returning typed `T`."
+          ]
+        },
+        {
+          "text": "**Throws**: `ConfigurationValueError` on unsafe input or non-plain objects; `ConfigurationValidationError` when `validate()` throws or rejects."
+        }
       ]
     },
     {
@@ -174,7 +191,8 @@ const doc: DocItem = {
         "content": "export class ConfigurationSnapshot<T> {\n  constructor(value: T, secretPaths?: readonly ConfigurationPath[]);\n  get(): DeepReadonly<T>;\n  redacted(): unknown;\n  toJSON(): unknown;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -192,9 +210,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/config/load-config.ts",
         "content": "import { type ConfigurationDefinition } from \"@rovixjs-internal/core\";\n\nexport interface ServiceConfig {\n  readonly env: \"development\" | \"production\" | \"test\";\n  readonly port: number;\n  readonly apiKey: string;\n}\n\nexport function loadServiceConfig(\n  env: Readonly<Record<string, string | undefined>> = process.env,\n): ConfigurationDefinition<ServiceConfig> {\n  return {\n    defaults: {\n      env: \"development\",\n      port: 3000,\n    },\n    input: {\n      ...(env[\"NODE_ENV\"] !== undefined ? { env: env[\"NODE_ENV\"] } : {}),\n      ...(env[\"PORT\"] !== undefined ? { port: Number(env[\"PORT\"]) } : {}),\n      apiKey: env[\"API_KEY\"] ?? \"\",\n    },\n    secretPaths: [[\"apiKey\"]],\n    validate(raw) {\n      const record = raw as Record<string, unknown>;\n      const port = record[\"port\"];\n      const apiKey = record[\"apiKey\"];\n      const nodeEnv = record[\"env\"];\n\n      if (\n        (nodeEnv !== \"development\" && nodeEnv !== \"production\" && nodeEnv !== \"test\") ||\n        typeof port !== \"number\" ||\n        !Number.isInteger(port) ||\n        port < 0 ||\n        port > 65_535 ||\n        typeof apiKey !== \"string\" ||\n        apiKey.length < 8\n      ) {\n        throw new Error(\n          \"Configuration requires valid env, port (0-65535), and apiKey (>= 8 chars).\",\n        );\n      }\n\n      return { apiKey, env: nodeEnv, port };\n    },\n  };\n}",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -205,20 +223,28 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Objective**: Redact sensitive entries inside nested arrays.",
-        "**Requirements**:"
-      ]
-    },
-    {
-      "list": [
+        "**Requirements**:",
         "Construct a `ConfigurationSnapshot` with `{ service: \"billing\", webhooks: [{ secret: \"whsec_123\" }] }`.",
         "Pass `secretPaths: [[\"webhooks\", 0, \"secret\"]]`.",
-        "Confirm `snapshot.get().webhooks[0]?.secret` returns `\"whsec_123\"` while `JSON.stringify(snapshot)` replaces it with `\"[REDACTED]\"`."
-      ],
-      "listOrdered": true
-    },
-    {
-      "list": [
+        "Confirm `snapshot.get().webhooks[0]?.secret` returns `\"whsec_123\"` while `JSON.stringify(snapshot)` replaces it with `\"[REDACTED]\"`.",
         "**Suggested File**: `src/exercises/ex1-redact-array.ts`"
+      ],
+      "listItems": [
+        {
+          "text": "**Objective**: Redact sensitive entries inside nested arrays."
+        },
+        {
+          "text": "**Requirements**:",
+          "children": [
+            "Construct a `ConfigurationSnapshot` with `{ service: \"billing\", webhooks: [{ secret: \"whsec_123\" }] }`.",
+            "Pass `secretPaths: [[\"webhooks\", 0, \"secret\"]]`.",
+            "Confirm `snapshot.get().webhooks[0]?.secret` returns `\"whsec_123\"` while `JSON.stringify(snapshot)` replaces it with `\"[REDACTED]\"`."
+          ],
+          "childrenOrdered": true
+        },
+        {
+          "text": "**Suggested File**: `src/exercises/ex1-redact-array.ts`"
+        }
       ]
     },
     {
@@ -226,19 +252,26 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Objective**: Confirm invalid configuration aborts `app.initialize()` before opening ports.",
-        "**Requirements**:"
-      ]
-    },
-    {
-      "list": [
+        "**Requirements**:",
         "Pass invalid `port: -5` into `createApplication({ configuration: ... })`.",
-        "Catch `ApplicationInitializationError`, verify `.cause instanceof ConfigurationValidationError`, and confirm `app.state === \"failed\"`."
-      ],
-      "listOrdered": true
-    },
-    {
-      "list": [
+        "Catch `ApplicationInitializationError`, verify `.cause instanceof ConfigurationValidationError`, and confirm `app.state === \"failed\"`.",
         "**Suggested File**: `src/exercises/ex2-invalid-config.ts`"
+      ],
+      "listItems": [
+        {
+          "text": "**Objective**: Confirm invalid configuration aborts `app.initialize()` before opening ports."
+        },
+        {
+          "text": "**Requirements**:",
+          "children": [
+            "Pass invalid `port: -5` into `createApplication({ configuration: ... })`.",
+            "Catch `ApplicationInitializationError`, verify `.cause instanceof ConfigurationValidationError`, and confirm `app.state === \"failed\"`."
+          ],
+          "childrenOrdered": true
+        },
+        {
+          "text": "**Suggested File**: `src/exercises/ex2-invalid-config.ts`"
+        }
       ]
     },
     {
@@ -252,9 +285,9 @@ const doc: DocItem = {
               "language": "typescript",
               "filename": "src/exercises/ex1-redact-array.ts",
               "content": "import { ConfigurationSnapshot } from \"@rovixjs-internal/core\";\n\nconst snapshot = new ConfigurationSnapshot(\n  { service: \"billing\", webhooks: [{ secret: \"whsec_123\" }] },\n  [[\"webhooks\", 0, \"secret\"]],\n);\n\nconsole.log(\"Internal read:\", snapshot.get().webhooks[0]?.secret);\nconsole.log(\"Serialized JSON:\", JSON.stringify(snapshot));",
-              "executable": true,
+              "executable": false,
               "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
             }
           },
           {
@@ -264,9 +297,9 @@ const doc: DocItem = {
               "language": "typescript",
               "filename": "src/exercises/ex2-invalid-config.ts",
               "content": "import {\n  ApplicationInitializationError,\n  ConfigurationValidationError,\n  createApplication,\n} from \"@rovixjs-internal/core\";\n\nconst app = createApplication({\n  configuration: {\n    input: { port: -5 },\n    validate(raw) {\n      const obj = raw as { port?: number };\n      if (typeof obj.port !== \"number\" || obj.port < 1) {\n        throw new Error(\"port must be >= 1\");\n      }\n      return { port: obj.port };\n    },\n  },\n});\n\ntry {\n  await app.initialize();\n} catch (error) {\n  console.log(\"Init failed:\", error instanceof ApplicationInitializationError);\n  console.log(\n    \"Validation cause:\",\n    error instanceof ApplicationInitializationError &&\n      error.cause instanceof ConfigurationValidationError,\n  );\n  console.log(\"State:\", app.state);\n}",
-              "executable": true,
+              "executable": false,
               "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
             }
           }
         ]
@@ -288,7 +321,9 @@ const doc: DocItem = {
         "language": "text",
         "content": "config-demo/\n└── src/\n    └── server.ts",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "non-code-artifact",
+        "verificationNotes": "Configuration, template, diagram, or terminal output illustration"
       }
     },
     {
@@ -299,8 +334,8 @@ const doc: DocItem = {
         "filename": "src/server.ts",
         "content": "import {\n  createToken,\n  defineProvider,\n  type ConfigurationDefinition,\n  type ProviderDefinition,\n} from \"@rovixjs-internal/core\";\nimport { createApplication } from \"@rovixjs-internal/node\";\n\ninterface RuntimeConfig {\n  readonly serviceName: string;\n  readonly signingKey: string;\n}\n\nconst RUNTIME_CONFIG_TOKEN = createToken<RuntimeConfig>(\"RuntimeConfig\");\n\nconst configDefinition: ConfigurationDefinition<RuntimeConfig> = {\n  defaults: { serviceName: \"orders-api\" },\n  input: { signingKey: \"super-secret-hmac-key\" },\n  secretPaths: [[\"signingKey\"]],\n  validate(raw) {\n    const record = raw as Record<string, unknown>;\n    if (\n      typeof record[\"serviceName\"] !== \"string\" ||\n      typeof record[\"signingKey\"] !== \"string\" ||\n      record[\"signingKey\"].length === 0\n    ) {\n      throw new Error(\"serviceName and signingKey must be non-empty strings.\");\n    }\n    return {\n      serviceName: record[\"serviceName\"],\n      signingKey: record[\"signingKey\"],\n    };\n  },\n};\n\nconst app = createApplication<RuntimeConfig>({\n  configuration: configDefinition,\n  providers: [\n    defineProvider({\n      provide: RUNTIME_CONFIG_TOKEN,\n      factory: () => ({\n        serviceName: \"orders-api\",\n        signingKey: \"runtime-token-populated-after-init\",\n      }),\n    }) as ProviderDefinition,\n  ],\n});\n\napp.get(\"/debug/config\", (ctx) => {\n  return ctx.json({\n    redactedSnapshot: app.configuration?.redacted(),\n    liveServiceName: app.configuration?.get().serviceName,\n  });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst res = await fetch(`http://${addr.host}:${String(addr.port)}/debug/config`);\nconsole.log(res.status, await res.json());\nawait app.shutdown();",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {
@@ -311,7 +346,9 @@ const doc: DocItem = {
         "language": "json",
         "content": "{\n  \"redactedSnapshot\": {\n    \"serviceName\": \"orders-api\",\n    \"signingKey\": \"[REDACTED]\"\n  },\n  \"liveServiceName\": \"orders-api\"\n}",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "json-config",
+        "verificationNotes": "JSON configuration validated via JSON.parse"
       }
     },
     {

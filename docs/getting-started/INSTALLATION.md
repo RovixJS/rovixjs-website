@@ -128,10 +128,11 @@ Example `project-plan.json`:
   "dialect": "postgresql",
   "packageManager": "pnpm",
   "installDependencies": false,
-  "initGit": true,
+  "initializeGit": true,
   "packageScope": "@rovixjs-internal"
 }
 ```
+*(Legacy `"initGit"` is also accepted as an alias for `"initializeGit"` when passed inside a `--plan` JSON file.)*
 
 ---
 

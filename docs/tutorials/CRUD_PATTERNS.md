@@ -119,4 +119,4 @@ export const notesControllerDef = defineController({
 
 - [Complete Functional Track (with Users CRUD + Tests)](../programming-styles/FUNCTIONAL_DEVELOPMENT.md)
 - [Complete Class-Based Track (with Users CRUD + Tests)](../programming-styles/CLASS_BASED_DEVELOPMENT.md)
-- [Full Database-Backed Users CRUD Tutorial](./CRUD_TUTORIAL.md)
+- [Complete Users CRUD Master Tutorial (Zero-Setup In-Memory + Vitest)](./CRUD_TUTORIAL.md)

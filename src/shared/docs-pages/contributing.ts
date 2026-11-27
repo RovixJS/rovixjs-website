@@ -99,7 +99,8 @@ const doc: DocItem = {
         "content": "pnpm run format:check\npnpm run lint\npnpm run typecheck\npnpm run build\npnpm run test                 # 561 tests across 39 files\npnpm run validate:packages    # Validates all 14 ESM/TypeScript packages\npnpm run validate:workspace",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Shell/curl workflow command"
+        "skipReason": "shell-workflow",
+        "verificationNotes": "Shell/curl/container workflow reference command"
       }
     },
     {
@@ -114,7 +115,8 @@ const doc: DocItem = {
         "content": "npm run typecheck\nnpm run build\nnpm run verify:docs\nnpm test",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Shell/curl workflow command"
+        "skipReason": "shell-workflow",
+        "verificationNotes": "Shell/curl/container workflow reference command"
       }
     }
   ]

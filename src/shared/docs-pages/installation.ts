@@ -94,7 +94,7 @@ const doc: DocItem = {
         "content": "pnpm install\npnpm build\nnode packages/create-rovixjs/bin/create-rovixjs.js my-app --starter minimal --skip-install --yes",
         "executable": false,
         "verificationType": "cli",
-        "verificationNotes": "Verified against live CLI parser and help output"
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {
@@ -110,7 +110,7 @@ const doc: DocItem = {
         "content": "# Interactive wizard\nnpx create-rovixjs@latest my-app\n\n# Using npm create (note `--` flag forwarding separator for npm!)\nnpm create rovixjs@latest my-app -- --starter minimal --yes",
         "executable": false,
         "verificationType": "cli",
-        "verificationNotes": "Verified against live CLI parser and help output"
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {
@@ -233,7 +233,7 @@ const doc: DocItem = {
         "content": "# 1. Minimal stateless API project\ncreate-rovixjs my-api --starter minimal --yes\n\n# 2. Database project (defaults to prisma + postgresql when -y is passed)\ncreate-rovixjs my-db-api --starter database --yes\n\n# 3. Prisma ORM selection\ncreate-rovixjs my-prisma-api --starter database --database prisma --yes\n\n# 4. Drizzle ORM selection (PostgreSQL default)\ncreate-rovixjs my-drizzle-api --starter database --database drizzle --yes\n\n# 5. Mongoose ODM selection (MongoDB)\ncreate-rovixjs my-mongo-api --starter database --database mongoose --yes\n\n# 6. Explicit SQL dialect selection (postgresql | mysql | sqlite)\ncreate-rovixjs my-mysql-api --starter database --database drizzle --dialect mysql --yes\ncreate-rovixjs my-sqlite-api --starter database --database drizzle --dialect sqlite --yes\n\n# 7. Package manager selection (pnpm | npm | yarn)\ncreate-rovixjs my-pnpm-app --starter minimal --package-manager pnpm --yes\n\n# 8. Skip automatic dependency installation (essential for offline / local tarball workflows)\ncreate-rovixjs my-offline-app --starter minimal --skip-install --yes\n\n# 9. Skip Git repository initialization\ncreate-rovixjs my-no-git-app --starter minimal --skip-git --yes\n\n# 10. Simulate without writing files (--dry-run)\ncreate-rovixjs preview-app --starter database --database drizzle --dialect postgresql --dry-run\n\n# 11. Deterministic JSON plan file (--plan)\ncreate-rovixjs --plan ./project-plan.json --yes\n\n# 12. Help and version\ncreate-rovixjs --help\ncreate-rovixjs --version",
         "executable": false,
         "verificationType": "cli",
-        "verificationNotes": "Verified against live CLI parser and help output"
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {
@@ -241,10 +241,15 @@ const doc: DocItem = {
       "code": {
         "id": "installation-code-4",
         "language": "json",
-        "content": "{\n  \"projectName\": \"orders-api\",\n  \"starter\": \"database\",\n  \"database\": \"drizzle\",\n  \"dialect\": \"postgresql\",\n  \"packageManager\": \"pnpm\",\n  \"installDependencies\": false,\n  \"initGit\": true,\n  \"packageScope\": \"@rovixjs-internal\"\n}",
+        "content": "{\n  \"projectName\": \"orders-api\",\n  \"starter\": \"database\",\n  \"database\": \"drizzle\",\n  \"dialect\": \"postgresql\",\n  \"packageManager\": \"pnpm\",\n  \"installDependencies\": false,\n  \"initializeGit\": true,\n  \"packageScope\": \"@rovixjs-internal\"\n}",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "json-config",
+        "verificationNotes": "JSON configuration validated via JSON.parse"
       }
+    },
+    {
+      "text": "*(Legacy `\"initGit\"` is also accepted as an alias for `\"initializeGit\"` when passed inside a `--plan` JSON file.)*"
     },
     {
       "title": "5. Understand: Interactive Wizard & Safety Guarantees"

@@ -93,33 +93,33 @@ export class OrdersController {
 
 - `middleware --style functional` returns `createOrdersMiddleware()`; `--style class` emits `OrdersMiddleware` with `readonly handle`.
 - `validator --style functional` emits `validateOrders(value)` throwing `ValidationError`; `--style class` emits `OrdersValidator implements ValidationSchema`.
-- `guard --style functional` emits `createOrdersGuard(options)` reading Bearer header; `--style class` emits `OrdersGuard`.
-
-> [!WARNING]
-> **Known `guard --style class` `erasableSyntaxOnly` Caveat**
-> The current built-in class guard template emits `constructor(private readonly options: ...)` (a TypeScript parameter property). If your project enables `"erasableSyntaxOnly": true`, rewrite it to an explicit `readonly #options` field assigned in the constructor body.
+- `guard --style functional` emits `createOrdersGuard(options)` reading Bearer header; `--style class` emits `OrdersGuard` using explicit private fields (`erasableSyntaxOnly: true` compatible across both styles).
 
 ---
 
 ## Six Practical CLI Tutorials
 
+> [!NOTE]
+> **Pre-Release Package Execution Note**
+> `@rovixjs-internal/*` packages are currently pre-release (`0.0.0`, unpublished on public npm; see [Package Identity](../getting-started/PACKAGE_IDENTITY.md)). Outside the monorepo, invoke your local `create-rovixjs` / `rovix` binary and pass `--skip-install` unless installing from your `.packages/*.tgz` archive or local workspace.
+
 ### Tutorial 1: Minimal API Creation (Non-Interactive)
 ```bash
-npx create-rovixjs payments-api --starter minimal --package-manager pnpm --yes
-cd payments-api && pnpm run dev
+npx create-rovixjs payments-api --starter minimal --package-manager pnpm --skip-install --yes
+cd payments-api && pnpm install && pnpm run dev
 ```
 
 ### Tutorial 2: Database App Creation with Drizzle PostgreSQL
 ```bash
-npx create-rovixjs billing-api --starter database --database drizzle --dialect postgresql --yes
-cd billing-api && cp .env.example .env && pnpm run db:generate && pnpm run dev
+npx create-rovixjs billing-api --starter database --database drizzle --dialect postgresql --skip-install --yes
+cd billing-api && pnpm install && cp .env.example .env && pnpm run db:generate && pnpm run dev
 ```
 
 ### Tutorial 3: Preview Any Scaffolding Plan Safely with `--dry-run`
 ```bash
-npx create-rovixjs billing-api --starter database --database prisma --dialect postgresql --yes --dry-run
+npx create-rovixjs billing-api --starter database --database prisma --dialect postgresql --skip-install --yes --dry-run
 ```
-Inspects target directory validation and outputs exact file plan without creating files on disk.
+Inspects target directory validation and outputs the exact file plan without writing files to disk.
 
 ### Tutorial 4: Generate Functional Feature Stack (`orders`)
 ```bash

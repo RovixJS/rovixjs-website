@@ -10,6 +10,9 @@ import { ALL_DOCS_SUMMARY } from "./docs-index.js";
 import { loadDocBySlug } from "./docs-loaders.js";
 import type { HomeLoaderData, DocsLoaderData } from "./types.js";
 
+const isTestRoutesEnabled = (): boolean =>
+  typeof process !== "undefined" && process.env["ROVIX_ENABLE_TEST_ROUTES"] === "1";
+
 export const routes: RouteObject[] = [
   {
     path: "/",
@@ -92,13 +95,13 @@ export const routes: RouteObject[] = [
               {
                 id: "minimal-server",
                 title: "Minimal HTTP Server",
-                description: "Clean, high-performance routing with @rovixjs/router and @rovixjs/node.",
+                description: "Clean, high-performance routing with @rovixjs-internal/router and @rovixjs-internal/node.",
                 language: "typescript",
                 filename: "src/server.ts",
                 executable: true,
                 verificationType: "execute",
-                code: `import { createNodeHttpServer } from "@rovixjs/node";
-import { createRouter } from "@rovixjs/router";
+                code: `import { createNodeHttpServer } from "@rovixjs-internal/node";
+import { createRouter } from "@rovixjs-internal/router";
 
 const router = createRouter((r) => {
   r.get("/api/health", async () => ({
@@ -116,12 +119,13 @@ const router = createRouter((r) => {
 
 const server = createNodeHttpServer({
   host: "127.0.0.1",
-  port: 3000,
+  port: 0,
   handler: router.handle,
 });
 
-await server.listen();
-console.log("RovixJS running on http://127.0.0.1:3000");`,
+const addr = await server.listen();
+console.log(\`RovixJS listening on http://\${addr.host}:\${String(addr.port)}\`);
+await server.close();`,
               },
               {
                 id: "constructor-di",
@@ -131,7 +135,7 @@ console.log("RovixJS running on http://127.0.0.1:3000");`,
                 filename: "src/services.ts",
                 executable: true,
                 verificationType: "execute",
-                code: `import { createToken, defineProvider, createApplication } from "@rovixjs/core";
+                code: `import { createToken, defineProvider, createApplication, type ProviderDefinition } from "@rovixjs-internal/core";
 
 export interface CacheService {
   get(key: string): Promise<string | null>;
@@ -142,23 +146,24 @@ export const TOKENS = {
   Cache: createToken<CacheService>("CACHE_SERVICE"),
 };
 
-export const CacheProvider = defineProvider({
+export const CacheProvider = defineProvider<unknown>({
   provide: TOKENS.Cache,
-  factory: () => {
+  factory: (): CacheService => {
     const store = new Map<string, string>();
     return {
       async get(key) { return store.get(key) ?? null; },
       async set(key, val) { store.set(key, val); },
     };
   },
-});
+}) as ProviderDefinition;
 
 const app = createApplication({
   configuration: { input: {}, validate: (v) => v },
   providers: [CacheProvider],
 });
 
-await app.initialize();`,
+await app.initialize();
+await app.shutdown();`,
               },
               {
                 id: "security-suite",
@@ -168,8 +173,11 @@ await app.initialize();`,
                 filename: "src/security.ts",
                 executable: true,
                 verificationType: "execute",
-                code: `import { securityHeaders, rateLimit, compileProxyTrust } from "@rovixjs/security";
-import { createRouter } from "@rovixjs/router";
+                code: `import { securityHeaders, rateLimit, compileProxyTrust } from "@rovixjs-internal/security";
+import { createRouter } from "@rovixjs-internal/router";
+
+const trustedProxy = compileProxyTrust(["10.0.0.0/8"]);
+void trustedProxy;
 
 const router = createRouter((r) => {
   // Global sliding-window rate limiter
@@ -187,7 +195,8 @@ const router = createRouter((r) => {
     frameOptions: "DENY",
     xContentTypeOptions: "nosniff",
   }));
-});`,
+});
+void router;`,
               },
               {
                 id: "drizzle-db",
@@ -197,11 +206,11 @@ const router = createRouter((r) => {
                 filename: "src/database.ts",
                 executable: true,
                 verificationType: "fixture",
-                code: `import { defineDrizzleFeature } from "@rovixjs/db-drizzle";
+                code: `import { defineDrizzleFeature } from "@rovixjs-internal/db-drizzle";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new pg.Pool({ connectionString: process.env["DATABASE_URL"] ?? "" });
 const db = drizzle(pool);
 
 export const DatabaseFeature = defineDrizzleFeature({
@@ -217,12 +226,13 @@ export const DatabaseFeature = defineDrizzleFeature({
                 filename: "src/telemetry.ts",
                 executable: true,
                 verificationType: "compile",
-                code: `import { observability } from "@rovixjs/observability";
-import { createNodeHttpApplication } from "@rovixjs/node";
+                code: `import type { HttpRequest } from "@rovixjs-internal/http";
+import { observability } from "@rovixjs-internal/observability";
+import { createNodeHttpApplication } from "@rovixjs-internal/node";
 
 export const app = createNodeHttpApplication({
-  // Enables W3C traceparent headers and Prometheus metrics
-  observability: observability(),
+  // Enables W3C traceparent headers and OpenTelemetry span metrics
+  observability: observability<{ readonly request: HttpRequest }>(),
   routes: (r) => {
     r.get("/api/users", () => ({
       statusCode: 200,
@@ -240,47 +250,50 @@ export const app = createNodeHttpApplication({
                 filename: "src/features/users/users.service.ts",
                 executable: true,
                 verificationType: "compile",
-                code: `import { getDrizzleToken } from "@rovixjs/db-drizzle";
+                code: `import { getDrizzleToken } from "@rovixjs-internal/db-drizzle";
 import { users } from "./schema.js";
 import { eq, desc } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { NotFoundError } from "@rovixjs/http";
+import { NotFoundError } from "@rovixjs-internal/http";
 
 export class UserService {
   static readonly inject = [getDrizzleToken()] as const;
+  readonly #db: NodePgDatabase;
 
-  constructor(private readonly db: NodePgDatabase) {}
+  constructor(db: NodePgDatabase) {
+    this.#db = db;
+  }
 
   async create(name: string, email: string) {
-    const [user] = await this.db.insert(users).values({ name, email }).returning();
+    const [user] = await this.#db.insert(users).values({ name, email }).returning();
     return user;
   }
 
   async findById(id: string) {
-    const [user] = await this.db.select().from(users).where(eq(users.id, id));
+    const [user] = await this.#db.select().from(users).where(eq(users.id, id));
     if (!user) throw new NotFoundError("User not found");
     return user;
   }
 
   async list(limit = 20, offset = 0) {
-    return this.db.select().from(users).limit(limit).offset(offset).orderBy(desc(users.createdAt));
+    return this.#db.select().from(users).limit(limit).offset(offset).orderBy(desc(users.createdAt));
   }
 
   async update(id: string, name: string) {
-    const [user] = await this.db.update(users).set({ name }).where(eq(users.id, id)).returning();
+    const [user] = await this.#db.update(users).set({ name }).where(eq(users.id, id)).returning();
     if (!user) throw new NotFoundError("User not found");
     return user;
   }
 
   async delete(id: string) {
-    await this.db.delete(users).where(eq(users.id, id));
+    await this.#db.delete(users).where(eq(users.id, id));
   }
 }`,
               },
               {
                 id: "cli-tooling-example",
                 title: "Developer CLI",
-                description: "Dual-style feature code generation and instant project health diagnostics with @rovixjs/cli.",
+                description: "Dual-style feature code generation and instant project health diagnostics with @rovixjs-internal/cli.",
                 language: "bash",
                 filename: "terminal",
                 executable: false,
@@ -291,12 +304,12 @@ pnpm exec rovix generate controller users --style class
 pnpm exec rovix generate service users --style class
 pnpm exec rovix generate repository users --style class
 
-# Run comprehensive environment and database pairing diagnostics
+# Run project health and strict TypeScript diagnostics
 pnpm exec rovix doctor
-# Output:
-# [PASS] 14/14 monorepo packages verified
-# [PASS] Database adapter: @rovixjs/db-drizzle (PostgreSQL)
-# [PASS] Secrets Masking: DATABASE_URL=postgresql://[REDACTED_SECRET]@localhost/db`,
+# Example output summary:
+# PASS [rovix.typescript] Strict tsconfig checks passed
+# PASS [rovix.dependencies] Installed @rovixjs-internal/* dependencies look valid
+# PASS [rovix.entrypoint] Found src/server.ts (isHealthy: true, 0 errors)`,
               },
             ],
             architectureSteps: [
@@ -354,8 +367,8 @@ pnpm exec rovix doctor
             loader: async ({ params }): Promise<DocsLoaderData> => {
               const topic = params.topic || "overview";
 
-              // Special test paths
-              if (topic === "crash") {
+              // Special test paths (enabled explicitly in test harnesses only)
+              if (isTestRoutesEnabled() && topic === "crash") {
                 throw new TypeError("Simulated server loader crash");
               }
 
@@ -388,11 +401,20 @@ pnpm exec rovix doctor
       {
         path: "redirect-test",
         loader: async () => {
+          if (!isTestRoutesEnabled()) {
+            throw new Response("Page not found", { status: 404, statusText: "Not Found" });
+          }
           return redirect("/redirect-target", 302);
         },
       },
       {
         path: "redirect-target",
+        loader: async () => {
+          if (!isTestRoutesEnabled()) {
+            throw new Response("Page not found", { status: 404, statusText: "Not Found" });
+          }
+          return null;
+        },
         element: (
           <div className="py-24 text-center max-w-lg mx-auto space-y-4">
             <div className="text-3xl font-bold text-emerald-400">Redirect Succeeded!</div>

@@ -125,7 +125,7 @@ const greetingFeature = defineFeature<GreetingContext>({
   },
 });
 
-const app = createApplication({ features: [greetingFeature] });
+const app = createApplication({ features: [greetingFeature], http: { port: 0 } });
 await app.initialize();
 
 const response = await app.handle({

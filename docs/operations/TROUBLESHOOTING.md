@@ -32,7 +32,7 @@ Each issue follows a predictable workflow: **Error Message -> Root Cause -> Diag
 - **Cause:** Framework `tsconfig` uses `"module": "NodeNext"` and `"moduleResolution": "NodeNext"`, requiring explicit `.js` extensions on relative ESM imports.
 - **Diagnosis:** Search for extensionless relative imports (`from "./users.service"`).
 - **Solution:** Change imports to `.js` (`import { UsersService } from "./users.service.js"`), matching on-disk `.ts` sources.
-- **Verification:** Run `npm run typecheck` and `npm run build` followed by `node dist/server.js`.
+- **Verification:** Run `npm run typecheck` and `npm run build` followed by `node dist/src/server.js` (or `node dist/server.js` if `tsconfig.json` uses `"rootDir": "src"`).
 
 ### Unsupported Node.js Version (`SyntaxError` or `util.parseArgs` gaps)
 - **Cause:** Running on Node `< 20.19.0`.

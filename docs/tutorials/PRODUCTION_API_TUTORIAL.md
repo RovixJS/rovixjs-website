@@ -14,7 +14,28 @@ This advanced capstone combines every production building block in RovixJS into 
 
 ---
 
+## Prerequisites & How to Run
+
+`@rovixjs-internal/logger-pino` delegates log formatting to the optional peer dependency `pino` at runtime (`create-rovixjs --starter minimal` does not install `pino` automatically). Install `pino` in your project before running this tutorial:
+
+```bash
+pnpm add pino
+# or: npm install pino
+```
+
+Also note that `configuration` (`ConfigurationDefinition<T>`) validates application settings cleanly via `createConfigurationSnapshot`, while HTTP server binding configuration belongs under `createNodeHttpApplication({ http: { host, port, handleRequestError } })`. Passing `http: { port: snapshot.get().port }` (`0` below) binds an ephemeral OS port automatically without colliding with another server on default port `3000`.
+
+Compile and execute from your scaffolded project root (where `tsconfig.json` uses `"rootDir": "./"` and emits into `dist/src/`):
+
+```bash
+npx tsc --noEmit && npx tsc && node dist/src/production-server.js
+```
+
+---
+
 ## Complete Runnable Application (`src/production-server.ts`)
+
+**File:** `src/production-server.ts`
 
 ```ts
 import assert from "node:assert/strict";
@@ -93,11 +114,13 @@ const dbFeature = createDatabaseRegistry()
   .toFeature({ global: true });
 
 // 4) Application Factory
+// `configuration` holds app config; TCP binding configuration lives under `http`.
 const app = createNodeHttpApplication<ProdConfig>({
   configuration: configDef,
   shutdownTimeoutMs: 5_000,
   features: [createLoggingFeature({ logger }), dbFeature],
   http: {
+    port: snapshot.get().port,
     handleRequestError: createHttpErrorHandler({
       environment: "production",
       logger: (evt) => logger.error({ err: evt.error, cid: evt.correlationId }, evt.message),

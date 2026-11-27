@@ -157,7 +157,9 @@ const doc: DocItem = {
         "language": "text",
         "content": "   created ──► initializing ──► ready ──► shuttingDown ──► stopped\n                    │                         ▲   │\n                    ▼                         │   ▼\n                  failed ─────────────────────┘ failed",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "non-code-artifact",
+        "verificationNotes": "Configuration, template, diagram, or terminal output illustration"
       },
       "table": {
         "headers": [
@@ -207,7 +209,9 @@ const doc: DocItem = {
         "language": "text",
         "content": "     idle ──► starting ──► listening ──► closing ──► closed\n                  │                         │\n                  ▼                         ▼\n                failed ─────────────────► closing / failed",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "non-code-artifact",
+        "verificationNotes": "Configuration, template, diagram, or terminal output illustration"
       }
     },
     {
@@ -215,30 +219,39 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Construction (`\"created\"` / `\"idle\"`)**: Zero side effects; no TCP port opened (`app.address === undefined`).",
-        "**Initialization (`app.listen(port, host)` or `app.initialize()`)**:"
-      ],
-      "listOrdered": true
-    },
-    {
-      "list": [
+        "**Initialization (`app.listen(port, host)` or `app.initialize()`)**:",
         "Builds the Core container and instantiates singleton providers & features (e.g., database pools).",
         "Compiles method-specific radix routes and binds DI controllers.",
         "Executes custom `options.initialize(context)`.",
         "Registers `\"http:node-server\"` in Core `ResourceManager` **after** earlier resources so HTTP stops **first** during reverse shutdown.",
-        "Binds the TCP socket (`server.state` → `\"listening\"`) and only then transitions Core `app.state` → `\"ready\"`."
-      ]
-    },
-    {
-      "list": [
-        "**Graceful Shutdown (`app.shutdown()` or `app.close(signal)`)**:"
-      ],
-      "listOrdered": true
-    },
-    {
-      "list": [
+        "Binds the TCP socket (`server.state` → `\"listening\"`, defaulting to `127.0.0.1:3000` unless `http: { port: 0 }` is configured—pass `port: 0` in tests that also exercise `app.handle(req)` to avoid `EADDRINUSE`) and only then transitions Core `app.state` → `\"ready\"`. Use Core `createApplication()` / `createRouter()` directly when you want zero TCP sockets.",
+        "**Graceful Shutdown (`app.shutdown()` or `app.close(signal)`)**:",
         "Stops accepting new connections first, drains in-flight responses, and enforces `shutdownTimeoutMs` (`AbortSignal` calls `closeAllConnections()` on expiry).",
         "Disposes database pools, telemetry, and loggers in reverse order, ending in `app.state === \"stopped\"` and `server.state === \"closed\"`."
-      ]
+      ],
+      "listItems": [
+        {
+          "text": "**Construction (`\"created\"` / `\"idle\"`)**: Zero side effects; no TCP port opened (`app.address === undefined`)."
+        },
+        {
+          "text": "**Initialization (`app.listen(port, host)` or `app.initialize()`)**:",
+          "children": [
+            "Builds the Core container and instantiates singleton providers & features (e.g., database pools).",
+            "Compiles method-specific radix routes and binds DI controllers.",
+            "Executes custom `options.initialize(context)`.",
+            "Registers `\"http:node-server\"` in Core `ResourceManager` **after** earlier resources so HTTP stops **first** during reverse shutdown.",
+            "Binds the TCP socket (`server.state` → `\"listening\"`, defaulting to `127.0.0.1:3000` unless `http: { port: 0 }` is configured—pass `port: 0` in tests that also exercise `app.handle(req)` to avoid `EADDRINUSE`) and only then transitions Core `app.state` → `\"ready\"`. Use Core `createApplication()` / `createRouter()` directly when you want zero TCP sockets."
+          ]
+        },
+        {
+          "text": "**Graceful Shutdown (`app.shutdown()` or `app.close(signal)`)**:",
+          "children": [
+            "Stops accepting new connections first, drains in-flight responses, and enforces `shutdownTimeoutMs` (`AbortSignal` calls `closeAllConnections()` on expiry).",
+            "Disposes database pools, telemetry, and loggers in reverse order, ending in `app.state === \"stopped\"` and `server.state === \"closed\"`."
+          ]
+        }
+      ],
+      "listOrdered": true
     },
     {
       "title": "3. Quick Start: Headless Core Worker Lifecycle",
@@ -249,8 +262,8 @@ const doc: DocItem = {
         "filename": "src/lifecycle-quickstart.ts",
         "content": "import { createApplication } from \"@rovixjs-internal/core\";\n\nconst events: string[] = [];\n\nconst app = createApplication({\n  configuration: {\n    input: { workerName: \"email-dispatcher\" },\n    validate: (raw) => raw as { readonly workerName: string },\n  },\n  initialize(context) {\n    events.push(`init:${context.configuration.get().workerName}`);\n    context.registerResource({\n      name: \"queue-channel\",\n      dispose() {\n        events.push(\"dispose:queue-channel\");\n      },\n    });\n  },\n});\n\nconsole.log(\"Initial state:\", app.state); // \"created\"\nawait app.initialize();\nconsole.log(\"Running state:\", app.state); // \"ready\"\nawait app.shutdown();\nconsole.log(\"Final state:\", app.state); // \"stopped\"\nconsole.log(\"Events:\", events);",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {
@@ -260,7 +273,9 @@ const doc: DocItem = {
         "language": "text",
         "content": "Initial state: created\nRunning state: ready\nFinal state: stopped\nEvents: [ 'init:email-dispatcher', 'dispose:queue-channel' ]",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "non-code-artifact",
+        "verificationNotes": "Configuration, template, diagram, or terminal output illustration"
       }
     },
     {
@@ -276,7 +291,8 @@ const doc: DocItem = {
         "content": "export function createApplication<T>(options: ApplicationOptions<T>): CoreApplication<T>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -297,9 +313,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/check-transitions.ts",
         "content": "import { isLifecycleTransitionAllowed } from \"@rovixjs-internal/core\";\n\nconsole.log(isLifecycleTransitionAllowed(\"created\", \"initializing\")); // true\nconsole.log(isLifecycleTransitionAllowed(\"ready\", \"shuttingDown\")); // true\nconsole.log(isLifecycleTransitionAllowed(\"stopped\", \"initializing\")); // false",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -327,9 +343,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/rollback-demo.ts",
         "content": "import { ApplicationInitializationError, createApplication } from \"@rovixjs-internal/core\";\n\nconst log: string[] = [];\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  initialize(context) {\n    context.registerResource({\n      name: \"primary-cache\",\n      dispose() {\n        log.push(\"rolled-back:primary-cache\");\n      },\n    });\n    log.push(\"registered:primary-cache\");\n    throw new Error(\"Upstream license check failed\");\n  },\n});\n\ntry {\n  await app.initialize();\n} catch (error) {\n  console.log(\"Is init error:\", error instanceof ApplicationInitializationError);\n  console.log(\"App state:\", app.state); // \"failed\"\n  console.log(\"Rollback log:\", log);\n}",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -341,9 +357,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/signal-shutdown.ts",
         "content": "import { createApplication } from \"@rovixjs-internal/node\";\n\nconst app = createApplication({ shutdownTimeoutMs: 5_000 });\n\napp.get(\"/health/live\", (ctx) => ctx.json({ status: \"ok\" }));\n\napp.get(\"/health/ready\", (ctx) => {\n  const ready = app.state === \"ready\" && app.server.state === \"listening\";\n  return ctx.json({ ready, coreState: app.state, httpState: app.server.state }, ready ? 200 : 503);\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconsole.log(`Listening on http://${addr.host}:${String(addr.port)} (${app.state})`);\n\nconst handleSignal = (): void => {\n  void app.shutdown().then(() => {\n    console.log(\"Shutdown complete:\", app.state);\n  });\n};\n\nprocess.once(\"SIGINT\", handleSignal);\nprocess.once(\"SIGTERM\", handleSignal);",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -354,20 +370,28 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Objective**: Verify reverse disposal order for multiple registered resources.",
-        "**Requirements**:"
-      ]
-    },
-    {
-      "list": [
+        "**Requirements**:",
         "Register `\"first-resource\"` and `\"second-resource\"` in `initialize(context)`.",
         "Push resource names into an array inside each `dispose()`.",
-        "Call `initialize()` then `shutdown()` and verify `[\"second-resource\", \"first-resource\"]`."
-      ],
-      "listOrdered": true
-    },
-    {
-      "list": [
+        "Call `initialize()` then `shutdown()` and verify `[\"second-resource\", \"first-resource\"]`.",
         "**Suggested File**: `src/exercises/ex1-reverse-cleanup.ts`"
+      ],
+      "listItems": [
+        {
+          "text": "**Objective**: Verify reverse disposal order for multiple registered resources."
+        },
+        {
+          "text": "**Requirements**:",
+          "children": [
+            "Register `\"first-resource\"` and `\"second-resource\"` in `initialize(context)`.",
+            "Push resource names into an array inside each `dispose()`.",
+            "Call `initialize()` then `shutdown()` and verify `[\"second-resource\", \"first-resource\"]`."
+          ],
+          "childrenOrdered": true
+        },
+        {
+          "text": "**Suggested File**: `src/exercises/ex1-reverse-cleanup.ts`"
+        }
       ]
     },
     {
@@ -375,20 +399,28 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Objective**: Observe timeout cancellation when a slow resource refuses to close.",
-        "**Requirements**:"
-      ]
-    },
-    {
-      "list": [
+        "**Requirements**:",
         "Set `shutdownTimeoutMs: 50`.",
         "Register a resource whose `dispose(signal)` resolves only when `signal.addEventListener(\"abort\", ...)` fires.",
-        "Verify `await app.shutdown()` rejects with `ApplicationShutdownError` and sets `app.state === \"failed\"`."
-      ],
-      "listOrdered": true
-    },
-    {
-      "list": [
+        "Verify `await app.shutdown()` rejects with `ApplicationShutdownError` and sets `app.state === \"failed\"`.",
         "**Suggested File**: `src/exercises/ex2-abort-timeout.ts`"
+      ],
+      "listItems": [
+        {
+          "text": "**Objective**: Observe timeout cancellation when a slow resource refuses to close."
+        },
+        {
+          "text": "**Requirements**:",
+          "children": [
+            "Set `shutdownTimeoutMs: 50`.",
+            "Register a resource whose `dispose(signal)` resolves only when `signal.addEventListener(\"abort\", ...)` fires.",
+            "Verify `await app.shutdown()` rejects with `ApplicationShutdownError` and sets `app.state === \"failed\"`."
+          ],
+          "childrenOrdered": true
+        },
+        {
+          "text": "**Suggested File**: `src/exercises/ex2-abort-timeout.ts`"
+        }
       ]
     },
     {
@@ -403,8 +435,8 @@ const doc: DocItem = {
               "filename": "src/exercises/ex1-reverse-cleanup.ts",
               "content": "import { createApplication } from \"@rovixjs-internal/core\";\n\nconst disposed: string[] = [];\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  initialize(context) {\n    context.registerResource({\n      name: \"first-resource\",\n      dispose() {\n        disposed.push(\"first-resource\");\n      },\n    });\n    context.registerResource({\n      name: \"second-resource\",\n      dispose() {\n        disposed.push(\"second-resource\");\n      },\n    });\n  },\n});\n\nawait app.initialize();\nawait app.shutdown();\nconsole.log(\"Dispose order:\", disposed);",
               "executable": true,
-              "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationType": "execute",
+              "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
             }
           },
           {
@@ -415,8 +447,8 @@ const doc: DocItem = {
               "filename": "src/exercises/ex2-abort-timeout.ts",
               "content": "import { ApplicationShutdownError, createApplication } from \"@rovixjs-internal/core\";\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  shutdownTimeoutMs: 50,\n  initialize(context) {\n    context.registerResource({\n      name: \"hanging-worker\",\n      dispose(signal) {\n        return new Promise<void>((resolve) => {\n          signal.addEventListener(\"abort\", () => {\n            console.log(\"AbortSignal received by hanging-worker\");\n            resolve();\n          });\n        });\n      },\n    });\n  },\n});\n\nawait app.initialize();\ntry {\n  await app.shutdown();\n} catch (error) {\n  console.log(\"Shutdown error:\", error instanceof ApplicationShutdownError);\n  console.log(\"App state:\", app.state);\n}",
               "executable": true,
-              "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationType": "execute",
+              "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
             }
           }
         ]
@@ -438,7 +470,9 @@ const doc: DocItem = {
         "language": "text",
         "content": "graceful-service/\n└── src/\n    ├── telemetry-worker.ts\n    └── server.ts",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "non-code-artifact",
+        "verificationNotes": "Configuration, template, diagram, or terminal output illustration"
       }
     },
     {
@@ -450,9 +484,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/telemetry-worker.ts",
         "content": "import type { DisposableResource } from \"@rovixjs-internal/core\";\n\nexport interface TelemetryWorker {\n  readonly resource: DisposableResource;\n  recordRequest(): void;\n  snapshot(): { readonly totalRequests: number; readonly stopped: boolean };\n}\n\nexport function createTelemetryWorker(): TelemetryWorker {\n  let totalRequests = 0;\n  let stopped = false;\n\n  const timer = setInterval(() => {\n    // Periodic flush simulation\n  }, 30_000);\n  timer.unref();\n\n  return {\n    resource: {\n      name: \"telemetry-flush-worker\",\n      dispose() {\n        stopped = true;\n        clearInterval(timer);\n      },\n    },\n    recordRequest() {\n      totalRequests += 1;\n    },\n    snapshot() {\n      return { totalRequests, stopped };\n    },\n  };\n}",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -463,8 +497,8 @@ const doc: DocItem = {
         "filename": "src/server.ts",
         "content": "import { createApplication } from \"@rovixjs-internal/node\";\nimport { createTelemetryWorker } from \"./telemetry-worker.js\";\n\nconst worker = createTelemetryWorker();\n\nconst app = createApplication({\n  shutdownTimeoutMs: 2_000,\n  initialize(context) {\n    context.registerResource(worker.resource);\n  },\n});\n\napp.get(\"/work\", (ctx) => {\n  worker.recordRequest();\n  return ctx.json({\n    appState: app.state,\n    metrics: worker.snapshot(),\n  });\n});\n\nconst address = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${address.host}:${String(address.port)}`;\n\nconst res1 = await fetch(`${baseUrl}/work`);\nconst res2 = await fetch(`${baseUrl}/work`);\nconsole.log(\"GET #1:\", res1.status, await res1.json());\nconsole.log(\"GET #2:\", res2.status, await res2.json());\n\nawait app.shutdown();\nconsole.log(\"After shutdown -> state:\", app.state, \"worker:\", worker.snapshot());",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {
@@ -474,7 +508,9 @@ const doc: DocItem = {
         "language": "text",
         "content": "GET #1: 200 { appState: 'ready', metrics: { totalRequests: 1, stopped: false } }\nGET #2: 200 { appState: 'ready', metrics: { totalRequests: 2, stopped: false } }\nAfter shutdown -> state: stopped worker: { totalRequests: 2, stopped: true }",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "non-code-artifact",
+        "verificationNotes": "Configuration, template, diagram, or terminal output illustration"
       }
     },
     {

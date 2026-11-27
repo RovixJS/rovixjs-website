@@ -6,6 +6,16 @@
 
 RovixJS treats **functional programming** as a first-class architectural paradigm, not a stripped-down demo mode. Every framework primitive—tokens, factories, feature boundaries, route handlers, middleware, guards, validators, repository functions, and tests—works naturally with plain functions, immutable closures, and explicit TypeScript types.
 
+> [!NOTE]
+> **Prerequisites & How to Run This Track**
+> 1. Scaffold a workspace (or minimal sandbox) configured with `"type": "module"` in `package.json` and `"module": "NodeNext"`, `"strict": true`, `"erasableSyntaxOnly": true` in `tsconfig.json` (see [Installation](../getting-started/INSTALLATION.md)).
+> 2. Place files in `src/functional/` and run TypeScript compilation + Node execution:
+>    ```bash
+>    npx tsc --noEmit && npx tsc && node dist/functional/users-api.verify.js
+>    node dist/functional/users-api.test.js
+>    ```
+>    Or run `.ts` files directly in development with `tsx`: `npx tsx src/functional/users-api.verify.ts`.
+
 ---
 
 ## 1. Functional Philosophy in RovixJS
@@ -59,6 +69,10 @@ export const clockFeature = defineFeature({
 ```
 
 Consuming features depend on `clockFeature` via `dependencies: [clockFeature]` and resolve `CLOCK_TOKEN` through `inject: [CLOCK_TOKEN]` in downstream factories or via `app.container?.get(CLOCK_TOKEN)`.
+
+> [!NOTE]
+> **Why `defineProvider<unknown>(...) as ProviderDefinition`?**
+> Under TypeScript `"strictFunctionTypes": true`, `ProviderDefinition<T>` is contravariant in its optional lifecycle hooks (`initialize?(instance: T)` and `dispose?(instance: T)`), so `ProviderDefinition<ClockService>` cannot be widened directly into `ProviderDefinition<unknown>[]`. Calling `defineProvider<unknown>(...) as ProviderDefinition` keeps factory type safety while letting heterogeneous providers share one array.
 
 ---
 
@@ -190,7 +204,7 @@ export function parseCreateTaskInput(raw: unknown): CreateTaskInput {
 }
 ```
 
-Wait—when calling `validateRequest(raw, parseCreateTaskInput)` inside a handler or `createValidationMiddleware({ body: parseCreateTaskInput })`, `compileValidator` wraps thrown `Error` / `ValidationError` cleanly into validation issues!
+When calling `validateRequest(raw, parseCreateTaskInput)` inside a handler or `createValidationMiddleware({ body: parseCreateTaskInput })`, `compileValidator` converts thrown `ValidationError` instances or plain `Error` objects into structured validation issues.
 
 ---
 
@@ -264,6 +278,13 @@ export function createUserRepository(initialSeed: readonly UserEntity[] = []): U
       if (!existing) {
         throw new NotFoundError(`User '${id}' not found.`);
       }
+      if (patch.email !== undefined) {
+        for (const [otherId, row] of rows.entries()) {
+          if (otherId !== id && row.email === patch.email) {
+            throw new ConflictError(`Email '${patch.email}' already exists.`);
+          }
+        }
+      }
       const updated: UserEntity = Object.freeze({
         ...existing,
         ...(patch.email !== undefined ? { email: patch.email } : {}),
@@ -296,10 +317,6 @@ Below is the complete **Users CRUD API** built in pure Functional style—coveri
 **File:** `src/functional/users-api.ts`
 
 ```ts
-import assert from "node:assert/strict";
-import { IncomingMessage } from "node:http";
-import { Socket } from "node:net";
-import { Readable } from "node:stream";
 import {
   createToken,
   defineFeature,
@@ -307,7 +324,7 @@ import {
   type ProviderDefinition,
 } from "@rovixjs-internal/core";
 import { NotFoundError, createHttpErrorHandler } from "@rovixjs-internal/http";
-import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs-internal/node";
+import { createNodeHttpApplication } from "@rovixjs-internal/node";
 import { ValidationError, validateRequest } from "@rovixjs-internal/validation";
 import {
   createUserRepository,
@@ -368,16 +385,42 @@ function validatePatchUser(raw: unknown): PatchUserData {
     throw new ValidationError([{ message: "Body must be a JSON object." }]);
   }
   const body = raw as Record<string, unknown>;
-  const email = body["email"] !== undefined ? String(body["email"]).trim().toLowerCase() : undefined;
-  const name = body["name"] !== undefined ? String(body["name"]).trim() : undefined;
-  const role = body["role"] === "admin" || body["role"] === "member" ? body["role"] : undefined;
+  const issues: { message: string; path: readonly string[] }[] = [];
 
-  if (email !== undefined && !email.includes("@")) {
-    throw new ValidationError([{ message: "Invalid email format.", path: ["email"] }]);
+  let email: string | undefined;
+  if (body["email"] !== undefined) {
+    if (typeof body["email"] !== "string") {
+      issues.push({ message: "Email must be a string.", path: ["email"] });
+    } else {
+      email = body["email"].trim().toLowerCase();
+      if (!email.includes("@")) {
+        issues.push({ message: "Invalid email format.", path: ["email"] });
+      }
+    }
   }
-  if (name !== undefined && name.length < 2) {
-    throw new ValidationError([{ message: "Name must be at least 2 characters.", path: ["name"] }]);
+
+  let name: string | undefined;
+  if (body["name"] !== undefined) {
+    if (typeof body["name"] !== "string") {
+      issues.push({ message: "Name must be a string.", path: ["name"] });
+    } else {
+      name = body["name"].trim();
+      if (name.length < 2) {
+        issues.push({ message: "Name must be at least 2 characters.", path: ["name"] });
+      }
+    }
   }
+
+  let role: "admin" | "member" | undefined;
+  if (body["role"] !== undefined) {
+    if (body["role"] === "admin" || body["role"] === "member") {
+      role = body["role"];
+    } else {
+      issues.push({ message: "Role must be 'admin' or 'member'.", path: ["role"] });
+    }
+  }
+
+  if (issues.length > 0) throw new ValidationError(issues);
   return { email, name, role };
 }
 
@@ -396,14 +439,25 @@ export const usersFunctionalFeature = defineFeature({
       scope: "singleton",
     }) as ProviderDefinition,
   ],
-  exports: [USERS_SERVICE_TOKEN, USER_REPOSITORY_TOKEN],
+  exports: [USERS_SERVICE_TOKEN],
 });
 
 export function buildFunctionalUsersApp() {
   const errorHandler = createHttpErrorHandler({ environment: "test" });
   const app = createNodeHttpApplication({
     features: [usersFunctionalFeature],
-    http: { handleRequestError: errorHandler },
+    // Bind an ephemeral OS port (port: 0) during initialization so tests never collide on default port 3000.
+    // For truly zero TCP sockets, use Core createApplication() + createRouter() directly.
+    http: { port: 0, handleRequestError: errorHandler },
+  });
+
+  // Ensure RFC 7807 error formatting runs inside direct app.handle(req) calls as well as TCP requests
+  app.use(async (ctx, next) => {
+    try {
+      return await next();
+    } catch (error) {
+      return errorHandler(error, ctx.request);
+    }
   });
 
   app.group("/api/users", (routes) => {
@@ -441,8 +495,20 @@ export function buildFunctionalUsersApp() {
 
   return app;
 }
+```
 
-// In-memory verification with app.handle(req) — zero TCP port required
+Note that `createNodeHttpApplication.initialize()` binds `http.host` / `http.port` (default `127.0.0.1:3000`). Keeping verification inside a dedicated entrypoint with `http: { port: 0 }` keeps `users-api.ts` side-effect-free when imported by unit tests and prevents port collisions:
+
+**File:** `src/functional/users-api.verify.ts`
+
+```ts
+import assert from "node:assert/strict";
+import { IncomingMessage } from "node:http";
+import { Socket } from "node:net";
+import { Readable } from "node:stream";
+import type { NodeHttpRequest } from "@rovixjs-internal/node";
+import { buildFunctionalUsersApp } from "./users-api.js";
+
 function mockRequest(method: string, url: string, json?: unknown): NodeHttpRequest {
   const text = json !== undefined ? JSON.stringify(json) : "";
   return {
@@ -457,21 +523,43 @@ function mockRequest(method: string, url: string, json?: unknown): NodeHttpReque
 
 const app = buildFunctionalUsersApp();
 await app.initialize();
+try {
+  const created = await app.handle(
+    mockRequest("POST", "/api/users", { email: "ada@rovixjs.dev", name: "Ada", role: "admin" }),
+  );
+  assert.equal(created.statusCode, 201);
+  const createdBody = JSON.parse(String(created.body)) as { readonly data: { readonly id: string } };
 
-const created = await app.handle(
-  mockRequest("POST", "/api/users", { email: "ada@rovixjs.dev", name: "Ada", role: "admin" }),
-);
-assert.equal(created.statusCode, 201);
+  const list = await app.handle(mockRequest("GET", "/api/users"));
+  assert.equal(list.statusCode, 200);
 
-const list = await app.handle(mockRequest("GET", "/api/users"));
-assert.equal(list.statusCode, 200);
+  const duplicate = await app.handle(
+    mockRequest("POST", "/api/users", { email: "ada@rovixjs.dev", name: "Ada", role: "admin" }),
+  );
+  assert.equal(duplicate.statusCode, 409);
 
-const duplicate = await app.handle(
-  mockRequest("POST", "/api/users", { email: "ada@rovixjs.dev", name: "Ada", role: "admin" }),
-);
-assert.equal(duplicate.statusCode, 409);
+  // Strict PATCH validation rejects invalid roles and non-string fields (400)
+  const badRole = await app.handle(
+    mockRequest("PATCH", `/api/users/${createdBody.data.id}`, { role: "superadmin" }),
+  );
+  assert.equal(badRole.statusCode, 400);
 
-await app.shutdown();
+  const badEmail = await app.handle(
+    mockRequest("PATCH", `/api/users/${createdBody.data.id}`, { email: 123 }),
+  );
+  assert.equal(badEmail.statusCode, 400);
+
+  // Updating email to another user's email returns 409 Conflict
+  await app.handle(
+    mockRequest("POST", "/api/users", { email: "alan@rovixjs.dev", name: "Alan", role: "member" }),
+  );
+  const conflictPatch = await app.handle(
+    mockRequest("PATCH", `/api/users/${createdBody.data.id}`, { email: "alan@rovixjs.dev" }),
+  );
+  assert.equal(conflictPatch.statusCode, 409);
+} finally {
+  await app.shutdown();
+}
 ```
 
 ---

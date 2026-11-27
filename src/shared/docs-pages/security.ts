@@ -137,8 +137,8 @@ const doc: DocItem = {
         "filename": "src/security-quickstart.ts",
         "content": "import { createApplication } from \"@rovixjs-internal/node\";\nimport { securityPreset } from \"@rovixjs-internal/security\";\n\nconst app = createApplication();\n\napp.use(\n  securityPreset({\n    headers: {\n      strictTransportSecurity: { maxAge: 31_536_000, includeSubDomains: true },\n    },\n    cors: {\n      origin: [\"https://app.example.com\"],\n      credentials: true,\n    },\n    rateLimit: {\n      maxRequests: 5,\n      windowMs: 60_000,\n    },\n  }),\n);\n\napp.get(\"/public/ping\", (ctx) => ctx.json({ ok: true }));\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst res = await fetch(`http://${addr.host}:${String(addr.port)}/public/ping`, {\n  headers: { origin: \"https://app.example.com\" },\n});\n\nconsole.log(\"Status:\", res.status);\nconsole.log(\"x-frame-options:\", res.headers.get(\"x-frame-options\"));\nconsole.log(\"allow-origin:\", res.headers.get(\"access-control-allow-origin\"));\nconsole.log(\"ratelimit-remaining:\", res.headers.get(\"ratelimit-remaining\"));\nawait app.shutdown();",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {
@@ -155,7 +155,8 @@ const doc: DocItem = {
         "content": "export function securityHeaders<TContext>(\n  options?: SecurityHeadersOptions,\n): HttpMiddleware<TContext>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -175,7 +176,8 @@ const doc: DocItem = {
         "content": "export function cors<TContext>(options?: CorsOptions): HttpMiddleware<TContext>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -195,7 +197,8 @@ const doc: DocItem = {
         "content": "export function csrf<TContext>(options?: CsrfOptions): HttpMiddleware<TContext>;\nexport function generateCsrfToken(): string; // 32 random bytes rendered as hex",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -217,9 +220,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/proxy-check.ts",
         "content": "import { resolveClientIp, resolveClientProtocol } from \"@rovixjs-internal/security\";\nimport type { HttpRequest } from \"@rovixjs-internal/http\";\n\nconst proxiedRequest: HttpRequest = {\n  body: (async function* () {})(),\n  headers: {\n    \"x-forwarded-for\": \"198.51.100.24, 10.0.1.5\",\n    \"x-forwarded-proto\": \"https\",\n  },\n  method: \"GET\",\n  signal: new AbortController().signal,\n  url: \"/\",\n};\n\nconsole.log(\"Untrusted:\", resolveClientIp(proxiedRequest, false));\nconsole.log(\"1 trusted hop:\", resolveClientIp(proxiedRequest, 1));\nconsole.log(\"Trusted subnet:\", resolveClientIp(proxiedRequest, [\"10.0.0.0/8\", \"127.0.0.1\"]));\nconsole.log(\"Proto (subnet):\", resolveClientProtocol(proxiedRequest, [\"10.0.0.0/8\", \"127.0.0.1\"]));",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -233,7 +236,8 @@ const doc: DocItem = {
         "content": "export class MemoryRateLimitStore implements RateLimitStore {\n  constructor(cleanupIntervalMs?: number); // default: 60_000 (.unref()'d timer)\n  increment(key: string, windowMs: number, maxRequests: number): RateLimitResult;\n  reset(key: string): void;\n  dispose(): void;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -281,9 +285,9 @@ const doc: DocItem = {
               "language": "typescript",
               "filename": "src/exercises/ex1-cors-guard.ts",
               "content": "import { cors } from \"@rovixjs-internal/security\";\n\ntry {\n  cors({ origin: \"*\", credentials: true });\n} catch (error) {\n  console.log(\"Misconfiguration rejected:\", error instanceof TypeError, (error as Error).message);\n}\n\nconst safeCors = cors({ origin: [\"https://studio.rovixjs.dev\"], credentials: true });\nconsole.log(\"Safe CORS middleware ready:\", typeof safeCors === \"function\");",
-              "executable": true,
+              "executable": false,
               "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
             }
           },
           {
@@ -294,8 +298,8 @@ const doc: DocItem = {
               "filename": "src/exercises/ex2-rate-limit.ts",
               "content": "import { createApplication } from \"@rovixjs-internal/node\";\nimport { MemoryRateLimitStore, rateLimit } from \"@rovixjs-internal/security\";\n\nconst store = new MemoryRateLimitStore(5_000);\n\nconst app = createApplication({\n  initialize(ctx) {\n    ctx.registerResource({\n      name: \"rate-limit-store\",\n      dispose() {\n        store.dispose();\n      },\n    });\n  },\n});\n\napp.use(rateLimit({ maxRequests: 2, windowMs: 10_000, store }));\napp.get(\"/api/data\", (ctx) => ctx.json({ ok: true }));\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${addr.host}:${String(addr.port)}`;\n\nfor (const idx of [1, 2, 3]) {\n  const res = await fetch(`${baseUrl}/api/data`);\n  console.log(`Req #${String(idx)}:`, res.status, \"retry-after:\", res.headers.get(\"retry-after\"));\n}\n\nawait app.shutdown();",
               "executable": true,
-              "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationType": "execute",
+              "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
             }
           }
         ]
@@ -319,8 +323,8 @@ const doc: DocItem = {
         "filename": "src/server.ts",
         "content": "import { createApplication } from \"@rovixjs-internal/node\";\nimport {\n  MemoryRateLimitStore,\n  csrf,\n  generateCsrfToken,\n  requestTimeout,\n  resolveClientIp,\n  securityPreset,\n} from \"@rovixjs-internal/security\";\n\nconst limitStore = new MemoryRateLimitStore();\n\nconst app = createApplication({\n  bodyParser: { maxBytes: 16_384 },\n  initialize(ctx) {\n    ctx.registerResource({\n      name: \"security-rate-limit-store\",\n      dispose() {\n        limitStore.dispose();\n      },\n    });\n  },\n});\n\napp.use(requestTimeout(5_000));\napp.use(\n  securityPreset({\n    headers: {\n      contentSecurityPolicy: {\n        directives: { \"default-src\": [\"'self'\"] },\n      },\n    },\n    cors: {\n      origin: \"https://trusted.example.com\",\n      credentials: true,\n    },\n    rateLimit: {\n      maxRequests: 10,\n      store: limitStore,\n      windowMs: 60_000,\n    },\n  }),\n);\n\napp.get(\"/csrf-token\", (ctx) => {\n  const token = generateCsrfToken();\n  return ctx.json(\n    { csrfToken: token, clientIp: resolveClientIp(ctx.request, [\"127.0.0.1\"]) },\n    {\n      statusCode: 200,\n      headers: {\n        \"set-cookie\": `rvx-csrf=${token}; Path=/; SameSite=Lax`,\n      },\n    },\n  );\n});\n\napp.group(\n  \"/account\",\n  {\n    middleware: [csrf({ cookie: { secure: false } })],\n  },\n  (account) => {\n    account.post(\"/profile\", async (ctx) => {\n      const payload = await ctx.readJson<{ displayName?: string }>();\n      return ctx.json({ updated: true, displayName: payload?.displayName ?? \"Anonymous\" });\n    });\n  },\n);\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${addr.host}:${String(addr.port)}`;\n\ntry {\n  const blockedPost = await fetch(`${baseUrl}/account/profile`, {\n    method: \"POST\",\n    headers: { \"content-type\": \"application/json\", origin: \"https://trusted.example.com\" },\n    body: JSON.stringify({ displayName: \"Ada\" }),\n  });\n\n  const tokenRes = await fetch(`${baseUrl}/csrf-token`);\n  const { csrfToken } = (await tokenRes.json()) as { csrfToken: string };\n\n  const validPost = await fetch(`${baseUrl}/account/profile`, {\n    method: \"POST\",\n    headers: {\n      \"content-type\": \"application/json\",\n      cookie: `rvx-csrf=${csrfToken}`,\n      origin: \"https://trusted.example.com\",\n      \"x-csrf-token\": csrfToken,\n    },\n    body: JSON.stringify({ displayName: \"Ada\" }),\n  });\n\n  console.log(\n    \"Missing CSRF:\",\n    blockedPost.status,\n    blockedPost.headers.get(\"access-control-allow-origin\"),\n  );\n  console.log(\"Valid CSRF:\", validPost.status, await validPost.json());\n} finally {\n  await app.shutdown();\n}",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {
@@ -361,18 +365,32 @@ const doc: DocItem = {
       "list": [
         "**JWT / Bearer Token Guards**: Implement verification middleware checking `ctx.getHeader(\"authorization\")` (`UnauthorizedError` on missing/expired token) and attaching caller claims to `ctx.state[\"auth\"]`. Always enforce RBAC permissions via explicit route guards (`ForbiddenError` on insufficient role) rather than hiding links on the client. See the full walkthrough in [Authentication & RBAC Guide](/docs/authentication-guide).",
         "**Edge WAF / Reverse Proxy vs. Node Boundary**: Terminate TLS and block bulk L7 attacks at Cloudflare / Nginx / Envoy when possible, set `trustProxy` explicitly to your upstream subnet CIDRs (never `true` on directly exposed sockets), and keep `@rovixjs-internal/security` enabled inside Node as defense-in-depth (`cors`, `securityHeaders`, `rateLimit`, `csrf`).",
-        "**Pre-Launch Security Checklist**:"
-      ]
-    },
-    {
-      "list": [
+        "**Pre-Launch Security Checklist**:",
         "Replace `origin: \"*\"` with an explicit origin allowlist when `credentials: true`.",
         "Keep `cookie.secure: true` on `csrf(...)` behind HTTPS termination (`resolveClientProtocol(ctx.request, trustProxy) === \"https\"`).",
         "Enable `contentSecurityPolicy` and `strictTransportSecurity` explicitly in `securityPreset({ headers })`.",
         "Configure `secretPaths` in `createConfigurationSnapshot` and Pino logger `redact` keys (`authorization`, `cookie`, `password`, `*.token`).",
         "Bound body size limits (`maxBytes: 1_048_576`) and request timeouts (`requestTimeout(15_000)`)."
       ],
-      "listOrdered": true
+      "listItems": [
+        {
+          "text": "**JWT / Bearer Token Guards**: Implement verification middleware checking `ctx.getHeader(\"authorization\")` (`UnauthorizedError` on missing/expired token) and attaching caller claims to `ctx.state[\"auth\"]`. Always enforce RBAC permissions via explicit route guards (`ForbiddenError` on insufficient role) rather than hiding links on the client. See the full walkthrough in [Authentication & RBAC Guide](/docs/authentication-guide)."
+        },
+        {
+          "text": "**Edge WAF / Reverse Proxy vs. Node Boundary**: Terminate TLS and block bulk L7 attacks at Cloudflare / Nginx / Envoy when possible, set `trustProxy` explicitly to your upstream subnet CIDRs (never `true` on directly exposed sockets), and keep `@rovixjs-internal/security` enabled inside Node as defense-in-depth (`cors`, `securityHeaders`, `rateLimit`, `csrf`)."
+        },
+        {
+          "text": "**Pre-Launch Security Checklist**:",
+          "children": [
+            "Replace `origin: \"*\"` with an explicit origin allowlist when `credentials: true`.",
+            "Keep `cookie.secure: true` on `csrf(...)` behind HTTPS termination (`resolveClientProtocol(ctx.request, trustProxy) === \"https\"`).",
+            "Enable `contentSecurityPolicy` and `strictTransportSecurity` explicitly in `securityPreset({ headers })`.",
+            "Configure `secretPaths` in `createConfigurationSnapshot` and Pino logger `redact` keys (`authorization`, `cookie`, `password`, `*.token`).",
+            "Bound body size limits (`maxBytes: 1_048_576`) and request timeouts (`requestTimeout(15_000)`)."
+          ],
+          "childrenOrdered": true
+        }
+      ]
     },
     {
       "title": "7. Next Steps",

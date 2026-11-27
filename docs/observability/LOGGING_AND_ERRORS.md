@@ -16,7 +16,12 @@ Production backends need two coordinated signals whenever work succeeds or fails
 2. **Structured JSON Server Logs (`@rovixjs-internal/logger-pino`)**: Emit Pino logs bound to `x-request-id` / `x-correlation-id` and W3C `traceId` / `spanId`, automatically redacting passwords, bearer tokens, cookies, and authorization headers (`ADR-035`).
 
 > [!IMPORTANT]
-> **`pino` Optional Peer Note**: `@rovixjs-internal/logger-pino` delegates formatting to `pino` (and optional `pino-pretty` in development) when installed, and ships strict redaction/serializer contracts cleanly in TypeScript.
+> **Installing the Optional `pino` Peer Dependency**
+> `@rovixjs-internal/logger-pino` delegates formatting to `pino` at runtime via Node module resolution (and optional `pino-pretty` in development), and is not automatically bundled into the `minimal` starter. Install `pino` explicitly before calling `createLogger()` or `createLoggingFeature()`:
+> ```bash
+> pnpm add pino
+> # or: npm install pino
+> ```
 
 ---
 

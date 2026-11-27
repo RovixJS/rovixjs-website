@@ -175,8 +175,8 @@ const doc: DocItem = {
         "filename": "src/http-errors-quickstart.ts",
         "content": "import { ConflictError, HttpResponse, createApplication } from \"@rovixjs-internal/node\";\n\nconst usedEmails = new Set([\"ada@rovixjs.dev\"]);\nconst app = createApplication({ bodyParser: true });\n\napp.post(\"/accounts\", async (ctx) => {\n  const body = await ctx.readJson<{ email?: string }>();\n  const email = body?.email?.trim().toLowerCase() ?? \"\";\n\n  if (usedEmails.has(email)) {\n    throw new ConflictError(`Email \"${email}\" is already registered.`, {\n      headers: { \"retry-after\": \"0\" },\n    });\n  }\n\n  usedEmails.add(email);\n  return HttpResponse.json({ created: true, email }, 201);\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${addr.host}:${String(addr.port)}`;\n\nconst ok = await fetch(`${baseUrl}/accounts`, {\n  method: \"POST\",\n  headers: { \"content-type\": \"application/json\" },\n  body: JSON.stringify({ email: \"grace@rovixjs.dev\" }),\n});\nconst dup = await fetch(`${baseUrl}/accounts`, {\n  method: \"POST\",\n  headers: { \"content-type\": \"application/json\" },\n  body: JSON.stringify({ email: \"ada@rovixjs.dev\" }),\n});\n\nconsole.log(\"Created:\", ok.status, await ok.json());\nconsole.log(\"Conflict:\", dup.status, dup.headers.get(\"content-type\"), await dup.json());\nawait app.shutdown();",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {
@@ -193,7 +193,8 @@ const doc: DocItem = {
         "content": "export function jsonResponse(data: unknown, init?: HttpResponseInit | number): HttpResponse;\nexport function textResponse(data: string, init?: HttpResponseInit | number): HttpResponse;\nexport function htmlResponse(data: string, init?: HttpResponseInit | number): HttpResponse;\nexport function emptyResponse(init?: HttpResponseInit | number): HttpResponse;\nexport function redirectResponse(location: string, init?: HttpResponseInit | number): HttpResponse;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -215,7 +216,8 @@ const doc: DocItem = {
         "content": "export function parseQueryString(\n  queryString: string,\n): Readonly<Record<string, string | readonly string[]>>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -225,9 +227,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/query-helper.ts",
         "content": "import { parseQueryString } from \"@rovixjs-internal/http\";\n\nconst parsed = parseQueryString(\"?tag=ts&tag=node&page=2\");\nconsole.log(parsed[\"tag\"]); // [\"ts\", \"node\"]\nconsole.log(parsed[\"page\"]); // \"2\"",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -249,7 +251,8 @@ const doc: DocItem = {
         "content": "export function createHttpErrorHandler<TRequest extends HttpRequest = HttpRequest>(\n  options?: CreateHttpErrorHandlerOptions,\n): HttpErrorHandler<TRequest>;",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -260,6 +263,18 @@ const doc: DocItem = {
         "`correlationIdHeader`: Response header name and lookup header (default: `\"x-correlation-id\"`, falling back to `\"x-request-id\"` or `randomUUID()`).",
         "`defaultHeaders`: Extra headers merged onto every Problem Details response.",
         "`logger`: Callback receiving `{ correlationId, error, level, message, request }` (exceptions inside `logger` are swallowed safely)."
+      ],
+      "listItems": [
+        {
+          "text": "**Options (`CreateHttpErrorHandlerOptions`)**:",
+          "children": [
+            "`environment`: `\"development\" | \"production\" | \"test\"` (defaults to `process.env[\"NODE_ENV\"] === \"production\" ? \"production\" : non-prod`).",
+            "`defaultErrorMessage`: Fallback detail for unexposed 5xx errors (default: `\"An unexpected error occurred.\"`).",
+            "`correlationIdHeader`: Response header name and lookup header (default: `\"x-correlation-id\"`, falling back to `\"x-request-id\"` or `randomUUID()`).",
+            "`defaultHeaders`: Extra headers merged onto every Problem Details response.",
+            "`logger`: Callback receiving `{ correlationId, error, level, message, request }` (exceptions inside `logger` are swallowed safely)."
+          ]
+        }
       ]
     },
     {
@@ -269,9 +284,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/custom-error-handler.ts",
         "content": "import { BadRequestError, createHttpErrorHandler, type HttpRequest } from \"@rovixjs-internal/http\";\n\nconst handler = createHttpErrorHandler({\n  environment: \"production\",\n  logger: (event) => {\n    console.log(`[${event.level}] ${event.correlationId}: ${event.message}`);\n  },\n});\n\nconst mockReq: HttpRequest = {\n  body: (async function* () {})(),\n  headers: { \"x-correlation-id\": \"corr-101\" },\n  method: \"POST\",\n  signal: new AbortController().signal,\n  url: \"/orders\",\n};\n\nconst problemRes = await handler(new BadRequestError(\"Quantity must be positive.\"), mockReq);\nconsole.log(problemRes.statusCode, problemRes.headers?.[\"x-correlation-id\"], problemRes.body);",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -288,7 +303,8 @@ const doc: DocItem = {
         "content": "export class HttpError extends Error {\n  readonly code: string;\n  readonly expose: boolean;\n  headers?: Readonly<Record<string, HttpResponseHeaderValue>> | undefined;\n  readonly statusCode: number;\n  readonly title: string;\n\n  constructor(statusCode: number, message?: string, options?: HttpErrorOptions);\n  withHeaders(newHeaders: Readonly<Record<string, HttpResponseHeaderValue>>): this;\n}",
         "executable": false,
         "verificationType": "none",
-        "verificationNotes": "Type definition, API signature, or structural TypeScript snippet"
+        "skipReason": "inline-fragment",
+        "verificationNotes": "Partial inline TypeScript fragment without module imports"
       }
     },
     {
@@ -392,9 +408,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/domain/payment-error.ts",
         "content": "import { HttpError } from \"@rovixjs-internal/http\";\n\nexport class PaymentGatewayError extends HttpError {\n  constructor(providerMessage: string, cause?: unknown) {\n    super(502, providerMessage, {\n      cause,\n      code: \"PAYMENT_UPSTREAM_FAILURE\",\n      expose: false,\n      title: \"Bad Gateway\",\n    });\n  }\n}",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -408,20 +424,28 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Objective**: Use `HttpResponse.redirect` and `HttpResponse.empty` safely.",
-        "**Requirements**:"
-      ]
-    },
-    {
-      "list": [
+        "**Requirements**:",
         "Create a `301` redirect to `\"/v2/docs\"`.",
         "Create a `204` empty response with `\"x-session-cleared\": \"true\"`.",
-        "Trigger `HttpResponse.redirect(\"/bad\\r\\n\")` inside `try/catch` and verify `HttpResponseError` is thrown."
-      ],
-      "listOrdered": true
-    },
-    {
-      "list": [
+        "Trigger `HttpResponse.redirect(\"/bad\\r\\n\")` inside `try/catch` and verify `HttpResponseError` is thrown.",
         "**Suggested File**: `src/exercises/ex1-responses.ts`"
+      ],
+      "listItems": [
+        {
+          "text": "**Objective**: Use `HttpResponse.redirect` and `HttpResponse.empty` safely."
+        },
+        {
+          "text": "**Requirements**:",
+          "children": [
+            "Create a `301` redirect to `\"/v2/docs\"`.",
+            "Create a `204` empty response with `\"x-session-cleared\": \"true\"`.",
+            "Trigger `HttpResponse.redirect(\"/bad\\r\\n\")` inside `try/catch` and verify `HttpResponseError` is thrown."
+          ],
+          "childrenOrdered": true
+        },
+        {
+          "text": "**Suggested File**: `src/exercises/ex1-responses.ts`"
+        }
       ]
     },
     {
@@ -429,20 +453,28 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Objective**: Compare RFC 7807 JSON emitted by `createHttpErrorHandler` across environments.",
-        "**Requirements**:"
-      ]
-    },
-    {
-      "list": [
+        "**Requirements**:",
         "Construct handlers for `\"development\"` and `\"production\"`.",
         "Invoke both with `new InternalServerError(\"postgres://user:pass@localhost/db\", { cause: new Error(\"socket closed\") })`.",
-        "Compare serialized bodies (`stack`/`diagnostics` present in dev, redacted in production)."
-      ],
-      "listOrdered": true
-    },
-    {
-      "list": [
+        "Compare serialized bodies (`stack`/`diagnostics` present in dev, redacted in production).",
         "**Suggested File**: `src/exercises/ex2-error-redaction.ts`"
+      ],
+      "listItems": [
+        {
+          "text": "**Objective**: Compare RFC 7807 JSON emitted by `createHttpErrorHandler` across environments."
+        },
+        {
+          "text": "**Requirements**:",
+          "children": [
+            "Construct handlers for `\"development\"` and `\"production\"`.",
+            "Invoke both with `new InternalServerError(\"postgres://user:pass@localhost/db\", { cause: new Error(\"socket closed\") })`.",
+            "Compare serialized bodies (`stack`/`diagnostics` present in dev, redacted in production)."
+          ],
+          "childrenOrdered": true
+        },
+        {
+          "text": "**Suggested File**: `src/exercises/ex2-error-redaction.ts`"
+        }
       ]
     },
     {
@@ -456,9 +488,9 @@ const doc: DocItem = {
               "language": "typescript",
               "filename": "src/exercises/ex1-responses.ts",
               "content": "import { HttpResponse, HttpResponseError } from \"@rovixjs-internal/http\";\n\nconst redir = HttpResponse.redirect(\"/v2/docs\", 301);\nconst cleared = HttpResponse.empty({ statusCode: 204, headers: { \"x-session-cleared\": \"true\" } });\nconsole.log(\"Redirect:\", redir.statusCode, redir.headers?.[\"location\"]);\nconsole.log(\"Cleared:\", cleared.statusCode, cleared.headers?.[\"x-session-cleared\"]);\n\ntry {\n  HttpResponse.redirect(\"/bad\\r\\n\");\n} catch (error) {\n  console.log(\"Blocked CRLF injection:\", error instanceof HttpResponseError);\n}",
-              "executable": true,
+              "executable": false,
               "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
             }
           },
           {
@@ -468,9 +500,9 @@ const doc: DocItem = {
               "language": "typescript",
               "filename": "src/exercises/ex2-error-redaction.ts",
               "content": "import {\n  InternalServerError,\n  createHttpErrorHandler,\n  type HttpRequest,\n} from \"@rovixjs-internal/http\";\n\nconst req: HttpRequest = {\n  body: (async function* () {})(),\n  headers: {},\n  method: \"GET\",\n  signal: new AbortController().signal,\n  url: \"/secret\",\n};\n\nconst err = new InternalServerError(\"postgres://user:pass@localhost/db\", {\n  cause: new Error(\"socket closed\"),\n});\n\nconst devRes = await createHttpErrorHandler({ environment: \"development\" })(err, req);\nconst prodRes = await createHttpErrorHandler({ environment: \"production\" })(err, req);\n\nconsole.log(\"DEV:\", devRes.body);\nconsole.log(\"PROD:\", prodRes.body);",
-              "executable": true,
+              "executable": false,
               "verificationType": "compile",
-              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+              "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
             }
           }
         ]
@@ -492,7 +524,9 @@ const doc: DocItem = {
         "language": "text",
         "content": "account-errors-api/\n└── src/\n    ├── account.errors.ts\n    └── server.ts",
         "executable": false,
-        "verificationType": "none"
+        "verificationType": "none",
+        "skipReason": "non-code-artifact",
+        "verificationNotes": "Configuration, template, diagram, or terminal output illustration"
       }
     },
     {
@@ -504,9 +538,9 @@ const doc: DocItem = {
         "language": "typescript",
         "filename": "src/account.errors.ts",
         "content": "import { ConflictError, NotFoundError } from \"@rovixjs-internal/node\";\n\nexport class AccountNotFoundError extends NotFoundError {\n  constructor(accountId: string) {\n    super(`Account \"${accountId}\" does not exist.`, {\n      code: \"ACCOUNT_NOT_FOUND\",\n    });\n  }\n}\n\nexport class InsufficientFundsError extends ConflictError {\n  constructor(accountId: string, balance: number, requested: number) {\n    super(\n      `Account \"${accountId}\" balance (${String(balance)}) is below requested amount (${String(requested)}).`,\n      { code: \"INSUFFICIENT_FUNDS\" },\n    );\n  }\n}",
-        "executable": true,
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -517,8 +551,8 @@ const doc: DocItem = {
         "filename": "src/server.ts",
         "content": "import {\n  BadRequestError,\n  createApplication,\n  createHttpErrorHandler,\n  type NodeHttpRequest,\n} from \"@rovixjs-internal/node\";\nimport { AccountNotFoundError, InsufficientFundsError } from \"./account.errors.js\";\n\nconst balances = new Map<string, number>([\n  [\"acct-1\", 100],\n  [\"acct-2\", 25],\n]);\n\nconst loggedErrors: string[] = [];\n\nconst app = createApplication({\n  bodyParser: true,\n  http: {\n    handleRequestError: createHttpErrorHandler<NodeHttpRequest>({\n      environment: \"production\",\n      logger(event) {\n        loggedErrors.push(`${event.level}:${event.correlationId}:${event.message}`);\n      },\n    }),\n  },\n});\n\napp.get(\"/accounts/:id\", (ctx) => {\n  const id = ctx.getParam(\"id\") ?? \"\";\n  const balance = balances.get(id);\n  if (balance === undefined) {\n    throw new AccountNotFoundError(id);\n  }\n  return ctx.json({ id, balance });\n});\n\napp.post(\"/accounts/:id/withdraw\", async (ctx) => {\n  const id = ctx.getParam(\"id\") ?? \"\";\n  const balance = balances.get(id);\n  if (balance === undefined) {\n    throw new AccountNotFoundError(id);\n  }\n\n  const body = await ctx.readJson<{ amount?: unknown }>();\n  if (typeof body?.amount !== \"number\" || !Number.isFinite(body.amount) || body.amount <= 0) {\n    throw new BadRequestError(\"Field 'amount' must be a positive number.\");\n  }\n\n  if (balance < body.amount) {\n    throw new InsufficientFundsError(id, balance, body.amount);\n  }\n\n  const nextBalance = balance - body.amount;\n  balances.set(id, nextBalance);\n  return ctx.json({ id, balance: nextBalance });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${addr.host}:${String(addr.port)}`;\n\ntry {\n  const missing = await fetch(`${baseUrl}/accounts/acct-999`, {\n    headers: { \"x-correlation-id\": \"req-missing-1\" },\n  });\n  const overdraft = await fetch(`${baseUrl}/accounts/acct-2/withdraw`, {\n    method: \"POST\",\n    headers: {\n      \"content-type\": \"application/json\",\n      \"x-correlation-id\": \"req-overdraft-2\",\n    },\n    body: JSON.stringify({ amount: 500 }),\n  });\n\n  console.log(\"404:\", missing.status, await missing.json());\n  console.log(\"409:\", overdraft.status, await overdraft.json());\n  console.log(\"Logged events:\", loggedErrors);\n} finally {\n  await app.shutdown();\n}",
         "executable": true,
-        "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "verificationType": "execute",
+        "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
       }
     },
     {

@@ -62,7 +62,7 @@ RovixJS achieves this through `ADR-023` and `ADR-027` by **decoupling Core appli
    - Compiles method-specific radix routes and binds DI controllers.
    - Executes custom `options.initialize(context)`.
    - Registers `"http:node-server"` in Core `ResourceManager` **after** earlier resources so HTTP stops **first** during reverse shutdown.
-   - Binds the TCP socket (`server.state` → `"listening"`) and only then transitions Core `app.state` → `"ready"`.
+   - Binds the TCP socket (`server.state` → `"listening"`, defaulting to `127.0.0.1:3000` unless `http: { port: 0 }` is configured—pass `port: 0` in tests that also exercise `app.handle(req)` to avoid `EADDRINUSE`) and only then transitions Core `app.state` → `"ready"`. Use Core `createApplication()` / `createRouter()` directly when you want zero TCP sockets.
 3. **Graceful Shutdown (`app.shutdown()` or `app.close(signal)`)**:
    - Stops accepting new connections first, drains in-flight responses, and enforces `shutdownTimeoutMs` (`AbortSignal` calls `closeAllConnections()` on expiry).
    - Disposes database pools, telemetry, and loggers in reverse order, ending in `app.state === "stopped"` and `server.state === "closed"`.

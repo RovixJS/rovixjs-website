@@ -198,6 +198,7 @@ import { createNodeHttpApplication } from "@rovixjs-internal/node";
 
 describe("In-memory route dispatch", () => {
   const app = createNodeHttpApplication({
+    http: { port: 0 },
     routes: (r) => {
       r.get("/api/users/:id", (ctx) => ctx.json({ id: ctx.getParam("id") }));
     },

@@ -80,11 +80,11 @@ export function DocsSearch() {
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
   }, []);
 
-  const handleSelect = (slug: string) => {
+  const handleSelect = (slug: string, anchorId?: string) => {
     setIsOpen(false);
     setQuery("");
     setActiveIndex(-1);
-    navigate(`/docs/${slug}`);
+    navigate(anchorId ? `/docs/${slug}#${anchorId}` : `/docs/${slug}`);
   };
 
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -108,7 +108,7 @@ export function DocsSearch() {
       e.preventDefault();
       const chosen = results[activeIndex >= 0 ? activeIndex : 0];
       if (chosen) {
-        handleSelect(chosen.slug);
+        handleSelect(chosen.slug, chosen.anchorId);
       }
     }
   };
@@ -179,12 +179,12 @@ export function DocsSearch() {
               {results.map((res, idx) => {
                 const isActive = idx === activeIndex;
                 return (
-                  <li key={res.slug} id={`docs-search-opt-${res.slug}`} role="option" aria-selected={isActive}>
+                  <li key={`${res.slug}:${res.anchorId ?? ""}`} id={`docs-search-opt-${res.slug}`} role="option" aria-selected={isActive}>
                     <button
                       type="button"
                       onMouseEnter={() => preloadDocBySlug(res.slug)}
                       onFocus={() => preloadDocBySlug(res.slug)}
-                      onClick={() => handleSelect(res.slug)}
+                      onClick={() => handleSelect(res.slug, res.anchorId)}
                       className={`w-full text-left px-4 py-3.5 transition-colors flex items-start gap-3 group cursor-pointer ${
                         isActive
                           ? "bg-[#FDF1ED] dark:bg-[#3A2724]"
