@@ -1,31 +1,32 @@
 # Query Parameter Pagination, Sorting & Filtering Guide
 
-**Framework Packages:** `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/validation`, `@rovixjs/node`  
-**Audience:** Backend Developers  
-**Level:** Intermediate  
-**Prerequisites:** [HTTP Server & Dual Radix Routing](../http-routing/HTTP_AND_ROUTING.md), [Validation & Standard Schema](../validation/VALIDATION.md)  
+**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/validation`, `@rovixjs-internal/node`
+**Audience:** Backend Developers
+**Level:** Intermediate
+**Prerequisites:** [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md), [Validation & Standard Schema](../validation/VALIDATION.md)
 **Related Guides:** [Complete Users CRUD Tutorial](./CRUD_TUTORIAL.md)
 
 ---
 
-## 1. What Is This & Why Does It Exist?
+## 1. Learn: Bounding Collections & Preventing SQL Sort Injection
 
-Unbounded list endpoints return entire tables at once, causing high memory usage and slow SQL queries. Production list APIs need:
-1. Capped `page` and `limit` bounds.
-2. Allowlisted `sort` fields and `order` directions (`"asc" | "desc"`) to prevent SQL injection.
-3. Structured validation using `@rovixjs/validation` + typed `RouteContext` query helpers (`ctx.query`, `ctx.queryString`, `ctx.getQuery(name)`).
+Unbounded list endpoints return entire tables at once, causing memory spikes and slow SQL queries. Production list APIs enforce:
+
+1. Clamped `page` (`>= 1`) and `limit` (`1–100`) bounds.
+2. Strict allowlists for `sort` column names and `order` directions (`"asc" | "desc"`) to prevent SQL injection.
+3. Structured validation using `createValidationMiddleware({ query })` and typed retrieval via `getValidatedData(ctx)`.
 
 ---
 
-## 2. Complete Validated Pagination Implementation
+## 2. Build: Validated Pagination Middleware & Endpoint
 
-Use `createValidationMiddleware({ query: ... })` and `getValidatedData<{ query: PaginationQuery }>(ctx)` alongside single-argument `(ctx)` handlers (`createNodeHttpApplication`):
+**File:** `src/pagination-app.ts`
 
-```typescript
-import { createNodeHttpApplication } from "@rovixjs/node";
-import type { NodeHttpRequest } from "@rovixjs/node";
-import type { RouteContext } from "@rovixjs/router";
-import { createValidationMiddleware, getValidatedData, type ValidationSchema } from "@rovixjs/validation";
+```ts
+import { createHttpErrorHandler } from "@rovixjs-internal/http";
+import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs-internal/node";
+import type { RouteContext } from "@rovixjs-internal/router";
+import { createValidationMiddleware, getValidatedData, type ValidationSchema } from "@rovixjs-internal/validation";
 
 export const ALLOWED_SORT_FIELDS = ["createdAt", "price", "title"] as const;
 export type SortField = (typeof ALLOWED_SORT_FIELDS)[number];
@@ -77,6 +78,9 @@ export const PaginationQuerySchema: ValidationSchema<unknown, PaginationQuery> =
 };
 
 export const app = createNodeHttpApplication({
+  http: {
+    handleRequestError: createHttpErrorHandler(),
+  },
   routes: (r) => {
     r.get(
       "/api/products",
@@ -85,7 +89,6 @@ export const app = createNodeHttpApplication({
         const { query } = getValidatedData<{ query: PaginationQuery }>(ctx);
         const offset = (query.page - 1) * query.limit;
 
-        // Replace with real ORM query (e.g., Drizzle .limit(query.limit).offset(offset))
         const total = 55;
         const totalPages = Math.max(1, Math.ceil(total / query.limit));
 
@@ -107,16 +110,49 @@ export const app = createNodeHttpApplication({
 });
 ```
 
+### Run & Verify Pagination Bounds + Error Payload
+
+**File:** `src/pagination-verify.ts`
+
+```ts
+import assert from "node:assert/strict";
+import { app } from "./pagination-app.js";
+
+const addr = await app.listen(0, "127.0.0.1");
+const baseUrl = `http://${addr.host}:${String(addr.port)}`;
+
+try {
+  const okRes = await fetch(`${baseUrl}/api/products?page=2&limit=10&sort=price&order=asc`);
+  assert.equal(okRes.status, 200);
+  const okBody = (await okRes.json()) as {
+    meta: { offset: number; sort: string; order: string };
+    pagination: { page: number; totalPages: number; hasNextPage: boolean; hasPrevPage: boolean };
+  };
+  assert.equal(okBody.meta.offset, 10);
+  assert.equal(okBody.pagination.totalPages, 6);
+  assert.equal(okBody.pagination.hasNextPage, true);
+  assert.equal(okBody.pagination.hasPrevPage, true);
+
+  const badRes = await fetch(`${baseUrl}/api/products?sort=drop_table`);
+  assert.equal(badRes.status, 400);
+  const badBody = (await badRes.json()) as { code: string };
+  assert.equal(badBody.code, "ROVIX_VALIDATION_ERROR");
+  console.log("Pagination allowlist & RFC 7807 validation verified cleanly!");
+} finally {
+  await app.shutdown();
+}
+```
+
 ---
 
-## 3. Verification & Invalid Query Error Format
+## 3. Verify & Inspect RFC 7807 Invalid Query Output
 
 ```bash
 curl "http://127.0.0.1:3000/api/products?page=2&limit=10&sort=price&order=asc"
 curl -i "http://127.0.0.1:3000/api/products?sort=drop_table"
 ```
 
-An invalid `sort` key triggers `ValidationError` (`400 Bad Request`, `application/problem+json`):
+An allowlist mismatch returns `ValidationError` (`400 Bad Request`, `application/problem+json`):
 
 ```json
 {
@@ -131,14 +167,9 @@ An invalid `sort` key triggers `ValidationError` (`400 Bad Request`, `applicatio
 
 ---
 
-## 4. Common Mistakes to Avoid
+## 4. Common Mistakes & Next Steps
 
-- **Passing `(req, ctx)` to route callbacks**: Use single-argument `(ctx)`.
-- **Assuming `createNodeHttpApplication({ router })` takes an `HttpRouter` instance**: `options.router` on `createNodeHttpApplication` accepts `RouterOptions` (like `{ trailingSlash, methodNotAllowed }`); register routes via `options.routes` or `app.get(...)` (or use `createNodeHttpServer({ handler: router.handle })` when manually creating an `HttpRouter`).
-
----
-
-## 5. Next Steps
-
+- **Passing `(req, ctx)` to handlers**: Route handlers take single-argument `(ctx)`.
+- **Assuming `createNodeHttpApplication({ router })` accepts an `HttpRouter`**: `options.router` takes `RouterOptions` (`{ trailingSlash, methodNotAllowed, autoHead }`); mount routes via `options.routes` or `app.get(...)`.
 - [Validation & Standard Schema](../validation/VALIDATION.md)
 - [Database Error Translation](./DATABASE_ERROR_TRANSLATION_GUIDE.md)

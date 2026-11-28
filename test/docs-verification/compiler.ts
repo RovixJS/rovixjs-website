@@ -2,27 +2,30 @@ import ts from "typescript";
 import path from "node:path";
 import type { CompilationResult, DiagnosticItem } from "./types.ts";
 
-function getCompilerOptions(): ts.CompilerOptions {
+function getCompilerOptions(extra?: Partial<ts.CompilerOptions>): ts.CompilerOptions {
   return {
-    target: ts.ScriptTarget.ES2022,
+    target: ts.ScriptTarget.ES2023,
     module: ts.ModuleKind.NodeNext,
     moduleResolution: ts.ModuleResolutionKind.NodeNext,
     strict: true,
     noImplicitAny: true,
     strictNullChecks: true,
     noUncheckedIndexedAccess: true,
+    erasableSyntaxOnly: true,
     skipLibCheck: true,
     esModuleInterop: true,
     noEmit: true,
+    ...extra,
   };
 }
 
 export function compileVirtualProject(
   files: Record<string, string>,
   rootDir = process.cwd(),
+  extraOptions?: Partial<ts.CompilerOptions>,
 ): CompilationResult {
   const t0 = performance.now();
-  const options = getCompilerOptions();
+  const options = getCompilerOptions(extraOptions);
   const defaultHost = ts.createCompilerHost(options);
 
   // Normalize file paths to absolute with forward slashes

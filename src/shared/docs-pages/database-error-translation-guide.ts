@@ -17,8 +17,8 @@ const doc: DocItem = {
   "status": "stable",
   "headings": [
     {
-      "id": "1-what-is-this-&-why-does-it-exist",
-      "text": "1. What Is This & Why Does It Exist?",
+      "id": "1-learn-protecting-internal-schema-details-at-repository-boundaries",
+      "text": "1. Learn: Protecting Internal Schema Details at Repository Boundaries",
       "level": 2
     },
     {
@@ -27,13 +27,13 @@ const doc: DocItem = {
       "level": 2
     },
     {
-      "id": "3-error-translator-implementation-&-di-service-wiring",
-      "text": "3. Error Translator Implementation & DI Service Wiring",
+      "id": "3-build-error-translator-&-di-repository-example",
+      "text": "3. Build: Error Translator & DI Repository Example",
       "level": 2
     },
     {
-      "id": "4-client-response-vs-internal-log-separation",
-      "text": "4. Client Response vs Internal Log Separation",
+      "id": "4-client-response-vs-internal-log-separation-&-verify",
+      "text": "4. Client Response vs Internal Log Separation & Verify",
       "level": 2
     },
     {
@@ -44,8 +44,8 @@ const doc: DocItem = {
   ],
   "sections": [
     {
-      "title": "1. What Is This & Why Does It Exist?",
-      "text": "Database drivers throw low-level exceptions containing internal table names, constraint names, and engine codes (such as PostgreSQL `23505` unique violation or `23503` foreign key violation). Because RovixJS exposes native ORM clients without synthetic query wrappers (`ADR-017`), your repository or service boundary should translate known driver errors into typed `HttpError` instances while keeping `{ cause }` for server-side structured Pino logs."
+      "title": "1. Learn: Protecting Internal Schema Details at Repository Boundaries",
+      "text": "Database drivers throw raw engine errors exposing table names, SQL constraint names, and internal codes (such as PostgreSQL `23505` unique violation or `23503` foreign key violation). Because RovixJS injects native ORM clients without synthetic query wrappers (`ADR-017`), repositories should translate driver errors into typed `HttpError` instances while attaching the original `{ cause }` for structured Pino diagnostics."
     },
     {
       "title": "2. Database Driver Error Mapping",
@@ -97,26 +97,34 @@ const doc: DocItem = {
       }
     },
     {
-      "title": "3. Error Translator Implementation & DI Service Wiring",
-      "text": "Notice how `getDrizzleToken()` provides the Drizzle DI token and `createLoggingFeature({ options: { level, redact } })` places `level`/`redact` inside `options`:",
+      "title": "3. Build: Error Translator & DI Repository Example",
+      "text": "Notice `getDrizzleToken()` provides the Drizzle DI token cleanly and `createLoggingFeature({ options: { level, redact } })` places `level`/`redact` inside `options`:"
+    },
+    {
+      "text": "**File:** `src/account-repository.ts`",
       "code": {
         "id": "database-error-translation-guide-code-1",
         "language": "typescript",
-        "filename": "database-error-translation-guide-1.ts",
-        "content": "import {\n  BadRequestError,\n  ConflictError,\n  HttpError,\n  InternalServerError,\n  ServiceUnavailableError,\n} from \"@rovixjs/http\";\nimport { getDrizzleToken, type DrizzleDatabaseLike } from \"@rovixjs/db-drizzle\";\nimport { createLoggingFeature } from \"@rovixjs/logger-pino\";\nimport { createNodeHttpApplication } from \"@rovixjs/node\";\n\ninterface DatabaseDriverError {\n  readonly code?: string | number | undefined;\n  readonly errno?: number | undefined;\n}\n\nexport function translateDatabaseError(\n  error: unknown,\n  fallbackMessage = \"Database operation failed.\",\n): HttpError {\n  if (error instanceof HttpError) {\n    return error;\n  }\n\n  const dbErr = error as DatabaseDriverError | undefined;\n  const code = String(dbErr?.code ?? dbErr?.errno ?? \"\");\n\n  switch (code) {\n    case \"23505\":\n    case \"1062\":\n      return new ConflictError(\"A resource with this unique value already exists.\", {\n        cause: error,\n      });\n    case \"23503\":\n    case \"1452\":\n      return new BadRequestError(\"Referenced foreign record does not exist.\", {\n        cause: error,\n      });\n    case \"23502\":\n    case \"1048\":\n      return new BadRequestError(\"A required field was omitted.\", {\n        cause: error,\n      });\n    case \"22P02\":\n      return new BadRequestError(\"Malformed identifier or field format.\", {\n        cause: error,\n      });\n    case \"40001\":\n      return new ServiceUnavailableError(\"Transaction conflict; please retry request.\", {\n        cause: error,\n      });\n    default:\n      return new InternalServerError(fallbackMessage, {\n        cause: error,\n      });\n  }\n}\n\nexport const DB_TOKEN = getDrizzleToken<DrizzleDatabaseLike>(\"primary\");\n\nexport class AccountRepository {\n  static readonly inject = [DB_TOKEN] as const;\n\n  constructor(private readonly db: DrizzleDatabaseLike) {}\n\n  async runWrite(): Promise<void> {\n    try {\n      await this.db.execute?.(\"INSERT INTO ...\");\n    } catch (cause) {\n      throw translateDatabaseError(cause);\n    }\n  }\n}\n\n// Application setup with structured redaction:\nexport function createExampleApp() {\n  return createNodeHttpApplication({\n    features: [\n      createLoggingFeature({\n        options: {\n          level: \"info\",\n          redact: [\"req.headers.authorization\", \"password\", \"token\"],\n        },\n      }),\n    ],\n  });\n}",
-        "executable": true,
+        "filename": "src/account-repository.ts",
+        "content": "import {\n  BadRequestError,\n  ConflictError,\n  HttpError,\n  InternalServerError,\n  ServiceUnavailableError,\n} from \"@rovixjs-internal/http\";\nimport { getDrizzleToken, type DrizzleDatabaseLike } from \"@rovixjs-internal/db-drizzle\";\nimport { createLoggingFeature } from \"@rovixjs-internal/logger-pino\";\nimport { createNodeHttpApplication } from \"@rovixjs-internal/node\";\n\ninterface DatabaseDriverError {\n  readonly code?: string | number | undefined;\n  readonly errno?: number | undefined;\n}\n\nexport function translateDatabaseError(\n  error: unknown,\n  fallbackMessage = \"Database operation failed.\",\n): HttpError {\n  if (error instanceof HttpError) {\n    return error;\n  }\n\n  const dbErr = error as DatabaseDriverError | undefined;\n  const code = String(dbErr?.code ?? dbErr?.errno ?? \"\");\n\n  switch (code) {\n    case \"23505\":\n    case \"1062\":\n      return new ConflictError(\"A resource with this unique value already exists.\", {\n        cause: error,\n      });\n    case \"23503\":\n    case \"1452\":\n      return new BadRequestError(\"Referenced foreign record does not exist.\", {\n        cause: error,\n      });\n    case \"23502\":\n    case \"1048\":\n      return new BadRequestError(\"A required field was omitted.\", {\n        cause: error,\n      });\n    case \"22P02\":\n      return new BadRequestError(\"Malformed identifier or field format.\", {\n        cause: error,\n      });\n    case \"40001\":\n      return new ServiceUnavailableError(\"Transaction conflict; please retry request.\", {\n        cause: error,\n      });\n    default:\n      return new InternalServerError(fallbackMessage, {\n        cause: error,\n      });\n  }\n}\n\nexport const DB_TOKEN = getDrizzleToken<DrizzleDatabaseLike>(\"primary\");\n\nexport class AccountRepository {\n  static readonly inject = [DB_TOKEN] as const;\n  private readonly db: DrizzleDatabaseLike;\n\n  constructor(db: DrizzleDatabaseLike) {\n    this.db = db;\n  }\n\n  async runWrite(): Promise<void> {\n    try {\n      await this.db.execute?.(\"INSERT INTO ...\");\n    } catch (cause) {\n      throw translateDatabaseError(cause);\n    }\n  }\n}\n\nexport function createExampleApp() {\n  return createNodeHttpApplication({\n    features: [\n      createLoggingFeature({\n        options: {\n          level: \"info\",\n          redact: [\"req.headers.authorization\", \"password\", \"token\"],\n        },\n      }),\n    ],\n  });\n}",
+        "executable": false,
         "verificationType": "compile",
-        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs/* definitions"
+        "requiresExternal": true,
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
-      "title": "4. Client Response vs Internal Log Separation",
-      "text": "Client receives a sanitized RFC 7807 `409 Conflict` payload (`type: \"https://rovixjs.dev/errors/409\"`), while `createHttpErrorHandler`'s `onError(event)` delivers `event.error` (including `.cause`) and `event.correlationId` to Pino for internal SRE diagnosis."
+      "title": "4. Client Response vs Internal Log Separation & Verify",
+      "list": [
+        "**HTTP Client**: Receives a sanitized RFC 7807 `409 Conflict` payload (`type: \"https://rovixjs.dev/errors/409\"`), leaking zero table/index names.",
+        "**Server Telemetry**: `createHttpErrorHandler`'s `logger(event)` callback receives `event.error` (preserving `.cause`) and `event.correlationId` so SREs can trace the underlying driver failure.",
+        "**Quick Verification**: Pass `{ code: \"23505\" }` to `translateDatabaseError(...)` inside a unit test and assert `result instanceof ConflictError && result.statusCode === 409 && result.cause`."
+      ]
     },
     {
       "title": "5. Next Steps",
       "list": [
-        "[Logging & Error Handling](/docs/logging-and-error-handling)",
+        "[Logging & Error Correlation](/docs/logging-and-error-handling)",
         "[Drizzle ORM Guide](/docs/drizzle-orm)"
       ]
     }

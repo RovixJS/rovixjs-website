@@ -107,6 +107,7 @@ export function collectLinkAuditReport(subDir = "docs") {
     "src/shared/docs-index.ts",
     "src/shared/components/Navbar.tsx",
     "src/shared/components/Footer.tsx",
+    "src/shared/components/FrameworkEcosystemGrid.tsx",
     "src/shared/pages/HomePage.tsx",
   ];
 

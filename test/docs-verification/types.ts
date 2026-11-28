@@ -22,6 +22,8 @@ export interface DiscoveredExample {
   readonly content: string;
   readonly executable: boolean;
   readonly verificationType: ExampleVerificationType;
+  readonly skipReason?: string | undefined;
+  readonly requiresExternal?: boolean | undefined;
   readonly expectedOutput?: string | undefined;
   readonly verificationNotes?: string | undefined;
 }
@@ -68,9 +70,17 @@ export interface ExecutionResult {
 
 export interface VerificationSuiteSummary {
   readonly totalDiscovered: number;
+  readonly totalExecutable: number;
   readonly totalCompiled: number;
   readonly totalExecuted: number;
+  readonly totalMarkdownTutorials: number;
+  readonly passedMarkdownTutorials: number;
+  readonly failedMarkdownTutorials: number;
+  readonly skippedExternalTutorials: number;
+  readonly homepageExamplesCompiled: number;
+  readonly homepageExamplesExecuted: number;
   readonly totalNonExecutable: number;
+  readonly skipBreakdown: Readonly<Record<string, number>>;
   readonly passedCompilations: number;
   readonly failedCompilations: number;
   readonly passedExecutions: number;

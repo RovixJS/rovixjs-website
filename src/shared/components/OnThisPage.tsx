@@ -149,7 +149,7 @@ export function OnThisPage({ headings = [], className = "" }: OnThisPageProps) {
                     : "text-[#646A73] dark:text-[#A6A8B0] hover:text-[#181A1F] dark:hover:text-[#F5F2ED] border-transparent hover:border-[#D5D1C7] dark:hover:border-[#4A505C]"
                 }`}
               >
-                <span className="truncate">{heading.text}</span>
+                <span className="truncate">{heading.text.replace(/`([^`]+)`/g, "$1")}</span>
               </a>
             );
           })}

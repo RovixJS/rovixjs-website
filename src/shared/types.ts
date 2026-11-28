@@ -24,6 +24,8 @@ export interface CodeExample {
   filename: string;
   executable?: boolean;
   verificationType?: ExampleVerificationType;
+  skipReason?: string;
+  requiresExternal?: boolean;
   expectedOutput?: string;
   verificationNotes?: string;
 }
@@ -62,12 +64,21 @@ export interface DocSectionCode {
   id?: string;
   executable?: boolean;
   verificationType?: ExampleVerificationType;
+  skipReason?: string;
+  requiresExternal?: boolean;
   expectedOutput?: string;
   verificationNotes?: string;
 }
 
+export interface DocListItem {
+  text: string;
+  children?: string[];
+  childrenOrdered?: boolean;
+}
+
 export interface DocSectionContent {
   title?: string;
+  headingLevel?: 2 | 3 | 4;
   text?: string;
   code?: DocSectionCode;
   callout?: {
@@ -79,6 +90,12 @@ export interface DocSectionContent {
     rows: string[][];
   };
   list?: string[];
+  listItems?: DocListItem[];
+  listOrdered?: boolean;
+  details?: {
+    summary: string;
+    sections: DocSectionContent[];
+  };
 }
 
 export interface DocItem {

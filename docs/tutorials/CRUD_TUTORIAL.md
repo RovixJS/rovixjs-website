@@ -1,16 +1,18 @@
 # Complete Users CRUD Master Tutorial
 
-**Framework Packages:** `@rovixjs/core`, `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/node`, `@rovixjs/validation`, `@rovixjs/security`, `@rovixjs/db-drizzle`  
-**Audience:** Backend Developers  
-**Level:** Beginner to Intermediate  
-**Prerequisites:** [Installation & Setup](../getting-started/INSTALLATION.md), [Core Concepts](../core-concepts/DEPENDENCY_INJECTION.md), [Drizzle ORM Guide](../database/DRIZZLE_ORM.md)  
+**Framework Packages:** `@rovixjs-internal/core`, `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/node`, `@rovixjs-internal/validation`, `@rovixjs-internal/security`
+**Audience:** Backend Developers
+**Level:** Beginner to Intermediate
+**Prerequisites:** [Installation & Setup](../getting-started/INSTALLATION.md), [Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md), [Drizzle ORM Guide](../database/DRIZZLE_ORM.md)
 **Related Guides:** [CRUD Architecture & Patterns](./CRUD_PATTERNS.md), [Pagination & Sorting](./PAGINATION_GUIDE.md), [Database Error Translation](./DATABASE_ERROR_TRANSLATION_GUIDE.md)
 
 ---
 
-## 1. What We Are Building
+## 1. Learn: What We Are Building
 
-In this tutorial you will build a feature-oriented, production-structured Users CRUD API (`GET`, `POST`, `PUT`, `DELETE`) backed by RovixJS's dependency injection container, `createValidationMiddleware`, typed `HttpError` responses, and automated Vitest HTTP tests.
+In this tutorial you will build a feature-oriented, production-structured Users CRUD API (`GET`, `POST`, `PUT`, `DELETE`) backed by RovixJS's dependency injection container, `createValidationMiddleware`, typed `HttpError` RFC 7807 responses, security headers, and automated Vitest integration tests. It starts with a zero-setup in-memory `UsersService` `Map` store so you can run every endpoint and test immediately, and pairs cleanly with `@rovixjs-internal/db-drizzle` or `@rovixjs-internal/db-prisma` repositories.
+
+Every class uses explicit field declarations (`erasableSyntaxOnly` compatible) and pure ESM `.js` relative imports.
 
 ---
 
@@ -26,16 +28,20 @@ src/
         ├── users.service.ts      # Business logic + DI injection
         ├── users.controller.ts   # Single-argument (ctx) HTTP handlers
         └── users.feature.ts      # defineFeature() wiring + createValidationMiddleware()
+tests/
+└── users.test.ts                 # Ephemeral port integration suite
 ```
 
 ---
 
-## 3. Step 1: Request Validation Schemas (`src/features/users/users.schema.ts`)
+## 3. Step 1: Request Validation Schemas
 
-`createValidationMiddleware` accepts Zod schemas (Zod v3.24+ implements Standard Schema v1 `~standard`), Valibot, ArkType, native `ValidationSchema` objects, or validator functions. Here is a zero-external-dependency Standard Schema v1 implementation you can swap 1:1 with Zod `z.object(...)`:
+`createValidationMiddleware` accepts Zod schemas (implementing Standard Schema v1 `~standard`), Valibot, ArkType, `ValidationSchema`, or validator functions. Here is a zero-dependency Standard Schema v1 implementation you can swap 1:1 with `z.object(...)`:
 
-```typescript
-import type { StandardSchemaV1 } from "@rovixjs/validation";
+**File:** `src/features/users/users.schema.ts`
+
+```ts
+import type { StandardSchemaV1 } from "@rovixjs-internal/validation";
 
 export interface CreateUserInput {
   readonly name: string;
@@ -84,10 +90,16 @@ export const UpdateUserSchema: StandardSchemaV1<unknown, UpdateUserInput> = {
       }
       const raw = value as Record<string, unknown>;
       const issues: { message: string; path: (string | number)[] }[] = [];
-      if (raw["name"] !== undefined && (typeof raw["name"] !== "string" || raw["name"].trim().length < 2)) {
+      if (
+        raw["name"] !== undefined &&
+        (typeof raw["name"] !== "string" || raw["name"].trim().length < 2)
+      ) {
         issues.push({ message: "Name must be at least 2 characters", path: ["name"] });
       }
-      if (raw["email"] !== undefined && (typeof raw["email"] !== "string" || !raw["email"].includes("@"))) {
+      if (
+        raw["email"] !== undefined &&
+        (typeof raw["email"] !== "string" || !raw["email"].includes("@"))
+      ) {
         issues.push({ message: "Email must be valid", path: ["email"] });
       }
       if (issues.length > 0) return { issues };
@@ -104,12 +116,14 @@ export const UpdateUserSchema: StandardSchemaV1<unknown, UpdateUserInput> = {
 
 ---
 
-## 4. Step 2: Domain Service with Constructor DI (`src/features/users/users.service.ts`)
+## 4. Step 2: Domain Service
 
-In a Drizzle-backed app, inject `getDrizzleToken()` directly using `static readonly inject` (see [Drizzle ORM Guide](../database/DRIZZLE_ORM.md)). For a standalone runnable walkthrough, here is the repository/service contract:
+In a Drizzle- or Prisma-backed app, inject `getDrizzleToken()` or `getPrismaToken()` via `static readonly inject` (see [Drizzle ORM Guide](../database/DRIZZLE_ORM.md)). For a standalone runnable walkthrough, use an encapsulated service storing records in a `Map`:
 
-```typescript
-import { ConflictError, NotFoundError } from "@rovixjs/http";
+**File:** `src/features/users/users.service.ts`
+
+```ts
+import { ConflictError, NotFoundError } from "@rovixjs-internal/http";
 
 export interface UserRecord {
   readonly id: string;
@@ -173,22 +187,27 @@ export class UserService {
 
 ---
 
-## 5. Step 3: Controller with Single-Argument `(ctx)` Handlers (`src/features/users/users.controller.ts`)
+## 5. Step 3: Controller with Single-Argument `(ctx)` Handlers
 
-Every action method accepts **one** `RouteContext<NodeHttpRequest>` parameter (`ctx`) and reads validated payloads using `getValidatedData(...)` from `@rovixjs/validation`:
+Every action method accepts **one** `RouteContext<NodeHttpRequest>` parameter (`ctx`) and reads validated payloads using `getValidatedData(...)` from `@rovixjs-internal/validation`:
 
-```typescript
-import { BadRequestError } from "@rovixjs/http";
-import type { NodeHttpRequest } from "@rovixjs/node";
-import type { RouteContext } from "@rovixjs/router";
-import { getValidatedData } from "@rovixjs/validation";
+**File:** `src/features/users/users.controller.ts`
+
+```ts
+import { BadRequestError } from "@rovixjs-internal/http";
+import type { NodeHttpRequest } from "@rovixjs-internal/node";
+import type { RouteContext } from "@rovixjs-internal/router";
+import { getValidatedData } from "@rovixjs-internal/validation";
 import type { CreateUserInput, UpdateUserInput } from "./users.schema.js";
 import { UserService } from "./users.service.js";
 
 export class UserController {
   static readonly inject = [UserService] as const;
+  private readonly service: UserService;
 
-  constructor(private readonly service: UserService) {}
+  constructor(service: UserService) {
+    this.service = service;
+  }
 
   async list(ctx: RouteContext<NodeHttpRequest>) {
     const users = await this.service.list();
@@ -233,13 +252,15 @@ export class UserController {
 
 ---
 
-## 6. Step 4: Feature Definition (`src/features/users/users.feature.ts`)
+## 6. Step 4: Feature Definition
 
 Wire providers with `defineProvider` and attach `createValidationMiddleware` cleanly per route:
 
-```typescript
-import { createToken, defineFeature, defineProvider } from "@rovixjs/core";
-import { createValidationMiddleware } from "@rovixjs/validation";
+**File:** `src/features/users/users.feature.ts`
+
+```ts
+import { createToken, defineFeature, defineProvider } from "@rovixjs-internal/core";
+import { createValidationMiddleware } from "@rovixjs-internal/validation";
 import { CreateUserSchema, UpdateUserSchema } from "./users.schema.js";
 import { UserService } from "./users.service.js";
 import { UserController } from "./users.controller.js";
@@ -279,11 +300,15 @@ export const usersFeature = defineFeature({
 
 ---
 
-## 7. Step 5: Application Bootstrap & Server Startup (`src/app.ts`, `src/server.ts`)
+## 7. Step 5: Application Bootstrap & Server Entry Point
 
-```typescript
-import { createNodeHttpApplication } from "@rovixjs/node";
-import { securityPreset } from "@rovixjs/security";
+Separating `createUsersApp()` from `app.listen()` keeps test harnesses fast and repeatable:
+
+**File:** `src/app.ts`
+
+```ts
+import { createNodeHttpApplication } from "@rovixjs-internal/node";
+import { securityPreset } from "@rovixjs-internal/security";
 import { usersFeature } from "./features/users/users.feature.js";
 
 export function createUsersApp() {
@@ -296,11 +321,19 @@ export function createUsersApp() {
     },
   });
 }
+```
 
-// In src/server.ts:
+**File:** `src/server.ts`
+
+```ts
+import { createUsersApp } from "./app.js";
+
 const app = createUsersApp();
 const addr = await app.listen(3000, "127.0.0.1");
-console.log(`Users CRUD API listening on http://${addr.host}:${addr.port}`);
+console.log(`Users CRUD API listening on http://${addr.host}:${String(addr.port)}`);
+
+process.once("SIGINT", () => void app.shutdown());
+process.once("SIGTERM", () => void app.shutdown());
 ```
 
 ---
@@ -326,9 +359,11 @@ curl -i -X PUT http://127.0.0.1:3000/api/users/1 \
 curl -i -X DELETE http://127.0.0.1:3000/api/users/1
 ```
 
-In Vitest (`tests/users.test.ts`), bind an ephemeral port via `await app.listen(0, "127.0.0.1")` and clean up in `afterAll(() => app.shutdown())` (never `app.start()`):
+In Vitest, bind an ephemeral port via `await app.listen(0, "127.0.0.1")` and clean up in `afterAll(() => app.shutdown())` (never `app.start()`):
 
-```typescript
+**File:** `tests/users.test.ts`
+
+```ts
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { createUsersApp } from "../src/app.js";
 
@@ -338,7 +373,7 @@ describe("Users CRUD API", () => {
 
   beforeAll(async () => {
     const addr = await app.listen(0, "127.0.0.1");
-    baseUrl = `http://${addr.host}:${addr.port}`;
+    baseUrl = `http://${addr.host}:${String(addr.port)}`;
   });
 
   afterAll(async () => {
@@ -365,8 +400,9 @@ describe("Users CRUD API", () => {
 
 ---
 
-## 9. Next Steps
+## 9. Practice Extensions & Next Steps
 
+- **Beginner Challenge**: Send two `POST /api/users` requests with identical emails and assert HTTP `409 Conflict` (`ROVIX_HTTP_CONFLICT`).
+- **Intermediate Challenge**: Replace the in-memory `Map` in `UserService` with a `MockDatabaseClient` or Drizzle pool via `getDrizzleToken()` and add email uniqueness error translation ([Database Error Translation](./DATABASE_ERROR_TRANSLATION_GUIDE.md)).
 - [CRUD Architecture & Patterns](./CRUD_PATTERNS.md) — Compare functional feature slices vs class controllers at scale.
-- [Pagination, Sorting & Filtering](./PAGINATION_GUIDE.md) — Add validated list query parameters.
-- [Database Error Translation](./DATABASE_ERROR_TRANSLATION_GUIDE.md) — Translate driver constraint codes cleanly.
+- [Pagination, Sorting & Filtering](./PAGINATION_GUIDE.md) — Add validated list query bounds to `GET /api/users`.

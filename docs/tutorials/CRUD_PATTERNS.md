@@ -1,125 +1,122 @@
-# CRUD Architecture & Design Patterns
+# CRUD Architecture Quick Patterns
 
-**Framework Packages:** `@rovixjs/core`, `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/db-drizzle`  
-**Audience:** Backend Developers, Architects  
-**Level:** Intermediate  
-**Prerequisites:** [Core Concepts](../core-concepts/DEPENDENCY_INJECTION.md), [Complete Users CRUD Tutorial](./CRUD_TUTORIAL.md)  
-**Related Guides:** [Pagination & Sorting](./PAGINATION_GUIDE.md), [Database Error Translation](./DATABASE_ERROR_TRANSLATION_GUIDE.md)
+**Section:** 14 — Tutorials & Patterns
+**Full Deep-Dive Tracks:** [Functional Development (Track A)](../programming-styles/FUNCTIONAL_DEVELOPMENT.md) · [Class-Based Development (Track B)](../programming-styles/CLASS_BASED_DEVELOPMENT.md) · [Choosing Styles (Track C)](../programming-styles/CHOOSING_STYLES.md)
 
----
-
-## 1. Functional Context Slices vs Class Constructor DI
-
-RovixJS gives first-class support to both architectural styles on the same DI container (`ADR-029`, `ADR-033`):
-
-| Pattern | When to Use | Token & DI Wiring |
-| :--- | :--- | :--- |
-| **Functional Feature (`context` + functions)** | Lightweight microservices, stateless handlers, minimal class boilerplate | Define `context: (container) => ({ db: container.get(DB_TOKEN) })` inside `defineFeature`, then read `ctx.context` inside handlers (`FeatureHandlerContext`). |
-| **Class Repository + Service + Controller** | Complex business logic, clear interface/test mocking, multi-dependency injection | Declare `static readonly inject = [...] as const` or `defineProvider({ provide, useClass, inject })`. |
+This page provides a quick side-by-side reference card for structuring CRUD endpoints in RovixJS. For complete step-by-step teaching tracks—including guards, validation, dependency injection, database patterns, and full test suites—follow the dedicated guides in **Programming Styles**.
 
 ---
 
-## 2. Functional Pattern Example
+## Functional vs. Class CRUD Wiring Summary
 
-```typescript
-import { defineFeature, type FeatureHandlerContext } from "@rovixjs/core";
-import { getDrizzleToken, type DrizzleDatabaseLike } from "@rovixjs/db-drizzle";
-import type { NodeHttpRequest } from "@rovixjs/node";
-import type { RouteContext } from "@rovixjs/router";
+### 1. Functional Repository + Factory Route Group (`app.group`)
 
-export const DB_TOKEN = getDrizzleToken<DrizzleDatabaseLike>("primary");
+```ts
+import { createNodeHttpApplication } from "@rovixjs-internal/node";
+import { NotFoundError, createHttpErrorHandler } from "@rovixjs-internal/http";
 
-export const reportsFeature = defineFeature({
-  name: "reports",
-  context: (container) => ({
-    db: container.get(DB_TOKEN),
-  }),
+export function createNotesApp() {
+  const notes = new Map<string, { id: string; title: string }>();
+  const app = createNodeHttpApplication({
+    http: { handleRequestError: createHttpErrorHandler({ environment: "test" }) },
+  });
+
+  app.group("/api/notes", (routes) => {
+    routes.get("/", (ctx) => ctx.json({ data: [...notes.values()] }));
+    routes.get("/:id", (ctx) => {
+      const id = ctx.getParam("id") ?? "";
+      const item = notes.get(id);
+      if (!item) throw new NotFoundError(`Note '${id}' not found.`);
+      return ctx.json({ data: item });
+    });
+    routes.post("/", async (ctx) => {
+      const body = await ctx.readJson<{ readonly title?: string }>();
+      const id = crypto.randomUUID();
+      const created = { id, title: body.title ?? "Untitled" };
+      notes.set(id, created);
+      return ctx.json({ data: created }, 201);
+    });
+  });
+
+  return app;
+}
+```
+
+### 2. Class-Based Controller + `defineController`
+
+```ts
+import { NotFoundError } from "@rovixjs-internal/http";
+import {
+  defineController,
+  type ClassConstructor,
+  type RouteContext,
+} from "@rovixjs-internal/router";
+
+export class NotesService {
+  readonly #notes = new Map<string, { id: string; title: string }>();
+
+  list() {
+    return [...this.#notes.values()];
+  }
+
+  getById(id: string) {
+    const note = this.#notes.get(id);
+    if (!note) throw new NotFoundError(`Note '${id}' not found.`);
+    return note;
+  }
+
+  create(title: string) {
+    const created = { id: crypto.randomUUID(), title };
+    this.#notes.set(created.id, created);
+    return created;
+  }
+}
+
+export class NotesController {
+  static readonly inject = [NotesService] as const;
+  readonly #service: NotesService;
+
+  constructor(service: NotesService) {
+    this.#service = service;
+  }
+
+  list(ctx: RouteContext) {
+    return ctx.json({ data: this.#service.list() });
+  }
+
+  getOne(ctx: RouteContext) {
+    return ctx.json({ data: this.#service.getById(ctx.getParam("id") ?? "") });
+  }
+
+  async create(ctx: RouteContext) {
+    const body = await ctx.readJson<{ readonly title?: string }>();
+    return ctx.json({ data: this.#service.create(body.title ?? "Untitled") }, 201);
+  }
+}
+
+export const notesControllerDef = defineController({
+  controller: NotesController as unknown as ClassConstructor,
+  prefix: "/api/notes",
   routes: {
-    prefix: "/api/reports",
-    routes: {
-      "GET /health": async (
-        ctx: RouteContext<NodeHttpRequest> & FeatureHandlerContext<{ readonly db: DrizzleDatabaseLike }>,
-      ) => {
-        const { db } = ctx.context;
-        await db.execute?.("SELECT 1");
-        return ctx.json({ ok: true });
-      },
-    },
+    "GET /": "list",
+    "GET /:id": "getOne",
+    "POST /": "create",
   },
 });
 ```
 
 ---
 
-## 3. Class Layered Pattern Example (`Repository -> Service -> Controller`)
+## Key Rules to Remember Across Both Patterns
 
-Use `getDrizzleToken()` and unified `defineProvider(...)` (`@rovixjs/core`):
-
-```typescript
-import { createToken, defineFeature, defineProvider } from "@rovixjs/core";
-import { getDrizzleToken, type DrizzleDatabaseLike } from "@rovixjs/db-drizzle";
-import { NotFoundError } from "@rovixjs/http";
-import type { NodeHttpRequest } from "@rovixjs/node";
-import type { RouteContext } from "@rovixjs/router";
-
-const DB_TOKEN = getDrizzleToken<DrizzleDatabaseLike>("primary");
-export const USER_REPOSITORY_TOKEN = createToken<UserRepository>("users.repository");
-export const USER_SERVICE_TOKEN = createToken<UserService>("users.service");
-
-export class UserRepository {
-  static readonly inject = [DB_TOKEN] as const;
-  constructor(private readonly db: DrizzleDatabaseLike) {}
-
-  async findAll() {
-    await this.db.execute?.("SELECT 1");
-    return [];
-  }
-}
-
-export class UserService {
-  static readonly inject = [USER_REPOSITORY_TOKEN] as const;
-  constructor(private readonly repo: UserRepository) {}
-
-  async listUsers() {
-    return this.repo.findAll();
-  }
-}
-
-export class UserController {
-  static readonly inject = [USER_SERVICE_TOKEN] as const;
-  constructor(private readonly service: UserService) {}
-
-  async list(ctx: RouteContext<NodeHttpRequest>) {
-    const users = await this.service.listUsers();
-    return ctx.json({ users });
-  }
-
-  async missing(ctx: RouteContext<NodeHttpRequest>) {
-    throw new NotFoundError(`No record for '${ctx.params["id"] ?? ""}'`);
-  }
-}
-
-export const usersFeature = defineFeature({
-  name: "users",
-  providers: [
-    defineProvider<unknown>({ provide: USER_REPOSITORY_TOKEN, useClass: UserRepository }),
-    defineProvider<unknown>({ provide: USER_SERVICE_TOKEN, useClass: UserService }),
-    UserController,
-  ],
-  exports: [USER_SERVICE_TOKEN],
-  routes: {
-    prefix: "/api/users",
-    controller: UserController,
-    routes: {
-      "GET /": "list",
-    },
-  },
-});
-```
+1. **Always handle DI controller mounting cleanly**: Register controllers using `app.controller(def)` or `feature.routes` rather than inside `app.group(...)`.
+2. **Never trust unvalidated payloads**: Pair JSON reading with `@rovixjs-internal/validation` (`validateRequest` or `createValidationMiddleware`).
+3. **Throw typed `HttpError`s**: Throw `NotFoundError` (404), `ConflictError` (409), or `ValidationError` (400) and let `createHttpErrorHandler` produce consistent RFC 7807 Problem Details.
 
 ---
 
-## 4. Next Steps
+## Continue Learning
 
-- [Complete Users CRUD Tutorial](./CRUD_TUTORIAL.md)
-- [Testing Guide](../operations/TESTING.md)
+- [Complete Functional Track (with Users CRUD + Tests)](../programming-styles/FUNCTIONAL_DEVELOPMENT.md)
+- [Complete Class-Based Track (with Users CRUD + Tests)](../programming-styles/CLASS_BASED_DEVELOPMENT.md)
+- [Complete Users CRUD Master Tutorial (Zero-Setup In-Memory + Vitest)](./CRUD_TUTORIAL.md)

@@ -1,16 +1,16 @@
 # Database Domain Error Translation & RFC 7807 Details Guide
 
-**Framework Packages:** `@rovixjs/http`, `@rovixjs/database`, `@rovixjs/db-drizzle`, `@rovixjs/logger-pino`  
-**Audience:** Backend Developers, SREs  
-**Level:** Intermediate  
-**Prerequisites:** [Database Integration](../database/DATABASE_INTEGRATION.md), [Logging & Error Handling](../observability/LOGGING_AND_ERRORS.md)  
+**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/database`, `@rovixjs-internal/db-drizzle`, `@rovixjs-internal/logger-pino`
+**Audience:** Backend Developers, SREs
+**Level:** Intermediate
+**Prerequisites:** [Database Integration](../database/DATABASE_INTEGRATION.md), [Logging & Error Correlation](../observability/LOGGING_AND_ERRORS.md)
 **Related Guides:** [Complete Users CRUD Tutorial](./CRUD_TUTORIAL.md)
 
 ---
 
-## 1. What Is This & Why Does It Exist?
+## 1. Learn: Protecting Internal Schema Details at Repository Boundaries
 
-Database drivers throw low-level exceptions containing internal table names, constraint names, and engine codes (such as PostgreSQL `23505` unique violation or `23503` foreign key violation). Because RovixJS exposes native ORM clients without synthetic query wrappers (`ADR-017`), your repository or service boundary should translate known driver errors into typed `HttpError` instances while keeping `{ cause }` for server-side structured Pino logs.
+Database drivers throw raw engine errors exposing table names, SQL constraint names, and internal codes (such as PostgreSQL `23505` unique violation or `23503` foreign key violation). Because RovixJS injects native ORM clients without synthetic query wrappers (`ADR-017`), repositories should translate driver errors into typed `HttpError` instances while attaching the original `{ cause }` for structured Pino diagnostics.
 
 ---
 
@@ -27,21 +27,23 @@ Database drivers throw low-level exceptions containing internal table names, con
 
 ---
 
-## 3. Error Translator Implementation & DI Service Wiring
+## 3. Build: Error Translator & DI Repository Example
 
-Notice how `getDrizzleToken()` provides the Drizzle DI token and `createLoggingFeature({ options: { level, redact } })` places `level`/`redact` inside `options`:
+Notice `getDrizzleToken()` provides the Drizzle DI token cleanly and `createLoggingFeature({ options: { level, redact } })` places `level`/`redact` inside `options`:
 
-```typescript
+**File:** `src/account-repository.ts`
+
+```ts
 import {
   BadRequestError,
   ConflictError,
   HttpError,
   InternalServerError,
   ServiceUnavailableError,
-} from "@rovixjs/http";
-import { getDrizzleToken, type DrizzleDatabaseLike } from "@rovixjs/db-drizzle";
-import { createLoggingFeature } from "@rovixjs/logger-pino";
-import { createNodeHttpApplication } from "@rovixjs/node";
+} from "@rovixjs-internal/http";
+import { getDrizzleToken, type DrizzleDatabaseLike } from "@rovixjs-internal/db-drizzle";
+import { createLoggingFeature } from "@rovixjs-internal/logger-pino";
+import { createNodeHttpApplication } from "@rovixjs-internal/node";
 
 interface DatabaseDriverError {
   readonly code?: string | number | undefined;
@@ -94,8 +96,11 @@ export const DB_TOKEN = getDrizzleToken<DrizzleDatabaseLike>("primary");
 
 export class AccountRepository {
   static readonly inject = [DB_TOKEN] as const;
+  private readonly db: DrizzleDatabaseLike;
 
-  constructor(private readonly db: DrizzleDatabaseLike) {}
+  constructor(db: DrizzleDatabaseLike) {
+    this.db = db;
+  }
 
   async runWrite(): Promise<void> {
     try {
@@ -106,7 +111,6 @@ export class AccountRepository {
   }
 }
 
-// Application setup with structured redaction:
 export function createExampleApp() {
   return createNodeHttpApplication({
     features: [
@@ -123,13 +127,15 @@ export function createExampleApp() {
 
 ---
 
-## 4. Client Response vs Internal Log Separation
+## 4. Client Response vs Internal Log Separation & Verify
 
-Client receives a sanitized RFC 7807 `409 Conflict` payload (`type: "https://rovixjs.dev/errors/409"`), while `createHttpErrorHandler`'s `onError(event)` delivers `event.error` (including `.cause`) and `event.correlationId` to Pino for internal SRE diagnosis.
+- **HTTP Client**: Receives a sanitized RFC 7807 `409 Conflict` payload (`type: "https://rovixjs.dev/errors/409"`), leaking zero table/index names.
+- **Server Telemetry**: `createHttpErrorHandler`'s `logger(event)` callback receives `event.error` (preserving `.cause`) and `event.correlationId` so SREs can trace the underlying driver failure.
+- **Quick Verification**: Pass `{ code: "23505" }` to `translateDatabaseError(...)` inside a unit test and assert `result instanceof ConflictError && result.statusCode === 409 && result.cause`.
 
 ---
 
 ## 5. Next Steps
 
-- [Logging & Error Handling](../observability/LOGGING_AND_ERRORS.md)
+- [Logging & Error Correlation](../observability/LOGGING_AND_ERRORS.md)
 - [Drizzle ORM Guide](../database/DRIZZLE_ORM.md)

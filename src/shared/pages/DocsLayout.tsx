@@ -76,7 +76,7 @@ export function DocsLayout() {
         {/* Mobile Sidebar Modal Drawer */}
         {mobileSidebarOpen && (
           <div
-            className="lg:hidden fixed inset-0 z-50 bg-[#181A1F]/70 backdrop-blur-sm flex animate-fadeIn"
+            className="lg:hidden fixed inset-0 z-50 bg-[#181A1F]/70 backdrop-blur-sm flex"
             role="dialog"
             aria-modal="true"
             aria-label="Documentation Navigation"

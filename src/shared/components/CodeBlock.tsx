@@ -246,9 +246,11 @@ export function CodeBlock({
 
         {/* Right Action: Language indicator & Copy Button */}
         <div className="flex items-center gap-2.5 shrink-0 ml-3">
-          <span className="hidden sm:inline-block text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-[#EAE7E1] dark:bg-[#262A33] text-[#646A73] dark:text-[#A6A8B0] border border-[#DDD9D1] dark:border-[#3B3F49]">
-            {fileMeta.badgeLabel}
-          </span>
+          {(Boolean(filename?.trim()) || fileMeta.filename.toUpperCase() !== fileMeta.badgeLabel.toUpperCase()) && (
+            <span className="hidden sm:inline-block text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-[#EAE7E1] dark:bg-[#262A33] text-[#646A73] dark:text-[#A6A8B0] border border-[#DDD9D1] dark:border-[#3B3F49]">
+              {fileMeta.badgeLabel}
+            </span>
+          )}
           <CopyButton text={code} />
         </div>
       </div>

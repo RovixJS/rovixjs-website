@@ -102,6 +102,24 @@ export const DOCS_MANIFEST = [
 
   // HTTP & Routing
   {
+    slug: "http-and-error-handling",
+    title: "HTTP Contracts & Error Handling",
+    section: "HTTP & Routing",
+    mdFile: "http-routing/HTTP_AND_ERROR_HANDLING.md",
+    description:
+      "HTTP status constants, response builders, query parsing, typed HttpError hierarchy, RFC 7807 Problem Details, and createHttpErrorHandler.",
+    keywords: [
+      "http",
+      "HttpError",
+      "Problem Details",
+      "HttpResponse",
+      "createHttpErrorHandler",
+      "parseQueryString",
+      "error handling",
+    ],
+    status: "stable",
+  },
+  {
     slug: "http-and-routing",
     title: "HTTP and Routing",
     section: "HTTP & Routing",
@@ -325,7 +343,179 @@ export const DOCS_MANIFEST = [
     keywords: ["api reference", "exports", "symbols", "packages", "signatures", "types"],
     status: "stable",
   },
+  // Expanded Introduction, Programming Styles, CLI, Tutorials, and Per-Package API Reference
+  {
+    slug: "architecture-internals",
+    title: "How RovixJS Works Internally",
+    section: "Introduction",
+    mdFile: "getting-started/ARCHITECTURE_INTERNALS.md",
+    description:
+      "Boot phases, DI graph compilation, radix trie construction, onion middleware composition, feature.context rules, and reverse disposal.",
+    keywords: ["internals", "architecture", "lifecycle", "radix", "compileAppRouter", "feature.context"],
+    status: "stable",
+  },
+  {
+    slug: "functional-development",
+    title: "Functional Development (Track A)",
+    section: "Programming Styles",
+    mdFile: "programming-styles/FUNCTIONAL_DEVELOPMENT.md",
+    description:
+      "Complete functional architecture track: factories, closures, functional features, middleware, guards, validators, repositories, testing, and Users CRUD API.",
+    keywords: ["functional", "factories", "feature.context", "middleware", "guards", "users crud"],
+    status: "stable",
+  },
+  {
+    slug: "class-based-development",
+    title: "Class-Based Development (Track B)",
+    section: "Programming Styles",
+    mdFile: "programming-styles/CLASS_BASED_DEVELOPMENT.md",
+    description:
+      "Complete class-based architecture track: controllers, services, repositories, static readonly inject, erasableSyntaxOnly rules, and Users CRUD API.",
+    keywords: ["class", "controller", "defineController", "static readonly inject", "erasableSyntaxOnly"],
+    status: "stable",
+  },
+  {
+    slug: "choosing-styles",
+    title: "Choosing Between Styles (Track C)",
+    section: "Programming Styles",
+    mdFile: "programming-styles/CHOOSING_STYLES.md",
+    description:
+      "Side-by-side comparison of Functional vs Class-Based RovixJS development, performance parity, testing, team scaling, and hybrid architecture.",
+    keywords: ["comparison", "functional vs class", "hybrid", "architecture decision", "users api diff"],
+    status: "stable",
+  },
+  {
+    slug: "cli-generators",
+    title: "CLI Code Generators",
+    section: "CLI & Tooling",
+    mdFile: "cli/CLI_GENERATORS.md",
+    description:
+      "Complete reference for rovix generate across all 8 artifact types in both functional and class styles, flags, caveats, and 6 hands-on CLI tutorials.",
+    keywords: ["rovix generate", "generators", "controller", "service", "repository", "guard", "validator"],
+    status: "stable",
+  },
+  {
+    slug: "cli-doctor",
+    title: "CLI Doctor Diagnostics",
+    section: "CLI & Tooling",
+    mdFile: "cli/CLI_DOCTOR.md",
+    description:
+      "Run rovix doctor non-mutating health diagnostics across project root, dependency scopes, TypeScript strictness, templates, and Node runtime.",
+    keywords: ["rovix doctor", "diagnostics", "--json", "tsconfig", "scope consistency"],
+    status: "stable",
+  },
+  {
+    slug: "tutorial-hub",
+    title: "Practical Tutorial Hub",
+    section: "Tutorials",
+    mdFile: "tutorials/TUTORIAL_HUB.md",
+    description:
+      "Progressive Beginner, Intermediate, and Advanced tutorial roadmap from Hello World to full multi-feature production REST services.",
+    keywords: ["tutorials", "curriculum", "beginner", "intermediate", "advanced", "projects"],
+    status: "stable",
+  },
+  {
+    slug: "beginner-projects",
+    title: "Beginner Progressive Projects",
+    section: "Tutorials",
+    mdFile: "tutorials/BEGINNER_PROJECTS.md",
+    description:
+      "Step-by-step beginner projects: Hello World parameters endpoint and validated Task Management API with middleware and assertions.",
+    keywords: ["beginner", "hello world", "tasks api", "middleware", "validation", "tutorial"],
+    status: "stable",
+  },
+  {
+    slug: "ecommerce-api-tutorial",
+    title: "E-Commerce Orders API Tutorial",
+    section: "Tutorials",
+    mdFile: "tutorials/ECOMMERCE_API_TUTORIAL.md",
+    description:
+      "Intermediate multi-feature Catalog + Orders API using feature visibility boundaries, stock reservation conflicts, and app.handle integration tests.",
+    keywords: ["ecommerce", "orders", "catalog", "feature dependencies", "intermediate", "transactions"],
+    status: "stable",
+  },
+  {
+    slug: "production-api-tutorial",
+    title: "Production-Ready REST API",
+    section: "Tutorials",
+    mdFile: "tutorials/PRODUCTION_API_TUTORIAL.md",
+    description:
+      "Advanced capstone combining redacted configuration, Pino logging, OpenTelemetry tracing, Prometheus /metrics, securityPreset, and database probes.",
+    keywords: ["production api", "advanced", "observability", "metrics", "security", "health ready"],
+    status: "stable",
+  },
+  {
+    slug: "api-core",
+    title: "API Reference — Core Kernel & DI",
+    section: "API Reference",
+    mdFile: "api-reference/API_CORE.md",
+    description:
+      "Complete AST-verified symbol reference for @rovixjs-internal/core: createApplication, tokens, providers, features, configuration, lifecycle errors.",
+    keywords: ["api", "@rovixjs-internal/core", "createApplication", "createToken", "defineFeature"],
+    status: "stable",
+  },
+  {
+    slug: "api-http-router",
+    title: "API Reference — HTTP, Router & Node",
+    section: "API Reference",
+    mdFile: "api-reference/API_HTTP_ROUTER.md",
+    description:
+      "Complete AST-verified symbol reference for @rovixjs-internal/http, @rovixjs-internal/router, and @rovixjs-internal/node (265 exports).",
+    keywords: ["api", "http", "router", "node", "createRouter", "createHttpErrorHandler", "defineController"],
+    status: "stable",
+  },
+  {
+    slug: "api-validation-security",
+    title: "API Reference — Validation & Security",
+    section: "API Reference",
+    mdFile: "api-reference/API_VALIDATION_SECURITY.md",
+    description:
+      "Complete AST-verified symbol reference for @rovixjs-internal/validation and @rovixjs-internal/security (48 exports).",
+    keywords: ["api", "validation", "security", "createValidationMiddleware", "securityPreset", "rateLimit"],
+    status: "stable",
+  },
+  {
+    slug: "api-database",
+    title: "API Reference — Database & ORM Adapters",
+    section: "API Reference",
+    mdFile: "api-reference/API_DATABASE.md",
+    description:
+      "Complete AST-verified symbol reference for database, db-drizzle, db-prisma, and db-mongoose (102 exports).",
+    keywords: ["api", "database", "db-drizzle", "db-prisma", "db-mongoose", "DatabaseRegistry"],
+    status: "stable",
+  },
+  {
+    slug: "api-observability-logging",
+    title: "API Reference — Logging & Observability",
+    section: "API Reference",
+    mdFile: "api-reference/API_OBSERVABILITY_LOGGING.md",
+    description:
+      "Complete AST-verified symbol reference for @rovixjs-internal/logger-pino and @rovixjs-internal/observability (119 exports).",
+    keywords: ["api", "logger-pino", "observability", "Tracer", "MetricsRegistry", "formatPrometheus"],
+    status: "stable",
+  },
+  {
+    slug: "api-cli",
+    title: "API Reference — CLI & Project Initializer",
+    section: "API Reference",
+    mdFile: "api-reference/API_CLI.md",
+    description:
+      "Complete AST-verified symbol reference for @rovixjs-internal/cli and create-rovixjs (69 exports).",
+    keywords: ["api", "cli", "create-rovixjs", "compileProjectPlan", "parseCliArguments"],
+    status: "stable",
+  },
 ];
+
+// Assign cohesive Introduction section for top-level overview/comparison/identity pages
+for (const item of DOCS_MANIFEST) {
+  if (
+    item.slug === "overview" ||
+    item.slug === "package-identity" ||
+    item.slug === "framework-comparison"
+  ) {
+    item.section = "Introduction";
+  }
+}
 
 const MD_TO_SLUG = new Map();
 for (const entry of DOCS_MANIFEST) {
@@ -363,68 +553,133 @@ function rewriteLinks(str, currentMdDir) {
   });
 }
 
-function classifyCodeBlock(slug, blockIndex, language, content) {
+const HAS_UNINSTALLED_PEER =
+  /\bfrom\s+["'](?:zod|valibot|arktype|pg|drizzle-orm(?:\/[^"']*)?|drizzle-kit|@prisma\/client|mongoose|mysql2(?:\/[^"']*)?|better-sqlite3|pino)["']/;
+
+const REQUIRES_EXTERNAL_RUNTIME_PEER =
+  /@rovixjs(?:-internal)?\/logger-pino|\bfrom\s+["'](?:pg|drizzle-orm(?:\/[^"']*)?|drizzle-kit|@prisma\/client|mongoose|mysql2(?:\/[^"']*)?|better-sqlite3|pino)["']/;
+
+const IS_EXECUTABLE_TS = (slug, explicitFilename, content) => {
+  if (!/\bimport\s+/.test(content)) return false;
+  if (HAS_UNINSTALLED_PEER.test(content)) return false;
+  if (explicitFilename && /\.(?:verify|test)\.ts$/.test(explicitFilename) && !/from\s+["']vitest["']/.test(content)) {
+    return true;
+  }
+  if (
+    slug === "ecommerce-api-tutorial" && explicitFilename === "src/main.ts" ||
+    slug === "production-api-tutorial" && (explicitFilename === "src/production-server.ts" || /Production REST API verified cleanly/.test(content)) ||
+    slug === "deployment" && explicitFilename === "src/verify-prod.ts" ||
+    slug === "beginner-projects" && /listen\(0/.test(content) && /assert\./.test(content)
+  ) {
+    return true;
+  }
+  return (
+    /(?:await\s+(?:app|server)\.listen\(0|await\s+app\.initialize\(\))/.test(content) &&
+    /(?:await\s+(?:app|server)\.(?:shutdown|close)\(|assert\.)/.test(content)
+  );
+};
+
+function classifyCodeBlock(slug, blockIndex, language, content, explicitFilename) {
   const normLang = (language || "text").toLowerCase().trim();
   const baseId = `${slug}-code-${blockIndex + 1}`;
   if (normLang === "ts" || normLang === "typescript") {
+    const filename = explicitFilename || `${slug}-${blockIndex + 1}.ts`;
     const hasImport = /\bimport\s+/.test(content);
-    const hasRovixImport = /@rovixjs(?:-internal)?\//.test(content);
-    // Snippets that declare `export type ApplicationState = ...` or fragments without Rovix imports compile standalone or get curated
+    const hasRovixOrRelative = /@rovixjs(?:-internal)?\/|from\s+["']\.\.?\//.test(content);
+    const usesPeer = HAS_UNINSTALLED_PEER.test(content);
+    const usesRuntimePeer = REQUIRES_EXTERNAL_RUNTIME_PEER.test(content);
+
+    if (hasImport && (hasRovixOrRelative || usesPeer || Boolean(explicitFilename))) {
+      const exec = IS_EXECUTABLE_TS(slug, explicitFilename, content);
+      return {
+        id: baseId,
+        language: "typescript",
+        filename,
+        content,
+        executable: exec,
+        verificationType: exec ? "execute" : "compile",
+        ...(usesRuntimePeer ? { requiresExternal: true } : {}),
+        verificationNotes: exec
+          ? usesRuntimePeer
+            ? "Executable Markdown tutorial (compiles strictly; runtime requires optional peer or external service)"
+            : "Executable Markdown code example compiled and run against RovixJS runtime"
+          : usesPeer
+            ? "Compile-verified TypeScript snippet using installed/structural peer definitions"
+            : "TypeScript snippet compiled against installed @rovixjs-internal/* definitions",
+      };
+    }
+
+    let skipReason = "inline-fragment";
+    let verificationNotes = "Partial inline TypeScript fragment without module imports";
+    if (slug.startsWith("api-")) {
+      skipReason = "api-declaration";
+      verificationNotes = "AST-extracted .d.ts type/API declaration signature";
+    } else if (/Anti-pattern|^\s*\/\/\s*BAD\b|❌/i.test(content)) {
+      skipReason = "anti-pattern-illustration";
+      verificationNotes = "Intentional anti-pattern illustration (non-compilable by design)";
+    } else if (/\bexport\s+(?:declare|interface|type)\b|^(?:interface|type)\s+/m.test(content)) {
+      skipReason = "guide-signature";
+      verificationNotes = "API signature or structural contract overview";
+    }
+
     return {
       id: baseId,
       language: "typescript",
-      filename: `${slug}-${blockIndex + 1}.ts`,
+      filename,
       content,
-      executable: hasImport && hasRovixImport,
-      verificationType: hasImport && hasRovixImport ? "compile" : "none",
-      verificationNotes:
-        hasImport && hasRovixImport
-          ? "TypeScript snippet compiled against installed @rovixjs/* definitions"
-          : "Type definition or structural TypeScript snippet",
+      executable: false,
+      verificationType: "none",
+      skipReason,
+      verificationNotes,
     };
   }
   if (normLang === "sh" || normLang === "bash" || normLang === "shell") {
-    const hasCli = /create-rovixjs|rovix\s+/.test(content);
+    const hasCli = /create-rovixjs|\brovix\s+/.test(content);
     return {
       id: baseId,
       language: "bash",
+      ...(explicitFilename ? { filename: explicitFilename } : {}),
       content,
       executable: false,
       verificationType: hasCli ? "cli" : "none",
+      ...(hasCli ? {} : { skipReason: "shell-workflow" }),
       verificationNotes: hasCli
-        ? "Verified against live CLI parser and help output"
-        : "Shell/curl workflow command",
+        ? "Verified against live CLI parser, execution, and help output"
+        : "Shell/curl/container workflow reference command",
     };
   }
+  const normalizedLanguage =
+    normLang === "yml" ? "yaml" : normLang === "dotenv" ? "env" : normLang || "text";
   return {
     id: baseId,
-    language: normLang === "yml" ? "yaml" : normLang || "text",
+    language: normalizedLanguage,
+    ...(explicitFilename ? { filename: explicitFilename } : {}),
     content,
     executable: false,
     verificationType: "none",
+    skipReason: normalizedLanguage === "json" ? "json-config" : "non-code-artifact",
+    verificationNotes:
+      normalizedLanguage === "json"
+        ? "JSON configuration validated via JSON.parse"
+        : "Configuration, template, diagram, or terminal output illustration",
   };
 }
 
-export function parseMarkdownToDoc(entry) {
-  const fullPath = path.join(DOCS_DIR, entry.mdFile);
-  const raw = fs.readFileSync(fullPath, "utf8");
-  const currentMdDir = path.posix.dirname(entry.mdFile);
-  const lines = raw.split(/\r?\n/);
-
-  const headings = [];
-  const usedHeadingIds = new Map();
-  function nextHeadingId(text) {
-    let base = slugifyHeading(text) || "section";
-    const count = usedHeadingIds.get(base) || 0;
-    usedHeadingIds.set(base, count + 1);
-    return count === 0 ? base : `${base}-${count + 1}`;
-  }
-
+function parseLinesToSections(
+  lines,
+  headings,
+  nextHeadingId,
+  currentMdDir,
+  state,
+  allowHeadingsInToc,
+  slug,
+) {
   const sections = [];
   let currentSection = null;
   let paragraphBuf = [];
   let listBuf = [];
-  let codeIdx = 0;
+  let listOrdered = false;
+  let pendingFilename;
 
   function ensureSection(defaultTitle) {
     if (!currentSection) {
@@ -436,11 +691,15 @@ export function parseMarkdownToDoc(entry) {
 
   function flushParagraph() {
     if (paragraphBuf.length === 0) return;
-    const text = rewriteLinks(paragraphBuf.join(" ").replace(/\s+/g, " ").trim(), currentMdDir);
+    const rawJoined = paragraphBuf.join(" ").replace(/\s+/g, " ").trim();
     paragraphBuf = [];
+    if (!rawJoined) return;
+    const fileMatch = rawJoined.match(/^(?:\*\*)?File:(?:\*\*)?\s*`([^`\s]+)`\s*:?\s*$/i);
+    pendingFilename = fileMatch ? fileMatch[1] : undefined;
+    const text = rewriteLinks(rawJoined, currentMdDir);
     if (!text) return;
     const sec = ensureSection(undefined);
-    if (!sec.text) {
+    if (!sec.text && !sec.list && !sec.code && !sec.table && !sec.callout && !sec.details) {
       sec.text = text;
     } else {
       currentSection = { text };
@@ -450,29 +709,61 @@ export function parseMarkdownToDoc(entry) {
 
   function flushList() {
     if (listBuf.length === 0) return;
-    const items = listBuf.map((i) => rewriteLinks(i, currentMdDir));
+    const resolvedItems = listBuf.map((entry) => ({
+      text: rewriteLinks(entry.text, currentMdDir),
+      children: entry.children.map((child) => rewriteLinks(child, currentMdDir)),
+      childrenOrdered: entry.childrenOrdered,
+    }));
+    const items = resolvedItems.flatMap((entry) => [entry.text, ...entry.children]);
+    const hasNested = resolvedItems.some((entry) => entry.children.length > 0);
+    const listItems = hasNested
+      ? resolvedItems.map((entry) => ({
+          text: entry.text,
+          ...(entry.children.length > 0 ? { children: entry.children } : {}),
+          ...(entry.children.length > 0 && entry.childrenOrdered ? { childrenOrdered: true } : {}),
+        }))
+      : undefined;
+    const ordered = listOrdered;
     listBuf = [];
+    listOrdered = false;
+    pendingFilename = undefined;
     const sec = ensureSection(undefined);
-    if (!sec.list) {
+    if (!sec.list && !sec.code && !sec.table && !sec.details) {
       sec.list = items;
+      if (listItems) sec.listItems = listItems;
+      if (ordered) sec.listOrdered = true;
     } else {
-      currentSection = { list: items };
+      currentSection = {
+        list: items,
+        ...(listItems ? { listItems } : {}),
+        ...(ordered ? { listOrdered: true } : {}),
+      };
       sections.push(currentSection);
     }
   }
 
-  let i = 0;
-  // Skip H1 and metadata header lines until first --- or ##
-  while (i < lines.length) {
-    const trimmed = lines[i].trim();
-    if (trimmed.startsWith("## ")) break;
-    if (trimmed === "---") {
-      i++;
-      break;
-    }
+  function consumeListContinuation(initialText) {
+    let acc = initialText;
     i++;
+    while (
+      i < lines.length &&
+      lines[i].trim() !== "" &&
+      !/^[-*]\s+/.test(lines[i].trim()) &&
+      !/^\d+\.\s+/.test(lines[i].trim()) &&
+      !lines[i].trim().startsWith("#") &&
+      !lines[i].trim().startsWith("```") &&
+      !lines[i].trim().startsWith(">") &&
+      !lines[i].trim().startsWith("|") &&
+      !/^<\/?details/i.test(lines[i].trim()) &&
+      lines[i].startsWith("  ")
+    ) {
+      acc += " " + lines[i].trim();
+      i++;
+    }
+    return acc.replace(/\s+/g, " ").trim();
   }
 
+  let i = 0;
   while (i < lines.length) {
     const line = lines[i];
     const trimmed = line.trim();
@@ -480,7 +771,85 @@ export function parseMarkdownToDoc(entry) {
     if (trimmed === "---") {
       flushParagraph();
       flushList();
+      pendingFilename = undefined;
       i++;
+      continue;
+    }
+
+    // HTML comments outside fenced code blocks
+    if (trimmed.startsWith("<!--")) {
+      flushParagraph();
+      flushList();
+      if (!trimmed.endsWith("-->")) {
+        while (i < lines.length && !lines[i].includes("-->")) {
+          i++;
+        }
+      }
+      i++;
+      continue;
+    }
+
+    // Collapsible <details> section
+    if (/^<details(?:\s[^>]*)?>$/i.test(trimmed)) {
+      flushParagraph();
+      flushList();
+      pendingFilename = undefined;
+      i++;
+      let summaryText = "Show Details";
+      const innerLines = [];
+      let foundSummary = false;
+      while (i < lines.length) {
+        const cur = lines[i];
+        const curTrim = cur.trim();
+        if (/^<\/details>$/i.test(curTrim)) {
+          i++;
+          break;
+        }
+        if (!foundSummary && /^<summary(?:\s[^>]*)?>/i.test(curTrim)) {
+          const singleLine = curTrim.match(/^<summary(?:\s[^>]*)?>([\s\S]*?)<\/summary>$/i);
+          if (singleLine) {
+            summaryText = singleLine[1].replace(/<\/?[^>]+>/g, "").trim() || summaryText;
+            foundSummary = true;
+            i++;
+            continue;
+          }
+          const buf = [curTrim.replace(/^<summary(?:\s[^>]*)?>/i, "")];
+          i++;
+          while (i < lines.length && !/<\/summary>/i.test(lines[i])) {
+            buf.push(lines[i].trim());
+            i++;
+          }
+          if (i < lines.length) {
+            buf.push(lines[i].replace(/<\/summary>.*$/i, "").trim());
+            i++;
+          }
+          summaryText = buf.join(" ").replace(/<\/?[^>]+>/g, "").trim() || summaryText;
+          foundSummary = true;
+          continue;
+        }
+        innerLines.push(cur);
+        i++;
+      }
+      const detailsSections = parseLinesToSections(
+        innerLines,
+        headings,
+        nextHeadingId,
+        currentMdDir,
+        state,
+        false,
+        slug,
+      );
+      const detailsPayload = {
+        summary: rewriteLinks(summaryText, currentMdDir),
+        sections: detailsSections,
+      };
+      const sec = ensureSection(undefined);
+      if (!sec.details && !sec.text && !sec.list && !sec.code && !sec.table) {
+        sec.details = detailsPayload;
+      } else {
+        currentSection = { details: detailsPayload };
+        sections.push(currentSection);
+      }
       continue;
     }
 
@@ -498,9 +867,16 @@ export function parseMarkdownToDoc(entry) {
       if (i < lines.length && lines[i].trim().startsWith("```")) {
         i++;
       }
-      const codeObj = classifyCodeBlock(entry.slug, codeIdx++, lang, blockLines.join("\n"));
+      const codeObj = classifyCodeBlock(
+        slug,
+        state.codeIdx++,
+        lang,
+        blockLines.join("\n"),
+        pendingFilename,
+      );
+      pendingFilename = undefined;
       const sec = ensureSection(undefined);
-      if (!sec.code) {
+      if (!sec.code && !sec.details) {
         sec.code = codeObj;
       } else {
         currentSection = { code: codeObj };
@@ -509,16 +885,24 @@ export function parseMarkdownToDoc(entry) {
       continue;
     }
 
-    // H2 or H3
-    if (trimmed.startsWith("## ") || trimmed.startsWith("### ")) {
+    // Headings (##, ###, ####, #####)
+    const headingMatch = trimmed.match(/^(#{2,5})\s+(.+)$/);
+    if (headingMatch) {
       flushParagraph();
       flushList();
-      const level = trimmed.startsWith("### ") ? 3 : 2;
-      const rawTitle = trimmed.replace(/^#{2,3}\s+/, "").trim();
+      const rawLevel = headingMatch[1].length;
+      const level = rawLevel >= 4 ? 4 : rawLevel;
+      const rawTitle = headingMatch[2].trim();
       const cleanTitle = rewriteLinks(rawTitle, currentMdDir).replace(/\s*\(`[^`]+`\)\s*$/, (m) => m);
-      const id = nextHeadingId(cleanTitle);
-      headings.push({ id, text: cleanTitle, level });
-      currentSection = { title: cleanTitle };
+      const headingFileMatch =
+        rawTitle.match(/^(?:\*\*)?File:(?:\*\*)?\s*`([^`\s]+)`/i) ??
+        rawTitle.match(/\(`([^`\s]+\.(?:ts|js|json))`\)/i);
+      pendingFilename = headingFileMatch ? headingFileMatch[1] : undefined;
+      if (allowHeadingsInToc && (level === 2 || level === 3)) {
+        const id = nextHeadingId(cleanTitle);
+        headings.push({ id, text: cleanTitle, level });
+      }
+      currentSection = level >= 3 ? { title: cleanTitle, headingLevel: level } : { title: cleanTitle };
       sections.push(currentSection);
       i++;
       continue;
@@ -528,10 +912,14 @@ export function parseMarkdownToDoc(entry) {
     if (trimmed.startsWith("$$") && trimmed.endsWith("$$")) {
       flushParagraph();
       flushList();
+      pendingFilename = undefined;
       const expr = trimmed.slice(2, -2).trim();
       const sec = ensureSection(undefined);
-      if (!sec.callout) {
+      if (!sec.callout && !sec.details) {
         sec.callout = { type: "note", text: `Priority Order: \`${expr}\`` };
+      } else {
+        currentSection = { callout: { type: "note", text: `Priority Order: \`${expr}\`` } };
+        sections.push(currentSection);
       }
       i++;
       continue;
@@ -541,6 +929,7 @@ export function parseMarkdownToDoc(entry) {
     if (trimmed.startsWith(">")) {
       flushParagraph();
       flushList();
+      pendingFilename = undefined;
       const bqLines = [];
       while (i < lines.length && lines[i].trim().startsWith(">")) {
         bqLines.push(lines[i].trim().replace(/^>\s?/, ""));
@@ -567,7 +956,7 @@ export function parseMarkdownToDoc(entry) {
       );
       if (calloutText) {
         const sec = ensureSection(undefined);
-        if (!sec.callout) {
+        if (!sec.callout && !sec.text && !sec.list && !sec.code && !sec.table && !sec.details) {
           sec.callout = { type: calloutType, text: calloutText };
         } else {
           currentSection = { callout: { type: calloutType, text: calloutText } };
@@ -581,6 +970,7 @@ export function parseMarkdownToDoc(entry) {
     if (trimmed.startsWith("|") && i + 1 < lines.length && /^\|[\s:-]+\|/.test(lines[i + 1].trim())) {
       flushParagraph();
       flushList();
+      pendingFilename = undefined;
       const splitRow = (rowLine) =>
         rowLine
           .trim()
@@ -596,7 +986,7 @@ export function parseMarkdownToDoc(entry) {
         i++;
       }
       const sec = ensureSection(undefined);
-      if (!sec.table) {
+      if (!sec.table && !sec.details) {
         sec.table = { headers, rows };
       } else {
         currentSection = { table: { headers, rows } };
@@ -605,28 +995,25 @@ export function parseMarkdownToDoc(entry) {
       continue;
     }
 
-    // List item (- / * / 1.)
-    const listMatch = trimmed.match(/^(?:[-*]|\d+\.)\s+(.*)$/);
-    if (listMatch) {
+    // List item (- / * / 1.) with nested indented sub-items preserved
+    const ulMatch = trimmed.match(/^[-*]\s+(.*)$/);
+    const olMatch = !ulMatch ? trimmed.match(/^\d+\.\s+(.*)$/) : null;
+    if (ulMatch || olMatch) {
       flushParagraph();
-      let itemText = listMatch[1];
-      i++;
-      while (
-        i < lines.length &&
-        lines[i].trim() !== "" &&
-        !lines[i].trim().startsWith("-") &&
-        !lines[i].trim().startsWith("*") &&
-        !/^\d+\.\s+/.test(lines[i].trim()) &&
-        !lines[i].trim().startsWith("#") &&
-        !lines[i].trim().startsWith("```") &&
-        !lines[i].trim().startsWith(">") &&
-        !lines[i].trim().startsWith("|") &&
-        lines[i].startsWith("  ")
-      ) {
-        itemText += " " + lines[i].trim();
-        i++;
+      const itemIsOrdered = Boolean(olMatch);
+      const indent = line.length - line.trimStart().length;
+      const itemText = consumeListContinuation((ulMatch || olMatch)[1]);
+      if (indent >= 2 && listBuf.length > 0) {
+        const parentItem = listBuf[listBuf.length - 1];
+        parentItem.children.push(itemText);
+        if (itemIsOrdered) parentItem.childrenOrdered = true;
+        continue;
       }
-      listBuf.push(itemText.replace(/\s+/g, " ").trim());
+      if (listBuf.length > 0 && listOrdered !== itemIsOrdered) {
+        flushList();
+      }
+      listOrdered = itemIsOrdered;
+      listBuf.push({ text: itemText, children: [], childrenOrdered: false });
       continue;
     }
 
@@ -645,6 +1032,45 @@ export function parseMarkdownToDoc(entry) {
 
   flushParagraph();
   flushList();
+  return sections;
+}
+
+export function parseMarkdownToDoc(entry) {
+  const fullPath = path.join(DOCS_DIR, entry.mdFile);
+  const raw = fs.readFileSync(fullPath, "utf8");
+  const currentMdDir = path.posix.dirname(entry.mdFile);
+  const lines = raw.split(/\r?\n/);
+
+  const headings = [];
+  const usedHeadingIds = new Map();
+  function nextHeadingId(text) {
+    let base = slugifyHeading(text) || "section";
+    const count = usedHeadingIds.get(base) || 0;
+    usedHeadingIds.set(base, count + 1);
+    return count === 0 ? base : `${base}-${count + 1}`;
+  }
+
+  let i = 0;
+  // Skip H1 and metadata header lines until first --- or ##
+  while (i < lines.length) {
+    const trimmed = lines[i].trim();
+    if (trimmed.startsWith("## ")) break;
+    if (trimmed === "---") {
+      i++;
+      break;
+    }
+    i++;
+  }
+
+  const sections = parseLinesToSections(
+    lines.slice(i),
+    headings,
+    nextHeadingId,
+    currentMdDir,
+    { codeIdx: 0 },
+    true,
+    entry.slug,
+  );
 
   return {
     slug: entry.slug,
@@ -658,6 +1084,21 @@ export function parseMarkdownToDoc(entry) {
   };
 }
 
+export const SECTION_ORDER = [
+  "Introduction",
+  "Getting Started",
+  "Core Concepts",
+  "Programming Styles",
+  "HTTP & Routing",
+  "Validation & Security",
+  "Database",
+  "Observability",
+  "CLI & Tooling",
+  "Tutorials",
+  "Operations",
+  "API Reference",
+];
+
 export function syncAllDocs() {
   fs.mkdirSync(OUT_PAGES_DIR, { recursive: true });
   for (const oldFile of fs.readdirSync(OUT_PAGES_DIR)) {
@@ -666,8 +1107,19 @@ export function syncAllDocs() {
     }
   }
 
+  const orderedManifest = DOCS_MANIFEST
+    .map((entry, idx) => ({ entry, idx }))
+    .sort((a, b) => {
+      const sa = SECTION_ORDER.indexOf(a.entry.section);
+      const sb = SECTION_ORDER.indexOf(b.entry.section);
+      const oa = sa === -1 ? 999 : sa;
+      const ob = sb === -1 ? 999 : sb;
+      return oa !== ob ? oa - ob : a.idx - b.idx;
+    })
+    .map((item) => item.entry);
+
   const docs = [];
-  for (const entry of DOCS_MANIFEST) {
+  for (const entry of orderedManifest) {
     const doc = parseMarkdownToDoc(entry);
     docs.push(doc);
 
@@ -675,26 +1127,89 @@ export function syncAllDocs() {
     fs.writeFileSync(path.join(OUT_PAGES_DIR, `${entry.slug}.ts`), pageContent, "utf8");
   }
 
-  // Lightweight client index (ALL_DOCS_SUMMARY + compact search index)
-  const searchEntries = docs.map((d) => ({
-    slug: d.slug,
-    title: d.title,
-    section: d.section,
-    description: d.description,
-    keywords: d.keywords,
-    sections: d.sections
-      .filter((s) => s.title || s.text)
-      .map((s) => ({
-        title: s.title,
-        text: s.text ? s.text.slice(0, 240) : undefined,
-      })),
-  }));
+  // Lightweight client index (ALL_DOCS_SUMMARY + enhanced weighted search index)
+  function collectSearchIndexData(doc) {
+    const sectionSnippets = [];
+    const symbolSet = new Set();
+    const claimedHeadingIds = new Set();
+
+    function extractBackticks(str) {
+      if (!str) return;
+      for (const m of str.matchAll(/`([^`\n]{2,64})`/g)) {
+        symbolSet.add(m[1].toLowerCase());
+      }
+    }
+
+    function walk(secs, allowHeadingMatch) {
+      for (const s of secs) {
+        let matchedHeadingId;
+        if (allowHeadingMatch && s.title && s.headingLevel !== 4) {
+          const match = doc.headings?.find(
+            (h) => h.text === s.title && !claimedHeadingIds.has(h.id),
+          );
+          if (match) {
+            claimedHeadingIds.add(match.id);
+            matchedHeadingId = match.id;
+          }
+        }
+        if (s.title) extractBackticks(s.title);
+        if (s.text) extractBackticks(s.text);
+        if (s.callout?.text) extractBackticks(s.callout.text);
+        if (s.list) {
+          for (const item of s.list) extractBackticks(item);
+        }
+        if (s.table?.rows) {
+          for (const row of s.table.rows) {
+            if (row[0]) {
+              extractBackticks(row[0]);
+              const cleanCell = row[0].replace(/[`*]/g, "").trim().toLowerCase();
+              if (cleanCell.length >= 2 && cleanCell.length <= 48) {
+                symbolSet.add(cleanCell);
+              }
+            }
+          }
+        }
+        if (s.title || s.text || s.list?.length || s.callout?.text) {
+          const rawPreview =
+            s.text ||
+            s.callout?.text ||
+            (s.list ? s.list.slice(0, 2).join(" • ") : undefined);
+          const cleanPreview = rawPreview
+            ? rawPreview.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").slice(0, 220)
+            : undefined;
+          sectionSnippets.push({
+            ...(matchedHeadingId ? { id: matchedHeadingId } : {}),
+            title: s.title,
+            text: cleanPreview,
+          });
+        }
+        if (s.details?.sections) {
+          walk(s.details.sections, false);
+        }
+      }
+    }
+
+    walk(doc.sections, true);
+    const symbols = Array.from(symbolSet);
+    return {
+      slug: doc.slug,
+      title: doc.title,
+      section: doc.section,
+      description: doc.description,
+      keywords: doc.keywords,
+      symbols,
+      sections: sectionSnippets,
+    };
+  }
+
+  const searchEntries = docs.map(collectSearchIndexData);
 
   const indexTs = `// AUTO-GENERATED from docs/**/*.md via scripts/sync-docs.mjs. Do not edit manually.
 import type { DocNavSummary } from "./types.js";
 
 export interface SearchResult {
   slug: string;
+  anchorId?: string;
   title: string;
   section: string;
   matchContext: string;
@@ -718,58 +1233,136 @@ interface SearchDocEntry {
   section: string;
   description: string;
   keywords: string[];
-  sections: { title?: string; text?: string }[];
+  symbols: string[];
+  sections: { id?: string; title?: string; text?: string }[];
 }
 
 const DOCS_SEARCH_INDEX: SearchDocEntry[] = ${JSON.stringify(searchEntries, null, 2)};
 
-export function searchDocs(query: string): SearchResult[] {
+export type SearchCategory = "all" | "guides" | "styles" | "tutorials" | "api" | "cli" | "troubleshooting";
+
+function matchesSearchCategory(doc: SearchDocEntry, category: SearchCategory): boolean {
+  if (category === "all") return true;
+  if (category === "styles") return doc.section === "Programming Styles";
+  if (category === "tutorials") return doc.section === "Tutorials";
+  if (category === "api") return doc.section === "API Reference";
+  if (category === "cli") return doc.section === "CLI & Tooling";
+  if (category === "troubleshooting") return doc.slug === "troubleshooting";
+  return (
+    doc.section !== "Programming Styles" &&
+    doc.section !== "Tutorials" &&
+    doc.section !== "API Reference" &&
+    doc.section !== "CLI & Tooling"
+  );
+}
+
+export function searchDocs(query: string, category: SearchCategory = "all"): SearchResult[] {
   if (!query || query.trim().length === 0) return [];
   const q = query.toLowerCase().trim();
-  const results: SearchResult[] = [];
+  const terms = q.split(/\\s+/).filter(Boolean);
+  const scored: { result: SearchResult; score: number }[] = [];
 
   for (const doc of DOCS_SEARCH_INDEX) {
-    let matched = false;
+    if (!matchesSearchCategory(doc, category)) continue;
+    const titleLow = doc.title.toLowerCase();
+    const sectionLow = doc.section.toLowerCase();
+    const descLow = doc.description.toLowerCase();
+    const keywordsLow = doc.keywords.map((k) => k.toLowerCase());
+    const symbolsLow = doc.symbols;
+
+    const fullHaystack = [
+      titleLow,
+      sectionLow,
+      descLow,
+      ...keywordsLow,
+      ...symbolsLow,
+      ...doc.sections.map((s) => \`\${s.title || ""} \${s.text || ""}\`.toLowerCase()),
+    ].join(" ");
+
+    if (!terms.every((t) => fullHaystack.includes(t))) {
+      continue;
+    }
+
+    let score = 0;
     let matchContext = doc.description;
 
-    if (doc.title.toLowerCase().includes(q)) {
-      matched = true;
+    if (titleLow === q) {
+      score += 120;
       matchContext = \`Title match: \${doc.title} — \${doc.description}\`;
-    } else if (doc.keywords.some((k) => k.toLowerCase().includes(q))) {
-      matched = true;
-      matchContext = \`Keyword match in \${doc.section} — \${doc.description}\`;
-    } else if (doc.description.toLowerCase().includes(q)) {
-      matched = true;
-      matchContext = doc.description;
-    } else {
-      for (const sec of doc.sections) {
-        if (sec.title?.toLowerCase().includes(q)) {
-          matched = true;
-          matchContext = \`Section: \${sec.title} — \${sec.text?.slice(0, 100) || ""}\`;
-          break;
-        }
-        if (sec.text?.toLowerCase().includes(q)) {
-          matched = true;
-          const idx = sec.text.toLowerCase().indexOf(q);
-          const start = Math.max(0, idx - 40);
-          const end = Math.min(sec.text.length, idx + 80);
-          matchContext = \`"...\${sec.text.slice(start, end)}..."\`;
-          break;
-        }
+    } else if (titleLow.includes(q)) {
+      score += 90;
+      matchContext = \`Title match: \${doc.title} — \${doc.description}\`;
+    }
+
+    const kwExact = keywordsLow.some((k) => k === q);
+    const kwMatch = keywordsLow.some((k) => k.includes(q));
+    if (kwExact || kwMatch) {
+      score += kwExact ? 80 : 60;
+      if (score < 90) {
+        matchContext = \`Keyword match in \${doc.section} — \${doc.description}\`;
       }
     }
 
-    if (matched) {
-      results.push({
+    const symMatch = symbolsLow.find((sym) => sym.includes(q));
+    if (symMatch) {
+      score += symMatch === q ? 70 : 45;
+      if (score < 80) {
+        matchContext = \`API / symbol match: \${symMatch} — \${doc.description}\`;
+      }
+    }
+
+    if (descLow.includes(q)) {
+      score += 40;
+    }
+
+    let matchedAnchorId: string | undefined;
+    for (const sec of doc.sections) {
+      const secTitleLow = sec.title?.toLowerCase() || "";
+      const secTextLow = sec.text?.toLowerCase() || "";
+      if (terms.every((t) => secTitleLow.includes(t))) {
+        score += 50;
+        if (!matchedAnchorId && sec.id) {
+          matchedAnchorId = sec.id;
+        }
+        if (score < 85) {
+          matchContext = \`Section: \${sec.title} — \${sec.text?.slice(0, 100) || ""}\`;
+        }
+        break;
+      }
+      if (secTextLow.includes(q)) {
+        score += 25;
+        if (!matchedAnchorId && sec.id) {
+          matchedAnchorId = sec.id;
+        }
+        if (score < 70) {
+          const idx = secTextLow.indexOf(q);
+          const start = Math.max(0, idx - 40);
+          const end = Math.min(sec.text!.length, idx + 80);
+          matchContext = \`"...\${sec.text!.slice(start, end)}..."\`;
+        }
+        break;
+      }
+    }
+
+    if (score === 0) {
+      // Multi-term cross-field match
+      score = 15;
+    }
+
+    scored.push({
+      score,
+      result: {
         slug: doc.slug,
+        ...(matchedAnchorId ? { anchorId: matchedAnchorId } : {}),
         title: doc.title,
         section: doc.section,
         matchContext,
-      });
-    }
+      },
+    });
   }
 
-  return results;
+  scored.sort((a, b) => b.score - a.score);
+  return scored.map((item) => item.result);
 }
 `;
   fs.writeFileSync(path.join(ROOT, "src", "shared", "docs-index.ts"), indexTs, "utf8");
@@ -785,11 +1378,26 @@ export const DOCS_LOADERS: Record<string, () => Promise<{ default: DocItem }>> =
 ${loaderCases}
 };
 
+const DOC_CACHE = new Map<string, Promise<DocItem>>();
+
+export function preloadDocBySlug(slug: string): void {
+  const loader = DOCS_LOADERS[slug];
+  if (!loader || DOC_CACHE.has(slug)) return;
+  DOC_CACHE.set(
+    slug,
+    loader().then((mod) => mod.default),
+  );
+}
+
 export async function loadDocBySlug(slug: string): Promise<DocItem | null> {
   const loader = DOCS_LOADERS[slug];
   if (!loader) return null;
-  const mod = await loader();
-  return mod.default;
+  let pending = DOC_CACHE.get(slug);
+  if (!pending) {
+    pending = loader().then((mod) => mod.default);
+    DOC_CACHE.set(slug, pending);
+  }
+  return pending;
 }
 `;
   fs.writeFileSync(path.join(ROOT, "src", "shared", "docs-loaders.ts"), loadersTs, "utf8");
@@ -807,7 +1415,7 @@ export const DOCS_DATA: DocItem[] = [
 ${items}
 ];
 
-export { ALL_DOCS_SUMMARY, searchDocs, type SearchResult } from "./docs-index.js";
+export { ALL_DOCS_SUMMARY, searchDocs, type SearchCategory, type SearchResult } from "./docs-index.js";
 `;
   fs.writeFileSync(path.join(ROOT, "src", "shared", "docs-data.ts"), docsDataTs, "utf8");
   return docs;

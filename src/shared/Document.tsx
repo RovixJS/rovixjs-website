@@ -163,7 +163,7 @@ export function Document({
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var k='rovix-theme-preference';var p=localStorage.getItem(k);var sysDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var pref=p||(sysDark?'dark':'light');var isDark=pref==='dark'||(pref==='system'&&sysDark);var res=isDark?'dark':'light';var r=document.documentElement;r.classList.remove('light','dark');r.classList.add(res);r.setAttribute('data-theme',res);r.setAttribute('data-theme-preference',p||'light');r.style.colorScheme=res;}catch(e){document.documentElement.classList.add('light');}})();`,
+            __html: `(function(){try{var k='rovix-theme-preference';var p=localStorage.getItem(k);var pref=p||'light';var sysDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var isDark=pref==='dark'||(pref==='system'&&sysDark);var res=isDark?'dark':'light';var r=document.documentElement;r.classList.remove('light','dark');r.classList.add(res);r.setAttribute('data-theme',res);r.setAttribute('data-theme-preference',pref);r.style.colorScheme=res;}catch(e){document.documentElement.classList.add('light');}})();`,
           }}
         />
         {assets.css && <link rel="stylesheet" href={assets.css} />}

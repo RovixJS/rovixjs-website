@@ -1,196 +1,423 @@
 # Application Lifecycle & Node HTTP Server Lifecycle
 
-**Framework Packages:** `@rovixjs/core` (`packages/core/src/lifecycle.ts`, `application.ts`), `@rovixjs/http` (`packages/http/src/index.ts`), `@rovixjs/node` (`packages/node/src/index.ts`)  
-**Audience:** Backend Developers, SREs, Platform Engineers  
-**Level:** Beginner to Intermediate  
-**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md)  
-**Related Guides:** [Configuration](./CONFIGURATION.md), [Core Concepts](./DEPENDENCY_INJECTION.md), [Production Deployment](../operations/DEPLOYMENT.md)
+**Framework Packages:** `@rovixjs-internal/core` (`packages/core/src/lifecycle.ts`, `application.ts`), `@rovixjs-internal/http`, `@rovixjs-internal/node`
+**Audience:** Backend Developers, SREs, Platform Engineers
+**Level:** Beginner to Intermediate
+**Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md)
+**Related Guides:** [Configuration](./CONFIGURATION.md), [Core Concepts (DI & Features)](./DEPENDENCY_INJECTION.md), [Production Deployment](../operations/DEPLOYMENT.md)
 
 ---
 
-## 1. What Is This & Why Does RovixJS Separate Core and HTTP Lifecycles?
+## 1. Learn: Why RovixJS Separates Core and HTTP Lifecycles
 
-RovixJS intentionally **decouples Core application orchestration from HTTP transport**. As defined in `ADR-027`:
+Production services must start deterministically, validate configuration and dependencies before serving traffic, roll back partial startup if initialization fails, and drain active HTTP responses cleanly on shutdown.
 
-- **Core Lifecycle (`@rovixjs/core`)** manages configuration validation, dependency injection graph initialization, provider hooks, registered resources (databases, loggers, HTTP servers), startup rollback, and bounded reverse-order disposal — **without importing `node:http`**.
-- **Node HTTP Server Lifecycle (`@rovixjs/node` & `@rovixjs/http`)** manages TCP socket creation, binding, listening, error containment, and socket connection draining on its own independent `HttpServerState` machine.
+RovixJS achieves this through `ADR-023` and `ADR-027` by **decoupling Core application orchestration from HTTP transport**:
+
+- **Core Lifecycle (`@rovixjs-internal/core`)** manages configuration validation, DI initialization, provider hooks, registered resources, startup rollback, and reverse-order disposal — **without importing `node:http`**. Use Core directly for headless workers or CLI runners.
+- **Node HTTP Server Lifecycle (`@rovixjs-internal/node` & `@rovixjs-internal/http`)** manages TCP socket creation, binding, listening, error containment, and socket connection draining on its own `HttpServerState` machine.
 
 > [!IMPORTANT]
-> **Critical API Facts (Verified Against Source)**:
+> **Critical State Facts**:
 > 1. Core `ApplicationState` has **6 states**: `"created"`, `"initializing"`, `"ready"`, `"shuttingDown"`, `"stopped"`, `"failed"`.
 > 2. Node HTTP `HttpServerState` has **6 separate states**: `"idle"`, `"starting"`, `"listening"`, `"closing"`, `"closed"`, `"failed"`.
-> 3. **Neither Core nor Node has `"uninitialized"`, `"running"`, `"stopping"`, `"terminated"`, or `app.start()`.**
+> 3. Neither Core nor Node uses `"running"`, `"uninitialized"`, or `app.start()`.
 
 ---
 
-## 2. Core Application State Machine (`ApplicationState`)
+## 2. Understand: State Machines & Transactional Rollback
 
-Defined in `packages/core/src/lifecycle.ts`:
+### Core `ApplicationState` Machine
 
-```typescript
-export type ApplicationState =
-  | "created"
-  | "initializing"
-  | "ready"
-  | "shuttingDown"
-  | "stopped"
-  | "failed";
+```text
+   created ──► initializing ──► ready ──► shuttingDown ──► stopped
+                    │                         ▲   │
+                    ▼                         │   ▼
+                  failed ─────────────────────┘ failed
 ```
-
-```mermaid
-stateDiagram-v2
-    [*] --> created
-    created --> initializing : app.initialize()
-    created --> shuttingDown : app.shutdown()
-    initializing --> ready : Providers & resources initialized
-    initializing --> failed : Startup error (+ reverse rollback)
-    ready --> shuttingDown : app.shutdown() / app.close()
-    ready --> failed : Fatal failure transition
-    failed --> shuttingDown : app.shutdown() cleanup
-    shuttingDown --> stopped : All resources disposed (LIFO)
-    shuttingDown --> failed : Unrecoverable shutdown failure
-    stopped --> [*]
-```
-
-### Exact Core Transitions (`isLifecycleTransitionAllowed`)
 
 | Current State | Allowed Next States | Meaning & Trigger |
 | :--- | :--- | :--- |
-| **`created`** | `initializing`, `shuttingDown` | Instance constructed; configuration, DI graph, and resources not yet initialized. Can transition directly to `shuttingDown` if shut down before starting. |
-| **`initializing`** | `ready`, `failed` | Providers instantiating in topological order; custom `initialize()` hooks and resource registrations running. Concurrent calls to `initialize()` coalesce onto the active startup promise. |
-| **`ready`** | `shuttingDown`, `failed` | All providers and registered resources initialized cleanly. Note: Core has no `"running"` state — **`"ready"` IS the operational state**. |
-| **`shuttingDown`** | `stopped`, `failed` | Core disposes resources in **reverse registration order (LIFO)** inside bounded `shutdownTimeoutMs` (default `10_000` ms). Concurrent `shutdown()` calls coalesce. |
-| **`failed`** | `shuttingDown` | Startup failed (with reverse rollback already attempted) or runtime error flagged `app.failure`; `shutdown()` can still run idempotent cleanup. |
-| **`stopped`** | *(Terminal — none)* | Cleanup finished; calling `initialize()` again throws `LifecycleStateError` (`ROVIX_CORE_INVALID_LIFECYCLE_STATE`). |
+| **`created`** | `initializing`, `shuttingDown` | Instance constructed; zero sockets open; can shut down cleanly even before starting. |
+| **`initializing`** | `ready`, `failed` | Config validating, DI graph instantiating, custom `initialize()` hooks & resources registering. Concurrent `initialize()` calls coalesce. |
+| **`ready`** | `shuttingDown`, `failed` | Providers and registered resources initialized cleanly (`"ready"` is Core's operational state). |
+| **`shuttingDown`** | `stopped`, `failed` | Core disposes owned resources in **reverse registration order (LIFO)** bounded by `shutdownTimeoutMs` (default `10_000` ms). |
+| **`failed`** | `shuttingDown` | Startup failed (rollback attempted) or shutdown errored (`app.failure` holds root diagnostic error). `shutdown()` cleans up remaining resources. |
+| **`stopped`** | *(Terminal — none)* | Cleanup completed; calling `initialize()` again throws `LifecycleStateError` (`ROVIX_CORE_INVALID_LIFECYCLE_STATE`). |
 
----
+### Node `HttpServerState` Machine
 
-## 3. Node HTTP Server State Machine (`HttpServerState`)
-
-Defined in `packages/http/src/index.ts` and implemented on `NodeHttpServerAdapter` (`packages/node/src/index.ts`):
-
-```typescript
-export type HttpServerState =
-  | "idle"
-  | "starting"
-  | "listening"
-  | "closing"
-  | "closed"
-  | "failed";
-```
-
-```mermaid
-stateDiagram-v2
-    [*] --> idle
-    idle --> starting : server.listen()
-    starting --> listening : Socket bound & accepting requests
-    starting --> failed : Pre-listen error (e.g., EADDRINUSE)
-    listening --> closing : server.close()
-    closing --> closed : Connections drained
-    closing --> failed : Error during close
-    failed --> closing : Idempotent cleanup close()
-    closed --> [*]
+```text
+     idle ──► starting ──► listening ──► closing ──► closed
+                  │                         │
+                  ▼                         ▼
+                failed ─────────────────► closing / failed
 ```
 
 ### How `createNodeHttpApplication` Bridges Both Lifecycles
 
-When you use `createNodeHttpApplication()` (aliased as `createApplication()`):
-
-1. **Construction (`"created"` / `"idle"`)**: Zero side effects; no TCP port is opened yet (`app.address` is `undefined`).
-2. **Initialization (`app.initialize()` or `app.listen(port, host)`)**:
-   - Calling `app.listen(port, host)` while `app.state === "created"` first runs `await app.initialize()`.
-   - Inside `initialize()`:
-     1. Core builds the container and instantiates singleton providers & features (such as database pools).
-     2. Router compiles method-specific radix tries and binds controller instances from the container.
-     3. Custom `options.initialize(context)` runs.
-     4. Node adapter registers `http:node-server` in Core `ResourceManager` **after** earlier application resources (so HTTP stops **first** during reverse LIFO shutdown!).
-     5. `await server.listen()` binds the socket (`server.state` -> `"listening"`).
-     6. Only **after** the HTTP server is listening does Core transition to `"ready"`.
+1. **Construction (`"created"` / `"idle"`)**: Zero side effects; no TCP port opened (`app.address === undefined`).
+2. **Initialization (`app.listen(port, host)` or `app.initialize()`)**:
+   - Builds the Core container and instantiates singleton providers & features (e.g., database pools).
+   - Compiles method-specific radix routes and binds DI controllers.
+   - Executes custom `options.initialize(context)`.
+   - Registers `"http:node-server"` in Core `ResourceManager` **after** earlier resources so HTTP stops **first** during reverse shutdown.
+   - Binds the TCP socket (`server.state` → `"listening"`, defaulting to `127.0.0.1:3000` unless `http: { port: 0 }` is configured—pass `port: 0` in tests that also exercise `app.handle(req)` to avoid `EADDRINUSE`) and only then transitions Core `app.state` → `"ready"`. Use Core `createApplication()` / `createRouter()` directly when you want zero TCP sockets.
 3. **Graceful Shutdown (`app.shutdown()` or `app.close(signal)`)**:
-   - `app.close(signal)` delegates to `app.shutdown()`.
-   - Core transitions to `"shuttingDown"` and invokes `http:node-server` disposal **first**: `server.close()` stops accepting new TCP connections, drains active responses, and if Core's `shutdownTimeoutMs` (`AbortSignal`) expires, calls `nativeServer.closeAllConnections()` so the application deadline stays authoritative (`ADR-027`).
-   - Core then disposes remaining resources (e.g., database pools, observability processors, loggers) in reverse order, ending in Core `"stopped"` and `server.state === "closed"`.
+   - Stops accepting new connections first, drains in-flight responses, and enforces `shutdownTimeoutMs` (`AbortSignal` calls `closeAllConnections()` on expiry).
+   - Disposes database pools, telemetry, and loggers in reverse order, ending in `app.state === "stopped"` and `server.state === "closed"`.
 
 ---
 
-## 4. Rollback, Timeouts, and Invalid Transitions
+## 3. Quick Start: Headless Core Worker Lifecycle
 
-- **Startup Rollback**: If any provider, `initialize()` hook, or `server.listen()` fails (for example `EADDRINUSE`), Core wraps the root cause in `ApplicationInitializationError` (`ROVIX_CORE_INITIALIZATION_FAILED`), transitions to `"failed"`, and disposes any already-registered resources in reverse order bounded by `rollbackTimeoutMs` (default `10_000` ms).
-- **Shutdown Timeouts**: `shutdownTimeoutMs` defaults to `10_000` ms. Exceeding a resource disposal deadline raises `ResourceCleanupTimeoutError` (`ROVIX_CORE_RESOURCE_CLEANUP_TIMEOUT`) aggregated into `ApplicationShutdownError` (`ROVIX_CORE_SHUTDOWN_FAILED`).
-- **Invalid Transitions**: Calling `app.initialize()` after `"stopped"`, registering routes/middleware on a `NodeHttpApplication` when `app.state !== "created"`, or calling `listen()` on a closing/closed server throws `LifecycleStateError` (`ROVIX_CORE_INVALID_LIFECYCLE_STATE`) or `HttpServerStateError`.
+**File:** `src/lifecycle-quickstart.ts`
 
----
+```ts
+import { createApplication } from "@rovixjs-internal/core";
 
-## 5. Complete Runnable Example (Readiness Probe + Signal Shutdown)
+const events: string[] = [];
 
-> [!NOTE]
-> RovixJS intentionally **does not** auto-register `SIGINT` or `SIGTERM` handlers or call `process.exit()` (`ADR-027`). Always attach signal handlers in your entry file so tests and multi-app processes remain isolated.
-
-```typescript
-import { createNodeHttpApplication } from "@rovixjs/node";
-import { defineProvider, createToken } from "@rovixjs/core";
-
-const DB_POOL = createToken<{ closed: boolean }>("db.pool");
-
-const app = createNodeHttpApplication({
-  rollbackTimeoutMs: 5_000,
-  shutdownTimeoutMs: 10_000,
-  http: {
-    host: "127.0.0.1",
-    port: 0, // Use OS ephemeral port in tests, or 3000 in prod
+const app = createApplication({
+  configuration: {
+    input: { workerName: "email-dispatcher" },
+    validate: (raw) => raw as { readonly workerName: string },
   },
-  providers: [
-    defineProvider<unknown>({
-      provide: DB_POOL,
-      factory: () => ({ closed: false }),
-      dispose: async (pool) => {
-        (pool as { closed: boolean }).closed = true;
+  initialize(context) {
+    events.push(`init:${context.configuration.get().workerName}`);
+    context.registerResource({
+      name: "queue-channel",
+      dispose() {
+        events.push("dispose:queue-channel");
       },
-    }),
-  ],
-  routes: (r) => {
-    r.get("/health/live", (ctx) => ctx.json({ status: "ok" }));
-
-    // Accurate readiness check across BOTH Core and Node HTTP lifecycles
-    r.get("/health/ready", (ctx) => {
-      const ready = app.state === "ready" && app.server.state === "listening";
-      return ctx.json(
-        {
-          ready,
-          coreState: app.state,
-          httpServerState: app.server.state,
-        },
-        ready ? 200 : 503,
-      );
     });
   },
 });
 
-const addr = await app.listen();
-console.log(`Listening on http://${addr.host}:${addr.port} | core=${app.state} | http=${app.server.state}`);
+console.log("Initial state:", app.state); // "created"
+await app.initialize();
+console.log("Running state:", app.state); // "ready"
+await app.shutdown();
+console.log("Final state:", app.state); // "stopped"
+console.log("Events:", events);
+```
 
-const handleSignal = async (signal: string) => {
-  console.log(`Received ${signal}; draining HTTP before disposing providers...`);
-  await app.shutdown();
-  console.log(`Final states: core=${app.state} | http=${app.server.state}`);
-};
+Expected output:
 
-process.once("SIGINT", () => void handleSignal("SIGINT"));
-process.once("SIGTERM", () => void handleSignal("SIGTERM"));
+```text
+Initial state: created
+Running state: ready
+Final state: stopped
+Events: [ 'init:email-dispatcher', 'dispose:queue-channel' ]
 ```
 
 ---
 
-## 6. Common Mistakes to Avoid
+## 4. Explore API: Lifecycle Functions & Application Contracts
 
-- **Checking `app.state === "running"`**: Never exists; check `app.state === "ready" && app.server.state === "listening"`.
-- **Calling `app.start()`**: Never exists; call `await app.listen(port, host)` or `await app.initialize()`.
-- **Mutating routes after startup**: Calling `app.get(...)` or `app.use(...)` after `initialize()` throws `LifecycleStateError`.
-- **Assuming automatic `SIGTERM` handling**: Explicitly call `await app.shutdown()` on `SIGINT`/`SIGTERM` in `src/server.ts`.
+### `createApplication` (`@rovixjs-internal/core`)
+
+```ts
+export function createApplication<T>(options: ApplicationOptions<T>): CoreApplication<T>;
+```
+
+- **`configuration`** (`ConfigurationDefinition<T>`, **required**): Validated before providers start.
+- **`features`**, **`providers`**, **`overrides`**: Feature modules, top-level providers, and test replacements.
+- **`initialize`** (`(context: ApplicationInitializationContext<T>) => Promise<void> | void`): Startup hook receiving `configuration`, `ApplicationContainer`, `registerResource`, and compiled `routes`.
+- **`logger`** (`CoreLogger`, optional): Core diagnostic logger.
+- **`rollbackTimeoutMs`** (`number`, default: `10_000`) & **`shutdownTimeoutMs`** (`number`, default: `10_000`): Must be finite non-negative numbers (`RangeError` otherwise).
+
+### `isLifecycleTransitionAllowed` (`@rovixjs-internal/core`)
+
+**File:** `src/check-transitions.ts`
+
+```ts
+import { isLifecycleTransitionAllowed } from "@rovixjs-internal/core";
+
+console.log(isLifecycleTransitionAllowed("created", "initializing")); // true
+console.log(isLifecycleTransitionAllowed("ready", "shuttingDown")); // true
+console.log(isLifecycleTransitionAllowed("stopped", "initializing")); // false
+```
+
+### Properties & Methods on `CoreApplication<T>`
+
+- `app.state`: `"created" | "initializing" | "ready" | "shuttingDown" | "stopped" | "failed"`.
+- `app.configuration`: `ConfigurationSnapshot<T> | undefined`.
+- `app.container`: `ApplicationContainer | undefined`.
+- `app.routes`: `readonly CompiledFeatureRoute[]`.
+- `app.failure`: `ApplicationInitializationError | ApplicationShutdownError | undefined`.
+- `app.initialize(): Promise<void>`: Transitions `"created" -> "initializing" -> "ready"` (or rolls back into `"failed"`). Note: Internal `ResourceManager` enforces valid resource names (`1–128` chars, no ASCII control characters) and aborts cleanup with `AbortSignal` on timeout.
+- `app.shutdown(): Promise<void>` (and `app.close(signal?)` on `NodeHttpApplication`): Coalesces concurrent shutdown callers, disposes in LIFO order, resolves cleanly if already `"stopped"`.
 
 ---
 
-## 7. Next Steps
+## 5. Practical Examples
 
-- [Configuration](./CONFIGURATION.md) — Learn how `createConfigurationSnapshot` validates and freezes settings before `"ready"`.
-- [Production Deployment](../operations/DEPLOYMENT.md) — Configure container health probes and shutdown grace periods.
+### Example 1: Automatic Startup Rollback Proof
+
+**File:** `src/rollback-demo.ts`
+
+```ts
+import { ApplicationInitializationError, createApplication } from "@rovixjs-internal/core";
+
+const log: string[] = [];
+
+const app = createApplication({
+  configuration: { input: {}, validate: (v) => v },
+  initialize(context) {
+    context.registerResource({
+      name: "primary-cache",
+      dispose() {
+        log.push("rolled-back:primary-cache");
+      },
+    });
+    log.push("registered:primary-cache");
+    throw new Error("Upstream license check failed");
+  },
+});
+
+try {
+  await app.initialize();
+} catch (error) {
+  console.log("Is init error:", error instanceof ApplicationInitializationError);
+  console.log("App state:", app.state); // "failed"
+  console.log("Rollback log:", log);
+}
+```
+
+### Example 2: Explicit Signal Shutdown & Readiness Probe
+
+**File:** `src/signal-shutdown.ts`
+
+```ts
+import { createApplication } from "@rovixjs-internal/node";
+
+const app = createApplication({ shutdownTimeoutMs: 5_000 });
+
+app.get("/health/live", (ctx) => ctx.json({ status: "ok" }));
+
+app.get("/health/ready", (ctx) => {
+  const ready = app.state === "ready" && app.server.state === "listening";
+  return ctx.json({ ready, coreState: app.state, httpState: app.server.state }, ready ? 200 : 503);
+});
+
+const addr = await app.listen(0, "127.0.0.1");
+console.log(`Listening on http://${addr.host}:${String(addr.port)} (${app.state})`);
+
+const handleSignal = (): void => {
+  void app.shutdown().then(() => {
+    console.log("Shutdown complete:", app.state);
+  });
+};
+
+process.once("SIGINT", handleSignal);
+process.once("SIGTERM", handleSignal);
+```
+
+---
+
+## 6. Practice: Progressive Exercises
+
+### Exercise 1 (Beginner): Ordered Resource Cleanup
+
+- **Objective**: Verify reverse disposal order for multiple registered resources.
+- **Requirements**:
+  1. Register `"first-resource"` and `"second-resource"` in `initialize(context)`.
+  2. Push resource names into an array inside each `dispose()`.
+  3. Call `initialize()` then `shutdown()` and verify `["second-resource", "first-resource"]`.
+- **Suggested File**: `src/exercises/ex1-reverse-cleanup.ts`
+
+### Exercise 2 (Intermediate): Cooperative `AbortSignal` Deadline
+
+- **Objective**: Observe timeout cancellation when a slow resource refuses to close.
+- **Requirements**:
+  1. Set `shutdownTimeoutMs: 50`.
+  2. Register a resource whose `dispose(signal)` resolves only when `signal.addEventListener("abort", ...)` fires.
+  3. Verify `await app.shutdown()` rejects with `ApplicationShutdownError` and sets `app.state === "failed"`.
+- **Suggested File**: `src/exercises/ex2-abort-timeout.ts`
+
+<details>
+<summary>Solutions for Exercises 1 and 2</summary>
+
+**File:** `src/exercises/ex1-reverse-cleanup.ts`
+
+```ts
+import { createApplication } from "@rovixjs-internal/core";
+
+const disposed: string[] = [];
+
+const app = createApplication({
+  configuration: { input: {}, validate: (v) => v },
+  initialize(context) {
+    context.registerResource({
+      name: "first-resource",
+      dispose() {
+        disposed.push("first-resource");
+      },
+    });
+    context.registerResource({
+      name: "second-resource",
+      dispose() {
+        disposed.push("second-resource");
+      },
+    });
+  },
+});
+
+await app.initialize();
+await app.shutdown();
+console.log("Dispose order:", disposed);
+```
+
+**File:** `src/exercises/ex2-abort-timeout.ts`
+
+```ts
+import { ApplicationShutdownError, createApplication } from "@rovixjs-internal/core";
+
+const app = createApplication({
+  configuration: { input: {}, validate: (v) => v },
+  shutdownTimeoutMs: 50,
+  initialize(context) {
+    context.registerResource({
+      name: "hanging-worker",
+      dispose(signal) {
+        return new Promise<void>((resolve) => {
+          signal.addEventListener("abort", () => {
+            console.log("AbortSignal received by hanging-worker");
+            resolve();
+          });
+        });
+      },
+    });
+  },
+});
+
+await app.initialize();
+try {
+  await app.shutdown();
+} catch (error) {
+  console.log("Shutdown error:", error instanceof ApplicationShutdownError);
+  console.log("App state:", app.state);
+}
+```
+
+</details>
+
+---
+
+## 7. Build: Worker and Graceful HTTP Drain Service Mini-Project
+
+### Objective
+
+Manage an interval worker via `context.registerResource` inside a Node HTTP API so both startup and graceful shutdown leave zero leaked timers or open sockets.
+
+### Directory Structure
+
+```text
+graceful-service/
+└── src/
+    ├── telemetry-worker.ts
+    └── server.ts
+```
+
+### Complete Source Files
+
+**File:** `src/telemetry-worker.ts`
+
+```ts
+import type { DisposableResource } from "@rovixjs-internal/core";
+
+export interface TelemetryWorker {
+  readonly resource: DisposableResource;
+  recordRequest(): void;
+  snapshot(): { readonly totalRequests: number; readonly stopped: boolean };
+}
+
+export function createTelemetryWorker(): TelemetryWorker {
+  let totalRequests = 0;
+  let stopped = false;
+
+  const timer = setInterval(() => {
+    // Periodic flush simulation
+  }, 30_000);
+  timer.unref();
+
+  return {
+    resource: {
+      name: "telemetry-flush-worker",
+      dispose() {
+        stopped = true;
+        clearInterval(timer);
+      },
+    },
+    recordRequest() {
+      totalRequests += 1;
+    },
+    snapshot() {
+      return { totalRequests, stopped };
+    },
+  };
+}
+```
+
+**File:** `src/server.ts`
+
+```ts
+import { createApplication } from "@rovixjs-internal/node";
+import { createTelemetryWorker } from "./telemetry-worker.js";
+
+const worker = createTelemetryWorker();
+
+const app = createApplication({
+  shutdownTimeoutMs: 2_000,
+  initialize(context) {
+    context.registerResource(worker.resource);
+  },
+});
+
+app.get("/work", (ctx) => {
+  worker.recordRequest();
+  return ctx.json({
+    appState: app.state,
+    metrics: worker.snapshot(),
+  });
+});
+
+const address = await app.listen(0, "127.0.0.1");
+const baseUrl = `http://${address.host}:${String(address.port)}`;
+
+const res1 = await fetch(`${baseUrl}/work`);
+const res2 = await fetch(`${baseUrl}/work`);
+console.log("GET #1:", res1.status, await res1.json());
+console.log("GET #2:", res2.status, await res2.json());
+
+await app.shutdown();
+console.log("After shutdown -> state:", app.state, "worker:", worker.snapshot());
+```
+
+Expected output:
+
+```text
+GET #1: 200 { appState: 'ready', metrics: { totalRequests: 1, stopped: false } }
+GET #2: 200 { appState: 'ready', metrics: { totalRequests: 2, stopped: false } }
+After shutdown -> state: stopped worker: { totalRequests: 2, stopped: true }
+```
+
+---
+
+## 8. Common Mistakes & Troubleshooting
+
+| Symptom | Likely Cause | Solution |
+| :--- | :--- | :--- |
+| Checking `app.state === "running"` or calling `app.start()` | Neither `"running"` nor `app.start()` exists | Use `app.state === "ready" && app.server.state === "listening"` and `app.listen()` / `app.initialize()`. |
+| `ResourceRegistrationError` during shutdown | Calling `registerResource` inside a `dispose` callback or late task | Register all resources during `initialize` or provider startup. |
+| `LifecycleStateError: Cannot initialize ... stopped` | Calling `app.initialize()` on an already stopped instance | Instantiate a fresh `createApplication(...)` when restarting across tests. |
+| Process hangs after `await app.shutdown()` | Active `setInterval` not cleared on shutdown | Clear timers inside `resource.dispose()` (and call `.unref()`). |
+| Mutating routes after startup fails | Calling `app.get(...)` or `app.use(...)` after `initialize()` | Declare all routes before `listen()` / `initialize()`. |
+
+---
+
+## 9. Next Steps
+
+- [Configuration](./CONFIGURATION.md) — Validate and freeze application configuration before `"ready"`.
+- [Production Deployment](../operations/DEPLOYMENT.md) — Configure `/health/live`, `/health/ready`, and container termination grace periods.

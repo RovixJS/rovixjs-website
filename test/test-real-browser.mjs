@@ -3,7 +3,7 @@ import puppeteer from "puppeteer-core";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildServerApp } from "../dist/server/main.js";
+import { buildServerApp, DOCS_DATA } from "../dist/server/main.js";
 
 console.log("======================================================================");
 console.log("       ROVIXJS PHASE 01 — REAL BROWSER (EDGE/CHROMIUM) TEST SUITE     ");
@@ -245,6 +245,7 @@ try {
   console.log("\n[8B] New Documentation Pages Navigation");
   for (const checkPage of [
     { slug: "package-identity", title: "Package Identity & Status" },
+    { slug: "http-and-error-handling", title: "HTTP Contracts & Error Handling" },
     { slug: "validation", title: "Validation & Standard Schema" },
     { slug: "observability", title: "Observability, Tracing & Metrics" },
     { slug: "api-reference", title: "API Reference" },
@@ -260,6 +261,99 @@ try {
       assert.strictEqual(result.overflow, false);
     });
   }
+
+  // 8C. Interactive Collapsible <details>, Ordered Lists & Symbol Search
+  console.log("\n[8C] Learning UX: Ordered Lists, Interactive <details>, & Symbol Search");
+  await page.goto(`${BASE_URL}/docs/getting-started`, { waitUntil: "networkidle0" });
+  await it("Renders ordered lists and opens collapsible <details> exercise solutions", async () => {
+    const initial = await page.evaluate(() => {
+      const olCount = document.querySelectorAll("article ol, main ol").length;
+      const details = document.querySelector("details");
+      return { olCount, hasDetails: Boolean(details), initiallyOpen: details?.open ?? false };
+    });
+    assert(initial.olCount >= 1, "Expected rendered ordered list <ol>");
+    assert(initial.hasDetails, "Expected collapsible <details> block for exercise solutions");
+    assert.strictEqual(initial.initiallyOpen, false);
+
+    await page.click("details > summary");
+    const expanded = await page.evaluate(() => {
+      const details = document.querySelector("details");
+      return {
+        isOpen: details?.open ?? false,
+        codeCount: details?.querySelectorAll(".code-block-container").length ?? 0,
+      };
+    });
+    assert.strictEqual(expanded.isOpen, true, "<details> opened on summary click");
+    assert(expanded.codeCount >= 2, "Expected exercise solution code blocks inside <details>");
+  });
+
+  await page.type('input[placeholder*="Search documentation"]', "createHttpErrorHandler");
+  await page.waitForSelector("#docs-search-opt-http-and-error-handling button", { timeout: 4000 });
+  await it("API symbol search locates HTTP Contracts & Error Handling", async () => {
+    const opt = await page.$("#docs-search-opt-http-and-error-handling button");
+    assert(opt, "Search must find http-and-error-handling by exported symbol");
+    await opt.click();
+    await page.waitForFunction(
+      () =>
+        window.location.pathname === "/docs/http-and-error-handling" &&
+        document.querySelector("h1")?.textContent === "HTTP Contracts & Error Handling",
+      { timeout: 5000 },
+    );
+    const h1 = await page.evaluate(() => document.querySelector("h1")?.textContent);
+    assert.strictEqual(h1, "HTTP Contracts & Error Handling");
+  });
+
+  // 8D. Expanded Programming Styles, CLI, Tutorial Hub & AST API Reference Navigation + Interactive Widgets
+  console.log(`\n[8D] Exhaustive ${DOCS_DATA.length}-Route Documentation UX, Unique IDs & Canonical Verification`);
+  await it(`All ${DOCS_DATA.length} /docs/* routes render H1, canonical URL, Prev/Next, active sidebar, and unique DOM IDs without overflow`, async () => {
+    for (const checkPage of DOCS_DATA) {
+      const navRes = await page.goto(`${BASE_URL}/docs/${checkPage.slug}`, { waitUntil: "domcontentloaded" });
+      await page.waitForSelector("article h1", { timeout: 4000 });
+      assert.strictEqual(navRes.status(), 200, `Expected 200 for /docs/${checkPage.slug}`);
+      const audit = await page.evaluate(() => {
+        const heading = document.querySelector("article h1")?.textContent?.trim() || "";
+        const overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+        const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute("href") || "";
+        const ids = Array.from(document.querySelectorAll("[id]")).map((el) => el.id).filter(Boolean);
+        const dupIds = ids.filter((id, idx) => ids.indexOf(id) !== idx);
+        const navLinks = Array.from(document.querySelectorAll('aside[aria-label="Documentation Navigation"] nav a')).map((a) => ({
+          href: a.getAttribute("href"),
+          current: a.getAttribute("aria-current"),
+        }));
+        const pagerLinks = Array.from(document.querySelectorAll("article a")).filter((a) =>
+          a.textContent?.includes("Previous Chapter") || a.textContent?.includes("Next Chapter")
+        );
+        return {
+          heading,
+          overflow,
+          canonical,
+          dupIds,
+          activeHref: navLinks.find((n) => n.current === "page")?.href || "",
+          pagerCount: pagerLinks.length,
+        };
+      });
+      assert.strictEqual(audit.heading, checkPage.title, `H1 mismatch on /docs/${checkPage.slug}`);
+      assert.strictEqual(audit.overflow, false, `Horizontal overflow on /docs/${checkPage.slug}`);
+      assert(audit.canonical.endsWith(`/docs/${checkPage.slug}`), `Canonical mismatch on /docs/${checkPage.slug}: ${audit.canonical}`);
+      assert.strictEqual(audit.dupIds.length, 0, `Duplicate DOM IDs on /docs/${checkPage.slug}: ${audit.dupIds.join(", ")}`);
+      assert.strictEqual(audit.activeHref, `/docs/${checkPage.slug}`, `Active sidebar link mismatch on /docs/${checkPage.slug}`);
+      assert(audit.pagerCount >= 1, `Expected Prev/Next navigation link on /docs/${checkPage.slug}`);
+    }
+  });
+
+  await it("Interactive CLI explorer and RFC 7807 widgets render and respond to interactions", async () => {
+    await page.goto(`${BASE_URL}/docs/cli`, { waitUntil: "networkidle0" });
+    const cliSection = await page.$('section[aria-label="Interactive CLI Command Explorer"]');
+    assert(cliSection, "CLI command explorer widget present on /docs/cli");
+
+    await page.goto(`${BASE_URL}/docs/functional-development`, { waitUntil: "networkidle0" });
+    const styleSection = await page.$('section[aria-label="Interactive Programming Styles Explorer"]');
+    assert(styleSection, "Programming Styles explorer widget present on /docs/functional-development");
+
+    await page.goto(`${BASE_URL}/docs/overview`, { waitUntil: "networkidle0" });
+    const hubSection = await page.$('section[aria-label="RovixJS Documentation Hub"]');
+    assert(hubSection, "Docs Landing Hub widget present on /docs/overview");
+  });
 
   // 9. Mobile Responsive Layout & Menu Navigation (375x667)
   console.log("\n[9] Mobile Responsive Layout & Navigation (375x667)");
@@ -401,6 +495,142 @@ try {
   });
   await it("Headings apply consistent bold typography scale", () => {
     assert(headingFontWeight === "700" || headingFontWeight === "800" || headingFontWeight === "bold", `Font weight: ${headingFontWeight}`);
+  });
+
+  // 16. P4 QA Remediation Verification (IDs, TOC, Prev/Next Order, SEO Meta, Search, Copy Fallback, Lists, Tables)
+  console.log("\n[16] P4 UX, Navigation, Search, SEO & DOM Hygiene Verification");
+  await page.setViewport({ width: 1280, height: 800 });
+
+  // A. Client-Side SPA Navigation SEO Metadata (title, description, canonical, og:url)
+  await page.goto(BASE_URL, { waitUntil: "networkidle0" });
+  await page.click('a[href="/docs/getting-started"]');
+  await page.waitForFunction(
+    () =>
+      window.location.pathname === "/docs/getting-started" &&
+      document.querySelector("h1")?.textContent === "Getting Started" &&
+      document.head.querySelector('link[rel="canonical"]')?.getAttribute("href") === "https://rovixjs.dev/docs/getting-started",
+    { timeout: 5000 }
+  );
+  await it("Client SPA navigation updates canonical URL, meta description, and og:url", async () => {
+    const seo = await page.evaluate(() => ({
+      title: document.title,
+      canonical: document.head.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+      desc: document.head.querySelector('meta[name="description"]')?.getAttribute("content"),
+      ogUrl: document.head.querySelector('meta[property="og:url"]')?.getAttribute("content"),
+    }));
+    assert(seo.title.includes("Getting Started"), `Expected title to include Getting Started, got: ${seo.title}`);
+    assert.strictEqual(seo.canonical, "https://rovixjs.dev/docs/getting-started");
+    assert.strictEqual(seo.ogUrl, "https://rovixjs.dev/docs/getting-started");
+    assert(seo.desc && seo.desc.includes("HandlerContext"), `Unexpected stale description: ${seo.desc}`);
+  });
+
+  // B. Zero Duplicate DOM IDs & Clean TOC on API_HTTP_ROUTER & BEGINNER_PROJECTS
+  for (const slug of ["api-http-router", "beginner-projects"]) {
+    await page.goto(`${BASE_URL}/docs/${slug}`, { waitUntil: "networkidle0" });
+    await it(`Zero duplicate element IDs and clean backtick-free TOC on /docs/${slug}`, async () => {
+      const check = await page.evaluate(() => {
+        const ids = Array.from(document.querySelectorAll("[id]")).map((el) => el.id);
+        const counts = new Map();
+        for (const id of ids) counts.set(id, (counts.get(id) || 0) + 1);
+        const dups = Array.from(counts.entries()).filter(([, c]) => c > 1);
+        const tocLinks = Array.from(document.querySelectorAll('aside[aria-label="Table of contents"] nav a'));
+        const brokenToc = tocLinks
+          .map((a) => a.getAttribute("href")?.slice(1))
+          .filter((id) => !id || !document.getElementById(id));
+        const backtickToc = tocLinks.filter((a) => a.textContent?.includes("`")).map((a) => a.textContent);
+        return { dups, brokenToc, backtickToc, totalIds: ids.length };
+      });
+      assert.strictEqual(check.dups.length, 0, `Duplicate IDs on /docs/${slug}: ${JSON.stringify(check.dups)}`);
+      assert.strictEqual(check.brokenToc.length, 0, `Broken TOC targets: ${JSON.stringify(check.brokenToc)}`);
+      assert.strictEqual(check.backtickToc.length, 0, `Raw backticks in TOC: ${JSON.stringify(check.backtickToc)}`);
+    });
+  }
+
+  // C. Sidebar & Prev/Next Ordering Parity (Overview -> Package Identity -> ... -> CLI -> Tutorials ...)
+  await page.goto(`${BASE_URL}/docs/package-identity`, { waitUntil: "networkidle0" });
+  await it("Prev/Next navigation matches exact DocsSidebar section order", async () => {
+    const navOrder = await page.evaluate(() => {
+      const sidebarSlugs = Array.from(document.querySelectorAll('aside[aria-label="Documentation Navigation"] nav a'))
+        .map((a) => a.getAttribute("href")?.replace("/docs/", ""));
+      const links = Array.from(document.querySelectorAll("article a")).filter((a) =>
+        a.textContent?.includes("Previous Chapter") || a.textContent?.includes("Next Chapter")
+      );
+      const prevHref = links.find((a) => a.textContent?.includes("Previous Chapter"))?.getAttribute("href")?.replace("/docs/", "");
+      const nextHref = links.find((a) => a.textContent?.includes("Next Chapter"))?.getAttribute("href")?.replace("/docs/", "");
+      return { sidebarSlugs, prevHref, nextHref };
+    });
+    const idx = navOrder.sidebarSlugs.indexOf("package-identity");
+    assert(idx > 0, "package-identity must appear in sidebar");
+    assert.strictEqual(navOrder.prevHref, navOrder.sidebarSlugs[idx - 1]);
+    assert.strictEqual(navOrder.nextHref, navOrder.sidebarSlugs[idx + 1]);
+  });
+
+  // D. Unfiltered API Symbol Search + Deep Anchor Jump
+  await page.type('input[placeholder*="Search documentation"]', "compileProxyTrust");
+  await page.waitForSelector("#docs-search-opt-api-validation-security button", { timeout: 4000 });
+  await it("Search indexes symbols beyond index 90 and jumps to deep symbol anchor", async () => {
+    await page.click("#docs-search-opt-api-validation-security button");
+    await page.waitForFunction(
+      () => window.location.pathname === "/docs/api-validation-security" && window.location.hash.length > 1,
+      { timeout: 5000 }
+    );
+    const hash = await page.evaluate(() => window.location.hash.slice(1));
+    const exists = await page.evaluate((id) => Boolean(document.getElementById(id)), hash);
+    assert(exists, `Deep search anchor #${hash} must exist in DOM`);
+  });
+
+  // E. Nested Markdown Lists Rendered Cleanly
+  await page.goto(`${BASE_URL}/docs/application-lifecycle`, { waitUntil: "networkidle0" });
+  await it("Nested bullet lists render semantic child <ul> inside <li>", async () => {
+    const nestedCount = await page.evaluate(() => document.querySelectorAll("article li ul, article li ol").length);
+    assert(nestedCount >= 1, `Expected nested list element inside article li, found ${nestedCount}`);
+  });
+
+  // F. Rendering Hygiene (No TEXT|TEXT badge, Non-Mono Table Prose, No Strikethrough on Progress Tracker, Honest Copy Fallback)
+  await page.goto(`${BASE_URL}/docs/crud-tutorial`, { waitUntil: "networkidle0" });
+  await it("Folder tree block omits duplicate TEXT|TEXT header badge, estimates realistic read time, and avoids table font-mono", async () => {
+    const checks = await page.evaluate(() => {
+      const firstHeader = document.querySelector(".code-block-container")?.firstElementChild?.textContent || "";
+      const hasDoubleText = /TEXT\s*TEXT/i.test(firstHeader);
+      const readTimeText = document.body.innerText.match(/(\d+)\s+min read/)?.[1];
+      const tdMonoCount = Array.from(document.querySelectorAll("article table td.font-mono")).filter(
+        (td) => !td.closest(".code-block-container"),
+      ).length;
+      return { firstHeader, hasDoubleText, readMinutes: Number(readTimeText || 0), tdMonoCount };
+    });
+    assert.strictEqual(checks.hasDoubleText, false, `Redundant TEXT badge found in: ${checks.firstHeader}`);
+    assert.strictEqual(checks.tdMonoCount, 0, "Table cells should use UI sans-serif instead of global font-mono");
+    assert(checks.readMinutes >= 8 && checks.readMinutes <= 25, `Expected realistic code-weighted read time 8-25 min on crud-tutorial, got ${checks.readMinutes}`);
+
+    await page.click('section[aria-label="Curriculum Progress Tracker"] button[aria-pressed]');
+    const tracker = await page.evaluate(() => {
+      const btn = document.querySelector('section[aria-label="Curriculum Progress Tracker"] button[aria-pressed="true"]');
+      const hasLineThrough = Boolean(btn?.querySelector(".line-through"));
+      const hasDoneBadge = document.querySelector('section[aria-label="Curriculum Progress Tracker"]')?.textContent?.includes("Done");
+      return { hasLineThrough, hasDoneBadge };
+    });
+    assert.strictEqual(tracker.hasLineThrough, false, "Completed tutorial items must not use strikethrough");
+    assert.strictEqual(tracker.hasDoneBadge, true, "Completed tutorial items must display 'Done' pill");
+  });
+
+  // G. CopyButton Honest Failure State When Clipboard Is Blocked
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error("Clipboard denied")) },
+    });
+    document.execCommand = () => false;
+  });
+  await page.click('button[aria-label="Copy code to clipboard"]');
+  await it("CopyButton displays honest failure feedback instead of fake 'Copied!' when clipboard fails", async () => {
+    await page.waitForFunction(
+      () => document.querySelector(".code-block-container")?.textContent?.includes("Copy failed"),
+      { timeout: 3000 }
+    );
+    const hasFakeCopied = await page.evaluate(
+      () => Boolean(Array.from(document.querySelectorAll("button")).find((b) => b.textContent?.includes("Copied!")))
+    );
+    assert.strictEqual(hasFakeCopied, false, "CopyButton must not show 'Copied!' after failure");
   });
 
   console.log("\n======================================================");

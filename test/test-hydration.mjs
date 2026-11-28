@@ -157,41 +157,54 @@ await it("HYD-4: 404 RouteErrorResponse serializes status and renders ErrorBound
   assert(errHtml.includes("Not Found"), "ErrorBoundary rendered Not Found text");
 });
 
-// HYD-5: 500 TypeError Serialization
-await it("HYD-5: 500 TypeError serializes __subType and renders ErrorBoundary", async () => {
-  const req = new Request("http://localhost:3000/docs/crash");
-  const errContext = await staticHandler.query(req);
+// HYD-5: 500 TypeError Serialization (requires explicit ROVIX_ENABLE_TEST_ROUTES=1)
+await it("HYD-5: /docs/crash is 404 by default and returns 500 TypeError when test routes enabled", async () => {
+  const defaultCtx = await staticHandler.query(new Request("http://localhost:3000/docs/crash"));
+  assert.strictEqual(defaultCtx.statusCode, 404);
 
-  assert.strictEqual(errContext.statusCode, 500);
-  const serialized = serializeErrors(errContext.errors);
-  assert(serialized, "Errors serialized");
+  process.env.ROVIX_ENABLE_TEST_ROUTES = "1";
+  try {
+    const req = new Request("http://localhost:3000/docs/crash");
+    const errContext = await staticHandler.query(req);
 
-  const router = createStaticRouter(staticHandler.dataRoutes, errContext);
-  const errHtml = renderToString(
-    React.createElement(
-      Document,
-      {
-        nonce: "test-crash-nonce",
-        assets: { js: "/assets/entry.js" },
-        title: "500",
-        description: "Crash",
-        context: errContext,
-      },
-      React.createElement(StaticRouterProvider, { router, context: errContext, hydrate: false })
-    )
-  );
+    assert.strictEqual(errContext.statusCode, 500);
+    const serialized = serializeErrors(errContext.errors);
+    assert(serialized, "Errors serialized");
 
-  assert(errHtml.includes("500"), "ErrorBoundary rendered 500 status");
-  assert(errHtml.includes("Simulated server loader crash"), "ErrorBoundary rendered error message");
+    const router = createStaticRouter(staticHandler.dataRoutes, errContext);
+    const errHtml = renderToString(
+      React.createElement(
+        Document,
+        {
+          nonce: "test-crash-nonce",
+          assets: { js: "/assets/entry.js" },
+          title: "500",
+          description: "Crash",
+          context: errContext,
+        },
+        React.createElement(StaticRouterProvider, { router, context: errContext, hydrate: false })
+      )
+    );
+
+    assert(errHtml.includes("500"), "ErrorBoundary rendered 500 status");
+    assert(errHtml.includes("Simulated server loader crash"), "ErrorBoundary rendered error message");
+  } finally {
+    delete process.env.ROVIX_ENABLE_TEST_ROUTES;
+  }
 });
 
 // HYD-6: Redirect Handling
-await it("HYD-6: Loader redirect returns Response with status 302 and Location", async () => {
-  const req = new Request("http://localhost:3000/redirect-test");
-  const res = await staticHandler.query(req);
-  assert(res instanceof Response, "Expected Response from redirect");
-  assert.strictEqual(res.status, 302);
-  assert.strictEqual(res.headers.get("Location"), "/redirect-target");
+await it("HYD-6: Loader redirect returns Response with status 302 and Location when enabled", async () => {
+  process.env.ROVIX_ENABLE_TEST_ROUTES = "1";
+  try {
+    const req = new Request("http://localhost:3000/redirect-test");
+    const res = await staticHandler.query(req);
+    assert(res instanceof Response, "Expected Response from redirect");
+    assert.strictEqual(res.status, 302);
+    assert.strictEqual(res.headers.get("Location"), "/redirect-target");
+  } finally {
+    delete process.env.ROVIX_ENABLE_TEST_ROUTES;
+  }
 });
 
 console.log(`\n[PASS] React 19 Hydration Suite: ${passed}/${total} passed.\n`);
