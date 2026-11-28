@@ -50,9 +50,10 @@ Because workspace packages are currently pre-release (`@rovixjs-internal/*` at `
 ```bash
 node packages/create-rovixjs/bin/create-rovixjs.js tutorial-sandbox --starter minimal --package-manager pnpm --skip-install --yes
 cd tutorial-sandbox
+# Configure @rovixjs-internal/* tarball (.packages/*.tgz) or workspace resolutions in package.json, then:
 pnpm install
 # Optional peer required by @rovixjs-internal/logger-pino (Tutorial 9 / Logging guide):
 pnpm add pino
 ```
 
-Then place each tutorial's files inside `src/`, compile with `npx tsc`, and run the emitted JavaScript (`node dist/...`, or use `npx tsx src/...` in development). Every runnable code block and multi-file tutorial is continuously verified by `npm run verify:docs`.
+Then place each tutorial's files inside `src/`, compile with `npx tsc`, and run the emitted JavaScript (`node dist/src/...` with starter `"rootDir": "./"`, or `npx tsx src/...` directly in development). Every runnable code block and multi-file tutorial is continuously verified by `npm run verify:docs`.

@@ -45,7 +45,7 @@ HTTP request/response primitives, RFC 7807 Problem Details errors, middleware co
 | [`emptyResponse`](#emptyresponse) | `function` | Public | Builds a frozen bodyless HttpResponse defaulting to status 204 No Content. |
 | [`ErrorLogEvent`](#errorlogevent) | `interface` | Public | Structured error log payload passed to the logger callback configured in createHttpErrorHandler. |
 | [`ForbiddenError`](#forbiddenerror) | `class` | Public | HttpError subclass representing HTTP 403 Forbidden. |
-| [`getCachedBody`](#getcachedbody) | `function` | Public | Retrieves any previously parsed body stored for an HttpRequest in the internal WeakMap cache. |
+| [`getCachedBody`](#getcachedbody) | `function` | Internal / Plumbing | Retrieves any previously parsed body stored for an HttpRequest in the internal WeakMap cache. |
 | [`getStatusTitle`](#getstatustitle) | `function` | Public | Resolves a canonical HTTP reason phrase for common 4xx and 5xx status codes with 400/500 fallbacks. |
 | [`html`](#html) | `function` | Public | Direct named alias export of htmlResponse. |
 | [`htmlResponse`](#htmlresponse) | `function` | Public | Builds a frozen HttpResponse with an HTML string body and default UTF-8 text/html Content-Type header. |
@@ -106,7 +106,7 @@ HTTP request/response primitives, RFC 7807 Problem Details errors, middleware co
 | [`resolveHttpServerConfiguration`](#resolvehttpserverconfiguration) | `function` | Public | Validates optional host and port inputs against defaults and returns a frozen HttpServerConfiguration. |
 | [`sanitizeFilename`](#sanitizefilename) | `function` | Public | Sanitizes an uploaded multipart filename against control characters, path traversal separators, and leading dots. |
 | [`ServiceUnavailableError`](#serviceunavailableerror) | `class` | Public | HttpError subclass representing HTTP 503 Service Unavailable with expose defaulted to false. |
-| [`setCachedBody`](#setcachedbody) | `function` | Public | Stores a parsed body value (and optional parser type tag) in the WeakMap cache associated with an HttpRequest. |
+| [`setCachedBody`](#setcachedbody) | `function` | Internal / Plumbing | Stores a parsed body value (and optional parser type tag) in the WeakMap cache associated with an HttpRequest. |
 | [`text`](#text) | `function` | Public | Direct named alias export of textResponse. |
 | [`TextBodyOptions`](#textbodyoptions) | `interface` | Public | Options extending BodyReaderOptions for readTextBody to force a BufferEncoding. |
 | [`textResponse`](#textresponse) | `function` | Public | Builds a frozen HttpResponse with a plain-text string body and default UTF-8 text/plain Content-Type header. |
@@ -140,6 +140,19 @@ export declare class BadRequestError extends HttpError {
 | --- | --- | --- | --- |
 | `message` | Optional | `string` | Error message (defaults to 'Bad Request'). |
 | `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_BAD_REQUEST'). |
+
+**Example:**
+
+```ts
+import { BadRequestError } from "@rovixjs-internal/http";
+
+function requirePositiveLimit(limit: number): number {
+  if (!Number.isInteger(limit) || limit <= 0) {
+    throw new BadRequestError("Query parameter 'limit' must be a positive integer.");
+  }
+  return limit;
+}
+```
 
 **Related APIs:** [`HttpError`](#httperror) · [`HttpErrorOptions`](#httperroroptions)
 
@@ -176,7 +189,7 @@ export interface BodyParserOptions extends ParseBodyOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `limit` | Optional | `number \| undefined` | — |
+| `limit` | Optional | `number \| undefined` | Maximum request body size in bytes (alias of maxBytes; defaults to DEFAULT_MAX_BODY_BYTES). |
 
 **Related APIs:** [`createBodyParserMiddleware`](#createbodyparsermiddleware) · [`bodyParser`](#bodyparser) · [`ParseBodyOptions`](#parsebodyoptions)
 
@@ -198,7 +211,7 @@ export interface BodyReaderOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `maxBytes` | Optional | `number \| undefined` | — |
+| `maxBytes` | Optional | `number \| undefined` | Maximum allowed request payload bytes before throwing PayloadTooLargeError (413). |
 
 **Related APIs:** [`readBodyBuffer`](#readbodybuffer) · [`DEFAULT_MAX_BODY_BYTES`](#defaultmaxbodybytes)
 
@@ -277,6 +290,18 @@ export declare class ConflictError extends HttpError {
 | `message` | Optional | `string` | Error message (defaults to 'Conflict'). |
 | `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_CONFLICT'). |
 
+**Example:**
+
+```ts
+import { ConflictError } from "@rovixjs-internal/http";
+
+function assertEmailAvailable(taken: boolean, email: string): void {
+  if (taken) {
+    throw new ConflictError(`Email "${email}" is already registered.`, { code: "EMAIL_TAKEN" });
+  }
+}
+```
+
 **Related APIs:** [`HttpError`](#httperror) · [`HttpErrorOptions`](#httperroroptions)
 
 ### `createBodyParserMiddleware`
@@ -305,6 +330,16 @@ export declare function createBodyParserMiddleware<TContext extends {
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
 | `options` | Optional | `BodyParserOptions` | Optional BodyParserOptions (maxBytes resolves to options.limit ?? options.maxBytes). |
+
+**Example:**
+
+```ts
+import { createBodyParserMiddleware, type HttpRequest } from "@rovixjs-internal/http";
+
+const parser = createBodyParserMiddleware<{ body?: unknown; readonly method: string; readonly request: HttpRequest }>({
+  maxBytes: 262_144,
+});
+```
 
 **Related APIs:** [`bodyParser`](#bodyparser) · [`BodyParserOptions`](#bodyparseroptions) · [`parseRequestBody`](#parserequestbody)
 
@@ -368,11 +403,11 @@ export interface CreateHttpErrorHandlerOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `correlationIdHeader` | Optional | `string \| undefined` | — |
-| `defaultErrorMessage` | Optional | `string \| undefined` | — |
-| `defaultHeaders` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| undefined` | — |
-| `environment` | Optional | `"development" \| "production" \| "test" \| undefined` | — |
-| `logger` | Optional | `((event: ErrorLogEvent) => void) \| undefined` | — |
+| `correlationIdHeader` | Optional | `string \| undefined` | Incoming header name read to preserve request correlation IDs (default "x-correlation-id"). |
+| `defaultErrorMessage` | Optional | `string \| undefined` | Fallback client detail message used for redacted 5xx errors in production. |
+| `defaultHeaders` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| undefined` | Extra response headers merged onto emitted Problem Details responses. |
+| `environment` | Optional | `"development" \| "production" \| "test" \| undefined` | Runtime mode ("development" \| "production" \| "test"); "production" hides non-exposed 5xx stacks and diagnostics. |
+| `logger` | Optional | `((event: ErrorLogEvent) => void) \| undefined` | Callback receiving ErrorLogEvent records for 5xx or internal request failures. |
 
 **Related APIs:** [`createHttpErrorHandler`](#createhttperrorhandler) · [`ErrorLogEvent`](#errorlogevent)
 
@@ -493,6 +528,14 @@ export declare function emptyResponse(init?: HttpResponseInit | number): HttpRes
 | --- | --- | --- | --- |
 | `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults to 204). |
 
+**Example:**
+
+```ts
+import { empty } from "@rovixjs-internal/http";
+
+const res = empty(204);
+```
+
 **Related APIs:** [`emptyResponse`](#emptyresponse) · [`HttpResponse`](#httpresponse)
 
 ### `emptyResponse`
@@ -538,11 +581,11 @@ export interface ErrorLogEvent {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `correlationId` | Required | `string` | — |
-| `error` | Required | `unknown` | — |
-| `level` | Required | `"error" \| "warn"` | — |
-| `message` | Required | `string` | — |
-| `request` | Required | `HttpRequest` | — |
+| `correlationId` | Required | `string` | Resolved correlation identifier included in both logs and Problem Details responses. |
+| `error` | Required | `unknown` | Original thrown error or rejection value captured during request dispatch. |
+| `level` | Required | `"error" \| "warn"` | Severity assigned by error handler ("error" for 5xx/unknown, "warn" for handled 4xx where logged). |
+| `message` | Required | `string` | Diagnostic error message string safe for internal server logs. |
+| `request` | Required | `HttpRequest` | Incoming HttpRequest triggering the failed request. |
 
 **Related APIs:** [`CreateHttpErrorHandlerOptions`](#createhttperrorhandleroptions) · [`createHttpErrorHandler`](#createhttperrorhandler)
 
@@ -575,7 +618,7 @@ export declare class ForbiddenError extends HttpError {
 ### `getCachedBody`
 
 - **Import:** `import { getCachedBody } from "@rovixjs-internal/http";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Retrieves any previously parsed body stored for an HttpRequest in the internal WeakMap cache.
 - **Behavior & Lifecycle:** Performs a non-allocating WeakMap lookup; does not consume the request stream.
 - **Returns:** Cached parsed body value, or undefined if not yet parsed/set.
@@ -633,6 +676,14 @@ export declare function htmlResponse(data: string, init?: HttpResponseInit | num
 | --- | --- | --- | --- |
 | `data` | Required | `string` | HTML string body. |
 | `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults to 200). |
+
+**Example:**
+
+```ts
+import { html } from "@rovixjs-internal/http";
+
+const res = html("<h1>RovixJS Service</h1>", 200);
+```
 
 **Related APIs:** [`htmlResponse`](#htmlresponse) · [`HttpResponse`](#httpresponse)
 
@@ -723,12 +774,23 @@ export declare class HttpError extends Error {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `code` | readonly property (required) | `string` | — |
-| `expose` | readonly property (required) | `boolean` | — |
-| `headers` | property (optional) | `Readonly<Record<string, HttpResponseHeaderValue>> \| undefined` | — |
+| `code` | readonly property (required) | `string` | Stable uppercase RovixJS or domain error code (for example ROVIX_HTTP_BAD_REQUEST). |
+| `expose` | readonly property (required) | `boolean` | Controls whether message and diagnostic details are exposed to clients in production. |
+| `headers` | property (optional) | `Readonly<Record<string, HttpResponseHeaderValue>> \| undefined` | Optional HTTP headers merged into the Problem Details response. |
 | `statusCode` | readonly property (required) | `number` | HTTP status code (e.g. 400, 500). |
-| `title` | readonly property (required) | `string` | — |
-| `withHeaders` | method | `withHeaders(newHeaders: Readonly<Record<string, HttpResponseHeaderValue>>): this` | — |
+| `title` | readonly property (required) | `string` | Standard short RFC 7807 summary title for the HTTP status code. |
+| `withHeaders` | method | `withHeaders(newHeaders: Readonly<Record<string, HttpResponseHeaderValue>>): this` | Returns a new HttpError clone (or mutates safe clone headers) carrying additional response headers. |
+
+**Example:**
+
+```ts
+import { HttpError } from "@rovixjs-internal/http";
+
+const err = new HttpError(402, "Account balance insufficient", {
+  code: "PAYMENT_REQUIRED",
+  expose: true,
+});
+```
 
 **Related APIs:** [`HttpErrorOptions`](#httperroroptions) · [`createHttpErrorHandler`](#createhttperrorhandler) · [`getStatusTitle`](#getstatustitle)
 
@@ -769,11 +831,11 @@ export interface HttpErrorOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `cause` | Optional | `unknown` | — |
-| `code` | Optional | `string \| undefined` | — |
-| `expose` | Optional | `boolean \| undefined` | — |
-| `headers` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| undefined` | — |
-| `title` | Optional | `string \| undefined` | — |
+| `cause` | Optional | `unknown` | Underlying Error or unknown cause preserved on Error.cause for logging. |
+| `code` | Optional | `string \| undefined` | Application-specific error code surfaced in RFC 7807 ProblemDetails.code. |
+| `expose` | Optional | `boolean \| undefined` | Override whether details are exposed in production responses. |
+| `headers` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| undefined` | Custom HTTP response headers (validated against CRLF injection). |
+| `title` | Optional | `string \| undefined` | Custom RFC 7807 title overriding getStatusTitle(statusCode). |
 
 **Related APIs:** [`HttpError`](#httperror) · [`createHttpErrorHandler`](#createhttperrorhandler)
 
@@ -829,11 +891,11 @@ export interface HttpRequest {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `body` | Required | `AsyncIterable<Uint8Array>` | — |
-| `headers` | Required | `Readonly<Record<string, HttpRequestHeaderValue>>` | — |
-| `method` | Required | `string` | — |
-| `signal` | Required | `AbortSignal` | — |
-| `url` | Required | `string` | — |
+| `body` | Required | `AsyncIterable<Uint8Array>` | Readable byte-chunk stream implementing AsyncIterable<Uint8Array>. |
+| `headers` | Required | `Readonly<Record<string, HttpRequestHeaderValue>>` | Normalized request headers dictionary mapped by lowercase header name. |
+| `method` | Required | `string` | HTTP method verb string (GET, POST, PUT, DELETE, etc.). |
+| `signal` | Required | `AbortSignal` | AbortSignal aborted when client closes or request times out. |
+| `url` | Required | `string` | Raw request URL target string including pathname and query string. |
 
 **Related APIs:** [`HttpResponse`](#httpresponse) · [`HttpHandler`](#httphandler) · [`NodeHttpRequest`](#nodehttprequest)
 
@@ -932,8 +994,8 @@ export interface HttpResponseInit {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `headers` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| Record<string, HttpResponseHeaderValue>` | — |
-| `statusCode` | Optional | `number` | — |
+| `headers` | Optional | `Readonly<Record<string, HttpResponseHeaderValue>> \| Record<string, HttpResponseHeaderValue>` | Custom HTTP response headers validated against CR/LF header injection. |
+| `statusCode` | Optional | `number` | HTTP numeric status code (defaults vary per helper, typically 200 or 204). |
 
 **Related APIs:** [`HttpResponse`](#httpresponse) · [`HttpResponseHeaderValue`](#httpresponseheadervalue)
 
@@ -959,11 +1021,11 @@ export interface HttpServerAdapter {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `address` | Required | `HttpServerAddress \| undefined` | — |
-| `configuration` | Required | `HttpServerConfiguration` | — |
-| `state` | Required | `HttpServerState` | — |
-| `close` | Required | `(signal?: AbortSignal) => Promise<void>` | — |
-| `listen` | Required | `() => Promise<HttpServerAddress>` | — |
+| `address` | Required | `HttpServerAddress \| undefined` | Bound HttpServerAddress (host, port, family) once listening, or undefined. |
+| `configuration` | Required | `HttpServerConfiguration` | Resolved HttpServerConfiguration host and port settings. |
+| `state` | Required | `HttpServerState` | Server lifecycle state (idle \| starting \| listening \| closing \| closed \| failed). |
+| `close` | Required | `(signal?: AbortSignal) => Promise<void>` | Gracefully drains active connections and closes the underlying transport server. |
+| `listen` | Required | `() => Promise<HttpServerAddress>` | Starts accepting connections and resolves with the bound HttpServerAddress. |
 
 **Related APIs:** [`HttpServerState`](#httpserverstate) · [`HttpServerAddress`](#httpserveraddress) · [`HttpServerConfiguration`](#httpserverconfiguration) · [`NodeHttpServerAdapter`](#nodehttpserveradapter)
 
@@ -987,9 +1049,9 @@ export interface HttpServerAddress {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `family` | Required | `string` | — |
-| `host` | Required | `string` | — |
-| `port` | Required | `number` | — |
+| `family` | Required | `string` | Socket address family reported by OS (for example "IPv4" or "IPv6"). |
+| `host` | Required | `string` | Resolved bound IP address or hostname string. |
+| `port` | Required | `number` | Actual bound TCP port number (useful when passing 0 for ephemeral allocation). |
 
 **Related APIs:** [`HttpServerAdapter`](#httpserveradapter) · [`NodeHttpServerAdapter`](#nodehttpserveradapter)
 
@@ -1012,8 +1074,8 @@ export interface HttpServerConfiguration {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `host` | Required | `string` | — |
-| `port` | Required | `number` | — |
+| `host` | Required | `string` | Hostname or IP interface string the server binds to. |
+| `port` | Required | `number` | TCP port number configured for the HTTP server. |
 
 **Related APIs:** [`HttpServerConfigurationInput`](#httpserverconfigurationinput) · [`defaultHttpServerConfiguration`](#defaulthttpserverconfiguration) · [`resolveHttpServerConfiguration`](#resolvehttpserverconfiguration)
 
@@ -1060,8 +1122,8 @@ export interface HttpServerConfigurationInput {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `host` | Optional | `string` | — |
-| `port` | Optional | `number` | — |
+| `host` | Optional | `string` | Optional bind interface overriding default "127.0.0.1". |
+| `port` | Optional | `number` | Optional TCP port overriding default 3000 (pass 0 for OS ephemeral port). |
 
 **Related APIs:** [`HttpServerConfiguration`](#httpserverconfiguration) · [`resolveHttpServerConfiguration`](#resolvehttpserverconfiguration)
 
@@ -1279,6 +1341,14 @@ export declare function jsonResponse(data: unknown, init?: HttpResponseInit | nu
 | `data` | Required | `unknown` | Value to JSON-stringify. |
 | `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults to 200). |
 
+**Example:**
+
+```ts
+import { json } from "@rovixjs-internal/http";
+
+const res = json({ created: true, id: "ord-1" }, 201);
+```
+
 **Related APIs:** [`jsonResponse`](#jsonresponse) · [`HttpResponse`](#httpresponse)
 
 ### `JsonBodyOptions`
@@ -1300,8 +1370,8 @@ export interface JsonBodyOptions extends BodyReaderOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `allowEmpty` | Optional | `boolean \| undefined` | — |
-| `strictMediaType` | Optional | `boolean \| undefined` | — |
+| `allowEmpty` | Optional | `boolean \| undefined` | When true, permits zero-byte request bodies without throwing ROVIX_BODY_EMPTY. |
+| `strictMediaType` | Optional | `boolean \| undefined` | Enforces application/json or *+json Content-Type when true (default true). |
 
 **Related APIs:** [`readJsonBody`](#readjsonbody) · [`BodyReaderOptions`](#bodyreaderoptions)
 
@@ -1389,7 +1459,7 @@ export declare class MiddlewareContinuationError extends Error {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `code` | readonly property (required) | `string` | — |
+| `code` | readonly property (required) | `string` | Diagnostic error code identifying duplicate or invalid next() invocation. |
 | `failure` | readonly property (required) | `MiddlewareContinuationFailure` | 'inactive' or 'repeated' continuation failure reason. |
 
 **Related APIs:** [`MiddlewareContinuationFailure`](#middlewarecontinuationfailure) · [`composeMiddleware`](#composemiddleware) · [`MiddlewareNext`](#middlewarenext)
@@ -1457,8 +1527,8 @@ export interface MultipartData {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `fields` | Required | `Readonly<Record<string, string \| readonly string[]>>` | — |
-| `files` | Required | `readonly MultipartFile[]` | — |
+| `fields` | Required | `Readonly<Record<string, string \| readonly string[]>>` | Null-prototype record of parsed text form fields mapped to single strings or string arrays. |
+| `files` | Required | `readonly MultipartFile[]` | Array of buffered MultipartFile records containing sanitized filenames and content. |
 
 **Related APIs:** [`MultipartFile`](#multipartfile) · [`parseMultipartBuffer`](#parsemultipartbuffer) · [`readMultipartBody`](#readmultipartbody)
 
@@ -1485,12 +1555,12 @@ export interface MultipartFile {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `contentType` | Required | `string` | — |
-| `data` | Required | `Buffer` | — |
-| `filename` | Required | `string` | — |
-| `headers` | Required | `Readonly<Record<string, string>>` | — |
-| `name` | Required | `string` | — |
-| `size` | Required | `number` | — |
+| `contentType` | Required | `string` | Declared MIME type from the uploaded part header (default application/octet-stream). |
+| `data` | Required | `Buffer` | Raw uploaded file bytes stored in a Node.js Buffer. |
+| `filename` | Required | `string` | Directory-traversal-stripped basename produced by sanitizeFilename(). |
+| `headers` | Required | `Readonly<Record<string, string>>` | Lowercased headers associated with this individual multipart file part. |
+| `name` | Required | `string` | Form field name declared in Content-Disposition. |
+| `size` | Required | `number` | Byte length of the uploaded file Buffer. |
 
 **Related APIs:** [`MultipartData`](#multipartdata) · [`parseMultipartBuffer`](#parsemultipartbuffer) · [`sanitizeFilename`](#sanitizefilename)
 
@@ -1516,11 +1586,11 @@ export interface MultipartOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `maxFields` | Optional | `number \| undefined` | — |
-| `maxFieldsSize` | Optional | `number \| undefined` | — |
-| `maxFileSize` | Optional | `number \| undefined` | — |
-| `maxFiles` | Optional | `number \| undefined` | — |
-| `maxTotalBytes` | Optional | `number \| undefined` | — |
+| `maxFields` | Optional | `number \| undefined` | Maximum allowed non-file text fields per request (default DEFAULT_MAX_FIELDS). |
+| `maxFieldsSize` | Optional | `number \| undefined` | Maximum aggregate byte size across text form fields (default DEFAULT_MAX_FIELDS_SIZE). |
+| `maxFileSize` | Optional | `number \| undefined` | Maximum size in bytes permitted per individual uploaded file part. |
+| `maxFiles` | Optional | `number \| undefined` | Maximum number of file parts permitted per request (default DEFAULT_MAX_FILES). |
+| `maxTotalBytes` | Optional | `number \| undefined` | Combined streaming byte limit across fields, files, and multipart boundaries. |
 
 **Related APIs:** [`MultipartBodyOptions`](#multipartbodyoptions) · [`parseMultipartBuffer`](#parsemultipartbuffer) · [`readMultipartBody`](#readmultipartbody)
 
@@ -1582,13 +1652,13 @@ export interface ParseBodyOptions extends BodyReaderOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `allowEmpty` | Optional | `boolean \| undefined` | — |
-| `allowMissingContentType` | Optional | `boolean \| undefined` | — |
-| `defaultEncoding` | Optional | `BufferEncoding \| undefined` | — |
-| `maxFields` | Optional | `number \| undefined` | — |
-| `maxFieldsSize` | Optional | `number \| undefined` | — |
-| `maxFileSize` | Optional | `number \| undefined` | — |
-| `maxFiles` | Optional | `number \| undefined` | — |
+| `allowEmpty` | Optional | `boolean \| undefined` | Allow empty request bodies to return undefined instead of throwing. |
+| `allowMissingContentType` | Optional | `boolean \| undefined` | Allow non-empty bodies without a Content-Type header to fall back cleanly. |
+| `defaultEncoding` | Optional | `BufferEncoding \| undefined` | Fallback BufferEncoding used when Content-Type lacks a charset parameter. |
+| `maxFields` | Optional | `number \| undefined` | Maximum allowed multipart non-file fields. |
+| `maxFieldsSize` | Optional | `number \| undefined` | Maximum combined size in bytes for multipart text fields. |
+| `maxFileSize` | Optional | `number \| undefined` | Maximum size in bytes per uploaded multipart file. |
+| `maxFiles` | Optional | `number \| undefined` | Maximum uploaded file count permitted in a multipart request. |
 
 **Related APIs:** [`parseRequestBody`](#parserequestbody) · [`BodyParserOptions`](#bodyparseroptions)
 
@@ -1612,9 +1682,9 @@ export interface ParsedMediaType {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `essence` | Required | `string` | — |
-| `parameters` | Required | `Readonly<Record<string, string>>` | — |
-| `type` | Required | `string` | — |
+| `essence` | Required | `string` | Normalized lowercase media type without parameters (for example "application/json"). |
+| `parameters` | Required | `Readonly<Record<string, string>>` | Parsed lowercase parameter map from the Content-Type header (charset, boundary, etc.). |
+| `type` | Required | `string` | Primary top-level media type segment before '/' (for example "application" or "text"). |
 
 **Related APIs:** [`parseMediaType`](#parsemediatype)
 
@@ -1723,6 +1793,16 @@ export declare function parseRequestBody<T = unknown>(request: HttpRequest, opti
 | `request` | Required | `HttpRequest` | HttpRequest to inspect and parse. |
 | `options` | Optional | `ParseBodyOptions` | Optional ParseBodyOptions (allowMissingContentType defaults to false). |
 
+**Example:**
+
+```ts
+import { parseRequestBody, type HttpRequest } from "@rovixjs-internal/http";
+
+async function readWebhookPayload(request: HttpRequest) {
+  return parseRequestBody(request, { allowMissingContentType: false });
+}
+```
+
 **Related APIs:** [`ParseBodyOptions`](#parsebodyoptions) · [`createBodyParserMiddleware`](#createbodyparsermiddleware) · [`readJsonBody`](#readjsonbody) · [`readUrlEncodedBody`](#readurlencodedbody) · [`readTextBody`](#readtextbody) · [`readMultipartBody`](#readmultipartbody)
 
 ### `PayloadTooLargeError`
@@ -1779,17 +1859,17 @@ export interface ProblemDetails {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `code` | Optional | `string \| undefined` | — |
-| `correlationId` | Optional | `string \| undefined` | — |
-| `detail` | Optional | `string \| undefined` | — |
-| `diagnostics` | Optional | `Readonly<Record<string, unknown>> \| undefined` | — |
-| `instance` | Optional | `string \| undefined` | — |
-| `invalidParams` | Optional | `readonly unknown[] \| undefined` | — |
-| `stack` | Optional | `string \| undefined` | — |
-| `status` | Required | `number` | — |
-| `title` | Required | `string` | — |
-| `type` | Required | `string` | — |
-| `[index]` | Index | `[key: string]: unknown` | — |
+| `code` | Optional | `string \| undefined` | Stable RovixJS or domain error code string. |
+| `correlationId` | Optional | `string \| undefined` | Request correlation identifier for cross-referencing logs. |
+| `detail` | Optional | `string \| undefined` | Human-readable explanation specific to this error occurrence. |
+| `diagnostics` | Optional | `Readonly<Record<string, unknown>> \| undefined` | Structured internal diagnostic object emitted only in non-production environments. |
+| `instance` | Optional | `string \| undefined` | Request pathname URI identifying the failing endpoint. |
+| `invalidParams` | Optional | `readonly unknown[] \| undefined` | Array of field-level ValidationIssue entries emitted on validation failures. |
+| `stack` | Optional | `string \| undefined` | Error stack trace included in non-production environments when configured. |
+| `status` | Required | `number` | HTTP numeric status code matching the response status. |
+| `title` | Required | `string` | Short standardized RFC 7807 summary title. |
+| `type` | Required | `string` | RFC 7807 problem type URI (for example https://rovixjs.dev/errors/400). |
+| `[index]` | Index | `[key: string]: unknown` | Allows additional RFC 7807 extension members on problem detail payloads. |
 
 **Related APIs:** [`createHttpErrorHandler`](#createhttperrorhandler) · [`CreateHttpErrorHandlerOptions`](#createhttperrorhandleroptions)
 
@@ -1835,6 +1915,16 @@ export declare function readJsonBody<T = unknown>(request: HttpRequest, options?
 | `request` | Required | `HttpRequest` | HttpRequest to read. |
 | `options` | Optional | `JsonBodyOptions` | Optional JsonBodyOptions (allowEmpty defaults to false; strictMediaType defaults to false; maxBytes defaults to 1 MB). |
 
+**Example:**
+
+```ts
+import { readJsonBody, type HttpRequest } from "@rovixjs-internal/http";
+
+async function parseOrderPayload(request: HttpRequest) {
+  return readJsonBody<{ sku: string; quantity: number }>(request, { maxBytes: 16_384 });
+}
+```
+
 **Related APIs:** [`JsonBodyOptions`](#jsonbodyoptions) · [`isJsonMediaType`](#isjsonmediatype) · [`readTextBody`](#readtextbody)
 
 ### `readMultipartBody`
@@ -1856,6 +1946,16 @@ export declare function readMultipartBody(request: HttpRequest, options?: Multip
 | --- | --- | --- | --- |
 | `request` | Required | `HttpRequest` | HttpRequest to read. |
 | `options` | Optional | `MultipartBodyOptions` | Optional MultipartBodyOptions (maxTotalBytes defaults to options.maxTotalBytes ?? options.maxBytes ?? DEFAULT_MAX_MULTIPART_BYTES = 10 MB). |
+
+**Example:**
+
+```ts
+import { readMultipartBody, type HttpRequest } from "@rovixjs-internal/http";
+
+async function handleAvatarUpload(request: HttpRequest) {
+  return readMultipartBody(request, { maxFiles: 1, maxFileSize: 2 * 1024 * 1024 });
+}
+```
 
 **Related APIs:** [`MultipartBodyOptions`](#multipartbodyoptions) · [`parseMultipartBuffer`](#parsemultipartbuffer) · [`validateMultipartBoundary`](#validatemultipartboundary) · [`DEFAULT_MAX_MULTIPART_BYTES`](#defaultmaxmultipartbytes)
 
@@ -1901,6 +2001,16 @@ export declare function readUrlEncodedBody<T = Readonly<Record<string, string | 
 | `request` | Required | `HttpRequest` | HttpRequest to read. |
 | `options` | Optional | `UrlEncodedBodyOptions` | Optional UrlEncodedBodyOptions (maxKeys defaults to 1000; maxBytes defaults to 1 MB). |
 
+**Example:**
+
+```ts
+import { readUrlEncodedBody, type HttpRequest } from "@rovixjs-internal/http";
+
+async function handleFormSubmit(request: HttpRequest) {
+  return readUrlEncodedBody<{ username?: string }>(request, { maxKeys: 50 });
+}
+```
+
 **Related APIs:** [`UrlEncodedBodyOptions`](#urlencodedbodyoptions) · [`readTextBody`](#readtextbody) · [`setCachedBody`](#setcachedbody)
 
 ### `redirect`
@@ -1922,6 +2032,14 @@ export declare function redirectResponse(location: string, init?: HttpResponseIn
 | --- | --- | --- | --- |
 | `location` | Required | `string` | Non-empty target URL without CR/LF. |
 | `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults to 302). |
+
+**Example:**
+
+```ts
+import { redirect } from "@rovixjs-internal/http";
+
+const res = redirect("/docs/overview", 302);
+```
 
 **Related APIs:** [`redirectResponse`](#redirectresponse) · [`HttpResponse`](#httpresponse)
 
@@ -2031,6 +2149,14 @@ export declare function sanitizeFilename(filename: string): string;
 | --- | --- | --- | --- |
 | `filename` | Required | `string` | Raw filename from Content-Disposition. |
 
+**Example:**
+
+```ts
+import { sanitizeFilename } from "@rovixjs-internal/http";
+
+const safe = sanitizeFilename("../../etc/passwd");
+```
+
 **Related APIs:** [`MultipartFile`](#multipartfile) · [`parseMultipartBuffer`](#parsemultipartbuffer)
 
 ### `ServiceUnavailableError`
@@ -2062,7 +2188,7 @@ export declare class ServiceUnavailableError extends HttpError {
 ### `setCachedBody`
 
 - **Import:** `import { setCachedBody } from "@rovixjs-internal/http";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Stores a parsed body value (and optional parser type tag) in the WeakMap cache associated with an HttpRequest.
 - **Behavior & Lifecycle:** Initializes the WeakMap entry if absent and updates cache.parsed (and cache.parsedType when type is provided).
 - **Returns:** void.
@@ -2102,6 +2228,14 @@ export declare function textResponse(data: string, init?: HttpResponseInit | num
 | `data` | Required | `string` | Plain text string body. |
 | `init` | Optional | `HttpResponseInit \| number` | Optional HttpResponseInit object or numeric statusCode (defaults to 200). |
 
+**Example:**
+
+```ts
+import { text } from "@rovixjs-internal/http";
+
+const res = text("healthy", 200);
+```
+
 **Related APIs:** [`textResponse`](#textresponse) · [`HttpResponse`](#httpresponse)
 
 ### `TextBodyOptions`
@@ -2122,7 +2256,7 @@ export interface TextBodyOptions extends BodyReaderOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `encoding` | Optional | `BufferEncoding \| undefined` | — |
+| `encoding` | Optional | `BufferEncoding \| undefined` | Explicit Node.js BufferEncoding overriding Content-Type charset decoding. |
 
 **Related APIs:** [`readTextBody`](#readtextbody) · [`BodyReaderOptions`](#bodyreaderoptions)
 
@@ -2207,6 +2341,19 @@ export declare class UnauthorizedError extends HttpError {
 | `message` | Optional | `string` | Error message (defaults to 'Unauthorized'). |
 | `options` | Optional | `Omit<HttpErrorOptions, "code"> & { code?: string; }` | Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_UNAUTHORIZED'). |
 
+**Example:**
+
+```ts
+import { UnauthorizedError } from "@rovixjs-internal/http";
+
+function assertBearerHeader(authHeader: string | undefined): string {
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    throw new UnauthorizedError("Bearer token is required.");
+  }
+  return authHeader.slice(7);
+}
+```
+
 **Related APIs:** [`HttpError`](#httperror) · [`HttpErrorOptions`](#httperroroptions)
 
 ### `UnprocessableEntityError`
@@ -2279,7 +2426,7 @@ export interface UrlEncodedBodyOptions extends BodyReaderOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `maxKeys` | Optional | `number \| undefined` | — |
+| `maxKeys` | Optional | `number \| undefined` | Maximum form field pairs accepted per payload to bound parser CPU work. |
 
 **Related APIs:** [`readUrlEncodedBody`](#readurlencodedbody) · [`BodyReaderOptions`](#bodyreaderoptions)
 
@@ -2330,7 +2477,7 @@ Radix-trie HTTP router, controller registration, route groups, parameters, and R
 | [`DEFAULT_MAX_FILE_SIZE`](#defaultmaxfilesize) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
 | [`DEFAULT_MAX_FILES`](#defaultmaxfiles) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
 | [`DEFAULT_MAX_MULTIPART_BYTES`](#defaultmaxmultipartbytes) | `const` | Re-export | Re-exported from `@rovixjs-internal/http`. |
-| [`DefaultHandlerContext`](#defaulthandlercontext) | `class` | Public | Default concrete class implementing RouteContext / HandlerContext with lazy query parsing, null-prototype state, response builders, and cached body readers. |
+| [`DefaultHandlerContext`](#defaulthandlercontext) | `class` | Internal / Plumbing | Default concrete class implementing RouteContext / HandlerContext with lazy query parsing, null-prototype state, response builders, and cached body readers. |
 | [`defineController`](#definecontroller) | `function` | Public | Creates an immutable, branded ControllerDefinition from a route-registration callback or declarative object configuration. |
 | [`ExtractParamNames`](#extractparamnames) | `type` | Public | Recursive template-literal conditional type that extracts :param and *catchAll parameter names from a route path string type. |
 | [`ExtractRouteParams`](#extractrouteparams) | `type` | Public | Maps a route path literal type to a typed readonly parameter record, falling back to RouteParameters when no parameters exist. |
@@ -2462,11 +2609,11 @@ export interface ControllerActionOptions<TRequest extends HttpRequest = HttpRequ
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `action` | Optional | `string \| undefined` | — |
-| `handler` | Optional | `RouteHandler<TRequest> \| undefined` | — |
-| `id` | Optional | `string \| undefined` | — |
-| `metadata` | Optional | `RouteMetadata \| undefined` | — |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` | — |
+| `action` | Optional | `string \| undefined` | Method name invoked on the resolved class controller instance. |
+| `handler` | Optional | `RouteHandler<TRequest> \| undefined` | Standalone handler function used when overriding or omitting a class method name. |
+| `id` | Optional | `string \| undefined` | Explicit unique route identifier exposed on RouteInfo.id. |
+| `metadata` | Optional | `RouteMetadata \| undefined` | Custom metadata record attached to this controller route. |
+| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` | Middleware array executed before the controller action runs. |
 
 **Related APIs:** [`ControllerActionDefinition`](#controlleractiondefinition) · [`ControllerActionMap`](#controlleractionmap) · [`registerController`](#registercontroller)
 
@@ -2492,11 +2639,11 @@ export interface ControllerDefinition<TRequest extends HttpRequest = HttpRequest
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `[CONTROLLER_DEFINITION_BRAND]` | Optional | `true \| undefined` | — |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` | — |
-| `name` | Optional | `string \| undefined` | — |
-| `prefix` | Optional | `string \| undefined` | — |
-| `register` | Required | `(routes: RouteRegistry<TRequest>, container?: unknown) => void` | — |
+| `[CONTROLLER_DEFINITION_BRAND]` | Optional | `true \| undefined` | Internal symbol brand marking objects constructed via defineController(). |
+| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` | Controller-wide middleware applied before every route in this controller. |
+| `name` | Optional | `string \| undefined` | Optional logical controller name used for diagnostics. |
+| `prefix` | Optional | `string \| undefined` | Default path prefix mounted when registered onto RouteRegistry. |
+| `register` | Required | `(routes: RouteRegistry<TRequest>, container?: unknown) => void` | Internal binder called by router/app to attach routes with container DI resolution. |
 
 **Related APIs:** [`CONTROLLER_DEFINITION_BRAND`](#controllerdefinitionbrand) · [`defineController`](#definecontroller) · [`registerController`](#registercontroller)
 
@@ -2521,10 +2668,10 @@ export interface ControllerOptions<TRequest extends HttpRequest = HttpRequest> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `container` | Optional | `unknown` | — |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` | — |
-| `prefix` | Optional | `string \| undefined` | — |
-| `routes` | Optional | `ControllerActionMap<TRequest> \| ((routes: RouteRegistry<TRequest>) => void) \| undefined` | — |
+| `container` | Optional | `unknown` | Explicit ApplicationContainer used to resolve controller class tokens when omitted on router. |
+| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` | Additional middleware mounted around this controller registration call. |
+| `prefix` | Optional | `string \| undefined` | Path prefix override prepended onto the controller's own prefix. |
+| `routes` | Optional | `ControllerActionMap<TRequest> \| ((routes: RouteRegistry<TRequest>) => void) \| undefined` | Inline route action map or RouteRegistry callback when registering raw classes or objects. |
 
 **Related APIs:** [`registerController`](#registercontroller) · [`ControllerActionMap`](#controlleractionmap) · [`RouteRegistry`](#routeregistry)
 
@@ -2572,7 +2719,7 @@ console.log(res.statusCode, res.body);
 ### `DefaultHandlerContext`
 
 - **Import:** `import { DefaultHandlerContext } from "@rovixjs-internal/router";`
-- **Kind:** `class` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `class` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Default concrete class implementing RouteContext / HandlerContext with lazy query parsing, null-prototype state, response builders, and cached body readers.
 - **Behavior & Lifecycle:** Lazily parses query via parseQueryString and lazily allocates null-prototype state. Syncs body getter/setter with WeakMap cache; readText/readJson/readUrlEncoded/readMultipart/parseBody cache into this.body, whereas readBody returns Buffer without setting this.body. Uses ES private # fields (#body, #query, #state, #extra), so Object.create(ctx) wrappers fail if accessing those fields.
 - **Returns:** DefaultHandlerContext<TRequest, TParams> instance.
@@ -2629,55 +2776,55 @@ export declare class DefaultHandlerContext<TRequest extends HttpRequest = HttpRe
 
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
-| `request` | Required | `TRequest` | Incoming request extending HttpRequest. |
-| `pathname` | Required | `string` | Normalized matched pathname. |
-| `queryString` | Required | `string` | Raw query string without leading '?'. |
-| `params` | Required | `TParams` | Extracted route parameters record. |
-| `route` | Optional | `RouteInfo` | Optional matched RouteInfo. |
-| `allowedMethods` | Optional | `readonly string[]` | Optional allowed HTTP methods (for autoOptions/methodNotAllowed). |
+| `request` | Required | `TRequest` | Underlying HTTP request object implementing HttpRequest. |
+| `pathname` | Required | `string` | Decoded request URL pathname excluding query string. |
+| `queryString` | Required | `string` | Raw request query string without leading '?'. |
+| `params` | Required | `TParams` | Matched dynamic route parameters extracted from the URL path. |
+| `route` | Optional | `RouteInfo` | Matched RouteInfo metadata descriptor when dispatched by HttpRouter. |
+| `allowedMethods` | Optional | `readonly string[]` | Matched allowed HTTP methods when invoking custom 405 Method Not Allowed handlers. |
 | `extra` | Optional | `{ container?: unknown; logger?: unknown; }` | Optional { container?, logger? } fallback bindings. |
 
 **Members:**
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `allowedMethods` | readonly property (optional) | `readonly string[] \| undefined` | Optional allowed HTTP methods (for autoOptions/methodNotAllowed). |
-| `params` | readonly property (required) | `TParams` | Extracted route parameters record. |
-| `pathname` | readonly property (required) | `string` | Normalized matched pathname. |
-| `queryString` | readonly property (required) | `string` | Raw query string without leading '?'. |
-| `request` | readonly property (required) | `TRequest` | Incoming request extending HttpRequest. |
-| `route` | readonly property (optional) | `RouteInfo \| undefined` | Optional matched RouteInfo. |
-| `method` | getter | `string` | — |
-| `url` | getter | `string` | — |
-| `headers` | getter | `TRequest["headers"]` | — |
-| `signal` | getter | `AbortSignal` | — |
-| `raw` | getter | `unknown` | — |
-| `metadata` | getter | `RouteMetadata` | — |
-| `query` | getter | `Readonly<Record<string, string \| readonly string[]>>` | — |
-| `state` | getter | `Record<string, unknown>` | — |
-| `logger` | getter | `unknown` | — |
-| `trace` | getter | `unknown` | — |
-| `span` | getter | `unknown` | — |
-| `metrics` | getter | `unknown` | — |
-| `container` | getter | `unknown` | — |
-| `getQuery` | method | `getQuery(name: string): string \| undefined` | — |
-| `getQueryAll` | method | `getQueryAll(name: string): readonly string[]` | — |
-| `getParam` | method | `getParam<K extends keyof TParams>(name: K): TParams[K]` | — |
-| `getParam` | method | `getParam(name: string): string \| undefined` | — |
-| `getHeader` | method | `getHeader(name: string): string \| undefined` | — |
-| `json` | method | `json(data: unknown, init?: HttpResponseInit \| number): HttpResponse` | — |
-| `text` | method | `text(data: string, init?: HttpResponseInit \| number): HttpResponse` | — |
-| `html` | method | `html(data: string, init?: HttpResponseInit \| number): HttpResponse` | — |
-| `empty` | method | `empty(init?: HttpResponseInit \| number): HttpResponse` | — |
-| `redirect` | method | `redirect(location: string, init?: HttpResponseInit \| number): HttpResponse` | — |
-| `body` | getter | `unknown` | — |
-| `body` | setter | `(value: unknown)` | — |
-| `readBody` | method | `readBody(options?: BodyReaderOptions): Promise<Buffer>` | — |
-| `readText` | method | `readText(options?: TextBodyOptions): Promise<string>` | — |
-| `readJson` | method | `readJson<T = unknown>(options?: JsonBodyOptions): Promise<T>` | — |
-| `readUrlEncoded` | method | `readUrlEncoded<T = Record<string, string \| readonly string[]>>(options?: UrlEncodedBodyOptions): Promise<T>` | — |
-| `readMultipart` | method | `readMultipart(options?: MultipartBodyOptions): Promise<MultipartData>` | — |
-| `parseBody` | method | `parseBody<T = unknown>(options?: ParseBodyOptions): Promise<T>` | — |
+| `allowedMethods` | readonly property (optional) | `readonly string[] \| undefined` | Matched allowed HTTP methods when invoking custom 405 Method Not Allowed handlers. |
+| `params` | readonly property (required) | `TParams` | Matched dynamic route parameters extracted from the URL path. |
+| `pathname` | readonly property (required) | `string` | Decoded request URL pathname excluding query string. |
+| `queryString` | readonly property (required) | `string` | Raw request query string without leading '?'. |
+| `request` | readonly property (required) | `TRequest` | Underlying HTTP request object implementing HttpRequest. |
+| `route` | readonly property (optional) | `RouteInfo \| undefined` | Matched RouteInfo metadata descriptor when dispatched by HttpRouter. |
+| `method` | getter | `string` | Normalized uppercase HTTP request method string (GET, POST, etc.). |
+| `url` | getter | `string` | Raw incoming request URL target string including query string. |
+| `headers` | getter | `TRequest["headers"]` | Lowercased incoming HTTP request headers record. |
+| `signal` | getter | `AbortSignal` | AbortSignal propagated from request teardown and client disconnects. |
+| `raw` | getter | `unknown` | Underlying transport request object (for example IncomingMessage in @rovixjs-internal/node). |
+| `metadata` | getter | `RouteMetadata` | Merged static metadata object attached on route registration. |
+| `query` | getter | `Readonly<Record<string, string \| readonly string[]>>` | Parsed URL query parameters with string values or string arrays for repeated keys. |
+| `state` | getter | `Record<string, unknown>` | Mutable per-request state map shared between middleware and the final route handler. |
+| `logger` | getter | `unknown` | Request-scoped logger attached by logger middleware when registered. |
+| `trace` | getter | `unknown` | Active W3C TraceContext associated with the incoming request. |
+| `span` | getter | `unknown` | Active observability Span attached to this request when tracing is enabled. |
+| `metrics` | getter | `unknown` | Active MetricsRegistry reference attached by observability middleware when configured. |
+| `container` | getter | `unknown` | Active ApplicationContainer (or RequestScopeContainer) attached to this request context. |
+| `getQuery` | method | `getQuery(name: string): string \| undefined` | Returns the first query parameter value for key, or undefined if missing. |
+| `getQueryAll` | method | `getQueryAll(name: string): readonly string[]` | Returns all query values for key as an array (empty array if absent). |
+| `getParam` | method | `getParam<K extends keyof TParams>(name: K): TParams[K]` | Returns a dynamic route parameter value by name or undefined. |
+| `getParam` | method | `getParam(name: string): string \| undefined` | Returns a dynamic route parameter value by name or undefined. |
+| `getHeader` | method | `getHeader(name: string): string \| undefined` | Returns a normalized single string value for a header name (case-insensitive). |
+| `json` | method | `json(data: unknown, init?: HttpResponseInit \| number): HttpResponse` | Creates a JSON-serialized HttpResponse (200 by default) with content-type application/json. |
+| `text` | method | `text(data: string, init?: HttpResponseInit \| number): HttpResponse` | Creates a plain-text HttpResponse (200 by default) with content-type text/plain. |
+| `html` | method | `html(data: string, init?: HttpResponseInit \| number): HttpResponse` | Creates an HTML HttpResponse (200 by default) with content-type text/html; charset=utf-8. |
+| `empty` | method | `empty(init?: HttpResponseInit \| number): HttpResponse` | Creates a bodyless HttpResponse (204 No Content by default). |
+| `redirect` | method | `redirect(location: string, init?: HttpResponseInit \| number): HttpResponse` | Creates an HTTP redirect response (302 by default) setting the Location header. |
+| `body` | getter | `unknown` | Cached pre-parsed request body populated by bodyParser middleware or body reader methods. |
+| `body` | setter | `(value: unknown)` | Cached pre-parsed request body populated by bodyParser middleware or body reader methods. |
+| `readBody` | method | `readBody(options?: BodyReaderOptions): Promise<Buffer>` | Reads the bounded raw request body into a Buffer enforcing BodyReaderOptions.maxBytes. |
+| `readText` | method | `readText(options?: TextBodyOptions): Promise<string>` | Reads and decodes a text/* payload using header charset or UTF-8 fallback. |
+| `readJson` | method | `readJson<T = unknown>(options?: JsonBodyOptions): Promise<T>` | Streams, enforces size limits, parses JSON, and strips prototype-pollution keys. |
+| `readUrlEncoded` | method | `readUrlEncoded<T = Record<string, string \| readonly string[]>>(options?: UrlEncodedBodyOptions): Promise<T>` | Reads and parses application/x-www-form-urlencoded form fields safely. |
+| `readMultipart` | method | `readMultipart(options?: MultipartBodyOptions): Promise<MultipartData>` | Streams and parses multipart/form-data fields and uploaded files into MultipartData. |
+| `parseBody` | method | `parseBody<T = unknown>(options?: ParseBodyOptions): Promise<T>` | Negotiates Content-Type and parses JSON, URL-encoded, text, or multipart request bodies. |
 
 **Related APIs:** [`RouteContext`](#routecontext) · [`HandlerContext`](#handlercontext) · [`createRouter`](#createrouter)
 
@@ -2790,10 +2937,10 @@ export interface HttpRouter<TRequest extends HttpRequest = HttpRequest> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `findAllowedMethods` | Required | `(url: string) => readonly string[]` | — |
-| `handle` | Required | `HttpHandler<TRequest>` | — |
-| `routes` | Required | `readonly RouteInfo[]` | — |
-| `match` | Required | `<TParams extends RouteParameters = RouteParameters>(method: string, url: string) => RouteMatch<TParams> \| undefined` | — |
+| `findAllowedMethods` | Required | `(url: string) => readonly string[]` | Returns all registered HTTP methods matching url for Allow header and 405 responses. |
+| `handle` | Required | `HttpHandler<TRequest>` | Matches and executes middleware + handler pipeline returning a frozen HttpResponse. |
+| `routes` | Required | `readonly RouteInfo[]` | Frozen catalog of all compiled RouteInfo descriptors registered on the router. |
+| `match` | Required | `<TParams extends RouteParameters = RouteParameters>(method: string, url: string) => RouteMatch<TParams> \| undefined` | Performs pure O(1)/radix route lookup returning matched RouteMatch or undefined without running handlers. |
 
 **Related APIs:** [`createRouter`](#createrouter) · [`RouteMatch`](#routematch) · [`RouteInfo`](#routeinfo)
 
@@ -2926,42 +3073,42 @@ export interface RouteContext<TRequest extends HttpRequest = HttpRequest, TParam
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `allowedMethods` | Optional | `readonly string[] \| undefined` | — |
-| `body` | Optional | `unknown` | — |
-| `container` | Optional | `unknown` | — |
-| `headers` | Required | `TRequest["headers"]` | — |
-| `logger` | Optional | `unknown` | — |
-| `metadata` | Required | `RouteMetadata` | — |
-| `method` | Required | `string` | — |
-| `metrics` | Optional | `unknown` | — |
-| `params` | Required | `TParams` | — |
-| `pathname` | Required | `string` | — |
-| `query` | Required | `Readonly<Record<string, string \| readonly string[]>>` | — |
-| `queryString` | Required | `string` | — |
-| `raw` | Optional | `unknown` | — |
-| `request` | Required | `TRequest` | — |
-| `route` | Optional | `RouteInfo \| undefined` | — |
-| `signal` | Required | `AbortSignal` | — |
-| `span` | Optional | `unknown` | — |
-| `state` | Required | `Record<string, unknown>` | — |
-| `trace` | Optional | `unknown` | — |
-| `url` | Required | `string` | — |
-| `empty` | Required | `(init?: HttpResponseInit \| number) => HttpResponse` | — |
-| `getHeader` | Required | `(name: string) => string \| undefined` | — |
-| `getParam` | Required | `<K extends keyof TParams>(name: K) => TParams[K]` | — |
-| `getParam` | Required | `(name: string) => string \| undefined` | — |
-| `getQuery` | Required | `(name: string) => string \| undefined` | — |
-| `getQueryAll` | Required | `(name: string) => readonly string[]` | — |
-| `html` | Required | `(data: string, init?: HttpResponseInit \| number) => HttpResponse` | — |
-| `json` | Required | `(data: unknown, init?: HttpResponseInit \| number) => HttpResponse` | — |
-| `parseBody` | Required | `<T = unknown>(options?: ParseBodyOptions) => Promise<T>` | — |
-| `readBody` | Required | `(options?: BodyReaderOptions) => Promise<Buffer>` | — |
-| `readJson` | Required | `<T = unknown>(options?: JsonBodyOptions) => Promise<T>` | — |
-| `readMultipart` | Required | `(options?: MultipartBodyOptions) => Promise<MultipartData>` | — |
-| `readText` | Required | `(options?: TextBodyOptions) => Promise<string>` | — |
-| `readUrlEncoded` | Required | `<T = Record<string, string \| readonly string[]>>(options?: UrlEncodedBodyOptions) => Promise<T>` | — |
-| `redirect` | Required | `(location: string, init?: HttpResponseInit \| number) => HttpResponse` | — |
-| `text` | Required | `(data: string, init?: HttpResponseInit \| number) => HttpResponse` | — |
+| `allowedMethods` | Optional | `readonly string[] \| undefined` | Matched allowed HTTP methods when invoking custom 405 Method Not Allowed handlers. |
+| `body` | Optional | `unknown` | Cached pre-parsed request body populated by bodyParser middleware or body reader methods. |
+| `container` | Optional | `unknown` | Active ApplicationContainer (or RequestScopeContainer) attached to this request context. |
+| `headers` | Required | `TRequest["headers"]` | Lowercased incoming HTTP request headers record. |
+| `logger` | Optional | `unknown` | Request-scoped logger attached by logger middleware when registered. |
+| `metadata` | Required | `RouteMetadata` | Merged static metadata object attached on route registration. |
+| `method` | Required | `string` | Normalized uppercase HTTP request method string (GET, POST, etc.). |
+| `metrics` | Optional | `unknown` | Active MetricsRegistry reference attached by observability middleware when configured. |
+| `params` | Required | `TParams` | Matched dynamic route parameters extracted from the URL path. |
+| `pathname` | Required | `string` | Decoded request URL pathname excluding query string. |
+| `query` | Required | `Readonly<Record<string, string \| readonly string[]>>` | Parsed URL query parameters with string values or string arrays for repeated keys. |
+| `queryString` | Required | `string` | Raw request query string without leading '?'. |
+| `raw` | Optional | `unknown` | Underlying transport request object (for example IncomingMessage in @rovixjs-internal/node). |
+| `request` | Required | `TRequest` | Underlying HTTP request object implementing HttpRequest. |
+| `route` | Optional | `RouteInfo \| undefined` | Matched RouteInfo metadata descriptor when dispatched by HttpRouter. |
+| `signal` | Required | `AbortSignal` | AbortSignal propagated from request teardown and client disconnects. |
+| `span` | Optional | `unknown` | Active observability Span attached to this request when tracing is enabled. |
+| `state` | Required | `Record<string, unknown>` | Mutable per-request state map shared between middleware and the final route handler. |
+| `trace` | Optional | `unknown` | Active W3C TraceContext associated with the incoming request. |
+| `url` | Required | `string` | Raw incoming request URL target string including query string. |
+| `empty` | Required | `(init?: HttpResponseInit \| number) => HttpResponse` | Creates a bodyless HttpResponse (204 No Content by default). |
+| `getHeader` | Required | `(name: string) => string \| undefined` | Returns a normalized single string value for a header name (case-insensitive). |
+| `getParam` | Required | `<K extends keyof TParams>(name: K) => TParams[K]` | Returns a dynamic route parameter value by name or undefined. |
+| `getParam` | Required | `(name: string) => string \| undefined` | Returns a dynamic route parameter value by name or undefined. |
+| `getQuery` | Required | `(name: string) => string \| undefined` | Returns the first query parameter value for key, or undefined if missing. |
+| `getQueryAll` | Required | `(name: string) => readonly string[]` | Returns all query values for key as an array (empty array if absent). |
+| `html` | Required | `(data: string, init?: HttpResponseInit \| number) => HttpResponse` | Creates an HTML HttpResponse (200 by default) with content-type text/html; charset=utf-8. |
+| `json` | Required | `(data: unknown, init?: HttpResponseInit \| number) => HttpResponse` | Creates a JSON-serialized HttpResponse (200 by default) with content-type application/json. |
+| `parseBody` | Required | `<T = unknown>(options?: ParseBodyOptions) => Promise<T>` | Negotiates Content-Type and parses JSON, URL-encoded, text, or multipart request bodies. |
+| `readBody` | Required | `(options?: BodyReaderOptions) => Promise<Buffer>` | Reads the bounded raw request body into a Buffer enforcing BodyReaderOptions.maxBytes. |
+| `readJson` | Required | `<T = unknown>(options?: JsonBodyOptions) => Promise<T>` | Streams, enforces size limits, parses JSON, and strips prototype-pollution keys. |
+| `readMultipart` | Required | `(options?: MultipartBodyOptions) => Promise<MultipartData>` | Streams and parses multipart/form-data fields and uploaded files into MultipartData. |
+| `readText` | Required | `(options?: TextBodyOptions) => Promise<string>` | Reads and decodes a text/* payload using header charset or UTF-8 fallback. |
+| `readUrlEncoded` | Required | `<T = Record<string, string \| readonly string[]>>(options?: UrlEncodedBodyOptions) => Promise<T>` | Reads and parses application/x-www-form-urlencoded form fields safely. |
+| `redirect` | Required | `(location: string, init?: HttpResponseInit \| number) => HttpResponse` | Creates an HTTP redirect response (302 by default) setting the Location header. |
+| `text` | Required | `(data: string, init?: HttpResponseInit \| number) => HttpResponse` | Creates a plain-text HttpResponse (200 by default) with content-type text/plain. |
 
 **Related APIs:** [`HandlerContext`](#handlercontext) · [`DefaultHandlerContext`](#defaulthandlercontext) · [`RouteHandler`](#routehandler) · [`RouteMiddleware`](#routemiddleware)
 
@@ -3007,7 +3154,7 @@ export interface RouteGroupOptions<TRequest extends HttpRequest = HttpRequest> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` | — |
+| `middleware` | Optional | `readonly RouteMiddleware<TRequest>[] \| undefined` | Middleware chain prepended to all routes registered within this app.group(...) block. |
 
 **Related APIs:** [`RouteRegistry`](#routeregistry) · [`RouteMiddleware`](#routemiddleware)
 
@@ -3047,10 +3194,10 @@ export interface RouteInfo {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `id` | Required | `string` | — |
-| `metadata` | Required | `RouteMetadata` | — |
-| `methods` | Required | `readonly string[]` | — |
-| `path` | Required | `string` | — |
+| `id` | Required | `string` | Unique route identifier string for tracing, logging, and diagnostics. |
+| `metadata` | Required | `RouteMetadata` | Frozen RouteMetadata record attached during route definition. |
+| `methods` | Required | `readonly string[]` | HTTP methods handled by this route entry. |
+| `path` | Required | `string` | Normalized full route pattern string (for example "/api/users/:id"). |
 
 **Related APIs:** [`RouteMetadata`](#routemetadata) · [`RouteMatch`](#routematch) · [`HttpRouter`](#httprouter)
 
@@ -3075,10 +3222,10 @@ export interface RouteMatch<TParams extends RouteParameters = RouteParameters> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `params` | Required | `TParams` | — |
-| `pathname` | Required | `string` | — |
-| `queryString` | Required | `string` | — |
-| `route` | Required | `RouteInfo` | — |
+| `params` | Required | `TParams` | Decoded dynamic parameter record extracted from URL segments. |
+| `pathname` | Required | `string` | Normalized request URL pathname. |
+| `queryString` | Required | `string` | Raw query string segment without leading '?'. |
+| `route` | Required | `RouteInfo` | Descriptor metadata for the matched compiled route. |
 
 **Related APIs:** [`HttpRouter`](#httprouter) · [`RouteInfo`](#routeinfo) · [`RouteParameters`](#routeparameters)
 
@@ -3100,7 +3247,7 @@ export interface RouteMetadata {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `[index]` | Index | `[key: string]: unknown` | — |
+| `[index]` | Index | `[key: string]: unknown` | Arbitrary structured metadata attributes attached at route registration time. |
 
 **Related APIs:** [`RouteInfo`](#routeinfo) · [`RouteRegistrationOptions`](#routeregistrationoptions)
 
@@ -3181,9 +3328,9 @@ export interface RouteRegistrationOptions<TRequest extends HttpRequest = HttpReq
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `id` | Optional | `string \| undefined` | — |
-| `metadata` | Optional | `RouteMetadata \| undefined` | — |
-| `middleware` | Optional | `readonly RouteMiddleware<TRequest, TParams>[] \| undefined` | — |
+| `id` | Optional | `string \| undefined` | Optional unique identifier overriding generated route IDs. |
+| `metadata` | Optional | `RouteMetadata \| undefined` | Static route metadata surfaced via ctx.metadata and ctx.route?.metadata. |
+| `middleware` | Optional | `readonly RouteMiddleware<TRequest, TParams>[] \| undefined` | Ordered route-specific middleware chain executed before the route handler. |
 
 **Related APIs:** [`RouteRegistry`](#routeregistry) · [`RouteMetadata`](#routemetadata) · [`RouteMiddleware`](#routemiddleware)
 
@@ -3227,29 +3374,29 @@ export interface RouteRegistry<TRequest extends HttpRequest = HttpRequest> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `all` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `all` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `controller` | Required | `(controller: ControllerDefinition<TRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>) => void` | — |
-| `delete` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `delete` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `get` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `get` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `group` | Required | `(prefix: string, configure: RouteConfigure<TRequest>) => void` | — |
-| `group` | Required | `(prefix: string, options: RouteGroupOptions<TRequest>, configure: RouteConfigure<TRequest>) => void` | — |
-| `head` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `head` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `on` | Required | `<TPath extends string = string>(methods: string \| readonly string[], path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `on` | Required | `<TPath extends string = string>(methods: string \| readonly string[], path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `options` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `options` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `patch` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `patch` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `post` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `post` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `put` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `put` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | — |
-| `registerController` | Required | `(controller: ControllerDefinition<TRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>) => void` | — |
-| `use` | Required | `(...middleware: readonly (RouteMiddleware<TRequest> \| HttpMiddleware<RouteContext<TRequest>>)[]) => void` | — |
+| `all` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers a handler matching every standard HTTP method on the given path pattern. |
+| `all` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers a handler matching every standard HTTP method on the given path pattern. |
+| `controller` | Required | `(controller: ControllerDefinition<TRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>) => void` | Mounts a class controller definition or route callback with shared prefix and middleware. |
+| `delete` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers an HTTP DELETE route handler with optional per-route middleware and metadata. |
+| `delete` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers an HTTP DELETE route handler with optional per-route middleware and metadata. |
+| `get` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers an HTTP GET route handler with optional per-route middleware and metadata. |
+| `get` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers an HTTP GET route handler with optional per-route middleware and metadata. |
+| `group` | Required | `(prefix: string, configure: RouteConfigure<TRequest>) => void` | Creates a nested route prefix scope sharing common route middleware. |
+| `group` | Required | `(prefix: string, options: RouteGroupOptions<TRequest>, configure: RouteConfigure<TRequest>) => void` | Creates a nested route prefix scope sharing common route middleware. |
+| `head` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers an HTTP HEAD route handler explicitly. |
+| `head` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers an HTTP HEAD route handler explicitly. |
+| `on` | Required | `<TPath extends string = string>(methods: string \| readonly string[], path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers a handler for one or more explicit HTTP method names. |
+| `on` | Required | `<TPath extends string = string>(methods: string \| readonly string[], path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers a handler for one or more explicit HTTP method names. |
+| `options` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers an HTTP OPTIONS route handler explicitly. |
+| `options` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers an HTTP OPTIONS route handler explicitly. |
+| `patch` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers an HTTP PATCH route handler with optional per-route middleware and metadata. |
+| `patch` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers an HTTP PATCH route handler with optional per-route middleware and metadata. |
+| `post` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers an HTTP POST route handler with optional per-route middleware and metadata. |
+| `post` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers an HTTP POST route handler with optional per-route middleware and metadata. |
+| `put` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers an HTTP PUT route handler with optional per-route middleware and metadata. |
+| `put` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void` | Registers an HTTP PUT route handler with optional per-route middleware and metadata. |
+| `registerController` | Required | `(controller: ControllerDefinition<TRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>) => void` | Registers a ControllerDefinition or controller class directly (equivalent to controller()). |
+| `use` | Required | `(...middleware: readonly (RouteMiddleware<TRequest> \| HttpMiddleware<RouteContext<TRequest>>)[]) => void` | Attaches one or more middleware functions across all routes registered in this scope. |
 
 **Related APIs:** [`createRouter`](#createrouter) · [`RouteGroupOptions`](#routegroupoptions) · [`RouteRegistrationOptions`](#routeregistrationoptions)
 
@@ -3333,13 +3480,13 @@ export interface RouterOptions<TRequest extends HttpRequest = HttpRequest> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `autoHead` | Optional | `boolean \| undefined` | — |
-| `autoOptions` | Optional | `boolean \| undefined` | — |
-| `container` | Optional | `unknown` | — |
-| `logger` | Optional | `unknown` | — |
-| `methodNotAllowed` | Optional | `boolean \| RouteMethodNotAllowedHandler<TRequest> \| undefined` | — |
-| `notFound` | Optional | `RouteHandler<TRequest> \| undefined` | — |
-| `trailingSlash` | Optional | `"ignore" \| "strict" \| undefined` | — |
+| `autoHead` | Optional | `boolean \| undefined` | Automatically responds to HEAD requests using matching GET handlers with empty body (default true). |
+| `autoOptions` | Optional | `boolean \| undefined` | Automatically responds to OPTIONS requests with an Allow header when explicit handler is absent. |
+| `container` | Optional | `unknown` | Optional DI container instance passed to controller instantiation. |
+| `logger` | Optional | `unknown` | Optional logger propagated onto RouteContext.logger. |
+| `methodNotAllowed` | Optional | `boolean \| RouteMethodNotAllowedHandler<TRequest> \| undefined` | Enables 405 Method Not Allowed responses (boolean) or supplies a custom 405 handler. |
+| `notFound` | Optional | `RouteHandler<TRequest> \| undefined` | Custom fallback handler invoked when no route matches the request pathname. |
+| `trailingSlash` | Optional | `"ignore" \| "strict" \| undefined` | Route matching mode: "ignore" normalizes trailing slashes; "strict" treats /a and /a/ as distinct. |
 
 **Related APIs:** [`createRouter`](#createrouter) · [`RouteMethodNotAllowedHandler`](#routemethodnotallowedhandler)
 
@@ -3627,35 +3774,35 @@ export interface NodeHttpApplication<T = unknown> extends CoreApplication<T> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `address` | Required | `HttpServerAddress \| undefined` | — |
-| `router` | Required | `HttpRouter<NodeHttpRequest>` | — |
-| `server` | Required | `NodeHttpServerAdapter` | — |
-| `close` | Required | `(signal?: AbortSignal) => Promise<void>` | — |
-| `handle` | Required | `(request: NodeHttpRequest) => Promise<HttpResponse>` | — |
-| `listen` | Required | `(port?: number, host?: string) => Promise<HttpServerAddress>` | — |
-| `use` | Required | `(...middleware: readonly (RouteMiddleware<NodeHttpRequest> \| HttpMiddleware<RouteContext<NodeHttpRequest>>)[]) => this` | — |
-| `all` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `all` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `controller` | Required | `(controller: ControllerDefinition<NodeHttpRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<NodeHttpRequest>) => void), options?: ControllerOptions<NodeHttpRequest>) => this` | — |
-| `delete` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `delete` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `get` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `get` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `group` | Required | `(prefix: string, configure: (routes: RouteRegistry<NodeHttpRequest>) => void) => this` | — |
-| `group` | Required | `(prefix: string, options: RouteGroupOptions<NodeHttpRequest>, configure: (routes: RouteRegistry<NodeHttpRequest>) => void) => this` | — |
-| `head` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `head` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `on` | Required | `<TPath extends string = string>(methods: string \| readonly string[], path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `on` | Required | `<TPath extends string = string>(methods: string \| readonly string[], path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `options` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `options` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `patch` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `patch` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `post` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `post` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `put` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `put` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | — |
-| `registerController` | Required | `(controller: ControllerDefinition<NodeHttpRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<NodeHttpRequest>) => void), options?: ControllerOptions<NodeHttpRequest>) => this` | — |
+| `address` | Required | `HttpServerAddress \| undefined` | Current bound HttpServerAddress once listening, or undefined before listen()/initialize(). |
+| `router` | Required | `HttpRouter<NodeHttpRequest>` | Underlying compiled HttpRouter instance used for route dispatch and testing. |
+| `server` | Required | `NodeHttpServerAdapter` | Managed NodeHttpServerAdapter wrapping Node's native http.Server. |
+| `close` | Required | `(signal?: AbortSignal) => Promise<void>` | Gracefully drains connections and disposes Core lifecycle resources. |
+| `handle` | Required | `(request: NodeHttpRequest) => Promise<HttpResponse>` | Executes an in-memory NodeHttpRequest through middleware and router without opening TCP sockets. |
+| `listen` | Required | `(port?: number, host?: string) => Promise<HttpServerAddress>` | Initializes the Core application, binds Node HTTP server on (port, host), and resolves address. |
+| `use` | Required | `(...middleware: readonly (RouteMiddleware<NodeHttpRequest> \| HttpMiddleware<RouteContext<NodeHttpRequest>>)[]) => this` | Attaches one or more middleware functions across all routes registered in this scope. |
+| `all` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers a handler matching every standard HTTP method on the given path pattern. |
+| `all` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers a handler matching every standard HTTP method on the given path pattern. |
+| `controller` | Required | `(controller: ControllerDefinition<NodeHttpRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<NodeHttpRequest>) => void), options?: ControllerOptions<NodeHttpRequest>) => this` | Mounts a class controller definition or route callback with shared prefix and middleware. |
+| `delete` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers an HTTP DELETE route handler with optional per-route middleware and metadata. |
+| `delete` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers an HTTP DELETE route handler with optional per-route middleware and metadata. |
+| `get` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers an HTTP GET route handler with optional per-route middleware and metadata. |
+| `get` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers an HTTP GET route handler with optional per-route middleware and metadata. |
+| `group` | Required | `(prefix: string, configure: (routes: RouteRegistry<NodeHttpRequest>) => void) => this` | Creates a nested route prefix scope sharing common route middleware. |
+| `group` | Required | `(prefix: string, options: RouteGroupOptions<NodeHttpRequest>, configure: (routes: RouteRegistry<NodeHttpRequest>) => void) => this` | Creates a nested route prefix scope sharing common route middleware. |
+| `head` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers an HTTP HEAD route handler explicitly. |
+| `head` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers an HTTP HEAD route handler explicitly. |
+| `on` | Required | `<TPath extends string = string>(methods: string \| readonly string[], path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers a handler for one or more explicit HTTP method names. |
+| `on` | Required | `<TPath extends string = string>(methods: string \| readonly string[], path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers a handler for one or more explicit HTTP method names. |
+| `options` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers an HTTP OPTIONS route handler explicitly. |
+| `options` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers an HTTP OPTIONS route handler explicitly. |
+| `patch` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers an HTTP PATCH route handler with optional per-route middleware and metadata. |
+| `patch` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers an HTTP PATCH route handler with optional per-route middleware and metadata. |
+| `post` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers an HTTP POST route handler with optional per-route middleware and metadata. |
+| `post` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers an HTTP POST route handler with optional per-route middleware and metadata. |
+| `put` | Required | `<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers an HTTP PUT route handler with optional per-route middleware and metadata. |
+| `put` | Required | `<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this` | Registers an HTTP PUT route handler with optional per-route middleware and metadata. |
+| `registerController` | Required | `(controller: ControllerDefinition<NodeHttpRequest> \| ClassConstructor \| object \| ((routes: RouteRegistry<NodeHttpRequest>) => void), options?: ControllerOptions<NodeHttpRequest>) => this` | Registers a ControllerDefinition or controller class directly (equivalent to controller()). |
 
 **Related APIs:** [`createNodeHttpApplication`](#createnodehttpapplication) · [`createApplication`](#createapplication) · [`NodeHttpServerAdapter`](#nodehttpserveradapter)
 
@@ -3678,8 +3825,8 @@ export interface NodeHttpApplicationHttpOptions extends HttpServerConfigurationI
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `handleRequestError` | Optional | `NodeHttpErrorHandler \| undefined` | — |
-| `onError` | Optional | `((cause: unknown) => void) \| undefined` | — |
+| `handleRequestError` | Optional | `NodeHttpErrorHandler \| undefined` | Custom RFC 7807 HTTP error handler created with createHttpErrorHandler. |
+| `onError` | Optional | `((cause: unknown) => void) \| undefined` | Low-level fallback error callback invoked if request error formatting itself throws. |
 
 **Related APIs:** [`NodeHttpApplicationOptions`](#nodehttpapplicationoptions) · [`NodeHttpServerOptions`](#nodehttpserveroptions)
 
@@ -3714,20 +3861,20 @@ export interface NodeHttpApplicationOptions<T = unknown> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `bodyParser` | Optional | `boolean \| BodyParserOptions \| undefined` | — |
-| `configuration` | Optional | `ConfigurationDefinition<T> \| undefined` | — |
-| `features` | Optional | `readonly FeatureDefinition[] \| undefined` | — |
-| `handler` | Optional | `NodeHttpHandler \| undefined` | — |
-| `http` | Optional | `NodeHttpApplicationHttpOptions \| undefined` | — |
-| `initialize` | Optional | `((context: ApplicationInitializationContext<T>) => Promise<void> \| void) \| undefined` | — |
-| `logger` | Optional | `CoreLogger \| undefined` | — |
-| `observability` | Optional | `HttpMiddleware<RouteContext<NodeHttpRequest>> \| undefined` | — |
-| `overrides` | Optional | `readonly ApplicationOverride[] \| undefined` | — |
-| `providers` | Optional | `readonly (ClassConstructor \| ProviderDefinition)[] \| undefined` | — |
-| `rollbackTimeoutMs` | Optional | `number \| undefined` | — |
-| `router` | Optional | `RouterOptions<NodeHttpRequest> \| undefined` | — |
-| `routes` | Optional | `((routes: RouteRegistry<NodeHttpRequest>) => void) \| undefined` | — |
-| `shutdownTimeoutMs` | Optional | `number \| undefined` | — |
+| `bodyParser` | Optional | `boolean \| BodyParserOptions \| undefined` | Enables automatic pre-parsing middleware globally (boolean or BodyParserOptions). |
+| `configuration` | Optional | `ConfigurationDefinition<T> \| undefined` | Optional startup ConfigurationDefinition validated and frozen before sockets open. |
+| `features` | Optional | `readonly FeatureDefinition[] \| undefined` | Ordered array of FeatureDefinition modules registered into the DI container and router. |
+| `handler` | Optional | `NodeHttpHandler \| undefined` | Optional custom low-level NodeHttpHandler replacing built-in router dispatch. |
+| `http` | Optional | `NodeHttpApplicationHttpOptions \| undefined` | Error handling options applied to incoming Node HTTP requests. |
+| `initialize` | Optional | `((context: ApplicationInitializationContext<T>) => Promise<void> \| void) \| undefined` | Async/sync hook running during initialize() with container access and resource registration. |
+| `logger` | Optional | `CoreLogger \| undefined` | CoreLogger instance reporting container, feature, and lifecycle events. |
+| `observability` | Optional | `HttpMiddleware<RouteContext<NodeHttpRequest>> \| undefined` | Telemetry middleware mounted around requests (e.g. observability(manager)). |
+| `overrides` | Optional | `readonly ApplicationOverride[] \| undefined` | Test or runtime ApplicationOverride entries replacing tokens or disabling features. |
+| `providers` | Optional | `readonly (ClassConstructor \| ProviderDefinition)[] \| undefined` | Top-level class constructors or ProviderDefinition items registered into DI. |
+| `rollbackTimeoutMs` | Optional | `number \| undefined` | Maximum milliseconds awaited during startup failure rollback (default 10_000). |
+| `router` | Optional | `RouterOptions<NodeHttpRequest> \| undefined` | RouterOptions forwarded to createRouter() when constructing built-in router dispatch. |
+| `routes` | Optional | `((routes: RouteRegistry<NodeHttpRequest>) => void) \| undefined` | Callback registering top-level routes cleanly at application creation time. |
+| `shutdownTimeoutMs` | Optional | `number \| undefined` | Maximum milliseconds awaited during graceful shutdown disposal (default 10_000). |
 
 **Related APIs:** [`createNodeHttpApplication`](#createnodehttpapplication) · [`createApplication`](#createapplication) · [`NodeHttpApplication`](#nodehttpapplication)
 
@@ -3777,7 +3924,7 @@ export interface NodeHttpRequest extends HttpRequest {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `raw` | Required | `IncomingMessage` | — |
+| `raw` | Required | `IncomingMessage` | Native Node.js http.IncomingMessage stream backing this request. |
 
 **Related APIs:** [`HttpRequest`](#httprequest) · [`NodeHttpHandler`](#nodehttphandler) · [`createNodeHttpServer`](#createnodehttpserver)
 
@@ -3800,8 +3947,8 @@ export interface NodeHttpServerAdapter extends HttpServerAdapter {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `nativeServer` | Required | `Server` | — |
-| `listen` | Required | `(override?: HttpServerConfigurationInput) => Promise<HttpServerAddress>` | — |
+| `nativeServer` | Required | `Server` | Underlying Node.js http.Server instance created for this adapter. |
+| `listen` | Required | `(override?: HttpServerConfigurationInput) => Promise<HttpServerAddress>` | Starts the Node HTTP server with optional host/port overrides and resolves bound HttpServerAddress. |
 
 **Related APIs:** [`HttpServerAdapter`](#httpserveradapter) · [`createNodeHttpServer`](#createnodehttpserver) · [`NodeHttpApplication`](#nodehttpapplication)
 
@@ -3825,8 +3972,8 @@ export interface NodeHttpServerOptions extends HttpServerConfigurationInput {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `handleRequestError` | Optional | `NodeHttpErrorHandler \| undefined` | — |
-| `handler` | Required | `NodeHttpHandler` | — |
-| `onError` | Optional | `((cause: unknown) => void) \| undefined` | — |
+| `handleRequestError` | Optional | `NodeHttpErrorHandler \| undefined` | Structured error handler translating uncaught request errors into HttpResponse payloads. |
+| `handler` | Required | `NodeHttpHandler` | Required NodeHttpHandler processing each normalized NodeHttpRequest. |
+| `onError` | Optional | `((cause: unknown) => void) \| undefined` | Transport-level fallback error observer invoked on unexpected socket or serialization errors. |
 
 **Related APIs:** [`createNodeHttpServer`](#createnodehttpserver) · [`NodeHttpHandler`](#nodehttphandler) · [`NodeHttpErrorHandler`](#nodehttperrorhandler)

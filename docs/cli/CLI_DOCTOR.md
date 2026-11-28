@@ -1,7 +1,7 @@
 # `rovix doctor` Project Health Diagnostics
 
 **Section:** 11 — CLI & Tooling
-**Command:** `npx rovix doctor [options]` (non-mutating, offline diagnostic inspector)
+**Command:** `pnpm exec rovix doctor [options]` (non-mutating, offline diagnostic inspector)
 
 `rovix doctor` inspects a RovixJS project directory without mutating files or executing network requests, validating project layout, package dependency scopes, TypeScript configuration, environment templates, and Node.js runtime readiness.
 

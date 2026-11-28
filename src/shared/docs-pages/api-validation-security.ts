@@ -628,6 +628,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-validation-security-code-8",
+        "language": "typescript",
+        "filename": "api-validation-security-8.ts",
+        "content": "import { isStandardSchema } from \"@rovixjs-internal/validation\";\n\nconst check = isStandardSchema({ \"~standard\": { vendor: \"custom\", version: 1, validate: (v: unknown) => ({ value: v }) } });",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`StandardSchemaV1`](#standardschemav1) · [`compileValidator`](#compilevalidator)"
     },
     {
@@ -639,9 +651,9 @@ const doc: DocItem = {
         "**Purpose:** Configuration object specifying optional validators for body, query, params, and headers in createValidationMiddleware."
       ],
       "code": {
-        "id": "api-validation-security-code-8",
+        "id": "api-validation-security-code-9",
         "language": "typescript",
-        "filename": "api-validation-security-8.ts",
+        "filename": "api-validation-security-9.ts",
         "content": "export interface RequestValidationOptions<TBody = unknown, TQuery = unknown, TParams = unknown, THeaders = unknown> {\n    readonly body?: SchemaValidator<unknown, TBody> | undefined;\n    readonly getBody?: ((context: unknown) => unknown) | undefined;\n    readonly headers?: SchemaValidator<unknown, THeaders> | undefined;\n    readonly params?: SchemaValidator<unknown, TParams> | undefined;\n    readonly query?: SchemaValidator<unknown, TQuery> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -705,9 +717,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Accepts StandardSchemaV1<TInput, TOutput>, ValidationSchema<TInput, TOutput>, or ValidatorFunction<TOutput>."
       ],
       "code": {
-        "id": "api-validation-security-code-9",
+        "id": "api-validation-security-code-10",
         "language": "typescript",
-        "filename": "api-validation-security-9.ts",
+        "filename": "api-validation-security-10.ts",
         "content": "export type SchemaValidator<TInput = unknown, TOutput = TInput> = StandardSchemaV1<TInput, TOutput> | ValidationSchema<TInput, TOutput> | ValidatorFunction<TOutput>;",
         "executable": false,
         "verificationType": "none",
@@ -728,9 +740,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Recognized at runtime via isStandardSchema()."
       ],
       "code": {
-        "id": "api-validation-security-code-10",
+        "id": "api-validation-security-code-11",
         "language": "typescript",
-        "filename": "api-validation-security-10.ts",
+        "filename": "api-validation-security-11.ts",
         "content": "export interface StandardSchemaV1<TInput = unknown, TOutput = TInput> {\n    readonly \"~standard\": {\n        readonly validate: (value: unknown) => Promise<StandardSchemaV1Result<TOutput>> | StandardSchemaV1Result<TOutput>;\n        readonly vendor: string;\n        readonly version: 1;\n    };\n}",
         "executable": false,
         "verificationType": "none",
@@ -752,7 +764,7 @@ const doc: DocItem = {
             "`\"~standard\"`",
             "Required",
             "`{ readonly validate: (value: unknown) => Promise<StandardSchemaV1Result<TOutput>> | StandardSchemaV1Result<TOutput>; readonly vendor: string; readonly version: 1; }`",
-            "—"
+            "Standard Schema v1 contract descriptor containing version: 1, vendor name, and validate() method."
           ]
         ]
       }
@@ -769,9 +781,9 @@ const doc: DocItem = {
         "**Purpose:** Issue entry shape returned inside a StandardSchemaV1Result failure."
       ],
       "code": {
-        "id": "api-validation-security-code-11",
+        "id": "api-validation-security-code-12",
         "language": "typescript",
-        "filename": "api-validation-security-11.ts",
+        "filename": "api-validation-security-12.ts",
         "content": "export interface StandardSchemaV1Issue {\n    readonly message: string;\n    readonly path?: ReadonlyArray<string | number | symbol | {\n        readonly key: string | number | symbol;\n    }> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -817,9 +829,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Either { value: T, issues?: undefined } on success or { issues: readonly StandardSchemaV1Issue[], value?: undefined } on failure."
       ],
       "code": {
-        "id": "api-validation-security-code-12",
+        "id": "api-validation-security-code-13",
         "language": "typescript",
-        "filename": "api-validation-security-12.ts",
+        "filename": "api-validation-security-13.ts",
         "content": "export type StandardSchemaV1Result<T> = {\n    readonly issues?: undefined;\n    readonly value: T;\n} | {\n    readonly issues: readonly StandardSchemaV1Issue[];\n    readonly value?: undefined;\n};",
         "executable": false,
         "verificationType": "none",
@@ -840,9 +852,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Useful when contexts are mutable and assigned context.validated directly; frozen contexts should use getValidatedData()."
       ],
       "code": {
-        "id": "api-validation-security-code-13",
+        "id": "api-validation-security-code-14",
         "language": "typescript",
-        "filename": "api-validation-security-13.ts",
+        "filename": "api-validation-security-14.ts",
         "content": "export type ValidatedContext<TContext, TValidated> = TContext & {\n    readonly validated: TValidated;\n};",
         "executable": false,
         "verificationType": "none",
@@ -862,9 +874,9 @@ const doc: DocItem = {
         "**Purpose:** Frozen container object holding validated body, headers, params, and query sections produced by createValidationMiddleware."
       ],
       "code": {
-        "id": "api-validation-security-code-14",
+        "id": "api-validation-security-code-15",
         "language": "typescript",
-        "filename": "api-validation-security-14.ts",
+        "filename": "api-validation-security-15.ts",
         "content": "export interface ValidatedRequestData<TBody = unknown, TQuery = unknown, TParams = unknown, THeaders = unknown> {\n    readonly body: TBody;\n    readonly headers: THeaders;\n    readonly params: TParams;\n    readonly query: TQuery;\n}",
         "executable": false,
         "verificationType": "none",
@@ -924,9 +936,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError if validator is invalid, or ValidationError containing result.issues when validation fails."
       ],
       "code": {
-        "id": "api-validation-security-code-15",
+        "id": "api-validation-security-code-16",
         "language": "typescript",
-        "filename": "api-validation-security-15.ts",
+        "filename": "api-validation-security-16.ts",
         "content": "export declare function validateRequest<TOutput>(value: unknown, validator: SchemaValidator<unknown, TOutput>): Promise<TOutput>;",
         "executable": false,
         "verificationType": "none",
@@ -962,9 +974,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-validation-security-code-16",
+        "id": "api-validation-security-code-17",
         "language": "typescript",
-        "filename": "api-validation-security-16.ts",
+        "filename": "api-validation-security-17.ts",
         "content": "import { ValidationError, validateRequest } from \"@rovixjs-internal/validation\";\n\nfunction parseName(raw: unknown): { readonly name: string } {\n  const obj = raw as { readonly name?: unknown };\n  if (typeof obj?.name !== \"string\" || obj.name.length < 2) {\n    throw new ValidationError([{ message: \"Name must be >= 2 chars.\", path: [\"name\"] }]);\n  }\n  return { name: obj.name };\n}\nconst parsed = await validateRequest({ name: \"Ada\" }, parseName);\nconsole.log(parsed.name);",
         "executable": false,
         "verificationType": "compile",
@@ -984,9 +996,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Extends @rovixjs-internal/http BadRequestError with statusCode=400, code='ROVIX_VALIDATION_ERROR', expose=true, title='Bad Request', and name='ValidationError'."
       ],
       "code": {
-        "id": "api-validation-security-code-17",
+        "id": "api-validation-security-code-18",
         "language": "typescript",
-        "filename": "api-validation-security-17.ts",
+        "filename": "api-validation-security-18.ts",
         "content": "export declare class ValidationError extends BadRequestError {\n    readonly issues: readonly ValidationIssue[];\n    constructor(issues: readonly ValidationIssue[], message?: string);\n}",
         "executable": false,
         "verificationType": "none",
@@ -1041,9 +1053,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-validation-security-code-18",
+        "id": "api-validation-security-code-19",
         "language": "typescript",
-        "filename": "api-validation-security-18.ts",
+        "filename": "api-validation-security-19.ts",
         "content": "import { ValidationError } from \"@rovixjs-internal/validation\";\n\nconst err = new ValidationError([{ message: \"Invalid email\", path: [\"email\"] }]);\nconsole.log(err.statusCode, err.issues.length);",
         "executable": false,
         "verificationType": "compile",
@@ -1062,9 +1074,9 @@ const doc: DocItem = {
         "**Purpose:** Normalized validation error item attached to failed ValidationResult objects and ValidationError.issues."
       ],
       "code": {
-        "id": "api-validation-security-code-19",
+        "id": "api-validation-security-code-20",
         "language": "typescript",
-        "filename": "api-validation-security-19.ts",
+        "filename": "api-validation-security-20.ts",
         "content": "export interface ValidationIssue {\n    readonly code?: string | undefined;\n    readonly message: string;\n    readonly path?: readonly (string | number)[] | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1116,9 +1128,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** { success: true, data: T } when valid, or { success: false, issues: readonly ValidationIssue[] } when invalid."
       ],
       "code": {
-        "id": "api-validation-security-code-20",
+        "id": "api-validation-security-code-21",
         "language": "typescript",
-        "filename": "api-validation-security-20.ts",
+        "filename": "api-validation-security-21.ts",
         "content": "export type ValidationResult<T> = {\n    readonly data: T;\n    readonly issues?: undefined;\n    readonly success: true;\n} | {\n    readonly data?: undefined;\n    readonly issues: readonly ValidationIssue[];\n    readonly success: false;\n};",
         "executable": false,
         "verificationType": "none",
@@ -1138,9 +1150,9 @@ const doc: DocItem = {
         "**Purpose:** Native RovixJS schema object interface exposing a validate() method."
       ],
       "code": {
-        "id": "api-validation-security-code-21",
+        "id": "api-validation-security-code-22",
         "language": "typescript",
-        "filename": "api-validation-security-21.ts",
+        "filename": "api-validation-security-22.ts",
         "content": "export interface ValidationSchema<TInput = unknown, TOutput = TInput> {\n    validate(value: unknown): Promise<ValidationResult<TOutput>> | ValidationResult<TOutput>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1180,9 +1192,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Wrapped by compileValidator so thrown Errors become a failed ValidationResult with a single issue."
       ],
       "code": {
-        "id": "api-validation-security-code-22",
+        "id": "api-validation-security-code-23",
         "language": "typescript",
-        "filename": "api-validation-security-22.ts",
+        "filename": "api-validation-security-23.ts",
         "content": "export type ValidatorFunction<TOutput> = (value: unknown) => Promise<TOutput> | TOutput;",
         "executable": false,
         "verificationType": "none",
@@ -1404,9 +1416,9 @@ const doc: DocItem = {
         "**Returns:** Predicate (ip: string) => boolean."
       ],
       "code": {
-        "id": "api-validation-security-code-23",
+        "id": "api-validation-security-code-24",
         "language": "typescript",
-        "filename": "api-validation-security-23.ts",
+        "filename": "api-validation-security-24.ts",
         "content": "export declare function compileProxyTrust(config?: ProxyTrustConfig): (ip: string) => boolean;",
         "executable": false,
         "verificationType": "none",
@@ -1436,9 +1448,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-validation-security-code-24",
+        "id": "api-validation-security-code-25",
         "language": "typescript",
-        "filename": "api-validation-security-24.ts",
+        "filename": "api-validation-security-25.ts",
         "content": "import { Readable } from \"node:stream\";\nimport { compileProxyTrust, resolveClientIp } from \"@rovixjs-internal/security\";\n\nconst trustMatcher = compileProxyTrust([\"127.0.0.1\", \"10.0.0.0/8\"]);\nconst req = {\n  body: Readable.from([]),\n  headers: { \"x-forwarded-for\": \"203.0.113.5\" },\n  method: \"GET\",\n  signal: new AbortController().signal,\n  url: \"/\",\n  raw: { socket: { remoteAddress: \"10.0.0.2\" } },\n};\nconst ip = resolveClientIp(req, trustMatcher);\nconsole.log(ip);",
         "executable": false,
         "verificationType": "compile",
@@ -1459,9 +1471,9 @@ const doc: DocItem = {
         "**Returns:** Frozen Readonly<Record<string, string>> of compiled headers."
       ],
       "code": {
-        "id": "api-validation-security-code-25",
+        "id": "api-validation-security-code-26",
         "language": "typescript",
-        "filename": "api-validation-security-25.ts",
+        "filename": "api-validation-security-26.ts",
         "content": "export declare function compileSecurityHeaders(options?: SecurityHeadersOptions): Readonly<Record<string, string>>;",
         "executable": false,
         "verificationType": "none",
@@ -1489,6 +1501,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-validation-security-code-27",
+        "language": "typescript",
+        "filename": "api-validation-security-27.ts",
+        "content": "import { compileSecurityHeaders } from \"@rovixjs-internal/security\";\n\nconst headers = compileSecurityHeaders({ xContentTypeOptions: \"nosniff\", frameOptions: \"DENY\" });",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`SecurityHeadersOptions`](#securityheadersoptions) · [`defaultSecurityHeaders`](#defaultsecurityheaders) · [`securityHeaders`](#securityheaders)"
     },
     {
@@ -1501,9 +1525,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Empty directive source arrays emit the bare directive name without trailing space."
       ],
       "code": {
-        "id": "api-validation-security-code-26",
+        "id": "api-validation-security-code-28",
         "language": "typescript",
-        "filename": "api-validation-security-26.ts",
+        "filename": "api-validation-security-28.ts",
         "content": "export interface ContentSecurityPolicyOptions {\n    readonly directives?: Readonly<Record<string, readonly string[] | string>> | undefined;\n    readonly reportOnly?: boolean | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1551,9 +1575,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError synchronously if credentials is true and origin is '*'. Propagates downstream errors."
       ],
       "code": {
-        "id": "api-validation-security-code-27",
+        "id": "api-validation-security-code-29",
         "language": "typescript",
-        "filename": "api-validation-security-27.ts",
+        "filename": "api-validation-security-29.ts",
         "content": "export declare function cors<TContext>(options?: CorsOptions): HttpMiddleware<TContext>;",
         "executable": false,
         "verificationType": "none",
@@ -1583,9 +1607,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-validation-security-code-28",
+        "id": "api-validation-security-code-30",
         "language": "typescript",
-        "filename": "api-validation-security-28.ts",
+        "filename": "api-validation-security-30.ts",
         "content": "import { createRouter } from \"@rovixjs-internal/router\";\nimport { cors } from \"@rovixjs-internal/security\";\n\nconst router = createRouter((r) => {\n  r.use(cors({ origin: [\"https://example.com\"], credentials: true }));\n});\nvoid router;",
         "executable": false,
         "verificationType": "compile",
@@ -1604,9 +1628,9 @@ const doc: DocItem = {
         "**Purpose:** Options object configuring allowed origins, methods, headers, credentials, and preflight cache age for cors()."
       ],
       "code": {
-        "id": "api-validation-security-code-29",
+        "id": "api-validation-security-code-31",
         "language": "typescript",
-        "filename": "api-validation-security-29.ts",
+        "filename": "api-validation-security-31.ts",
         "content": "export interface CorsOptions {\n    readonly allowedHeaders?: readonly string[] | string | undefined;\n    readonly credentials?: boolean | undefined;\n    readonly exposedHeaders?: readonly string[] | string | undefined;\n    readonly maxAge?: number | undefined;\n    readonly methods?: readonly string[] | string | undefined;\n    readonly origin?: CorsOrigin | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1676,9 +1700,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** true and '*' match any non-empty Origin; false rejects all; predicates receive the trimmed request Origin header."
       ],
       "code": {
-        "id": "api-validation-security-code-30",
+        "id": "api-validation-security-code-32",
         "language": "typescript",
-        "filename": "api-validation-security-30.ts",
+        "filename": "api-validation-security-32.ts",
         "content": "export type CorsOrigin = boolean | string | readonly string[] | RegExp | ((origin: string) => boolean | Promise<boolean>);",
         "executable": false,
         "verificationType": "none",
@@ -1701,9 +1725,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws ForbiddenError with code 'ROVIX_CSRF_MISSING' when submitted token is missing/empty or 'ROVIX_CSRF_INVALID' on mismatch; decodeURIComponent throws URIError on malformed cookie percent-encoding."
       ],
       "code": {
-        "id": "api-validation-security-code-31",
+        "id": "api-validation-security-code-33",
         "language": "typescript",
-        "filename": "api-validation-security-31.ts",
+        "filename": "api-validation-security-33.ts",
         "content": "export declare function csrf<TContext>(options?: CsrfOptions): HttpMiddleware<TContext>;",
         "executable": false,
         "verificationType": "none",
@@ -1733,9 +1757,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-validation-security-code-32",
+        "id": "api-validation-security-code-34",
         "language": "typescript",
-        "filename": "api-validation-security-32.ts",
+        "filename": "api-validation-security-34.ts",
         "content": "import { createRouter } from \"@rovixjs-internal/router\";\nimport { csrf, generateCsrfToken } from \"@rovixjs-internal/security\";\n\nconst token = generateCsrfToken();\nconst router = createRouter((r) => {\n  r.use(csrf());\n  r.get(\"/csrf\", (ctx) => ctx.json({ token }));\n});\nvoid router;",
         "executable": false,
         "verificationType": "compile",
@@ -1754,9 +1778,9 @@ const doc: DocItem = {
         "**Purpose:** Cookie attribute configuration for the CSRF token cookie issued by csrf()."
       ],
       "code": {
-        "id": "api-validation-security-code-33",
+        "id": "api-validation-security-code-35",
         "language": "typescript",
-        "filename": "api-validation-security-33.ts",
+        "filename": "api-validation-security-35.ts",
         "content": "export interface CsrfCookieOptions {\n    readonly domain?: string | undefined;\n    readonly httpOnly?: boolean | undefined;\n    readonly maxAge?: number | undefined;\n    readonly name?: string | undefined;\n    readonly path?: string | undefined;\n    readonly sameSite?: \"lax\" | \"none\" | \"strict\" | undefined;\n    readonly secure?: boolean | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1831,9 +1855,9 @@ const doc: DocItem = {
         "**Purpose:** Configuration object for csrf() middleware."
       ],
       "code": {
-        "id": "api-validation-security-code-34",
+        "id": "api-validation-security-code-36",
         "language": "typescript",
-        "filename": "api-validation-security-34.ts",
+        "filename": "api-validation-security-36.ts",
         "content": "export interface CsrfOptions {\n    readonly cookie?: CsrfCookieOptions | undefined;\n    readonly getToken?: ((context: unknown) => string | undefined | Promise<string | undefined>) | undefined;\n    readonly ignoredMethods?: readonly string[] | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1885,9 +1909,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Equals DEFAULT_MAX_BODY_BYTES (1_048_576)."
       ],
       "code": {
-        "id": "api-validation-security-code-35",
+        "id": "api-validation-security-code-37",
         "language": "typescript",
-        "filename": "api-validation-security-35.ts",
+        "filename": "api-validation-security-37.ts",
         "content": "export declare const defaultMaxBodyBytes = 1048576;",
         "executable": false,
         "verificationType": "none",
@@ -1908,9 +1932,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Contains the 9 default security headers and excludes opt-in COEP, HSTS, and CSP headers."
       ],
       "code": {
-        "id": "api-validation-security-code-36",
+        "id": "api-validation-security-code-38",
         "language": "typescript",
-        "filename": "api-validation-security-36.ts",
+        "filename": "api-validation-security-38.ts",
         "content": "export declare const defaultSecurityHeaders: Readonly<Record<string, string>>;",
         "executable": false,
         "verificationType": "none",
@@ -1931,14 +1955,26 @@ const doc: DocItem = {
         "**Returns:** 64-character lowercase hex string created from crypto.randomBytes(32)."
       ],
       "code": {
-        "id": "api-validation-security-code-37",
+        "id": "api-validation-security-code-39",
         "language": "typescript",
-        "filename": "api-validation-security-37.ts",
+        "filename": "api-validation-security-39.ts",
         "content": "export declare function generateCsrfToken(): string;",
         "executable": false,
         "verificationType": "none",
         "skipReason": "api-declaration",
         "verificationNotes": "AST-extracted .d.ts type/API declaration signature"
+      }
+    },
+    {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-validation-security-code-40",
+        "language": "typescript",
+        "filename": "api-validation-security-40.ts",
+        "content": "import { generateCsrfToken } from \"@rovixjs-internal/security\";\n\nconst csrfToken = generateCsrfToken();",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -1954,9 +1990,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Tracks per-key { count, resetTime } buckets reset when Date.now() >= resetTime. increment() computes isLimited = count > maxRequests and remaining = max(0, maxRequests - count); reset(key) deletes a bucket; dispose() clears the unref'd sweep timer and clears all buckets."
       ],
       "code": {
-        "id": "api-validation-security-code-38",
+        "id": "api-validation-security-code-41",
         "language": "typescript",
-        "filename": "api-validation-security-38.ts",
+        "filename": "api-validation-security-41.ts",
         "content": "export declare class MemoryRateLimitStore implements RateLimitStore {\n    #private;\n    constructor(cleanupIntervalMs?: number);\n    increment(key: string, windowMs: number, maxRequests: number): RateLimitResult;\n    reset(key: string): void;\n    dispose(): void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1978,7 +2014,7 @@ const doc: DocItem = {
             "`cleanupIntervalMs`",
             "Optional",
             "`number`",
-            "Optional sweep interval in milliseconds (defaults to 60000)."
+            "Periodic sweep interval in milliseconds for expired keys (call dispose() when shutting down)."
           ]
         ]
       }
@@ -1997,21 +2033,33 @@ const doc: DocItem = {
             "`increment`",
             "method",
             "`increment(key: string, windowMs: number, maxRequests: number): RateLimitResult`",
-            "—"
+            "Atomically increments request counter for key within windowMs and returns remaining quota & resetAt."
           ],
           [
             "`reset`",
             "method",
             "`reset(key: string): void`",
-            "—"
+            "Clears rate-limit counters for a single client/key."
           ],
           [
             "`dispose`",
             "method",
             "`dispose(): void`",
-            "—"
+            "Stops internal cleanup interval timers so tests and processes exit cleanly."
           ]
         ]
+      }
+    },
+    {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-validation-security-code-42",
+        "language": "typescript",
+        "filename": "api-validation-security-42.ts",
+        "content": "import { MemoryRateLimitStore } from \"@rovixjs-internal/security\";\n\nconst store = new MemoryRateLimitStore();\nconst decision = store.increment(\"127.0.0.1\", 60_000, 100);\nstore.dispose();",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -2027,9 +2075,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Accepts boolean, trusted hop count number, readonly string[] of IPs/IPv4 CIDRs, or (ip: string) => boolean predicate."
       ],
       "code": {
-        "id": "api-validation-security-code-39",
+        "id": "api-validation-security-code-43",
         "language": "typescript",
-        "filename": "api-validation-security-39.ts",
+        "filename": "api-validation-security-43.ts",
         "content": "export type ProxyTrustConfig = boolean | number | readonly string[] | ((ip: string) => boolean);",
         "executable": false,
         "verificationType": "none",
@@ -2049,9 +2097,9 @@ const doc: DocItem = {
         "**Purpose:** Shared option interface carrying an optional trustProxy policy."
       ],
       "code": {
-        "id": "api-validation-security-code-40",
+        "id": "api-validation-security-code-44",
         "language": "typescript",
-        "filename": "api-validation-security-40.ts",
+        "filename": "api-validation-security-44.ts",
         "content": "export interface ProxyTrustOptions {\n    readonly trustProxy?: ProxyTrustConfig | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2093,9 +2141,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TooManyRequestsError (code 'ROVIX_RATE_LIMITED') with ratelimit-* and retry-after (>= 1s) headers when result.isLimited is true."
       ],
       "code": {
-        "id": "api-validation-security-code-41",
+        "id": "api-validation-security-code-45",
         "language": "typescript",
-        "filename": "api-validation-security-41.ts",
+        "filename": "api-validation-security-45.ts",
         "content": "export declare function rateLimit<TContext>(options?: RateLimitOptions<TContext>): HttpMiddleware<TContext>;",
         "executable": false,
         "verificationType": "none",
@@ -2125,9 +2173,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-validation-security-code-42",
+        "id": "api-validation-security-code-46",
         "language": "typescript",
-        "filename": "api-validation-security-42.ts",
+        "filename": "api-validation-security-46.ts",
         "content": "import { createRouter } from \"@rovixjs-internal/router\";\nimport { MemoryRateLimitStore, rateLimit } from \"@rovixjs-internal/security\";\n\nconst store = new MemoryRateLimitStore();\nconst router = createRouter((r) => {\n  r.use(rateLimit({ maxRequests: 60, windowMs: 60_000, store }));\n});\nstore.dispose();\nvoid router;",
         "executable": false,
         "verificationType": "compile",
@@ -2146,9 +2194,9 @@ const doc: DocItem = {
         "**Purpose:** Configuration options for rateLimit() middleware."
       ],
       "code": {
-        "id": "api-validation-security-code-43",
+        "id": "api-validation-security-code-47",
         "language": "typescript",
-        "filename": "api-validation-security-43.ts",
+        "filename": "api-validation-security-47.ts",
         "content": "export interface RateLimitOptions<TContext = unknown> {\n    readonly keyGenerator?: ((context: TContext) => Promise<string> | string) | undefined;\n    readonly maxRequests?: number | undefined;\n    readonly message?: string | undefined;\n    readonly skip?: ((context: TContext) => boolean | Promise<boolean>) | undefined;\n    readonly store?: RateLimitStore | undefined;\n    readonly trustProxy?: ProxyTrustConfig | undefined;\n    readonly windowMs?: number | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2223,9 +2271,9 @@ const doc: DocItem = {
         "**Purpose:** Decision payload returned by RateLimitStore.increment() describing remaining quota and reset timing."
       ],
       "code": {
-        "id": "api-validation-security-code-44",
+        "id": "api-validation-security-code-48",
         "language": "typescript",
-        "filename": "api-validation-security-44.ts",
+        "filename": "api-validation-security-48.ts",
         "content": "export interface RateLimitResult {\n    readonly isLimited: boolean;\n    readonly limit: number;\n    readonly remaining: number;\n    readonly resetMs: number;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2282,9 +2330,9 @@ const doc: DocItem = {
         "**Purpose:** Pluggable persistence contract enabling in-memory or distributed backends for rateLimit()."
       ],
       "code": {
-        "id": "api-validation-security-code-45",
+        "id": "api-validation-security-code-49",
         "language": "typescript",
-        "filename": "api-validation-security-45.ts",
+        "filename": "api-validation-security-49.ts",
         "content": "export interface RateLimitStore {\n    dispose?(): Promise<void> | void;\n    increment(key: string, windowMs: number, maxRequests: number): Promise<RateLimitResult> | RateLimitResult;\n    reset?(key: string): Promise<void> | void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2338,9 +2386,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws PayloadTooLargeError (ROVIX_BODY_TOO_LARGE) when exceeding maxBytes and RequestTimeoutError (ROVIX_REQUEST_ABORTED) if request.signal.aborted is true."
       ],
       "code": {
-        "id": "api-validation-security-code-46",
+        "id": "api-validation-security-code-50",
         "language": "typescript",
-        "filename": "api-validation-security-46.ts",
+        "filename": "api-validation-security-50.ts",
         "content": "export declare function readBody(request: HttpRequest, options?: ReadBodyOptions): Promise<Buffer>;",
         "executable": false,
         "verificationType": "none",
@@ -2385,9 +2433,9 @@ const doc: DocItem = {
         "**Purpose:** Options configuring the maximum byte limit when reading request bodies."
       ],
       "code": {
-        "id": "api-validation-security-code-47",
+        "id": "api-validation-security-code-51",
         "language": "typescript",
-        "filename": "api-validation-security-47.ts",
+        "filename": "api-validation-security-51.ts",
         "content": "export interface ReadBodyOptions {\n    readonly maxBytes?: number | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2429,9 +2477,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws PayloadTooLargeError (ROVIX_BODY_TOO_LARGE), RequestTimeoutError (ROVIX_REQUEST_ABORTED), or BadRequestError (ROVIX_UNSUPPORTED_ENCODING, ROVIX_BODY_EMPTY on blank body, ROVIX_INVALID_JSON on syntax error)."
       ],
       "code": {
-        "id": "api-validation-security-code-48",
+        "id": "api-validation-security-code-52",
         "language": "typescript",
-        "filename": "api-validation-security-48.ts",
+        "filename": "api-validation-security-52.ts",
         "content": "export declare function readJsonBody<T = unknown>(request: HttpRequest, options?: ReadBodyOptions): Promise<T>;",
         "executable": false,
         "verificationType": "none",
@@ -2479,9 +2527,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws PayloadTooLargeError (ROVIX_BODY_TOO_LARGE), RequestTimeoutError (ROVIX_REQUEST_ABORTED), or BadRequestError (ROVIX_UNSUPPORTED_ENCODING)."
       ],
       "code": {
-        "id": "api-validation-security-code-49",
+        "id": "api-validation-security-code-53",
         "language": "typescript",
-        "filename": "api-validation-security-49.ts",
+        "filename": "api-validation-security-53.ts",
         "content": "export declare function readTextBody(request: HttpRequest, options?: ReadBodyOptions & {\n    readonly encoding?: BufferEncoding | undefined;\n}): Promise<string>;",
         "executable": false,
         "verificationType": "none",
@@ -2529,9 +2577,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError at setup if timeoutMs is non-finite or <= 0; rejects with RequestTimeoutError (ROVIX_REQUEST_TIMEOUT) when timed out."
       ],
       "code": {
-        "id": "api-validation-security-code-50",
+        "id": "api-validation-security-code-54",
         "language": "typescript",
-        "filename": "api-validation-security-50.ts",
+        "filename": "api-validation-security-54.ts",
         "content": "export declare function requestTimeout<TContext>(timeoutMs: number): HttpMiddleware<TContext>;",
         "executable": false,
         "verificationType": "none",
@@ -2561,9 +2609,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-validation-security-code-51",
+        "id": "api-validation-security-code-55",
         "language": "typescript",
-        "filename": "api-validation-security-51.ts",
+        "filename": "api-validation-security-55.ts",
         "content": "import { createRouter } from \"@rovixjs-internal/router\";\nimport { requestTimeout } from \"@rovixjs-internal/security\";\n\nconst router = createRouter((r) => {\n  r.use(requestTimeout(5_000));\n});\nvoid router;",
         "executable": false,
         "verificationType": "compile",
@@ -2584,9 +2632,9 @@ const doc: DocItem = {
         "**Returns:** Resolved client IP string."
       ],
       "code": {
-        "id": "api-validation-security-code-52",
+        "id": "api-validation-security-code-56",
         "language": "typescript",
-        "filename": "api-validation-security-52.ts",
+        "filename": "api-validation-security-56.ts",
         "content": "export declare function resolveClientIp(request: HttpRequest, trustConfig?: ProxyTrustConfig): string;",
         "executable": false,
         "verificationType": "none",
@@ -2620,6 +2668,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-validation-security-code-57",
+        "language": "typescript",
+        "filename": "api-validation-security-57.ts",
+        "content": "import { resolveClientIp, type ProxyTrustConfig } from \"@rovixjs-internal/security\";\nimport type { HttpRequest } from \"@rovixjs-internal/http\";\n\nfunction getIp(req: HttpRequest, trust: ProxyTrustConfig): string {\n  return resolveClientIp(req, trust);\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`ProxyTrustConfig`](#proxytrustconfig) · [`compileProxyTrust`](#compileproxytrust) · [`resolveClientProtocol`](#resolveclientprotocol) · [`rateLimit`](#ratelimit)"
     },
     {
@@ -2633,9 +2693,9 @@ const doc: DocItem = {
         "**Returns:** 'http' or 'https'."
       ],
       "code": {
-        "id": "api-validation-security-code-53",
+        "id": "api-validation-security-code-58",
         "language": "typescript",
-        "filename": "api-validation-security-53.ts",
+        "filename": "api-validation-security-58.ts",
         "content": "export declare function resolveClientProtocol(request: HttpRequest, trustConfig?: ProxyTrustConfig): \"http\" | \"https\";",
         "executable": false,
         "verificationType": "none",
@@ -2669,6 +2729,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-validation-security-code-59",
+        "language": "typescript",
+        "filename": "api-validation-security-59.ts",
+        "content": "import { resolveClientProtocol, type ProxyTrustConfig } from \"@rovixjs-internal/security\";\nimport type { HttpRequest } from \"@rovixjs-internal/http\";\n\nfunction getScheme(req: HttpRequest, trust: ProxyTrustConfig): \"http\" | \"https\" {\n  return resolveClientProtocol(req, trust);\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`ProxyTrustConfig`](#proxytrustconfig) · [`resolveClientIp`](#resolveclientip) · [`compileProxyTrust`](#compileproxytrust)"
     },
     {
@@ -2683,9 +2755,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Propagates downstream errors."
       ],
       "code": {
-        "id": "api-validation-security-code-54",
+        "id": "api-validation-security-code-60",
         "language": "typescript",
-        "filename": "api-validation-security-54.ts",
+        "filename": "api-validation-security-60.ts",
         "content": "export declare function securityHeaders<TContext>(options?: SecurityHeadersOptions): HttpMiddleware<TContext>;",
         "executable": false,
         "verificationType": "none",
@@ -2715,9 +2787,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-validation-security-code-55",
+        "id": "api-validation-security-code-61",
         "language": "typescript",
-        "filename": "api-validation-security-55.ts",
+        "filename": "api-validation-security-61.ts",
         "content": "import { createRouter } from \"@rovixjs-internal/router\";\nimport { securityHeaders } from \"@rovixjs-internal/security\";\n\nconst router = createRouter((r) => {\n  r.use(securityHeaders({ frameOptions: \"DENY\", xContentTypeOptions: \"nosniff\" }));\n});\nvoid router;",
         "executable": false,
         "verificationType": "compile",
@@ -2736,9 +2808,9 @@ const doc: DocItem = {
         "**Purpose:** Configuration options controlling each HTTP security header emitted by compileSecurityHeaders and securityHeaders."
       ],
       "code": {
-        "id": "api-validation-security-code-56",
+        "id": "api-validation-security-code-62",
         "language": "typescript",
-        "filename": "api-validation-security-56.ts",
+        "filename": "api-validation-security-62.ts",
         "content": "export interface SecurityHeadersOptions {\n    readonly contentSecurityPolicy?: ContentSecurityPolicyOptions | false | undefined;\n    readonly crossOriginEmbedderPolicy?: \"credentialless\" | \"require-corp\" | \"unsafe-none\" | false | undefined;\n    readonly crossOriginOpenerPolicy?: \"same-origin\" | \"same-origin-allow-popups\" | \"unsafe-none\" | false | undefined;\n    readonly crossOriginResourcePolicy?: \"cross-origin\" | \"same-origin\" | \"same-site\" | false | undefined;\n    readonly dnsPrefetchControl?: \"off\" | \"on\" | false | undefined;\n    readonly downloadOptions?: \"noopen\" | false | undefined;\n    readonly frameOptions?: \"DENY\" | \"SAMEORIGIN\" | false | undefined;\n    readonly originAgentCluster?: boolean | undefined;\n    readonly permittedCrossDomainPolicies?: \"all\" | \"by-content-type\" | \"master-only\" | \"none\" | false | undefined;\n    readonly referrerPolicy?: \"no-referrer\" | \"no-referrer-when-downgrade\" | \"origin\" | \"origin-when-cross-origin\" | \"same-origin\" | \"strict-origin\" | \"strict-origin-when-cross-origin\" | \"unsafe-url\" | false | undefined;\n    readonly strictTransportSecurity?: StrictTransportSecurityOptions | false | undefined;\n    readonly xContentTypeOptions?: \"nosniff\" | false | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2845,9 +2917,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError synchronously if cors is given origin: '*' with credentials: true; propagates runtime errors from composed middleware."
       ],
       "code": {
-        "id": "api-validation-security-code-57",
+        "id": "api-validation-security-code-63",
         "language": "typescript",
-        "filename": "api-validation-security-57.ts",
+        "filename": "api-validation-security-63.ts",
         "content": "export declare function securityPreset<TContext>(options?: SecurityPresetOptions<TContext>): HttpMiddleware<TContext>;",
         "executable": false,
         "verificationType": "none",
@@ -2877,9 +2949,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-validation-security-code-58",
+        "id": "api-validation-security-code-64",
         "language": "typescript",
-        "filename": "api-validation-security-58.ts",
+        "filename": "api-validation-security-64.ts",
         "content": "import { createNodeHttpApplication } from \"@rovixjs-internal/node\";\nimport { securityPreset } from \"@rovixjs-internal/security\";\n\nconst app = createNodeHttpApplication();\napp.use(securityPreset({\n  cors: { origin: [\"https://app.example.com\"] },\n  rateLimit: { maxRequests: 100, windowMs: 60_000 },\n}));",
         "executable": false,
         "verificationType": "compile",
@@ -2898,9 +2970,9 @@ const doc: DocItem = {
         "**Purpose:** Options object enabling, configuring, or disabling headers, CORS, and rate limiting in securityPreset()."
       ],
       "code": {
-        "id": "api-validation-security-code-59",
+        "id": "api-validation-security-code-65",
         "language": "typescript",
-        "filename": "api-validation-security-59.ts",
+        "filename": "api-validation-security-65.ts",
         "content": "export interface SecurityPresetOptions<TContext = unknown> {\n    readonly cors?: CorsOptions | false | undefined;\n    readonly headers?: SecurityHeadersOptions | false | undefined;\n    readonly rateLimit?: RateLimitOptions<TContext> | false | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2951,9 +3023,9 @@ const doc: DocItem = {
         "**Purpose:** Options configuring the Strict-Transport-Security (HSTS) response header."
       ],
       "code": {
-        "id": "api-validation-security-code-60",
+        "id": "api-validation-security-code-66",
         "language": "typescript",
-        "filename": "api-validation-security-60.ts",
+        "filename": "api-validation-security-66.ts",
         "content": "export interface StrictTransportSecurityOptions {\n    readonly includeSubDomains?: boolean | undefined;\n    readonly maxAge?: number | undefined;\n    readonly preload?: boolean | undefined;\n}",
         "executable": false,
         "verificationType": "none",

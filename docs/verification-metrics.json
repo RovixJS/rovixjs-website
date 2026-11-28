@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-27T15:39:31.491Z",
+  "generatedAt": "2026-11-28T14:46:28.067Z",
   "websiteDocsPages": 47,
   "markdownFilesAudited": 47,
   "relativeLinksVerified": 2633,
@@ -23,11 +23,11 @@
     "create-rovixjs": 37
   },
   "codeExamples": {
-    "totalDiscovered": 838,
+    "totalDiscovered": 896,
     "executableTsBlocks": 60,
-    "compileOnlyTsBlocks": 141,
-    "compilationUnits": 96,
-    "passedCompilations": 96,
+    "compileOnlyTsBlocks": 197,
+    "compilationUnits": 152,
+    "passedCompilations": 152,
     "failedCompilations": 0,
     "markdownTutorialsExecuted": 11,
     "passedMarkdownTutorials": 11,
@@ -43,14 +43,14 @@
     "passedAssertions": 134,
     "failedAssertions": 0,
     "cliBlocks": 17,
-    "nonExecutableBlocks": 620,
+    "nonExecutableBlocks": 622,
     "skipBreakdown": {
       "json-config": 7,
       "non-code-artifact": 27,
       "shell-workflow": 11,
       "inline-fragment": 23,
       "guide-signature": 1,
-      "api-declaration": 551
+      "api-declaration": 553
     },
     "skippedExternalDetails": []
   }

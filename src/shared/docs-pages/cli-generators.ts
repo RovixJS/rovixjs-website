@@ -258,7 +258,7 @@ const doc: DocItem = {
       "code": {
         "id": "cli-generators-code-3",
         "language": "bash",
-        "content": "npx create-rovixjs payments-api --starter minimal --package-manager pnpm --skip-install --yes\ncd payments-api && pnpm install && pnpm run dev",
+        "content": "node packages/create-rovixjs/bin/create-rovixjs.js payments-api --starter minimal --package-manager pnpm --skip-install --yes\n# After linking @rovixjs-internal/* workspace packages or .packages/*.tgz tarballs:\ncd payments-api && pnpm install && pnpm run dev",
         "executable": false,
         "verificationType": "cli",
         "verificationNotes": "Verified against live CLI parser, execution, and help output"
@@ -270,7 +270,7 @@ const doc: DocItem = {
       "code": {
         "id": "cli-generators-code-4",
         "language": "bash",
-        "content": "npx create-rovixjs billing-api --starter database --database drizzle --dialect postgresql --skip-install --yes\ncd billing-api && pnpm install && cp .env.example .env && pnpm run db:generate && pnpm run dev",
+        "content": "node packages/create-rovixjs/bin/create-rovixjs.js billing-api --starter database --database drizzle --dialect postgresql --skip-install --yes\n# After linking @rovixjs-internal/* workspace packages or .packages/*.tgz tarballs:\ncd billing-api && pnpm install && cp .env.example .env && pnpm run db:generate && pnpm run dev",
         "executable": false,
         "verificationType": "cli",
         "verificationNotes": "Verified against live CLI parser, execution, and help output"
@@ -282,7 +282,7 @@ const doc: DocItem = {
       "code": {
         "id": "cli-generators-code-5",
         "language": "bash",
-        "content": "npx create-rovixjs billing-api --starter database --database prisma --dialect postgresql --skip-install --yes --dry-run",
+        "content": "node packages/create-rovixjs/bin/create-rovixjs.js billing-api --starter database --database prisma --dialect postgresql --skip-install --yes --dry-run",
         "executable": false,
         "verificationType": "cli",
         "verificationNotes": "Verified against live CLI parser, execution, and help output"
@@ -297,7 +297,7 @@ const doc: DocItem = {
       "code": {
         "id": "cli-generators-code-6",
         "language": "bash",
-        "content": "npx rovix g feature orders\nnpx rovix g repository orders --style functional\nnpx rovix g service orders --style functional\nnpx rovix g validator orders --style functional",
+        "content": "pnpm exec rovix g feature orders\npnpm exec rovix g repository orders --style functional\npnpm exec rovix g service orders --style functional\npnpm exec rovix g validator orders --style functional",
         "executable": false,
         "verificationType": "cli",
         "verificationNotes": "Verified against live CLI parser, execution, and help output"
@@ -309,7 +309,7 @@ const doc: DocItem = {
       "code": {
         "id": "cli-generators-code-7",
         "language": "bash",
-        "content": "npx rovix g controller invoices --style class\nnpx rovix g service invoices --style class\nnpx rovix g repository invoices --style class\nnpx rovix g guard invoice-auth --style functional",
+        "content": "pnpm exec rovix g controller invoices --style class\npnpm exec rovix g service invoices --style class\npnpm exec rovix g repository invoices --style class\npnpm exec rovix g guard invoice-auth --style functional",
         "executable": false,
         "verificationType": "cli",
         "verificationNotes": "Verified against live CLI parser, execution, and help output"
@@ -321,7 +321,7 @@ const doc: DocItem = {
       "code": {
         "id": "cli-generators-code-8",
         "language": "bash",
-        "content": "npx rovix doctor --json",
+        "content": "pnpm exec rovix doctor --json",
         "executable": false,
         "verificationType": "cli",
         "verificationNotes": "Verified against live CLI parser, execution, and help output"

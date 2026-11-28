@@ -3,7 +3,7 @@ import puppeteer from "puppeteer-core";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildServerApp } from "../dist/server/main.js";
+import { buildServerApp, DOCS_DATA } from "../dist/server/main.js";
 
 console.log("======================================================================");
 console.log("       ROVIXJS PHASE 01 — REAL BROWSER (EDGE/CHROMIUM) TEST SUITE     ");
@@ -304,28 +304,42 @@ try {
   });
 
   // 8D. Expanded Programming Styles, CLI, Tutorial Hub & AST API Reference Navigation + Interactive Widgets
-  console.log("\n[8D] Expanded Section Navigation & Interactive Educational Widgets");
-  for (const checkPage of [
-    { slug: "architecture-internals", title: "How RovixJS Works Internally" },
-    { slug: "functional-development", title: "Functional Development (Track A)" },
-    { slug: "class-based-development", title: "Class-Based Development (Track B)" },
-    { slug: "choosing-styles", title: "Choosing Between Styles (Track C)" },
-    { slug: "cli-generators", title: "CLI Code Generators" },
-    { slug: "cli-doctor", title: "CLI Doctor Diagnostics" },
-    { slug: "tutorial-hub", title: "Practical Tutorial Hub" },
-    { slug: "api-core", title: "API Reference — Core Kernel & DI" },
-  ]) {
-    const navRes = await page.goto(`${BASE_URL}/docs/${checkPage.slug}`, { waitUntil: "networkidle0" });
-    await it(`Doc route /docs/${checkPage.slug} renders cleanly without overflow`, async () => {
-      assert.strictEqual(navRes.status(), 200);
-      const result = await page.evaluate(() => ({
-        heading: document.querySelector("h1")?.textContent,
-        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      }));
-      assert.strictEqual(result.heading, checkPage.title);
-      assert.strictEqual(result.overflow, false);
-    });
-  }
+  console.log(`\n[8D] Exhaustive ${DOCS_DATA.length}-Route Documentation UX, Unique IDs & Canonical Verification`);
+  await it(`All ${DOCS_DATA.length} /docs/* routes render H1, canonical URL, Prev/Next, active sidebar, and unique DOM IDs without overflow`, async () => {
+    for (const checkPage of DOCS_DATA) {
+      const navRes = await page.goto(`${BASE_URL}/docs/${checkPage.slug}`, { waitUntil: "domcontentloaded" });
+      await page.waitForSelector("article h1", { timeout: 4000 });
+      assert.strictEqual(navRes.status(), 200, `Expected 200 for /docs/${checkPage.slug}`);
+      const audit = await page.evaluate(() => {
+        const heading = document.querySelector("article h1")?.textContent?.trim() || "";
+        const overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+        const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute("href") || "";
+        const ids = Array.from(document.querySelectorAll("[id]")).map((el) => el.id).filter(Boolean);
+        const dupIds = ids.filter((id, idx) => ids.indexOf(id) !== idx);
+        const navLinks = Array.from(document.querySelectorAll('aside[aria-label="Documentation Navigation"] nav a')).map((a) => ({
+          href: a.getAttribute("href"),
+          current: a.getAttribute("aria-current"),
+        }));
+        const pagerLinks = Array.from(document.querySelectorAll("article a")).filter((a) =>
+          a.textContent?.includes("Previous Chapter") || a.textContent?.includes("Next Chapter")
+        );
+        return {
+          heading,
+          overflow,
+          canonical,
+          dupIds,
+          activeHref: navLinks.find((n) => n.current === "page")?.href || "",
+          pagerCount: pagerLinks.length,
+        };
+      });
+      assert.strictEqual(audit.heading, checkPage.title, `H1 mismatch on /docs/${checkPage.slug}`);
+      assert.strictEqual(audit.overflow, false, `Horizontal overflow on /docs/${checkPage.slug}`);
+      assert(audit.canonical.endsWith(`/docs/${checkPage.slug}`), `Canonical mismatch on /docs/${checkPage.slug}: ${audit.canonical}`);
+      assert.strictEqual(audit.dupIds.length, 0, `Duplicate DOM IDs on /docs/${checkPage.slug}: ${audit.dupIds.join(", ")}`);
+      assert.strictEqual(audit.activeHref, `/docs/${checkPage.slug}`, `Active sidebar link mismatch on /docs/${checkPage.slug}`);
+      assert(audit.pagerCount >= 1, `Expected Prev/Next navigation link on /docs/${checkPage.slug}`);
+    }
+  });
 
   await it("Interactive CLI explorer and RFC 7807 widgets render and respond to interactions", async () => {
     await page.goto(`${BASE_URL}/docs/cli`, { waitUntil: "networkidle0" });

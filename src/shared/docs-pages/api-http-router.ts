@@ -903,7 +903,7 @@ const doc: DocItem = {
           [
             "[`getCachedBody`](#getcachedbody)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Retrieves any previously parsed body stored for an HttpRequest in the internal WeakMap cache."
           ],
           [
@@ -1269,7 +1269,7 @@ const doc: DocItem = {
           [
             "[`setCachedBody`](#setcachedbody)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Stores a parsed body value (and optional parser type tag) in the WeakMap cache associated with an HttpRequest."
           ],
           [
@@ -1377,6 +1377,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-2",
+        "language": "typescript",
+        "filename": "api-http-router-2.ts",
+        "content": "import { BadRequestError } from \"@rovixjs-internal/http\";\n\nfunction requirePositiveLimit(limit: number): number {\n  if (!Number.isInteger(limit) || limit <= 0) {\n    throw new BadRequestError(\"Query parameter 'limit' must be a positive integer.\");\n  }\n  return limit;\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`HttpError`](#httperror) · [`HttpErrorOptions`](#httperroroptions)"
     },
     {
@@ -1391,9 +1403,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Propagates rejections from parseRequestBody."
       ],
       "code": {
-        "id": "api-http-router-code-2",
+        "id": "api-http-router-code-3",
         "language": "typescript",
-        "filename": "api-http-router-2.ts",
+        "filename": "api-http-router-3.ts",
         "content": "export declare const bodyParser: typeof createBodyParserMiddleware;",
         "executable": false,
         "verificationType": "none",
@@ -1415,9 +1427,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-3",
+        "id": "api-http-router-code-4",
         "language": "typescript",
-        "filename": "api-http-router-3.ts",
+        "filename": "api-http-router-4.ts",
         "content": "export interface BodyParserOptions extends ParseBodyOptions {\n    readonly limit?: number | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1439,7 +1451,7 @@ const doc: DocItem = {
             "`limit`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum request body size in bytes (alias of maxBytes; defaults to DEFAULT_MAX_BODY_BYTES)."
           ]
         ]
       }
@@ -1458,9 +1470,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-4",
+        "id": "api-http-router-code-5",
         "language": "typescript",
-        "filename": "api-http-router-4.ts",
+        "filename": "api-http-router-5.ts",
         "content": "export interface BodyReaderOptions {\n    readonly maxBytes?: number | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1482,7 +1494,7 @@ const doc: DocItem = {
             "`maxBytes`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum allowed request payload bytes before throwing PayloadTooLargeError (413)."
           ]
         ]
       }
@@ -1502,9 +1514,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-5",
+        "id": "api-http-router-code-6",
         "language": "typescript",
-        "filename": "api-http-router-5.ts",
+        "filename": "api-http-router-6.ts",
         "content": "export type ComposedMiddleware<TContext, TResult = HttpResponse> = (context: TContext) => Promise<TResult>;",
         "executable": false,
         "verificationType": "none",
@@ -1527,9 +1539,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Invoking next() after completion rejects with MiddlewareContinuationError('inactive'); invoking next() twice rejects with MiddlewareContinuationError('repeated')."
       ],
       "code": {
-        "id": "api-http-router-code-6",
+        "id": "api-http-router-code-7",
         "language": "typescript",
-        "filename": "api-http-router-6.ts",
+        "filename": "api-http-router-7.ts",
         "content": "export declare function composeMiddleware<TContext, TResult = HttpResponse>(middleware: readonly HttpMiddleware<TContext, TResult>[], terminal: (context: TContext) => Promise<TResult> | TResult): ComposedMiddleware<TContext, TResult>;",
         "executable": false,
         "verificationType": "none",
@@ -1565,9 +1577,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-7",
+        "id": "api-http-router-code-8",
         "language": "typescript",
-        "filename": "api-http-router-7.ts",
+        "filename": "api-http-router-8.ts",
         "content": "import { composeMiddleware, jsonResponse, type HttpMiddleware } from \"@rovixjs-internal/http\";\n\nconst addHeader: HttpMiddleware<{ readonly path: string }> = async (_ctx, next) => {\n  const res = await next();\n  return { ...res, headers: { ...(res.headers ?? {}), \"x-composed\": \"1\" } };\n};\nconst pipeline = composeMiddleware([addHeader], (ctx) => jsonResponse({ path: ctx.path }));\nconst out = await pipeline({ path: \"/ping\" });\nconsole.log(out.statusCode);",
         "executable": false,
         "verificationType": "compile",
@@ -1589,9 +1601,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None on construction."
       ],
       "code": {
-        "id": "api-http-router-code-8",
+        "id": "api-http-router-code-9",
         "language": "typescript",
-        "filename": "api-http-router-8.ts",
+        "filename": "api-http-router-9.ts",
         "content": "export declare class ConflictError extends HttpError {\n    constructor(message?: string, options?: Omit<HttpErrorOptions, \"code\"> & {\n        code?: string;\n    });\n}",
         "executable": false,
         "verificationType": "none",
@@ -1625,6 +1637,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-10",
+        "language": "typescript",
+        "filename": "api-http-router-10.ts",
+        "content": "import { ConflictError } from \"@rovixjs-internal/http\";\n\nfunction assertEmailAvailable(taken: boolean, email: string): void {\n  if (taken) {\n    throw new ConflictError(`Email \"${email}\" is already registered.`, { code: \"EMAIL_TAKEN\" });\n  }\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`HttpError`](#httperror) · [`HttpErrorOptions`](#httperroroptions)"
     },
     {
@@ -1639,9 +1663,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Propagates rejections from parseRequestBody."
       ],
       "code": {
-        "id": "api-http-router-code-9",
+        "id": "api-http-router-code-11",
         "language": "typescript",
-        "filename": "api-http-router-9.ts",
+        "filename": "api-http-router-11.ts",
         "content": "export declare function createBodyParserMiddleware<TContext extends {\n    body?: unknown;\n    readonly method?: string;\n    readonly request: HttpRequest;\n} = {\n    body?: unknown;\n    readonly method?: string;\n    readonly request: HttpRequest;\n}>(options?: BodyParserOptions): HttpMiddleware<TContext>;",
         "executable": false,
         "verificationType": "none",
@@ -1669,6 +1693,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-12",
+        "language": "typescript",
+        "filename": "api-http-router-12.ts",
+        "content": "import { createBodyParserMiddleware, type HttpRequest } from \"@rovixjs-internal/http\";\n\nconst parser = createBodyParserMiddleware<{ body?: unknown; readonly method: string; readonly request: HttpRequest }>({\n  maxBytes: 262_144,\n});",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`bodyParser`](#bodyparser) · [`BodyParserOptions`](#bodyparseroptions) · [`parseRequestBody`](#parserequestbody)"
     },
     {
@@ -1683,9 +1719,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws; if JSON.stringify(problem) fails (e.g. cyclic invalidParams), falls back to a minimal 500 JSON payload."
       ],
       "code": {
-        "id": "api-http-router-code-10",
+        "id": "api-http-router-code-13",
         "language": "typescript",
-        "filename": "api-http-router-10.ts",
+        "filename": "api-http-router-13.ts",
         "content": "export declare function createHttpErrorHandler<TRequest extends HttpRequest = HttpRequest>(options?: CreateHttpErrorHandlerOptions): HttpErrorHandler<TRequest>;",
         "executable": false,
         "verificationType": "none",
@@ -1715,9 +1751,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-11",
+        "id": "api-http-router-code-14",
         "language": "typescript",
-        "filename": "api-http-router-11.ts",
+        "filename": "api-http-router-14.ts",
         "content": "import { Readable } from \"node:stream\";\nimport { createHttpErrorHandler, NotFoundError } from \"@rovixjs-internal/http\";\n\nconst handleError = createHttpErrorHandler({ environment: \"production\" });\nconst response = await handleError(new NotFoundError(\"Order not found.\"), {\n  body: Readable.from([]),\n  headers: {},\n  method: \"GET\",\n  signal: new AbortController().signal,\n  url: \"/orders/missing\",\n});\nconsole.log(response.statusCode, response.headers?.[\"content-type\"]);",
         "executable": false,
         "verificationType": "compile",
@@ -1738,9 +1774,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-12",
+        "id": "api-http-router-code-15",
         "language": "typescript",
-        "filename": "api-http-router-12.ts",
+        "filename": "api-http-router-15.ts",
         "content": "export interface CreateHttpErrorHandlerOptions {\n    readonly correlationIdHeader?: string | undefined;\n    readonly defaultErrorMessage?: string | undefined;\n    readonly defaultHeaders?: Readonly<Record<string, HttpResponseHeaderValue>> | undefined;\n    readonly environment?: \"development\" | \"production\" | \"test\" | undefined;\n    readonly logger?: ((event: ErrorLogEvent) => void) | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1762,31 +1798,31 @@ const doc: DocItem = {
             "`correlationIdHeader`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Incoming header name read to preserve request correlation IDs (default \"x-correlation-id\")."
           ],
           [
             "`defaultErrorMessage`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Fallback client detail message used for redacted 5xx errors in production."
           ],
           [
             "`defaultHeaders`",
             "Optional",
             "`Readonly<Record<string, HttpResponseHeaderValue>> | undefined`",
-            "—"
+            "Extra response headers merged onto emitted Problem Details responses."
           ],
           [
             "`environment`",
             "Optional",
             "`\"development\" | \"production\" | \"test\" | undefined`",
-            "—"
+            "Runtime mode (\"development\" | \"production\" | \"test\"); \"production\" hides non-exposed 5xx stacks and diagnostics."
           ],
           [
             "`logger`",
             "Optional",
             "`((event: ErrorLogEvent) => void) | undefined`",
-            "—"
+            "Callback receiving ErrorLogEvent records for 5xx or internal request failures."
           ]
         ]
       }
@@ -1805,9 +1841,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-13",
+        "id": "api-http-router-code-16",
         "language": "typescript",
-        "filename": "api-http-router-13.ts",
+        "filename": "api-http-router-16.ts",
         "content": "export declare const DEFAULT_MAX_BODY_BYTES = 1048576;",
         "executable": false,
         "verificationType": "none",
@@ -1829,9 +1865,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-14",
+        "id": "api-http-router-code-17",
         "language": "typescript",
-        "filename": "api-http-router-14.ts",
+        "filename": "api-http-router-17.ts",
         "content": "export declare const DEFAULT_MAX_FIELDS = 1000;",
         "executable": false,
         "verificationType": "none",
@@ -1853,9 +1889,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-15",
+        "id": "api-http-router-code-18",
         "language": "typescript",
-        "filename": "api-http-router-15.ts",
+        "filename": "api-http-router-18.ts",
         "content": "export declare const DEFAULT_MAX_FIELDS_SIZE = 1048576;",
         "executable": false,
         "verificationType": "none",
@@ -1877,9 +1913,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-16",
+        "id": "api-http-router-code-19",
         "language": "typescript",
-        "filename": "api-http-router-16.ts",
+        "filename": "api-http-router-19.ts",
         "content": "export declare const DEFAULT_MAX_FILE_SIZE = 10485760;",
         "executable": false,
         "verificationType": "none",
@@ -1901,9 +1937,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-17",
+        "id": "api-http-router-code-20",
         "language": "typescript",
-        "filename": "api-http-router-17.ts",
+        "filename": "api-http-router-20.ts",
         "content": "export declare const DEFAULT_MAX_FILES = 10;",
         "executable": false,
         "verificationType": "none",
@@ -1925,9 +1961,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-18",
+        "id": "api-http-router-code-21",
         "language": "typescript",
-        "filename": "api-http-router-18.ts",
+        "filename": "api-http-router-21.ts",
         "content": "export declare const DEFAULT_MAX_MULTIPART_BYTES = 10485760;",
         "executable": false,
         "verificationType": "none",
@@ -1949,9 +1985,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-19",
+        "id": "api-http-router-code-22",
         "language": "typescript",
-        "filename": "api-http-router-19.ts",
+        "filename": "api-http-router-22.ts",
         "content": "export declare const defaultHttpServerConfiguration: HttpServerConfiguration;",
         "executable": false,
         "verificationType": "none",
@@ -1974,9 +2010,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws HttpResponseError on CR/LF in custom header values."
       ],
       "code": {
-        "id": "api-http-router-code-20",
+        "id": "api-http-router-code-23",
         "language": "typescript",
-        "filename": "api-http-router-20.ts",
+        "filename": "api-http-router-23.ts",
         "content": "export declare function emptyResponse(init?: HttpResponseInit | number): HttpResponse;",
         "executable": false,
         "verificationType": "none",
@@ -2004,6 +2040,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-24",
+        "language": "typescript",
+        "filename": "api-http-router-24.ts",
+        "content": "import { empty } from \"@rovixjs-internal/http\";\n\nconst res = empty(204);",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`emptyResponse`](#emptyresponse) · [`HttpResponse`](#httpresponse)"
     },
     {
@@ -2018,9 +2066,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws HttpResponseError ('ROVIX_HTTP_RESPONSE_INVALID') if any custom header value contains CR or LF."
       ],
       "code": {
-        "id": "api-http-router-code-21",
+        "id": "api-http-router-code-25",
         "language": "typescript",
-        "filename": "api-http-router-21.ts",
+        "filename": "api-http-router-25.ts",
         "content": "export declare function emptyResponse(init?: HttpResponseInit | number): HttpResponse;",
         "executable": false,
         "verificationType": "none",
@@ -2061,9 +2109,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-22",
+        "id": "api-http-router-code-26",
         "language": "typescript",
-        "filename": "api-http-router-22.ts",
+        "filename": "api-http-router-26.ts",
         "content": "export interface ErrorLogEvent {\n    readonly correlationId: string;\n    readonly error: unknown;\n    readonly level: \"error\" | \"warn\";\n    readonly message: string;\n    readonly request: HttpRequest;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2085,31 +2133,31 @@ const doc: DocItem = {
             "`correlationId`",
             "Required",
             "`string`",
-            "—"
+            "Resolved correlation identifier included in both logs and Problem Details responses."
           ],
           [
             "`error`",
             "Required",
             "`unknown`",
-            "—"
+            "Original thrown error or rejection value captured during request dispatch."
           ],
           [
             "`level`",
             "Required",
             "`\"error\" | \"warn\"`",
-            "—"
+            "Severity assigned by error handler (\"error\" for 5xx/unknown, \"warn\" for handled 4xx where logged)."
           ],
           [
             "`message`",
             "Required",
             "`string`",
-            "—"
+            "Diagnostic error message string safe for internal server logs."
           ],
           [
             "`request`",
             "Required",
             "`HttpRequest`",
-            "—"
+            "Incoming HttpRequest triggering the failed request."
           ]
         ]
       }
@@ -2129,9 +2177,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None on construction."
       ],
       "code": {
-        "id": "api-http-router-code-23",
+        "id": "api-http-router-code-27",
         "language": "typescript",
-        "filename": "api-http-router-23.ts",
+        "filename": "api-http-router-27.ts",
         "content": "export declare class ForbiddenError extends HttpError {\n    constructor(message?: string, options?: Omit<HttpErrorOptions, \"code\"> & {\n        code?: string;\n    });\n}",
         "executable": false,
         "verificationType": "none",
@@ -2172,16 +2220,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { getCachedBody } from \"@rovixjs-internal/http\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Retrieves any previously parsed body stored for an HttpRequest in the internal WeakMap cache.",
         "**Behavior & Lifecycle:** Performs a non-allocating WeakMap lookup; does not consume the request stream.",
         "**Returns:** Cached parsed body value, or undefined if not yet parsed/set.",
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-24",
+        "id": "api-http-router-code-28",
         "language": "typescript",
-        "filename": "api-http-router-24.ts",
+        "filename": "api-http-router-28.ts",
         "content": "export declare function getCachedBody(request: HttpRequest): unknown;",
         "executable": false,
         "verificationType": "none",
@@ -2223,9 +2271,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-25",
+        "id": "api-http-router-code-29",
         "language": "typescript",
-        "filename": "api-http-router-25.ts",
+        "filename": "api-http-router-29.ts",
         "content": "export declare function getStatusTitle(statusCode: number): string;",
         "executable": false,
         "verificationType": "none",
@@ -2267,9 +2315,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws HttpResponseError on CR/LF in custom header values."
       ],
       "code": {
-        "id": "api-http-router-code-26",
+        "id": "api-http-router-code-30",
         "language": "typescript",
-        "filename": "api-http-router-26.ts",
+        "filename": "api-http-router-30.ts",
         "content": "export declare function htmlResponse(data: string, init?: HttpResponseInit | number): HttpResponse;",
         "executable": false,
         "verificationType": "none",
@@ -2303,6 +2351,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-31",
+        "language": "typescript",
+        "filename": "api-http-router-31.ts",
+        "content": "import { html } from \"@rovixjs-internal/http\";\n\nconst res = html(\"<h1>RovixJS Service</h1>\", 200);",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`htmlResponse`](#htmlresponse) · [`HttpResponse`](#httpresponse)"
     },
     {
@@ -2317,9 +2377,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws HttpResponseError ('ROVIX_HTTP_RESPONSE_INVALID') if any custom header value contains CR or LF."
       ],
       "code": {
-        "id": "api-http-router-code-27",
+        "id": "api-http-router-code-32",
         "language": "typescript",
-        "filename": "api-http-router-27.ts",
+        "filename": "api-http-router-32.ts",
         "content": "export declare function htmlResponse(data: string, init?: HttpResponseInit | number): HttpResponse;",
         "executable": false,
         "verificationType": "none",
@@ -2367,9 +2427,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Base class for adapter-layer errors."
       ],
       "code": {
-        "id": "api-http-router-code-28",
+        "id": "api-http-router-code-33",
         "language": "typescript",
-        "filename": "api-http-router-28.ts",
+        "filename": "api-http-router-33.ts",
         "content": "export declare class HttpAdapterError extends Error {\n    readonly code: string;\n    constructor(code: string, message: string, cause?: unknown);\n}",
         "executable": false,
         "verificationType": "none",
@@ -2442,9 +2502,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Consumed by createHttpErrorHandler to emit RFC 7807 Problem Details."
       ],
       "code": {
-        "id": "api-http-router-code-29",
+        "id": "api-http-router-code-34",
         "language": "typescript",
-        "filename": "api-http-router-29.ts",
+        "filename": "api-http-router-34.ts",
         "content": "export declare class HttpError extends Error {\n    readonly code: string;\n    readonly expose: boolean;\n    headers?: Readonly<Record<string, HttpResponseHeaderValue>> | undefined;\n    readonly statusCode: number;\n    readonly title: string;\n    constructor(statusCode: number, message?: string, options?: HttpErrorOptions);\n    withHeaders(newHeaders: Readonly<Record<string, HttpResponseHeaderValue>>): this;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2497,19 +2557,19 @@ const doc: DocItem = {
             "`code`",
             "readonly property (required)",
             "`string`",
-            "—"
+            "Stable uppercase RovixJS or domain error code (for example ROVIX_HTTP_BAD_REQUEST)."
           ],
           [
             "`expose`",
             "readonly property (required)",
             "`boolean`",
-            "—"
+            "Controls whether message and diagnostic details are exposed to clients in production."
           ],
           [
             "`headers`",
             "property (optional)",
             "`Readonly<Record<string, HttpResponseHeaderValue>> | undefined`",
-            "—"
+            "Optional HTTP headers merged into the Problem Details response."
           ],
           [
             "`statusCode`",
@@ -2521,15 +2581,27 @@ const doc: DocItem = {
             "`title`",
             "readonly property (required)",
             "`string`",
-            "—"
+            "Standard short RFC 7807 summary title for the HTTP status code."
           ],
           [
             "`withHeaders`",
             "method",
             "`withHeaders(newHeaders: Readonly<Record<string, HttpResponseHeaderValue>>): this`",
-            "—"
+            "Returns a new HttpError clone (or mutates safe clone headers) carrying additional response headers."
           ]
         ]
+      }
+    },
+    {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-35",
+        "language": "typescript",
+        "filename": "api-http-router-35.ts",
+        "content": "import { HttpError } from \"@rovixjs-internal/http\";\n\nconst err = new HttpError(402, \"Account balance insufficient\", {\n  code: \"PAYMENT_REQUIRED\",\n  expose: true,\n});",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -2547,9 +2619,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-30",
+        "id": "api-http-router-code-36",
         "language": "typescript",
-        "filename": "api-http-router-30.ts",
+        "filename": "api-http-router-36.ts",
         "content": "export type HttpErrorHandler<TRequest extends HttpRequest = HttpRequest> = (cause: unknown, request: TRequest) => HttpResponse | Promise<HttpResponse>;",
         "executable": false,
         "verificationType": "none",
@@ -2571,9 +2643,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-31",
+        "id": "api-http-router-code-37",
         "language": "typescript",
-        "filename": "api-http-router-31.ts",
+        "filename": "api-http-router-37.ts",
         "content": "export interface HttpErrorOptions {\n    readonly cause?: unknown;\n    readonly code?: string | undefined;\n    readonly expose?: boolean | undefined;\n    readonly headers?: Readonly<Record<string, HttpResponseHeaderValue>> | undefined;\n    readonly title?: string | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2595,31 +2667,31 @@ const doc: DocItem = {
             "`cause`",
             "Optional",
             "`unknown`",
-            "—"
+            "Underlying Error or unknown cause preserved on Error.cause for logging."
           ],
           [
             "`code`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Application-specific error code surfaced in RFC 7807 ProblemDetails.code."
           ],
           [
             "`expose`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Override whether details are exposed in production responses."
           ],
           [
             "`headers`",
             "Optional",
             "`Readonly<Record<string, HttpResponseHeaderValue>> | undefined`",
-            "—"
+            "Custom HTTP response headers (validated against CRLF injection)."
           ],
           [
             "`title`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Custom RFC 7807 title overriding getStatusTitle(statusCode)."
           ]
         ]
       }
@@ -2639,9 +2711,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-32",
+        "id": "api-http-router-code-38",
         "language": "typescript",
-        "filename": "api-http-router-32.ts",
+        "filename": "api-http-router-38.ts",
         "content": "export type HttpHandler<TRequest extends HttpRequest = HttpRequest> = (request: TRequest) => HttpResponse | Promise<HttpResponse>;",
         "executable": false,
         "verificationType": "none",
@@ -2664,9 +2736,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-33",
+        "id": "api-http-router-code-39",
         "language": "typescript",
-        "filename": "api-http-router-33.ts",
+        "filename": "api-http-router-39.ts",
         "content": "export type HttpMiddleware<TContext, TResult = HttpResponse> = (context: TContext, next: MiddlewareNext<TResult>) => Promise<TResult> | TResult;",
         "executable": false,
         "verificationType": "none",
@@ -2688,9 +2760,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-34",
+        "id": "api-http-router-code-40",
         "language": "typescript",
-        "filename": "api-http-router-34.ts",
+        "filename": "api-http-router-40.ts",
         "content": "export interface HttpRequest {\n    readonly body: AsyncIterable<Uint8Array>;\n    readonly headers: Readonly<Record<string, HttpRequestHeaderValue>>;\n    readonly method: string;\n    readonly signal: AbortSignal;\n    readonly url: string;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2712,31 +2784,31 @@ const doc: DocItem = {
             "`body`",
             "Required",
             "`AsyncIterable<Uint8Array>`",
-            "—"
+            "Readable byte-chunk stream implementing AsyncIterable<Uint8Array>."
           ],
           [
             "`headers`",
             "Required",
             "`Readonly<Record<string, HttpRequestHeaderValue>>`",
-            "—"
+            "Normalized request headers dictionary mapped by lowercase header name."
           ],
           [
             "`method`",
             "Required",
             "`string`",
-            "—"
+            "HTTP method verb string (GET, POST, PUT, DELETE, etc.)."
           ],
           [
             "`signal`",
             "Required",
             "`AbortSignal`",
-            "—"
+            "AbortSignal aborted when client closes or request times out."
           ],
           [
             "`url`",
             "Required",
             "`string`",
-            "—"
+            "Raw request URL target string including pathname and query string."
           ]
         ]
       }
@@ -2755,9 +2827,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-35",
+        "id": "api-http-router-code-41",
         "language": "typescript",
-        "filename": "api-http-router-35.ts",
+        "filename": "api-http-router-41.ts",
         "content": "export type HttpRequestHeaderValue = string | readonly string[] | undefined;",
         "executable": false,
         "verificationType": "none",
@@ -2779,9 +2851,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Companion builders inherit validation errors from their underlying *Response functions (e.g. HttpResponseError)."
       ],
       "code": {
-        "id": "api-http-router-code-36",
+        "id": "api-http-router-code-42",
         "language": "typescript",
-        "filename": "api-http-router-36.ts",
+        "filename": "api-http-router-42.ts",
         "content": "export interface HttpResponse {\n    readonly body?: string | Uint8Array;\n    readonly headers?: Readonly<Record<string, HttpResponseHeaderValue>>;\n    readonly statusCode: number;\n}\nexport declare const HttpResponse: Readonly<{\n    empty: typeof emptyResponse;\n    html: typeof htmlResponse;\n    json: typeof jsonResponse;\n    redirect: typeof redirectResponse;\n    text: typeof textResponse;\n}>;",
         "executable": false,
         "verificationType": "none",
@@ -2804,9 +2876,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by response builders on CR/LF in headers or invalid redirect location/status, and by Node response writer on statusCode outside 100..999."
       ],
       "code": {
-        "id": "api-http-router-code-37",
+        "id": "api-http-router-code-43",
         "language": "typescript",
-        "filename": "api-http-router-37.ts",
+        "filename": "api-http-router-43.ts",
         "content": "export declare class HttpResponseError extends HttpAdapterError {\n    constructor(message: string);\n}",
         "executable": false,
         "verificationType": "none",
@@ -2847,9 +2919,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-38",
+        "id": "api-http-router-code-44",
         "language": "typescript",
-        "filename": "api-http-router-38.ts",
+        "filename": "api-http-router-44.ts",
         "content": "export type HttpResponseHeaderValue = number | string | readonly string[];",
         "executable": false,
         "verificationType": "none",
@@ -2871,9 +2943,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-39",
+        "id": "api-http-router-code-45",
         "language": "typescript",
-        "filename": "api-http-router-39.ts",
+        "filename": "api-http-router-45.ts",
         "content": "export interface HttpResponseInit {\n    readonly headers?: Readonly<Record<string, HttpResponseHeaderValue>> | Record<string, HttpResponseHeaderValue>;\n    readonly statusCode?: number;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2895,13 +2967,13 @@ const doc: DocItem = {
             "`headers`",
             "Optional",
             "`Readonly<Record<string, HttpResponseHeaderValue>> | Record<string, HttpResponseHeaderValue>`",
-            "—"
+            "Custom HTTP response headers validated against CR/LF header injection."
           ],
           [
             "`statusCode`",
             "Optional",
             "`number`",
-            "—"
+            "HTTP numeric status code (defaults vary per helper, typically 200 or 204)."
           ]
         ]
       }
@@ -2920,9 +2992,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-40",
+        "id": "api-http-router-code-46",
         "language": "typescript",
-        "filename": "api-http-router-40.ts",
+        "filename": "api-http-router-46.ts",
         "content": "export interface HttpServerAdapter {\n    readonly address: HttpServerAddress | undefined;\n    readonly configuration: HttpServerConfiguration;\n    readonly state: HttpServerState;\n    close(signal?: AbortSignal): Promise<void>;\n    listen(): Promise<HttpServerAddress>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2944,31 +3016,31 @@ const doc: DocItem = {
             "`address`",
             "Required",
             "`HttpServerAddress | undefined`",
-            "—"
+            "Bound HttpServerAddress (host, port, family) once listening, or undefined."
           ],
           [
             "`configuration`",
             "Required",
             "`HttpServerConfiguration`",
-            "—"
+            "Resolved HttpServerConfiguration host and port settings."
           ],
           [
             "`state`",
             "Required",
             "`HttpServerState`",
-            "—"
+            "Server lifecycle state (idle | starting | listening | closing | closed | failed)."
           ],
           [
             "`close`",
             "Required",
             "`(signal?: AbortSignal) => Promise<void>`",
-            "—"
+            "Gracefully drains active connections and closes the underlying transport server."
           ],
           [
             "`listen`",
             "Required",
             "`() => Promise<HttpServerAddress>`",
-            "—"
+            "Starts accepting connections and resolves with the bound HttpServerAddress."
           ]
         ]
       }
@@ -2987,9 +3059,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-41",
+        "id": "api-http-router-code-47",
         "language": "typescript",
-        "filename": "api-http-router-41.ts",
+        "filename": "api-http-router-47.ts",
         "content": "export interface HttpServerAddress {\n    readonly family: string;\n    readonly host: string;\n    readonly port: number;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3011,19 +3083,19 @@ const doc: DocItem = {
             "`family`",
             "Required",
             "`string`",
-            "—"
+            "Socket address family reported by OS (for example \"IPv4\" or \"IPv6\")."
           ],
           [
             "`host`",
             "Required",
             "`string`",
-            "—"
+            "Resolved bound IP address or hostname string."
           ],
           [
             "`port`",
             "Required",
             "`number`",
-            "—"
+            "Actual bound TCP port number (useful when passing 0 for ephemeral allocation)."
           ]
         ]
       }
@@ -3042,9 +3114,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-42",
+        "id": "api-http-router-code-48",
         "language": "typescript",
-        "filename": "api-http-router-42.ts",
+        "filename": "api-http-router-48.ts",
         "content": "export interface HttpServerConfiguration {\n    readonly host: string;\n    readonly port: number;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3066,13 +3138,13 @@ const doc: DocItem = {
             "`host`",
             "Required",
             "`string`",
-            "—"
+            "Hostname or IP interface string the server binds to."
           ],
           [
             "`port`",
             "Required",
             "`number`",
-            "—"
+            "TCP port number configured for the HTTP server."
           ]
         ]
       }
@@ -3092,9 +3164,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown synchronously by resolveHttpServerConfiguration and adapter construction/listen overrides."
       ],
       "code": {
-        "id": "api-http-router-code-43",
+        "id": "api-http-router-code-49",
         "language": "typescript",
-        "filename": "api-http-router-43.ts",
+        "filename": "api-http-router-49.ts",
         "content": "export declare class HttpServerConfigurationError extends HttpAdapterError {\n    constructor(option: \"host\" | \"port\", message: string);\n}",
         "executable": false,
         "verificationType": "none",
@@ -3141,9 +3213,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-44",
+        "id": "api-http-router-code-50",
         "language": "typescript",
-        "filename": "api-http-router-44.ts",
+        "filename": "api-http-router-50.ts",
         "content": "export interface HttpServerConfigurationInput {\n    readonly host?: string;\n    readonly port?: number;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3165,13 +3237,13 @@ const doc: DocItem = {
             "`host`",
             "Optional",
             "`string`",
-            "—"
+            "Optional bind interface overriding default \"127.0.0.1\"."
           ],
           [
             "`port`",
             "Optional",
             "`number`",
-            "—"
+            "Optional TCP port overriding default 3000 (pass 0 for OS ephemeral port)."
           ]
         ]
       }
@@ -3191,9 +3263,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Rejected by NodeHttpServerAdapter.close() if native server.close() reports an error."
       ],
       "code": {
-        "id": "api-http-router-code-45",
+        "id": "api-http-router-code-51",
         "language": "typescript",
-        "filename": "api-http-router-45.ts",
+        "filename": "api-http-router-51.ts",
         "content": "export declare class HttpServerShutdownError extends HttpAdapterError {\n    constructor(cause: unknown);\n}",
         "executable": false,
         "verificationType": "none",
@@ -3235,9 +3307,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Rejected by NodeHttpServerAdapter.listen() when socket bind/listen fails or address is non-TCP."
       ],
       "code": {
-        "id": "api-http-router-code-46",
+        "id": "api-http-router-code-52",
         "language": "typescript",
-        "filename": "api-http-router-46.ts",
+        "filename": "api-http-router-52.ts",
         "content": "export declare class HttpServerStartupError extends HttpAdapterError {\n    constructor(cause: unknown);\n}",
         "executable": false,
         "verificationType": "none",
@@ -3278,9 +3350,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-47",
+        "id": "api-http-router-code-53",
         "language": "typescript",
-        "filename": "api-http-router-47.ts",
+        "filename": "api-http-router-53.ts",
         "content": "export type HttpServerState = \"idle\" | \"starting\" | \"listening\" | \"closing\" | \"closed\" | \"failed\";",
         "executable": false,
         "verificationType": "none",
@@ -3303,9 +3375,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Rejected by NodeHttpServerAdapter.listen() when state is not 'idle' and no active listenPromise exists."
       ],
       "code": {
-        "id": "api-http-router-code-48",
+        "id": "api-http-router-code-54",
         "language": "typescript",
-        "filename": "api-http-router-48.ts",
+        "filename": "api-http-router-54.ts",
         "content": "export declare class HttpServerStateError extends HttpAdapterError {\n    constructor(operation: string, state: HttpServerState);\n}",
         "executable": false,
         "verificationType": "none",
@@ -3353,9 +3425,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None on construction."
       ],
       "code": {
-        "id": "api-http-router-code-49",
+        "id": "api-http-router-code-55",
         "language": "typescript",
-        "filename": "api-http-router-49.ts",
+        "filename": "api-http-router-55.ts",
         "content": "export declare class InternalServerError extends HttpError {\n    constructor(message?: string, options?: Omit<HttpErrorOptions, \"code\"> & {\n        code?: string;\n    });\n}",
         "executable": false,
         "verificationType": "none",
@@ -3403,9 +3475,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-50",
+        "id": "api-http-router-code-56",
         "language": "typescript",
-        "filename": "api-http-router-50.ts",
+        "filename": "api-http-router-56.ts",
         "content": "export declare function isJsonMediaType(essence: string): boolean;",
         "executable": false,
         "verificationType": "none",
@@ -3447,9 +3519,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-51",
+        "id": "api-http-router-code-57",
         "language": "typescript",
-        "filename": "api-http-router-51.ts",
+        "filename": "api-http-router-57.ts",
         "content": "export declare function isMultipartMediaType(essence: string): boolean;",
         "executable": false,
         "verificationType": "none",
@@ -3491,9 +3563,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-52",
+        "id": "api-http-router-code-58",
         "language": "typescript",
-        "filename": "api-http-router-52.ts",
+        "filename": "api-http-router-58.ts",
         "content": "export declare function isTextMediaType(essence: string): boolean;",
         "executable": false,
         "verificationType": "none",
@@ -3535,9 +3607,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-53",
+        "id": "api-http-router-code-59",
         "language": "typescript",
-        "filename": "api-http-router-53.ts",
+        "filename": "api-http-router-59.ts",
         "content": "export declare function isUrlEncodedMediaType(essence: string): boolean;",
         "executable": false,
         "verificationType": "none",
@@ -3579,9 +3651,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws HttpResponseError on CR/LF in custom header values or TypeError from JSON.stringify."
       ],
       "code": {
-        "id": "api-http-router-code-54",
+        "id": "api-http-router-code-60",
         "language": "typescript",
-        "filename": "api-http-router-54.ts",
+        "filename": "api-http-router-60.ts",
         "content": "export declare function jsonResponse(data: unknown, init?: HttpResponseInit | number): HttpResponse;",
         "executable": false,
         "verificationType": "none",
@@ -3615,6 +3687,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-61",
+        "language": "typescript",
+        "filename": "api-http-router-61.ts",
+        "content": "import { json } from \"@rovixjs-internal/http\";\n\nconst res = json({ created: true, id: \"ord-1\" }, 201);",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`jsonResponse`](#jsonresponse) · [`HttpResponse`](#httpresponse)"
     },
     {
@@ -3628,9 +3712,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-55",
+        "id": "api-http-router-code-62",
         "language": "typescript",
-        "filename": "api-http-router-55.ts",
+        "filename": "api-http-router-62.ts",
         "content": "export interface JsonBodyOptions extends BodyReaderOptions {\n    readonly allowEmpty?: boolean | undefined;\n    readonly strictMediaType?: boolean | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3652,13 +3736,13 @@ const doc: DocItem = {
             "`allowEmpty`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "When true, permits zero-byte request bodies without throwing ROVIX_BODY_EMPTY."
           ],
           [
             "`strictMediaType`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Enforces application/json or *+json Content-Type when true (default true)."
           ]
         ]
       }
@@ -3678,9 +3762,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws HttpResponseError ('ROVIX_HTTP_RESPONSE_INVALID') if any custom header value contains CR or LF; JSON.stringify may throw TypeError on circular/BigInt values."
       ],
       "code": {
-        "id": "api-http-router-code-56",
+        "id": "api-http-router-code-63",
         "language": "typescript",
-        "filename": "api-http-router-56.ts",
+        "filename": "api-http-router-63.ts",
         "content": "export declare function jsonResponse(data: unknown, init?: HttpResponseInit | number): HttpResponse;",
         "executable": false,
         "verificationType": "none",
@@ -3716,9 +3800,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-57",
+        "id": "api-http-router-code-64",
         "language": "typescript",
-        "filename": "api-http-router-57.ts",
+        "filename": "api-http-router-64.ts",
         "content": "import { jsonResponse } from \"@rovixjs-internal/http\";\n\nconst res = jsonResponse({ ok: true, items: [1, 2] }, { statusCode: 201, headers: { \"x-request-id\": \"req-1\" } });\nconsole.log(res.statusCode, res.body);",
         "executable": false,
         "verificationType": "compile",
@@ -3740,9 +3824,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None on construction."
       ],
       "code": {
-        "id": "api-http-router-code-58",
+        "id": "api-http-router-code-65",
         "language": "typescript",
-        "filename": "api-http-router-58.ts",
+        "filename": "api-http-router-65.ts",
         "content": "export declare class MethodNotAllowedError extends HttpError {\n    constructor(message?: string, options?: Omit<HttpErrorOptions, \"code\"> & {\n        code?: string;\n    });\n}",
         "executable": false,
         "verificationType": "none",
@@ -3790,9 +3874,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Represents an async rejection from guarded next() inside composeMiddleware."
       ],
       "code": {
-        "id": "api-http-router-code-59",
+        "id": "api-http-router-code-66",
         "language": "typescript",
-        "filename": "api-http-router-59.ts",
+        "filename": "api-http-router-66.ts",
         "content": "export declare class MiddlewareContinuationError extends Error {\n    readonly code: string;\n    readonly failure: MiddlewareContinuationFailure;\n    constructor(failure: MiddlewareContinuationFailure);\n}",
         "executable": false,
         "verificationType": "none",
@@ -3833,7 +3917,7 @@ const doc: DocItem = {
             "`code`",
             "readonly property (required)",
             "`string`",
-            "—"
+            "Diagnostic error code identifying duplicate or invalid next() invocation."
           ],
           [
             "`failure`",
@@ -3858,9 +3942,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-60",
+        "id": "api-http-router-code-67",
         "language": "typescript",
-        "filename": "api-http-router-60.ts",
+        "filename": "api-http-router-67.ts",
         "content": "export type MiddlewareContinuationFailure = \"inactive\" | \"repeated\";",
         "executable": false,
         "verificationType": "none",
@@ -3883,9 +3967,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-61",
+        "id": "api-http-router-code-68",
         "language": "typescript",
-        "filename": "api-http-router-61.ts",
+        "filename": "api-http-router-68.ts",
         "content": "export type MiddlewareNext<TResult> = () => Promise<TResult>;",
         "executable": false,
         "verificationType": "none",
@@ -3907,9 +3991,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-62",
+        "id": "api-http-router-code-69",
         "language": "typescript",
-        "filename": "api-http-router-62.ts",
+        "filename": "api-http-router-69.ts",
         "content": "export interface MultipartBodyOptions extends BodyReaderOptions, MultipartOptions {\n}",
         "executable": false,
         "verificationType": "none",
@@ -3931,9 +4015,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-63",
+        "id": "api-http-router-code-70",
         "language": "typescript",
-        "filename": "api-http-router-63.ts",
+        "filename": "api-http-router-70.ts",
         "content": "export interface MultipartData {\n    readonly fields: Readonly<Record<string, string | readonly string[]>>;\n    readonly files: readonly MultipartFile[];\n}",
         "executable": false,
         "verificationType": "none",
@@ -3955,13 +4039,13 @@ const doc: DocItem = {
             "`fields`",
             "Required",
             "`Readonly<Record<string, string | readonly string[]>>`",
-            "—"
+            "Null-prototype record of parsed text form fields mapped to single strings or string arrays."
           ],
           [
             "`files`",
             "Required",
             "`readonly MultipartFile[]`",
-            "—"
+            "Array of buffered MultipartFile records containing sanitized filenames and content."
           ]
         ]
       }
@@ -3980,9 +4064,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-64",
+        "id": "api-http-router-code-71",
         "language": "typescript",
-        "filename": "api-http-router-64.ts",
+        "filename": "api-http-router-71.ts",
         "content": "export interface MultipartFile {\n    readonly contentType: string;\n    readonly data: Buffer;\n    readonly filename: string;\n    readonly headers: Readonly<Record<string, string>>;\n    readonly name: string;\n    readonly size: number;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4004,37 +4088,37 @@ const doc: DocItem = {
             "`contentType`",
             "Required",
             "`string`",
-            "—"
+            "Declared MIME type from the uploaded part header (default application/octet-stream)."
           ],
           [
             "`data`",
             "Required",
             "`Buffer`",
-            "—"
+            "Raw uploaded file bytes stored in a Node.js Buffer."
           ],
           [
             "`filename`",
             "Required",
             "`string`",
-            "—"
+            "Directory-traversal-stripped basename produced by sanitizeFilename()."
           ],
           [
             "`headers`",
             "Required",
             "`Readonly<Record<string, string>>`",
-            "—"
+            "Lowercased headers associated with this individual multipart file part."
           ],
           [
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Form field name declared in Content-Disposition."
           ],
           [
             "`size`",
             "Required",
             "`number`",
-            "—"
+            "Byte length of the uploaded file Buffer."
           ]
         ]
       }
@@ -4053,9 +4137,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-65",
+        "id": "api-http-router-code-72",
         "language": "typescript",
-        "filename": "api-http-router-65.ts",
+        "filename": "api-http-router-72.ts",
         "content": "export interface MultipartOptions {\n    readonly maxFields?: number | undefined;\n    readonly maxFieldsSize?: number | undefined;\n    readonly maxFileSize?: number | undefined;\n    readonly maxFiles?: number | undefined;\n    readonly maxTotalBytes?: number | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4077,31 +4161,31 @@ const doc: DocItem = {
             "`maxFields`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum allowed non-file text fields per request (default DEFAULT_MAX_FIELDS)."
           ],
           [
             "`maxFieldsSize`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum aggregate byte size across text form fields (default DEFAULT_MAX_FIELDS_SIZE)."
           ],
           [
             "`maxFileSize`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum size in bytes permitted per individual uploaded file part."
           ],
           [
             "`maxFiles`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum number of file parts permitted per request (default DEFAULT_MAX_FILES)."
           ],
           [
             "`maxTotalBytes`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Combined streaming byte limit across fields, files, and multipart boundaries."
           ]
         ]
       }
@@ -4121,9 +4205,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None on construction."
       ],
       "code": {
-        "id": "api-http-router-code-66",
+        "id": "api-http-router-code-73",
         "language": "typescript",
-        "filename": "api-http-router-66.ts",
+        "filename": "api-http-router-73.ts",
         "content": "export declare class NotFoundError extends HttpError {\n    constructor(message?: string, options?: Omit<HttpErrorOptions, \"code\"> & {\n        code?: string;\n    });\n}",
         "executable": false,
         "verificationType": "none",
@@ -4159,9 +4243,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-67",
+        "id": "api-http-router-code-74",
         "language": "typescript",
-        "filename": "api-http-router-67.ts",
+        "filename": "api-http-router-74.ts",
         "content": "import { NotFoundError } from \"@rovixjs-internal/http\";\n\nthrow new NotFoundError(\"User not found.\", { code: \"USER_MISSING\" });",
         "executable": false,
         "verificationType": "compile",
@@ -4182,9 +4266,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-68",
+        "id": "api-http-router-code-75",
         "language": "typescript",
-        "filename": "api-http-router-68.ts",
+        "filename": "api-http-router-75.ts",
         "content": "export interface ParseBodyOptions extends BodyReaderOptions {\n    readonly allowEmpty?: boolean | undefined;\n    readonly allowMissingContentType?: boolean | undefined;\n    readonly defaultEncoding?: BufferEncoding | undefined;\n    readonly maxFields?: number | undefined;\n    readonly maxFieldsSize?: number | undefined;\n    readonly maxFileSize?: number | undefined;\n    readonly maxFiles?: number | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4206,43 +4290,43 @@ const doc: DocItem = {
             "`allowEmpty`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Allow empty request bodies to return undefined instead of throwing."
           ],
           [
             "`allowMissingContentType`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Allow non-empty bodies without a Content-Type header to fall back cleanly."
           ],
           [
             "`defaultEncoding`",
             "Optional",
             "`BufferEncoding | undefined`",
-            "—"
+            "Fallback BufferEncoding used when Content-Type lacks a charset parameter."
           ],
           [
             "`maxFields`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum allowed multipart non-file fields."
           ],
           [
             "`maxFieldsSize`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum combined size in bytes for multipart text fields."
           ],
           [
             "`maxFileSize`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum size in bytes per uploaded multipart file."
           ],
           [
             "`maxFiles`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum uploaded file count permitted in a multipart request."
           ]
         ]
       }
@@ -4261,9 +4345,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-69",
+        "id": "api-http-router-code-76",
         "language": "typescript",
-        "filename": "api-http-router-69.ts",
+        "filename": "api-http-router-76.ts",
         "content": "export interface ParsedMediaType {\n    readonly essence: string;\n    readonly parameters: Readonly<Record<string, string>>;\n    readonly type: string;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4285,19 +4369,19 @@ const doc: DocItem = {
             "`essence`",
             "Required",
             "`string`",
-            "—"
+            "Normalized lowercase media type without parameters (for example \"application/json\")."
           ],
           [
             "`parameters`",
             "Required",
             "`Readonly<Record<string, string>>`",
-            "—"
+            "Parsed lowercase parameter map from the Content-Type header (charset, boundary, etc.)."
           ],
           [
             "`type`",
             "Required",
             "`string`",
-            "—"
+            "Primary top-level media type segment before '/' (for example \"application\" or \"text\")."
           ]
         ]
       }
@@ -4317,9 +4401,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-70",
+        "id": "api-http-router-code-77",
         "language": "typescript",
-        "filename": "api-http-router-70.ts",
+        "filename": "api-http-router-77.ts",
         "content": "export declare function parseMediaType(headerValue: string | undefined): ParsedMediaType | undefined;",
         "executable": false,
         "verificationType": "none",
@@ -4361,9 +4445,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws BadRequestError ('ROVIX_MALFORMED_MULTIPART', 'ROVIX_MULTIPART_MAX_FILES_EXCEEDED', 'ROVIX_MULTIPART_MAX_FIELDS_EXCEEDED') or PayloadTooLargeError ('ROVIX_BODY_TOO_LARGE')."
       ],
       "code": {
-        "id": "api-http-router-code-71",
+        "id": "api-http-router-code-78",
         "language": "typescript",
-        "filename": "api-http-router-71.ts",
+        "filename": "api-http-router-78.ts",
         "content": "export declare function parseMultipartBuffer(buffer: Buffer, boundary: string, options?: MultipartOptions): MultipartData;",
         "executable": false,
         "verificationType": "none",
@@ -4405,9 +4489,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-72",
+        "id": "api-http-router-code-79",
         "language": "typescript",
-        "filename": "api-http-router-72.ts",
+        "filename": "api-http-router-79.ts",
         "content": "import { parseMultipartBuffer, validateMultipartBoundary } from \"@rovixjs-internal/http\";\n\nconst boundary = validateMultipartBoundary(\"rovix-boundary\");\nconst body = Buffer.from(\"--rovix-boundary\\r\\nContent-Disposition: form-data; name=\\\"title\\\"\\r\\n\\r\\nHello\\r\\n--rovix-boundary--\\r\\n\");\nconst data = parseMultipartBuffer(body, boundary);\nconsole.log(data.fields[\"title\"]);",
         "executable": false,
         "verificationType": "compile",
@@ -4429,9 +4513,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None explicitly thrown."
       ],
       "code": {
-        "id": "api-http-router-code-73",
+        "id": "api-http-router-code-80",
         "language": "typescript",
-        "filename": "api-http-router-73.ts",
+        "filename": "api-http-router-80.ts",
         "content": "export declare function parseQueryString(queryString: string): Readonly<Record<string, string | readonly string[]>>;",
         "executable": false,
         "verificationType": "none",
@@ -4461,9 +4545,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-74",
+        "id": "api-http-router-code-81",
         "language": "typescript",
-        "filename": "api-http-router-74.ts",
+        "filename": "api-http-router-81.ts",
         "content": "import { parseQueryString } from \"@rovixjs-internal/http\";\n\nconst q = parseQueryString(\"?page=2&tag=node&tag=ts\");\nconsole.log(q[\"page\"], q[\"tag\"]);",
         "executable": false,
         "verificationType": "compile",
@@ -4485,9 +4569,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Rejects with UnsupportedMediaTypeError ('ROVIX_MISSING_CONTENT_TYPE' or 'ROVIX_UNSUPPORTED_MEDIA_TYPE') or errors from the delegated parser."
       ],
       "code": {
-        "id": "api-http-router-code-75",
+        "id": "api-http-router-code-82",
         "language": "typescript",
-        "filename": "api-http-router-75.ts",
+        "filename": "api-http-router-82.ts",
         "content": "export declare function parseRequestBody<T = unknown>(request: HttpRequest, options?: ParseBodyOptions): Promise<T>;",
         "executable": false,
         "verificationType": "none",
@@ -4521,6 +4605,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-83",
+        "language": "typescript",
+        "filename": "api-http-router-83.ts",
+        "content": "import { parseRequestBody, type HttpRequest } from \"@rovixjs-internal/http\";\n\nasync function readWebhookPayload(request: HttpRequest) {\n  return parseRequestBody(request, { allowMissingContentType: false });\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`ParseBodyOptions`](#parsebodyoptions) · [`createBodyParserMiddleware`](#createbodyparsermiddleware) · [`readJsonBody`](#readjsonbody) · [`readUrlEncodedBody`](#readurlencodedbody) · [`readTextBody`](#readtextbody) · [`readMultipartBody`](#readmultipartbody)"
     },
     {
@@ -4535,9 +4631,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None on construction."
       ],
       "code": {
-        "id": "api-http-router-code-76",
+        "id": "api-http-router-code-84",
         "language": "typescript",
-        "filename": "api-http-router-76.ts",
+        "filename": "api-http-router-84.ts",
         "content": "export declare class PayloadTooLargeError extends HttpError {\n    constructor(message?: string, options?: Omit<HttpErrorOptions, \"code\"> & {\n        code?: string;\n    });\n}",
         "executable": false,
         "verificationType": "none",
@@ -4584,9 +4680,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-77",
+        "id": "api-http-router-code-85",
         "language": "typescript",
-        "filename": "api-http-router-77.ts",
+        "filename": "api-http-router-85.ts",
         "content": "export interface ProblemDetails {\n    readonly code?: string | undefined;\n    readonly correlationId?: string | undefined;\n    readonly detail?: string | undefined;\n    readonly diagnostics?: Readonly<Record<string, unknown>> | undefined;\n    readonly instance?: string | undefined;\n    readonly invalidParams?: readonly unknown[] | undefined;\n    readonly stack?: string | undefined;\n    readonly status: number;\n    readonly title: string;\n    readonly type: string;\n    readonly [key: string]: unknown;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4608,67 +4704,67 @@ const doc: DocItem = {
             "`code`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Stable RovixJS or domain error code string."
           ],
           [
             "`correlationId`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Request correlation identifier for cross-referencing logs."
           ],
           [
             "`detail`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Human-readable explanation specific to this error occurrence."
           ],
           [
             "`diagnostics`",
             "Optional",
             "`Readonly<Record<string, unknown>> | undefined`",
-            "—"
+            "Structured internal diagnostic object emitted only in non-production environments."
           ],
           [
             "`instance`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Request pathname URI identifying the failing endpoint."
           ],
           [
             "`invalidParams`",
             "Optional",
             "`readonly unknown[] | undefined`",
-            "—"
+            "Array of field-level ValidationIssue entries emitted on validation failures."
           ],
           [
             "`stack`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Error stack trace included in non-production environments when configured."
           ],
           [
             "`status`",
             "Required",
             "`number`",
-            "—"
+            "HTTP numeric status code matching the response status."
           ],
           [
             "`title`",
             "Required",
             "`string`",
-            "—"
+            "Short standardized RFC 7807 summary title."
           ],
           [
             "`type`",
             "Required",
             "`string`",
-            "—"
+            "RFC 7807 problem type URI (for example https://rovixjs.dev/errors/400)."
           ],
           [
             "`[index]`",
             "Index",
             "`[key: string]: unknown`",
-            "—"
+            "Allows additional RFC 7807 extension members on problem detail payloads."
           ]
         ]
       }
@@ -4688,9 +4784,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Rejects with PayloadTooLargeError ('ROVIX_BODY_TOO_LARGE') if Content-Length, cached buffer, or streamed bytes exceed maxBytes; RequestTimeoutError ('ROVIX_REQUEST_ABORTED') if aborted."
       ],
       "code": {
-        "id": "api-http-router-code-78",
+        "id": "api-http-router-code-86",
         "language": "typescript",
-        "filename": "api-http-router-78.ts",
+        "filename": "api-http-router-86.ts",
         "content": "export declare function readBodyBuffer(request: HttpRequest, options?: BodyReaderOptions): Promise<Buffer>;",
         "executable": false,
         "verificationType": "none",
@@ -4738,9 +4834,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Rejects with UnsupportedMediaTypeError ('ROVIX_UNSUPPORTED_MEDIA_TYPE'), BadRequestError ('ROVIX_BODY_EMPTY' or 'ROVIX_INVALID_JSON'), or errors from readTextBody/readBodyBuffer."
       ],
       "code": {
-        "id": "api-http-router-code-79",
+        "id": "api-http-router-code-87",
         "language": "typescript",
-        "filename": "api-http-router-79.ts",
+        "filename": "api-http-router-87.ts",
         "content": "export declare function readJsonBody<T = unknown>(request: HttpRequest, options?: JsonBodyOptions): Promise<T>;",
         "executable": false,
         "verificationType": "none",
@@ -4774,6 +4870,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-88",
+        "language": "typescript",
+        "filename": "api-http-router-88.ts",
+        "content": "import { readJsonBody, type HttpRequest } from \"@rovixjs-internal/http\";\n\nasync function parseOrderPayload(request: HttpRequest) {\n  return readJsonBody<{ sku: string; quantity: number }>(request, { maxBytes: 16_384 });\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`JsonBodyOptions`](#jsonbodyoptions) · [`isJsonMediaType`](#isjsonmediatype) · [`readTextBody`](#readtextbody)"
     },
     {
@@ -4788,9 +4896,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Rejects with UnsupportedMediaTypeError ('ROVIX_UNSUPPORTED_MEDIA_TYPE') if Content-Type is not multipart/form-data, plus errors from validateMultipartBoundary, readBodyBuffer, and parseMultipartBuffer."
       ],
       "code": {
-        "id": "api-http-router-code-80",
+        "id": "api-http-router-code-89",
         "language": "typescript",
-        "filename": "api-http-router-80.ts",
+        "filename": "api-http-router-89.ts",
         "content": "export declare function readMultipartBody(request: HttpRequest, options?: MultipartBodyOptions): Promise<MultipartData>;",
         "executable": false,
         "verificationType": "none",
@@ -4824,6 +4932,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-90",
+        "language": "typescript",
+        "filename": "api-http-router-90.ts",
+        "content": "import { readMultipartBody, type HttpRequest } from \"@rovixjs-internal/http\";\n\nasync function handleAvatarUpload(request: HttpRequest) {\n  return readMultipartBody(request, { maxFiles: 1, maxFileSize: 2 * 1024 * 1024 });\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`MultipartBodyOptions`](#multipartbodyoptions) · [`parseMultipartBuffer`](#parsemultipartbuffer) · [`validateMultipartBoundary`](#validatemultipartboundary) · [`DEFAULT_MAX_MULTIPART_BYTES`](#defaultmaxmultipartbytes)"
     },
     {
@@ -4838,9 +4958,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Rejects with BadRequestError ('ROVIX_UNSUPPORTED_ENCODING') for unsupported encodings, or errors from readBodyBuffer."
       ],
       "code": {
-        "id": "api-http-router-code-81",
+        "id": "api-http-router-code-91",
         "language": "typescript",
-        "filename": "api-http-router-81.ts",
+        "filename": "api-http-router-91.ts",
         "content": "export declare function readTextBody(request: HttpRequest, options?: TextBodyOptions): Promise<string>;",
         "executable": false,
         "verificationType": "none",
@@ -4888,9 +5008,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Rejects with BadRequestError ('ROVIX_URLENCODED_MAX_KEYS_EXCEEDED' or 'ROVIX_MALFORMED_URLENCODED') or errors from readTextBody/readBodyBuffer."
       ],
       "code": {
-        "id": "api-http-router-code-82",
+        "id": "api-http-router-code-92",
         "language": "typescript",
-        "filename": "api-http-router-82.ts",
+        "filename": "api-http-router-92.ts",
         "content": "export declare function readUrlEncodedBody<T = Readonly<Record<string, string | readonly string[]>>>(request: HttpRequest, options?: UrlEncodedBodyOptions): Promise<T>;",
         "executable": false,
         "verificationType": "none",
@@ -4924,6 +5044,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-93",
+        "language": "typescript",
+        "filename": "api-http-router-93.ts",
+        "content": "import { readUrlEncodedBody, type HttpRequest } from \"@rovixjs-internal/http\";\n\nasync function handleFormSubmit(request: HttpRequest) {\n  return readUrlEncodedBody<{ username?: string }>(request, { maxKeys: 50 });\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`UrlEncodedBodyOptions`](#urlencodedbodyoptions) · [`readTextBody`](#readtextbody) · [`setCachedBody`](#setcachedbody)"
     },
     {
@@ -4938,9 +5070,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws HttpResponseError on invalid location, status code, or CR/LF headers."
       ],
       "code": {
-        "id": "api-http-router-code-83",
+        "id": "api-http-router-code-94",
         "language": "typescript",
-        "filename": "api-http-router-83.ts",
+        "filename": "api-http-router-94.ts",
         "content": "export declare function redirectResponse(location: string, init?: HttpResponseInit | number): HttpResponse;",
         "executable": false,
         "verificationType": "none",
@@ -4974,6 +5106,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-95",
+        "language": "typescript",
+        "filename": "api-http-router-95.ts",
+        "content": "import { redirect } from \"@rovixjs-internal/http\";\n\nconst res = redirect(\"/docs/overview\", 302);",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`redirectResponse`](#redirectresponse) · [`HttpResponse`](#httpresponse)"
     },
     {
@@ -4988,9 +5132,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws HttpResponseError ('ROVIX_HTTP_RESPONSE_INVALID') for non-string/empty location, CR/LF in location or custom headers, or statusCode outside {301, 302, 303, 307, 308}."
       ],
       "code": {
-        "id": "api-http-router-code-84",
+        "id": "api-http-router-code-96",
         "language": "typescript",
-        "filename": "api-http-router-84.ts",
+        "filename": "api-http-router-96.ts",
         "content": "export declare function redirectResponse(location: string, init?: HttpResponseInit | number): HttpResponse;",
         "executable": false,
         "verificationType": "none",
@@ -5026,9 +5170,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-85",
+        "id": "api-http-router-code-97",
         "language": "typescript",
-        "filename": "api-http-router-85.ts",
+        "filename": "api-http-router-97.ts",
         "content": "import { redirectResponse } from \"@rovixjs-internal/http\";\n\nconst res = redirectResponse(\"/docs/overview\", { statusCode: 301 });\nconsole.log(res.statusCode, res.headers?.[\"location\"]);",
         "executable": false,
         "verificationType": "compile",
@@ -5050,9 +5194,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None on construction."
       ],
       "code": {
-        "id": "api-http-router-code-86",
+        "id": "api-http-router-code-98",
         "language": "typescript",
-        "filename": "api-http-router-86.ts",
+        "filename": "api-http-router-98.ts",
         "content": "export declare class RequestTimeoutError extends HttpError {\n    constructor(message?: string, options?: Omit<HttpErrorOptions, \"code\"> & {\n        code?: string;\n    });\n}",
         "executable": false,
         "verificationType": "none",
@@ -5100,9 +5244,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws HttpServerConfigurationError ('ROVIX_HTTP_CONFIGURATION_INVALID') on invalid host or port."
       ],
       "code": {
-        "id": "api-http-router-code-87",
+        "id": "api-http-router-code-99",
         "language": "typescript",
-        "filename": "api-http-router-87.ts",
+        "filename": "api-http-router-99.ts",
         "content": "export declare function resolveHttpServerConfiguration(input?: HttpServerConfigurationInput): HttpServerConfiguration;",
         "executable": false,
         "verificationType": "none",
@@ -5132,9 +5276,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-88",
+        "id": "api-http-router-code-100",
         "language": "typescript",
-        "filename": "api-http-router-88.ts",
+        "filename": "api-http-router-100.ts",
         "content": "import { resolveHttpServerConfiguration } from \"@rovixjs-internal/http\";\n\nconst cfg = resolveHttpServerConfiguration({ port: 0 });\nconsole.log(cfg.host, cfg.port);",
         "executable": false,
         "verificationType": "compile",
@@ -5156,9 +5300,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-89",
+        "id": "api-http-router-code-101",
         "language": "typescript",
-        "filename": "api-http-router-89.ts",
+        "filename": "api-http-router-101.ts",
         "content": "export declare function sanitizeFilename(filename: string): string;",
         "executable": false,
         "verificationType": "none",
@@ -5186,6 +5330,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-102",
+        "language": "typescript",
+        "filename": "api-http-router-102.ts",
+        "content": "import { sanitizeFilename } from \"@rovixjs-internal/http\";\n\nconst safe = sanitizeFilename(\"../../etc/passwd\");",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`MultipartFile`](#multipartfile) · [`parseMultipartBuffer`](#parsemultipartbuffer)"
     },
     {
@@ -5200,9 +5356,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None on construction."
       ],
       "code": {
-        "id": "api-http-router-code-90",
+        "id": "api-http-router-code-103",
         "language": "typescript",
-        "filename": "api-http-router-90.ts",
+        "filename": "api-http-router-103.ts",
         "content": "export declare class ServiceUnavailableError extends HttpError {\n    constructor(message?: string, options?: Omit<HttpErrorOptions, \"code\"> & {\n        code?: string;\n    });\n}",
         "executable": false,
         "verificationType": "none",
@@ -5243,16 +5399,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { setCachedBody } from \"@rovixjs-internal/http\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Stores a parsed body value (and optional parser type tag) in the WeakMap cache associated with an HttpRequest.",
         "**Behavior & Lifecycle:** Initializes the WeakMap entry if absent and updates cache.parsed (and cache.parsedType when type is provided).",
         "**Returns:** void.",
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-91",
+        "id": "api-http-router-code-104",
         "language": "typescript",
-        "filename": "api-http-router-91.ts",
+        "filename": "api-http-router-104.ts",
         "content": "export declare function setCachedBody(request: HttpRequest, body: unknown, type?: string): void;",
         "executable": false,
         "verificationType": "none",
@@ -5306,9 +5462,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws HttpResponseError on CR/LF in custom header values."
       ],
       "code": {
-        "id": "api-http-router-code-92",
+        "id": "api-http-router-code-105",
         "language": "typescript",
-        "filename": "api-http-router-92.ts",
+        "filename": "api-http-router-105.ts",
         "content": "export declare function textResponse(data: string, init?: HttpResponseInit | number): HttpResponse;",
         "executable": false,
         "verificationType": "none",
@@ -5342,6 +5498,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-106",
+        "language": "typescript",
+        "filename": "api-http-router-106.ts",
+        "content": "import { text } from \"@rovixjs-internal/http\";\n\nconst res = text(\"healthy\", 200);",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`textResponse`](#textresponse) · [`HttpResponse`](#httpresponse)"
     },
     {
@@ -5355,9 +5523,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-93",
+        "id": "api-http-router-code-107",
         "language": "typescript",
-        "filename": "api-http-router-93.ts",
+        "filename": "api-http-router-107.ts",
         "content": "export interface TextBodyOptions extends BodyReaderOptions {\n    readonly encoding?: BufferEncoding | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -5379,7 +5547,7 @@ const doc: DocItem = {
             "`encoding`",
             "Optional",
             "`BufferEncoding | undefined`",
-            "—"
+            "Explicit Node.js BufferEncoding overriding Content-Type charset decoding."
           ]
         ]
       }
@@ -5399,9 +5567,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws HttpResponseError ('ROVIX_HTTP_RESPONSE_INVALID') if any custom header value contains CR or LF."
       ],
       "code": {
-        "id": "api-http-router-code-94",
+        "id": "api-http-router-code-108",
         "language": "typescript",
-        "filename": "api-http-router-94.ts",
+        "filename": "api-http-router-108.ts",
         "content": "export declare function textResponse(data: string, init?: HttpResponseInit | number): HttpResponse;",
         "executable": false,
         "verificationType": "none",
@@ -5437,9 +5605,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-95",
+        "id": "api-http-router-code-109",
         "language": "typescript",
-        "filename": "api-http-router-95.ts",
+        "filename": "api-http-router-109.ts",
         "content": "import { textResponse } from \"@rovixjs-internal/http\";\n\nconst res = textResponse(\"healthy\", 200);\nconsole.log(res.headers?.[\"content-type\"], res.body);",
         "executable": false,
         "verificationType": "compile",
@@ -5461,9 +5629,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None on construction."
       ],
       "code": {
-        "id": "api-http-router-code-96",
+        "id": "api-http-router-code-110",
         "language": "typescript",
-        "filename": "api-http-router-96.ts",
+        "filename": "api-http-router-110.ts",
         "content": "export declare class TooManyRequestsError extends HttpError {\n    constructor(message?: string, options?: Omit<HttpErrorOptions, \"code\"> & {\n        code?: string;\n    });\n}",
         "executable": false,
         "verificationType": "none",
@@ -5511,9 +5679,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None on construction."
       ],
       "code": {
-        "id": "api-http-router-code-97",
+        "id": "api-http-router-code-111",
         "language": "typescript",
-        "filename": "api-http-router-97.ts",
+        "filename": "api-http-router-111.ts",
         "content": "export declare class UnauthorizedError extends HttpError {\n    constructor(message?: string, options?: Omit<HttpErrorOptions, \"code\"> & {\n        code?: string;\n    });\n}",
         "executable": false,
         "verificationType": "none",
@@ -5547,6 +5715,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-http-router-code-112",
+        "language": "typescript",
+        "filename": "api-http-router-112.ts",
+        "content": "import { UnauthorizedError } from \"@rovixjs-internal/http\";\n\nfunction assertBearerHeader(authHeader: string | undefined): string {\n  if (!authHeader || !authHeader.startsWith(\"Bearer \")) {\n    throw new UnauthorizedError(\"Bearer token is required.\");\n  }\n  return authHeader.slice(7);\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`HttpError`](#httperror) · [`HttpErrorOptions`](#httperroroptions)"
     },
     {
@@ -5561,9 +5741,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None on construction."
       ],
       "code": {
-        "id": "api-http-router-code-98",
+        "id": "api-http-router-code-113",
         "language": "typescript",
-        "filename": "api-http-router-98.ts",
+        "filename": "api-http-router-113.ts",
         "content": "export declare class UnprocessableEntityError extends HttpError {\n    constructor(message?: string, options?: Omit<HttpErrorOptions, \"code\"> & {\n        code?: string;\n    });\n}",
         "executable": false,
         "verificationType": "none",
@@ -5611,9 +5791,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None on construction."
       ],
       "code": {
-        "id": "api-http-router-code-99",
+        "id": "api-http-router-code-114",
         "language": "typescript",
-        "filename": "api-http-router-99.ts",
+        "filename": "api-http-router-114.ts",
         "content": "export declare class UnsupportedMediaTypeError extends HttpError {\n    constructor(message?: string, options?: Omit<HttpErrorOptions, \"code\"> & {\n        code?: string;\n    });\n}",
         "executable": false,
         "verificationType": "none",
@@ -5660,9 +5840,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-100",
+        "id": "api-http-router-code-115",
         "language": "typescript",
-        "filename": "api-http-router-100.ts",
+        "filename": "api-http-router-115.ts",
         "content": "export interface UrlEncodedBodyOptions extends BodyReaderOptions {\n    readonly maxKeys?: number | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -5684,7 +5864,7 @@ const doc: DocItem = {
             "`maxKeys`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum form field pairs accepted per payload to bound parser CPU work."
           ]
         ]
       }
@@ -5704,9 +5884,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws BadRequestError with code 'ROVIX_MULTIPART_MISSING_BOUNDARY' if empty/missing, or 'ROVIX_MULTIPART_INVALID_BOUNDARY' if regex fails."
       ],
       "code": {
-        "id": "api-http-router-code-101",
+        "id": "api-http-router-code-116",
         "language": "typescript",
-        "filename": "api-http-router-101.ts",
+        "filename": "api-http-router-116.ts",
         "content": "export declare function validateMultipartBoundary(boundary: string | undefined): string;",
         "executable": false,
         "verificationType": "none",
@@ -5858,7 +6038,7 @@ const doc: DocItem = {
           [
             "[`DefaultHandlerContext`](#defaulthandlercontext)",
             "`class`",
-            "Public",
+            "Internal / Plumbing",
             "Default concrete class implementing RouteContext / HandlerContext with lazy query parsing, null-prototype state, response builders, and cached body readers."
           ],
           [
@@ -6181,9 +6361,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-102",
+        "id": "api-http-router-code-117",
         "language": "typescript",
-        "filename": "api-http-router-102.ts",
+        "filename": "api-http-router-117.ts",
         "content": "export type ClassConstructor<T = unknown> = new (...args: readonly unknown[]) => T;",
         "executable": false,
         "verificationType": "none",
@@ -6205,9 +6385,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-103",
+        "id": "api-http-router-code-118",
         "language": "typescript",
-        "filename": "api-http-router-103.ts",
+        "filename": "api-http-router-118.ts",
         "content": "export declare const CONTROLLER_DEFINITION_BRAND: unique symbol;",
         "executable": false,
         "verificationType": "none",
@@ -6229,9 +6409,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-104",
+        "id": "api-http-router-code-119",
         "language": "typescript",
-        "filename": "api-http-router-104.ts",
+        "filename": "api-http-router-119.ts",
         "content": "export type ControllerActionDefinition<TRequest extends HttpRequest = HttpRequest> = string | RouteHandler<TRequest> | ControllerActionOptions<TRequest>;",
         "executable": false,
         "verificationType": "none",
@@ -6253,9 +6433,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-105",
+        "id": "api-http-router-code-120",
         "language": "typescript",
-        "filename": "api-http-router-105.ts",
+        "filename": "api-http-router-120.ts",
         "content": "export type ControllerActionMap<TRequest extends HttpRequest = HttpRequest> = Readonly<Record<string, ControllerActionDefinition<TRequest>>>;",
         "executable": false,
         "verificationType": "none",
@@ -6277,9 +6457,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-106",
+        "id": "api-http-router-code-121",
         "language": "typescript",
-        "filename": "api-http-router-106.ts",
+        "filename": "api-http-router-121.ts",
         "content": "export interface ControllerActionOptions<TRequest extends HttpRequest = HttpRequest> {\n    readonly action?: string | undefined;\n    readonly handler?: RouteHandler<TRequest> | undefined;\n    readonly id?: string | undefined;\n    readonly metadata?: RouteMetadata | undefined;\n    readonly middleware?: readonly RouteMiddleware<TRequest>[] | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6301,31 +6481,31 @@ const doc: DocItem = {
             "`action`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Method name invoked on the resolved class controller instance."
           ],
           [
             "`handler`",
             "Optional",
             "`RouteHandler<TRequest> | undefined`",
-            "—"
+            "Standalone handler function used when overriding or omitting a class method name."
           ],
           [
             "`id`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Explicit unique route identifier exposed on RouteInfo.id."
           ],
           [
             "`metadata`",
             "Optional",
             "`RouteMetadata | undefined`",
-            "—"
+            "Custom metadata record attached to this controller route."
           ],
           [
             "`middleware`",
             "Optional",
             "`readonly RouteMiddleware<TRequest>[] | undefined`",
-            "—"
+            "Middleware array executed before the controller action runs."
           ]
         ]
       }
@@ -6344,9 +6524,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-107",
+        "id": "api-http-router-code-122",
         "language": "typescript",
-        "filename": "api-http-router-107.ts",
+        "filename": "api-http-router-122.ts",
         "content": "export interface ControllerDefinition<TRequest extends HttpRequest = HttpRequest> {\n    readonly [CONTROLLER_DEFINITION_BRAND]?: true | undefined;\n    readonly middleware?: readonly RouteMiddleware<TRequest>[] | undefined;\n    readonly name?: string | undefined;\n    readonly prefix?: string | undefined;\n    register(routes: RouteRegistry<TRequest>, container?: unknown): void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6368,31 +6548,31 @@ const doc: DocItem = {
             "`[CONTROLLER_DEFINITION_BRAND]`",
             "Optional",
             "`true | undefined`",
-            "—"
+            "Internal symbol brand marking objects constructed via defineController()."
           ],
           [
             "`middleware`",
             "Optional",
             "`readonly RouteMiddleware<TRequest>[] | undefined`",
-            "—"
+            "Controller-wide middleware applied before every route in this controller."
           ],
           [
             "`name`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional logical controller name used for diagnostics."
           ],
           [
             "`prefix`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Default path prefix mounted when registered onto RouteRegistry."
           ],
           [
             "`register`",
             "Required",
             "`(routes: RouteRegistry<TRequest>, container?: unknown) => void`",
-            "—"
+            "Internal binder called by router/app to attach routes with container DI resolution."
           ]
         ]
       }
@@ -6411,9 +6591,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-108",
+        "id": "api-http-router-code-123",
         "language": "typescript",
-        "filename": "api-http-router-108.ts",
+        "filename": "api-http-router-123.ts",
         "content": "export interface ControllerOptions<TRequest extends HttpRequest = HttpRequest> {\n    readonly container?: unknown;\n    readonly middleware?: readonly RouteMiddleware<TRequest>[] | undefined;\n    readonly prefix?: string | undefined;\n    readonly routes?: ControllerActionMap<TRequest> | ((routes: RouteRegistry<TRequest>) => void) | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6435,25 +6615,25 @@ const doc: DocItem = {
             "`container`",
             "Optional",
             "`unknown`",
-            "—"
+            "Explicit ApplicationContainer used to resolve controller class tokens when omitted on router."
           ],
           [
             "`middleware`",
             "Optional",
             "`readonly RouteMiddleware<TRequest>[] | undefined`",
-            "—"
+            "Additional middleware mounted around this controller registration call."
           ],
           [
             "`prefix`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Path prefix override prepended onto the controller's own prefix."
           ],
           [
             "`routes`",
             "Optional",
             "`ControllerActionMap<TRequest> | ((routes: RouteRegistry<TRequest>) => void) | undefined`",
-            "—"
+            "Inline route action map or RouteRegistry callback when registering raw classes or objects."
           ]
         ]
       }
@@ -6473,9 +6653,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws RouteDefinitionError on invalid options/routes/ids/middleware or post-compile registry use; RouteConflictError on duplicate method+path pattern; RouteRequestTargetError from match()/findAllowedMethods() on unsafe URLs."
       ],
       "code": {
-        "id": "api-http-router-code-109",
+        "id": "api-http-router-code-124",
         "language": "typescript",
-        "filename": "api-http-router-109.ts",
+        "filename": "api-http-router-124.ts",
         "content": "export declare function createRouter<TRequest extends HttpRequest = HttpRequest>(configure: RouteConfigure<TRequest>, options?: RouterOptions<TRequest>): HttpRouter<TRequest>;",
         "executable": false,
         "verificationType": "none",
@@ -6511,9 +6691,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-110",
+        "id": "api-http-router-code-125",
         "language": "typescript",
-        "filename": "api-http-router-110.ts",
+        "filename": "api-http-router-125.ts",
         "content": "import { Readable } from \"node:stream\";\nimport { createRouter } from \"@rovixjs-internal/router\";\n\nconst router = createRouter((routes) => {\n  routes.get(\"/users/:id\", (ctx) => ctx.json({ id: ctx.getParam(\"id\") }));\n});\nconst res = await router.handle({\n  body: Readable.from([]),\n  headers: {},\n  method: \"GET\",\n  signal: new AbortController().signal,\n  url: \"/users/42\",\n});\nconsole.log(res.statusCode, res.body);",
         "executable": false,
         "verificationType": "compile",
@@ -6528,16 +6708,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { DefaultHandlerContext } from \"@rovixjs-internal/router\";`",
-        "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `class` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Default concrete class implementing RouteContext / HandlerContext with lazy query parsing, null-prototype state, response builders, and cached body readers.",
         "**Behavior & Lifecycle:** Lazily parses query via parseQueryString and lazily allocates null-prototype state. Syncs body getter/setter with WeakMap cache; readText/readJson/readUrlEncoded/readMultipart/parseBody cache into this.body, whereas readBody returns Buffer without setting this.body. Uses ES private # fields (#body, #query, #state, #extra), so Object.create(ctx) wrappers fail if accessing those fields.",
         "**Returns:** DefaultHandlerContext<TRequest, TParams> instance.",
         "**Errors & Edge Cases:** Delegates body-parsing errors and response validation errors to underlying @rovixjs-internal/http helpers."
       ],
       "code": {
-        "id": "api-http-router-code-111",
+        "id": "api-http-router-code-126",
         "language": "typescript",
-        "filename": "api-http-router-111.ts",
+        "filename": "api-http-router-126.ts",
         "content": "export declare class DefaultHandlerContext<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> implements HandlerContext<TRequest, TParams> {\n    #private;\n    readonly allowedMethods?: readonly string[] | undefined;\n    readonly params: TParams;\n    readonly pathname: string;\n    readonly queryString: string;\n    readonly request: TRequest;\n    readonly route?: RouteInfo | undefined;\n    constructor(request: TRequest, pathname: string, queryString: string, params: TParams, route?: RouteInfo, allowedMethods?: readonly string[], extra?: {\n        container?: unknown;\n        logger?: unknown;\n    });\n    get method(): string;\n    get url(): string;\n    get headers(): TRequest[\"headers\"];\n    get signal(): AbortSignal;\n    get raw(): unknown;\n    get metadata(): RouteMetadata;\n    get query(): Readonly<Record<string, string | readonly string[]>>;\n    get state(): Record<string, unknown>;\n    get logger(): unknown;\n    get trace(): unknown;\n    get span(): unknown;\n    get metrics(): unknown;\n    get container(): unknown;\n    getQuery(name: string): string | undefined;\n    getQueryAll(name: string): readonly string[];\n    getParam<K extends keyof TParams>(name: K): TParams[K];\n    getParam(name: string): string | undefined;\n    getHeader(name: string): string | undefined;\n    json(data: unknown, init?: HttpResponseInit | number): HttpResponse;\n    text(data: string, init?: HttpResponseInit | number): HttpResponse;\n    html(data: string, init?: HttpResponseInit | number): HttpResponse;\n    empty(init?: HttpResponseInit | number): HttpResponse;\n    redirect(location: string, init?: HttpResponseInit | number): HttpResponse;\n    get body(): unknown;\n    set body(value: unknown);\n    readBody(options?: BodyReaderOptions): Promise<Buffer>;\n    readText(options?: TextBodyOptions): Promise<string>;\n    readJson<T = unknown>(options?: JsonBodyOptions): Promise<T>;\n    readUrlEncoded<T = Record<string, string | readonly string[]>>(options?: UrlEncodedBodyOptions): Promise<T>;\n    readMultipart(options?: MultipartBodyOptions): Promise<MultipartData>;\n    parseBody<T = unknown>(options?: ParseBodyOptions): Promise<T>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6559,37 +6739,37 @@ const doc: DocItem = {
             "`request`",
             "Required",
             "`TRequest`",
-            "Incoming request extending HttpRequest."
+            "Underlying HTTP request object implementing HttpRequest."
           ],
           [
             "`pathname`",
             "Required",
             "`string`",
-            "Normalized matched pathname."
+            "Decoded request URL pathname excluding query string."
           ],
           [
             "`queryString`",
             "Required",
             "`string`",
-            "Raw query string without leading '?'."
+            "Raw request query string without leading '?'."
           ],
           [
             "`params`",
             "Required",
             "`TParams`",
-            "Extracted route parameters record."
+            "Matched dynamic route parameters extracted from the URL path."
           ],
           [
             "`route`",
             "Optional",
             "`RouteInfo`",
-            "Optional matched RouteInfo."
+            "Matched RouteInfo metadata descriptor when dispatched by HttpRouter."
           ],
           [
             "`allowedMethods`",
             "Optional",
             "`readonly string[]`",
-            "Optional allowed HTTP methods (for autoOptions/methodNotAllowed)."
+            "Matched allowed HTTP methods when invoking custom 405 Method Not Allowed handlers."
           ],
           [
             "`extra`",
@@ -6614,223 +6794,223 @@ const doc: DocItem = {
             "`allowedMethods`",
             "readonly property (optional)",
             "`readonly string[] | undefined`",
-            "Optional allowed HTTP methods (for autoOptions/methodNotAllowed)."
+            "Matched allowed HTTP methods when invoking custom 405 Method Not Allowed handlers."
           ],
           [
             "`params`",
             "readonly property (required)",
             "`TParams`",
-            "Extracted route parameters record."
+            "Matched dynamic route parameters extracted from the URL path."
           ],
           [
             "`pathname`",
             "readonly property (required)",
             "`string`",
-            "Normalized matched pathname."
+            "Decoded request URL pathname excluding query string."
           ],
           [
             "`queryString`",
             "readonly property (required)",
             "`string`",
-            "Raw query string without leading '?'."
+            "Raw request query string without leading '?'."
           ],
           [
             "`request`",
             "readonly property (required)",
             "`TRequest`",
-            "Incoming request extending HttpRequest."
+            "Underlying HTTP request object implementing HttpRequest."
           ],
           [
             "`route`",
             "readonly property (optional)",
             "`RouteInfo | undefined`",
-            "Optional matched RouteInfo."
+            "Matched RouteInfo metadata descriptor when dispatched by HttpRouter."
           ],
           [
             "`method`",
             "getter",
             "`string`",
-            "—"
+            "Normalized uppercase HTTP request method string (GET, POST, etc.)."
           ],
           [
             "`url`",
             "getter",
             "`string`",
-            "—"
+            "Raw incoming request URL target string including query string."
           ],
           [
             "`headers`",
             "getter",
             "`TRequest[\"headers\"]`",
-            "—"
+            "Lowercased incoming HTTP request headers record."
           ],
           [
             "`signal`",
             "getter",
             "`AbortSignal`",
-            "—"
+            "AbortSignal propagated from request teardown and client disconnects."
           ],
           [
             "`raw`",
             "getter",
             "`unknown`",
-            "—"
+            "Underlying transport request object (for example IncomingMessage in @rovixjs-internal/node)."
           ],
           [
             "`metadata`",
             "getter",
             "`RouteMetadata`",
-            "—"
+            "Merged static metadata object attached on route registration."
           ],
           [
             "`query`",
             "getter",
             "`Readonly<Record<string, string | readonly string[]>>`",
-            "—"
+            "Parsed URL query parameters with string values or string arrays for repeated keys."
           ],
           [
             "`state`",
             "getter",
             "`Record<string, unknown>`",
-            "—"
+            "Mutable per-request state map shared between middleware and the final route handler."
           ],
           [
             "`logger`",
             "getter",
             "`unknown`",
-            "—"
+            "Request-scoped logger attached by logger middleware when registered."
           ],
           [
             "`trace`",
             "getter",
             "`unknown`",
-            "—"
+            "Active W3C TraceContext associated with the incoming request."
           ],
           [
             "`span`",
             "getter",
             "`unknown`",
-            "—"
+            "Active observability Span attached to this request when tracing is enabled."
           ],
           [
             "`metrics`",
             "getter",
             "`unknown`",
-            "—"
+            "Active MetricsRegistry reference attached by observability middleware when configured."
           ],
           [
             "`container`",
             "getter",
             "`unknown`",
-            "—"
+            "Active ApplicationContainer (or RequestScopeContainer) attached to this request context."
           ],
           [
             "`getQuery`",
             "method",
             "`getQuery(name: string): string | undefined`",
-            "—"
+            "Returns the first query parameter value for key, or undefined if missing."
           ],
           [
             "`getQueryAll`",
             "method",
             "`getQueryAll(name: string): readonly string[]`",
-            "—"
+            "Returns all query values for key as an array (empty array if absent)."
           ],
           [
             "`getParam`",
             "method",
             "`getParam<K extends keyof TParams>(name: K): TParams[K]`",
-            "—"
+            "Returns a dynamic route parameter value by name or undefined."
           ],
           [
             "`getParam`",
             "method",
             "`getParam(name: string): string | undefined`",
-            "—"
+            "Returns a dynamic route parameter value by name or undefined."
           ],
           [
             "`getHeader`",
             "method",
             "`getHeader(name: string): string | undefined`",
-            "—"
+            "Returns a normalized single string value for a header name (case-insensitive)."
           ],
           [
             "`json`",
             "method",
             "`json(data: unknown, init?: HttpResponseInit | number): HttpResponse`",
-            "—"
+            "Creates a JSON-serialized HttpResponse (200 by default) with content-type application/json."
           ],
           [
             "`text`",
             "method",
             "`text(data: string, init?: HttpResponseInit | number): HttpResponse`",
-            "—"
+            "Creates a plain-text HttpResponse (200 by default) with content-type text/plain."
           ],
           [
             "`html`",
             "method",
             "`html(data: string, init?: HttpResponseInit | number): HttpResponse`",
-            "—"
+            "Creates an HTML HttpResponse (200 by default) with content-type text/html; charset=utf-8."
           ],
           [
             "`empty`",
             "method",
             "`empty(init?: HttpResponseInit | number): HttpResponse`",
-            "—"
+            "Creates a bodyless HttpResponse (204 No Content by default)."
           ],
           [
             "`redirect`",
             "method",
             "`redirect(location: string, init?: HttpResponseInit | number): HttpResponse`",
-            "—"
+            "Creates an HTTP redirect response (302 by default) setting the Location header."
           ],
           [
             "`body`",
             "getter",
             "`unknown`",
-            "—"
+            "Cached pre-parsed request body populated by bodyParser middleware or body reader methods."
           ],
           [
             "`body`",
             "setter",
             "`(value: unknown)`",
-            "—"
+            "Cached pre-parsed request body populated by bodyParser middleware or body reader methods."
           ],
           [
             "`readBody`",
             "method",
             "`readBody(options?: BodyReaderOptions): Promise<Buffer>`",
-            "—"
+            "Reads the bounded raw request body into a Buffer enforcing BodyReaderOptions.maxBytes."
           ],
           [
             "`readText`",
             "method",
             "`readText(options?: TextBodyOptions): Promise<string>`",
-            "—"
+            "Reads and decodes a text/* payload using header charset or UTF-8 fallback."
           ],
           [
             "`readJson`",
             "method",
             "`readJson<T = unknown>(options?: JsonBodyOptions): Promise<T>`",
-            "—"
+            "Streams, enforces size limits, parses JSON, and strips prototype-pollution keys."
           ],
           [
             "`readUrlEncoded`",
             "method",
             "`readUrlEncoded<T = Record<string, string | readonly string[]>>(options?: UrlEncodedBodyOptions): Promise<T>`",
-            "—"
+            "Reads and parses application/x-www-form-urlencoded form fields safely."
           ],
           [
             "`readMultipart`",
             "method",
             "`readMultipart(options?: MultipartBodyOptions): Promise<MultipartData>`",
-            "—"
+            "Streams and parses multipart/form-data fields and uploaded files into MultipartData."
           ],
           [
             "`parseBody`",
             "method",
             "`parseBody<T = unknown>(options?: ParseBodyOptions): Promise<T>`",
-            "—"
+            "Negotiates Content-Type and parses JSON, URL-encoded, text, or multipart request bodies."
           ]
         ]
       }
@@ -6850,9 +7030,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None on creation; route/controller errors occur when registered."
       ],
       "code": {
-        "id": "api-http-router-code-112",
+        "id": "api-http-router-code-127",
         "language": "typescript",
-        "filename": "api-http-router-112.ts",
+        "filename": "api-http-router-127.ts",
         "content": "export declare function defineController<TRequest extends HttpRequest = HttpRequest>(definition: {\n    readonly controller?: ClassConstructor | undefined;\n    readonly middleware?: readonly RouteMiddleware<TRequest>[] | undefined;\n    readonly name?: string | undefined;\n    readonly prefix?: string | undefined;\n    readonly routes: ControllerActionMap<TRequest> | ((routes: RouteRegistry<TRequest>) => void);\n} | ((routes: RouteRegistry<TRequest>) => void)): ControllerDefinition<TRequest>;",
         "executable": false,
         "verificationType": "none",
@@ -6882,9 +7062,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-113",
+        "id": "api-http-router-code-128",
         "language": "typescript",
-        "filename": "api-http-router-113.ts",
+        "filename": "api-http-router-128.ts",
         "content": "import { createRouter, defineController, type RouteContext } from \"@rovixjs-internal/router\";\n\nclass HealthController {\n  check(ctx: RouteContext) { return ctx.json({ ok: true }); }\n}\nconst def = defineController({\n  controller: HealthController,\n  prefix: \"/health\",\n  routes: { \"GET /live\": \"check\" },\n});\nconst router = createRouter((r) => r.controller(def));\nvoid router;",
         "executable": false,
         "verificationType": "compile",
@@ -6905,9 +7085,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-114",
+        "id": "api-http-router-code-129",
         "language": "typescript",
-        "filename": "api-http-router-114.ts",
+        "filename": "api-http-router-129.ts",
         "content": "export type ExtractParamNames<T extends string> = T extends `${string}:${infer Param}/${infer Rest}` ? Param | ExtractParamNames<`/${Rest}`> : T extends `${string}:${infer Param}` ? Param : T extends `${string}*${infer CatchAll}` ? CatchAll : never;",
         "executable": false,
         "verificationType": "none",
@@ -6929,9 +7109,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-115",
+        "id": "api-http-router-code-130",
         "language": "typescript",
-        "filename": "api-http-router-115.ts",
+        "filename": "api-http-router-130.ts",
         "content": "export type ExtractRouteParams<TPath extends string> = [ExtractParamNames<TPath>] extends [never] ? RouteParameters : Readonly<{\n    [K in ExtractParamNames<TPath>]: RouteParameterValue;\n} & Record<string, RouteParameterValue>>;",
         "executable": false,
         "verificationType": "none",
@@ -6953,9 +7133,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-116",
+        "id": "api-http-router-code-131",
         "language": "typescript",
-        "filename": "api-http-router-116.ts",
+        "filename": "api-http-router-131.ts",
         "content": "export type HandlerContext<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> = RouteContext<TRequest, TParams>;",
         "executable": false,
         "verificationType": "none",
@@ -6977,9 +7157,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-117",
+        "id": "api-http-router-code-132",
         "language": "typescript",
-        "filename": "api-http-router-117.ts",
+        "filename": "api-http-router-132.ts",
         "content": "export interface HttpRouter<TRequest extends HttpRequest = HttpRequest> {\n    readonly findAllowedMethods: (url: string) => readonly string[];\n    readonly handle: HttpHandler<TRequest>;\n    readonly routes: readonly RouteInfo[];\n    match<TParams extends RouteParameters = RouteParameters>(method: string, url: string): RouteMatch<TParams> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -7001,25 +7181,25 @@ const doc: DocItem = {
             "`findAllowedMethods`",
             "Required",
             "`(url: string) => readonly string[]`",
-            "—"
+            "Returns all registered HTTP methods matching url for Allow header and 405 responses."
           ],
           [
             "`handle`",
             "Required",
             "`HttpHandler<TRequest>`",
-            "—"
+            "Matches and executes middleware + handler pipeline returning a frozen HttpResponse."
           ],
           [
             "`routes`",
             "Required",
             "`readonly RouteInfo[]`",
-            "—"
+            "Frozen catalog of all compiled RouteInfo descriptors registered on the router."
           ],
           [
             "`match`",
             "Required",
             "`<TParams extends RouteParameters = RouteParameters>(method: string, url: string) => RouteMatch<TParams> | undefined`",
-            "—"
+            "Performs pure O(1)/radix route lookup returning matched RouteMatch or undefined without running handlers."
           ]
         ]
       }
@@ -7039,9 +7219,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws RouteDefinitionError ('ROVIX_ROUTER_ROUTE_INVALID') if controller type is invalid, instantiation throws, routes/register are missing, route key format is not 'METHOD /path', action method is missing on instance, or route entry lacks action/handler."
       ],
       "code": {
-        "id": "api-http-router-code-118",
+        "id": "api-http-router-code-133",
         "language": "typescript",
-        "filename": "api-http-router-118.ts",
+        "filename": "api-http-router-133.ts",
         "content": "export declare function registerController<TRequest extends HttpRequest = HttpRequest>(routes: RouteRegistry<TRequest>, controller: ControllerDefinition<TRequest> | ClassConstructor | object | ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>): void;",
         "executable": false,
         "verificationType": "none",
@@ -7083,9 +7263,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-119",
+        "id": "api-http-router-code-134",
         "language": "typescript",
-        "filename": "api-http-router-119.ts",
+        "filename": "api-http-router-134.ts",
         "content": "import { createRouter, registerController, type RouteContext } from \"@rovixjs-internal/router\";\n\nclass PingController {\n  ping(ctx: RouteContext) { return ctx.text(\"pong\"); }\n}\nconst router = createRouter((routes) => {\n  registerController(routes, new PingController(), {\n    prefix: \"/api\",\n    routes: { \"GET /ping\": \"ping\" },\n  });\n});\nvoid router;",
         "executable": false,
         "verificationType": "compile",
@@ -7107,9 +7287,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown synchronously during createRouter compilation."
       ],
       "code": {
-        "id": "api-http-router-code-120",
+        "id": "api-http-router-code-135",
         "language": "typescript",
-        "filename": "api-http-router-120.ts",
+        "filename": "api-http-router-135.ts",
         "content": "export declare class RouteConflictError extends RouterError {\n    readonly conflictingRouteId: string;\n    readonly method: string;\n    readonly routeId: string;\n    constructor(method: string, routeId: string, conflictingRouteId: string);\n}",
         "executable": false,
         "verificationType": "none",
@@ -7193,9 +7373,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-121",
+        "id": "api-http-router-code-136",
         "language": "typescript",
-        "filename": "api-http-router-121.ts",
+        "filename": "api-http-router-136.ts",
         "content": "export interface RouteContext<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> {\n    readonly allowedMethods?: readonly string[] | undefined;\n    body?: unknown;\n    readonly container?: unknown;\n    readonly headers: TRequest[\"headers\"];\n    readonly logger?: unknown;\n    readonly metadata: RouteMetadata;\n    readonly method: string;\n    readonly metrics?: unknown;\n    readonly params: TParams;\n    readonly pathname: string;\n    readonly query: Readonly<Record<string, string | readonly string[]>>;\n    readonly queryString: string;\n    readonly raw?: unknown;\n    readonly request: TRequest;\n    readonly route?: RouteInfo | undefined;\n    readonly signal: AbortSignal;\n    readonly span?: unknown;\n    readonly state: Record<string, unknown>;\n    readonly trace?: unknown;\n    readonly url: string;\n    empty(init?: HttpResponseInit | number): HttpResponse;\n    getHeader(name: string): string | undefined;\n    getParam<K extends keyof TParams>(name: K): TParams[K];\n    getParam(name: string): string | undefined;\n    getQuery(name: string): string | undefined;\n    getQueryAll(name: string): readonly string[];\n    html(data: string, init?: HttpResponseInit | number): HttpResponse;\n    json(data: unknown, init?: HttpResponseInit | number): HttpResponse;\n    parseBody<T = unknown>(options?: ParseBodyOptions): Promise<T>;\n    readBody(options?: BodyReaderOptions): Promise<Buffer>;\n    readJson<T = unknown>(options?: JsonBodyOptions): Promise<T>;\n    readMultipart(options?: MultipartBodyOptions): Promise<MultipartData>;\n    readText(options?: TextBodyOptions): Promise<string>;\n    readUrlEncoded<T = Record<string, string | readonly string[]>>(options?: UrlEncodedBodyOptions): Promise<T>;\n    redirect(location: string, init?: HttpResponseInit | number): HttpResponse;\n    text(data: string, init?: HttpResponseInit | number): HttpResponse;\n}",
         "executable": false,
         "verificationType": "none",
@@ -7217,217 +7397,217 @@ const doc: DocItem = {
             "`allowedMethods`",
             "Optional",
             "`readonly string[] | undefined`",
-            "—"
+            "Matched allowed HTTP methods when invoking custom 405 Method Not Allowed handlers."
           ],
           [
             "`body`",
             "Optional",
             "`unknown`",
-            "—"
+            "Cached pre-parsed request body populated by bodyParser middleware or body reader methods."
           ],
           [
             "`container`",
             "Optional",
             "`unknown`",
-            "—"
+            "Active ApplicationContainer (or RequestScopeContainer) attached to this request context."
           ],
           [
             "`headers`",
             "Required",
             "`TRequest[\"headers\"]`",
-            "—"
+            "Lowercased incoming HTTP request headers record."
           ],
           [
             "`logger`",
             "Optional",
             "`unknown`",
-            "—"
+            "Request-scoped logger attached by logger middleware when registered."
           ],
           [
             "`metadata`",
             "Required",
             "`RouteMetadata`",
-            "—"
+            "Merged static metadata object attached on route registration."
           ],
           [
             "`method`",
             "Required",
             "`string`",
-            "—"
+            "Normalized uppercase HTTP request method string (GET, POST, etc.)."
           ],
           [
             "`metrics`",
             "Optional",
             "`unknown`",
-            "—"
+            "Active MetricsRegistry reference attached by observability middleware when configured."
           ],
           [
             "`params`",
             "Required",
             "`TParams`",
-            "—"
+            "Matched dynamic route parameters extracted from the URL path."
           ],
           [
             "`pathname`",
             "Required",
             "`string`",
-            "—"
+            "Decoded request URL pathname excluding query string."
           ],
           [
             "`query`",
             "Required",
             "`Readonly<Record<string, string | readonly string[]>>`",
-            "—"
+            "Parsed URL query parameters with string values or string arrays for repeated keys."
           ],
           [
             "`queryString`",
             "Required",
             "`string`",
-            "—"
+            "Raw request query string without leading '?'."
           ],
           [
             "`raw`",
             "Optional",
             "`unknown`",
-            "—"
+            "Underlying transport request object (for example IncomingMessage in @rovixjs-internal/node)."
           ],
           [
             "`request`",
             "Required",
             "`TRequest`",
-            "—"
+            "Underlying HTTP request object implementing HttpRequest."
           ],
           [
             "`route`",
             "Optional",
             "`RouteInfo | undefined`",
-            "—"
+            "Matched RouteInfo metadata descriptor when dispatched by HttpRouter."
           ],
           [
             "`signal`",
             "Required",
             "`AbortSignal`",
-            "—"
+            "AbortSignal propagated from request teardown and client disconnects."
           ],
           [
             "`span`",
             "Optional",
             "`unknown`",
-            "—"
+            "Active observability Span attached to this request when tracing is enabled."
           ],
           [
             "`state`",
             "Required",
             "`Record<string, unknown>`",
-            "—"
+            "Mutable per-request state map shared between middleware and the final route handler."
           ],
           [
             "`trace`",
             "Optional",
             "`unknown`",
-            "—"
+            "Active W3C TraceContext associated with the incoming request."
           ],
           [
             "`url`",
             "Required",
             "`string`",
-            "—"
+            "Raw incoming request URL target string including query string."
           ],
           [
             "`empty`",
             "Required",
             "`(init?: HttpResponseInit | number) => HttpResponse`",
-            "—"
+            "Creates a bodyless HttpResponse (204 No Content by default)."
           ],
           [
             "`getHeader`",
             "Required",
             "`(name: string) => string | undefined`",
-            "—"
+            "Returns a normalized single string value for a header name (case-insensitive)."
           ],
           [
             "`getParam`",
             "Required",
             "`<K extends keyof TParams>(name: K) => TParams[K]`",
-            "—"
+            "Returns a dynamic route parameter value by name or undefined."
           ],
           [
             "`getParam`",
             "Required",
             "`(name: string) => string | undefined`",
-            "—"
+            "Returns a dynamic route parameter value by name or undefined."
           ],
           [
             "`getQuery`",
             "Required",
             "`(name: string) => string | undefined`",
-            "—"
+            "Returns the first query parameter value for key, or undefined if missing."
           ],
           [
             "`getQueryAll`",
             "Required",
             "`(name: string) => readonly string[]`",
-            "—"
+            "Returns all query values for key as an array (empty array if absent)."
           ],
           [
             "`html`",
             "Required",
             "`(data: string, init?: HttpResponseInit | number) => HttpResponse`",
-            "—"
+            "Creates an HTML HttpResponse (200 by default) with content-type text/html; charset=utf-8."
           ],
           [
             "`json`",
             "Required",
             "`(data: unknown, init?: HttpResponseInit | number) => HttpResponse`",
-            "—"
+            "Creates a JSON-serialized HttpResponse (200 by default) with content-type application/json."
           ],
           [
             "`parseBody`",
             "Required",
             "`<T = unknown>(options?: ParseBodyOptions) => Promise<T>`",
-            "—"
+            "Negotiates Content-Type and parses JSON, URL-encoded, text, or multipart request bodies."
           ],
           [
             "`readBody`",
             "Required",
             "`(options?: BodyReaderOptions) => Promise<Buffer>`",
-            "—"
+            "Reads the bounded raw request body into a Buffer enforcing BodyReaderOptions.maxBytes."
           ],
           [
             "`readJson`",
             "Required",
             "`<T = unknown>(options?: JsonBodyOptions) => Promise<T>`",
-            "—"
+            "Streams, enforces size limits, parses JSON, and strips prototype-pollution keys."
           ],
           [
             "`readMultipart`",
             "Required",
             "`(options?: MultipartBodyOptions) => Promise<MultipartData>`",
-            "—"
+            "Streams and parses multipart/form-data fields and uploaded files into MultipartData."
           ],
           [
             "`readText`",
             "Required",
             "`(options?: TextBodyOptions) => Promise<string>`",
-            "—"
+            "Reads and decodes a text/* payload using header charset or UTF-8 fallback."
           ],
           [
             "`readUrlEncoded`",
             "Required",
             "`<T = Record<string, string | readonly string[]>>(options?: UrlEncodedBodyOptions) => Promise<T>`",
-            "—"
+            "Reads and parses application/x-www-form-urlencoded form fields safely."
           ],
           [
             "`redirect`",
             "Required",
             "`(location: string, init?: HttpResponseInit | number) => HttpResponse`",
-            "—"
+            "Creates an HTTP redirect response (302 by default) setting the Location header."
           ],
           [
             "`text`",
             "Required",
             "`(data: string, init?: HttpResponseInit | number) => HttpResponse`",
-            "—"
+            "Creates a plain-text HttpResponse (200 by default) with content-type text/plain."
           ]
         ]
       }
@@ -7447,9 +7627,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown synchronously during route/controller registration and router construction."
       ],
       "code": {
-        "id": "api-http-router-code-122",
+        "id": "api-http-router-code-137",
         "language": "typescript",
-        "filename": "api-http-router-122.ts",
+        "filename": "api-http-router-137.ts",
         "content": "export declare class RouteDefinitionError extends RouterError {\n    constructor(message: string, cause?: unknown);\n}",
         "executable": false,
         "verificationType": "none",
@@ -7496,9 +7676,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-123",
+        "id": "api-http-router-code-138",
         "language": "typescript",
-        "filename": "api-http-router-123.ts",
+        "filename": "api-http-router-138.ts",
         "content": "export interface RouteGroupOptions<TRequest extends HttpRequest = HttpRequest> {\n    readonly middleware?: readonly RouteMiddleware<TRequest>[] | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -7520,7 +7700,7 @@ const doc: DocItem = {
             "`middleware`",
             "Optional",
             "`readonly RouteMiddleware<TRequest>[] | undefined`",
-            "—"
+            "Middleware chain prepended to all routes registered within this app.group(...) block."
           ]
         ]
       }
@@ -7540,9 +7720,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-124",
+        "id": "api-http-router-code-139",
         "language": "typescript",
-        "filename": "api-http-router-124.ts",
+        "filename": "api-http-router-139.ts",
         "content": "export type RouteHandler<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> = (context: HandlerContext<TRequest, TParams>) => HttpResponse | Promise<HttpResponse>;",
         "executable": false,
         "verificationType": "none",
@@ -7564,9 +7744,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-125",
+        "id": "api-http-router-code-140",
         "language": "typescript",
-        "filename": "api-http-router-125.ts",
+        "filename": "api-http-router-140.ts",
         "content": "export interface RouteInfo {\n    readonly id: string;\n    readonly metadata: RouteMetadata;\n    readonly methods: readonly string[];\n    readonly path: string;\n}",
         "executable": false,
         "verificationType": "none",
@@ -7588,25 +7768,25 @@ const doc: DocItem = {
             "`id`",
             "Required",
             "`string`",
-            "—"
+            "Unique route identifier string for tracing, logging, and diagnostics."
           ],
           [
             "`metadata`",
             "Required",
             "`RouteMetadata`",
-            "—"
+            "Frozen RouteMetadata record attached during route definition."
           ],
           [
             "`methods`",
             "Required",
             "`readonly string[]`",
-            "—"
+            "HTTP methods handled by this route entry."
           ],
           [
             "`path`",
             "Required",
             "`string`",
-            "—"
+            "Normalized full route pattern string (for example \"/api/users/:id\")."
           ]
         ]
       }
@@ -7625,9 +7805,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-126",
+        "id": "api-http-router-code-141",
         "language": "typescript",
-        "filename": "api-http-router-126.ts",
+        "filename": "api-http-router-141.ts",
         "content": "export interface RouteMatch<TParams extends RouteParameters = RouteParameters> {\n    readonly params: TParams;\n    readonly pathname: string;\n    readonly queryString: string;\n    readonly route: RouteInfo;\n}",
         "executable": false,
         "verificationType": "none",
@@ -7649,25 +7829,25 @@ const doc: DocItem = {
             "`params`",
             "Required",
             "`TParams`",
-            "—"
+            "Decoded dynamic parameter record extracted from URL segments."
           ],
           [
             "`pathname`",
             "Required",
             "`string`",
-            "—"
+            "Normalized request URL pathname."
           ],
           [
             "`queryString`",
             "Required",
             "`string`",
-            "—"
+            "Raw query string segment without leading '?'."
           ],
           [
             "`route`",
             "Required",
             "`RouteInfo`",
-            "—"
+            "Descriptor metadata for the matched compiled route."
           ]
         ]
       }
@@ -7686,9 +7866,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-127",
+        "id": "api-http-router-code-142",
         "language": "typescript",
-        "filename": "api-http-router-127.ts",
+        "filename": "api-http-router-142.ts",
         "content": "export interface RouteMetadata {\n    readonly [key: string]: unknown;\n}",
         "executable": false,
         "verificationType": "none",
@@ -7710,7 +7890,7 @@ const doc: DocItem = {
             "`[index]`",
             "Index",
             "`[key: string]: unknown`",
-            "—"
+            "Arbitrary structured metadata attributes attached at route registration time."
           ]
         ]
       }
@@ -7730,9 +7910,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-128",
+        "id": "api-http-router-code-143",
         "language": "typescript",
-        "filename": "api-http-router-128.ts",
+        "filename": "api-http-router-143.ts",
         "content": "export type RouteMethodNotAllowedHandler<TRequest extends HttpRequest = HttpRequest> = (context: HandlerContext<TRequest>, allowedMethods: readonly string[]) => HttpResponse | Promise<HttpResponse>;",
         "executable": false,
         "verificationType": "none",
@@ -7754,9 +7934,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-129",
+        "id": "api-http-router-code-144",
         "language": "typescript",
-        "filename": "api-http-router-129.ts",
+        "filename": "api-http-router-144.ts",
         "content": "export type RouteMiddleware<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> = HttpMiddleware<HandlerContext<TRequest, TParams>>;",
         "executable": false,
         "verificationType": "none",
@@ -7778,9 +7958,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-130",
+        "id": "api-http-router-code-145",
         "language": "typescript",
-        "filename": "api-http-router-130.ts",
+        "filename": "api-http-router-145.ts",
         "content": "export type RouteParameters = Readonly<Record<string, RouteParameterValue>>;",
         "executable": false,
         "verificationType": "none",
@@ -7802,9 +7982,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-131",
+        "id": "api-http-router-code-146",
         "language": "typescript",
-        "filename": "api-http-router-131.ts",
+        "filename": "api-http-router-146.ts",
         "content": "export type RouteParameterValue = string | undefined;",
         "executable": false,
         "verificationType": "none",
@@ -7826,9 +8006,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-132",
+        "id": "api-http-router-code-147",
         "language": "typescript",
-        "filename": "api-http-router-132.ts",
+        "filename": "api-http-router-147.ts",
         "content": "export interface RouteRegistrationOptions<TRequest extends HttpRequest = HttpRequest, TParams extends RouteParameters = RouteParameters> {\n    readonly id?: string | undefined;\n    readonly metadata?: RouteMetadata | undefined;\n    readonly middleware?: readonly RouteMiddleware<TRequest, TParams>[] | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -7850,19 +8030,19 @@ const doc: DocItem = {
             "`id`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional unique identifier overriding generated route IDs."
           ],
           [
             "`metadata`",
             "Optional",
             "`RouteMetadata | undefined`",
-            "—"
+            "Static route metadata surfaced via ctx.metadata and ctx.route?.metadata."
           ],
           [
             "`middleware`",
             "Optional",
             "`readonly RouteMiddleware<TRequest, TParams>[] | undefined`",
-            "—"
+            "Ordered route-specific middleware chain executed before the route handler."
           ]
         ]
       }
@@ -7881,9 +8061,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-133",
+        "id": "api-http-router-code-148",
         "language": "typescript",
-        "filename": "api-http-router-133.ts",
+        "filename": "api-http-router-148.ts",
         "content": "export interface RouteRegistry<TRequest extends HttpRequest = HttpRequest> {\n    all<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    all<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    controller(controller: ControllerDefinition<TRequest> | ClassConstructor | object | ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>): void;\n    delete<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    delete<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    get<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    get<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    group(prefix: string, configure: RouteConfigure<TRequest>): void;\n    group(prefix: string, options: RouteGroupOptions<TRequest>, configure: RouteConfigure<TRequest>): void;\n    head<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    head<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    on<TPath extends string = string>(methods: string | readonly string[], path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    on<TPath extends string = string>(methods: string | readonly string[], path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    options<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    options<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    patch<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    patch<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    post<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    post<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    put<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    put<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>): void;\n    registerController(controller: ControllerDefinition<TRequest> | ClassConstructor | object | ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>): void;\n    use(...middleware: readonly (RouteMiddleware<TRequest> | HttpMiddleware<RouteContext<TRequest>>)[]): void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -7905,139 +8085,139 @@ const doc: DocItem = {
             "`all`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers a handler matching every standard HTTP method on the given path pattern."
           ],
           [
             "`all`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers a handler matching every standard HTTP method on the given path pattern."
           ],
           [
             "`controller`",
             "Required",
             "`(controller: ControllerDefinition<TRequest> | ClassConstructor | object | ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>) => void`",
-            "—"
+            "Mounts a class controller definition or route callback with shared prefix and middleware."
           ],
           [
             "`delete`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers an HTTP DELETE route handler with optional per-route middleware and metadata."
           ],
           [
             "`delete`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers an HTTP DELETE route handler with optional per-route middleware and metadata."
           ],
           [
             "`get`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers an HTTP GET route handler with optional per-route middleware and metadata."
           ],
           [
             "`get`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers an HTTP GET route handler with optional per-route middleware and metadata."
           ],
           [
             "`group`",
             "Required",
             "`(prefix: string, configure: RouteConfigure<TRequest>) => void`",
-            "—"
+            "Creates a nested route prefix scope sharing common route middleware."
           ],
           [
             "`group`",
             "Required",
             "`(prefix: string, options: RouteGroupOptions<TRequest>, configure: RouteConfigure<TRequest>) => void`",
-            "—"
+            "Creates a nested route prefix scope sharing common route middleware."
           ],
           [
             "`head`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers an HTTP HEAD route handler explicitly."
           ],
           [
             "`head`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers an HTTP HEAD route handler explicitly."
           ],
           [
             "`on`",
             "Required",
             "`<TPath extends string = string>(methods: string | readonly string[], path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers a handler for one or more explicit HTTP method names."
           ],
           [
             "`on`",
             "Required",
             "`<TPath extends string = string>(methods: string | readonly string[], path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers a handler for one or more explicit HTTP method names."
           ],
           [
             "`options`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers an HTTP OPTIONS route handler explicitly."
           ],
           [
             "`options`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers an HTTP OPTIONS route handler explicitly."
           ],
           [
             "`patch`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers an HTTP PATCH route handler with optional per-route middleware and metadata."
           ],
           [
             "`patch`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers an HTTP PATCH route handler with optional per-route middleware and metadata."
           ],
           [
             "`post`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers an HTTP POST route handler with optional per-route middleware and metadata."
           ],
           [
             "`post`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers an HTTP POST route handler with optional per-route middleware and metadata."
           ],
           [
             "`put`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers an HTTP PUT route handler with optional per-route middleware and metadata."
           ],
           [
             "`put`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<TRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<TRequest, ExtractRouteParams<TPath>>) => void`",
-            "—"
+            "Registers an HTTP PUT route handler with optional per-route middleware and metadata."
           ],
           [
             "`registerController`",
             "Required",
             "`(controller: ControllerDefinition<TRequest> | ClassConstructor | object | ((routes: RouteRegistry<TRequest>) => void), options?: ControllerOptions<TRequest>) => void`",
-            "—"
+            "Registers a ControllerDefinition or controller class directly (equivalent to controller())."
           ],
           [
             "`use`",
             "Required",
             "`(...middleware: readonly (RouteMiddleware<TRequest> | HttpMiddleware<RouteContext<TRequest>>)[]) => void`",
-            "—"
+            "Attaches one or more middleware functions across all routes registered in this scope."
           ]
         ]
       }
@@ -8057,9 +8237,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown during target parsing on unsafe/malformed URLs."
       ],
       "code": {
-        "id": "api-http-router-code-134",
+        "id": "api-http-router-code-149",
         "language": "typescript",
-        "filename": "api-http-router-134.ts",
+        "filename": "api-http-router-149.ts",
         "content": "export declare class RouteRequestTargetError extends RouterError {\n    constructor(message: string, cause?: unknown);\n}",
         "executable": false,
         "verificationType": "none",
@@ -8107,9 +8287,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Base class for router errors."
       ],
       "code": {
-        "id": "api-http-router-code-135",
+        "id": "api-http-router-code-150",
         "language": "typescript",
-        "filename": "api-http-router-135.ts",
+        "filename": "api-http-router-150.ts",
         "content": "export declare class RouterError extends Error {\n    readonly code: string;\n    constructor(code: string, message: string, cause?: unknown);\n}",
         "executable": false,
         "verificationType": "none",
@@ -8181,9 +8361,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-136",
+        "id": "api-http-router-code-151",
         "language": "typescript",
-        "filename": "api-http-router-136.ts",
+        "filename": "api-http-router-151.ts",
         "content": "export interface RouterOptions<TRequest extends HttpRequest = HttpRequest> {\n    readonly autoHead?: boolean | undefined;\n    readonly autoOptions?: boolean | undefined;\n    readonly container?: unknown;\n    readonly logger?: unknown;\n    readonly methodNotAllowed?: boolean | RouteMethodNotAllowedHandler<TRequest> | undefined;\n    readonly notFound?: RouteHandler<TRequest> | undefined;\n    readonly trailingSlash?: \"ignore\" | \"strict\" | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -8205,43 +8385,43 @@ const doc: DocItem = {
             "`autoHead`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Automatically responds to HEAD requests using matching GET handlers with empty body (default true)."
           ],
           [
             "`autoOptions`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Automatically responds to OPTIONS requests with an Allow header when explicit handler is absent."
           ],
           [
             "`container`",
             "Optional",
             "`unknown`",
-            "—"
+            "Optional DI container instance passed to controller instantiation."
           ],
           [
             "`logger`",
             "Optional",
             "`unknown`",
-            "—"
+            "Optional logger propagated onto RouteContext.logger."
           ],
           [
             "`methodNotAllowed`",
             "Optional",
             "`boolean | RouteMethodNotAllowedHandler<TRequest> | undefined`",
-            "—"
+            "Enables 405 Method Not Allowed responses (boolean) or supplies a custom 405 handler."
           ],
           [
             "`notFound`",
             "Optional",
             "`RouteHandler<TRequest> | undefined`",
-            "—"
+            "Custom fallback handler invoked when no route matches the request pathname."
           ],
           [
             "`trailingSlash`",
             "Optional",
             "`\"ignore\" | \"strict\" | undefined`",
-            "—"
+            "Route matching mode: \"ignore\" normalizes trailing slashes; \"strict\" treats /a and /a/ as distinct."
           ]
         ]
       }
@@ -8260,9 +8440,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-http-router-code-137",
+        "id": "api-http-router-code-152",
         "language": "typescript",
-        "filename": "api-http-router-137.ts",
+        "filename": "api-http-router-152.ts",
         "content": "export declare const STANDARD_HTTP_METHODS: readonly [\"DELETE\", \"GET\", \"HEAD\", \"OPTIONS\", \"PATCH\", \"POST\", \"PUT\"];",
         "executable": false,
         "verificationType": "none",
@@ -8284,9 +8464,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-138",
+        "id": "api-http-router-code-153",
         "language": "typescript",
-        "filename": "api-http-router-138.ts",
+        "filename": "api-http-router-153.ts",
         "content": "export type StandardHttpMethod = (typeof STANDARD_HTTP_METHODS)[number];",
         "executable": false,
         "verificationType": "none",
@@ -8953,9 +9133,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Identical to createNodeHttpApplication."
       ],
       "code": {
-        "id": "api-http-router-code-139",
+        "id": "api-http-router-code-154",
         "language": "typescript",
-        "filename": "api-http-router-139.ts",
+        "filename": "api-http-router-154.ts",
         "content": "export declare const createApplication: typeof createNodeHttpApplication;",
         "executable": false,
         "verificationType": "none",
@@ -8966,9 +9146,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-140",
+        "id": "api-http-router-code-155",
         "language": "typescript",
-        "filename": "api-http-router-140.ts",
+        "filename": "api-http-router-155.ts",
         "content": "import { createApplication } from \"@rovixjs-internal/node\";\n\nconst app = createApplication({ http: { port: 0 } });\napp.get(\"/ping\", (ctx) => ctx.text(\"pong\"));\nawait app.initialize();\nawait app.shutdown();",
         "executable": true,
         "verificationType": "execute",
@@ -8990,9 +9170,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Fluent registration methods throw LifecycleStateError ('ROVIX_CORE_INVALID_LIFECYCLE_STATE') if state !== 'created'; initialize()/listen() throw ApplicationInitializationError or Core/Router/Http errors; server configuration validated via createNodeHttpServer."
       ],
       "code": {
-        "id": "api-http-router-code-141",
+        "id": "api-http-router-code-156",
         "language": "typescript",
-        "filename": "api-http-router-141.ts",
+        "filename": "api-http-router-156.ts",
         "content": "export declare function createNodeHttpApplication<T = unknown>(options?: NodeHttpApplicationOptions<T>): NodeHttpApplication<T>;",
         "executable": false,
         "verificationType": "none",
@@ -9022,9 +9202,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-142",
+        "id": "api-http-router-code-157",
         "language": "typescript",
-        "filename": "api-http-router-142.ts",
+        "filename": "api-http-router-157.ts",
         "content": "import { createNodeHttpApplication } from \"@rovixjs-internal/node\";\n\nconst app = createNodeHttpApplication({ http: { port: 0 } });\napp.get(\"/health\", (ctx) => ctx.json({ status: \"ok\" }));\nconst addr = await app.listen();\nconsole.log(addr.host, addr.port);\nawait app.shutdown();",
         "executable": false,
         "verificationType": "compile",
@@ -9046,9 +9226,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Constructor/listen() throw/reject HttpServerConfigurationError on invalid host/port; listen() rejects HttpServerStateError if not idle, or HttpServerStartupError on bind failure; close() rejects HttpServerShutdownError on close failure; invalid statusCode throws HttpResponseError inside #serve (converted to 500 or response.destroy)."
       ],
       "code": {
-        "id": "api-http-router-code-143",
+        "id": "api-http-router-code-158",
         "language": "typescript",
-        "filename": "api-http-router-143.ts",
+        "filename": "api-http-router-158.ts",
         "content": "export declare function createNodeHttpServer(options: NodeHttpServerOptions): NodeHttpServerAdapter;",
         "executable": false,
         "verificationType": "none",
@@ -9078,9 +9258,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-http-router-code-144",
+        "id": "api-http-router-code-159",
         "language": "typescript",
-        "filename": "api-http-router-144.ts",
+        "filename": "api-http-router-159.ts",
         "content": "import { HttpResponse, createNodeHttpServer } from \"@rovixjs-internal/node\";\n\nconst server = createNodeHttpServer({\n  host: \"127.0.0.1\",\n  port: 0,\n  handler: (req) => HttpResponse.json({ url: req.url }),\n});\nconst addr = await server.listen();\nconsole.log(addr.port);\nawait server.close();",
         "executable": false,
         "verificationType": "compile",
@@ -9101,9 +9281,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-145",
+        "id": "api-http-router-code-160",
         "language": "typescript",
-        "filename": "api-http-router-145.ts",
+        "filename": "api-http-router-160.ts",
         "content": "export interface NodeHttpApplication<T = unknown> extends CoreApplication<T> {\n    readonly address: HttpServerAddress | undefined;\n    readonly router: HttpRouter<NodeHttpRequest>;\n    readonly server: NodeHttpServerAdapter;\n    close(signal?: AbortSignal): Promise<void>;\n    handle(request: NodeHttpRequest): Promise<HttpResponse>;\n    listen(port?: number, host?: string): Promise<HttpServerAddress>;\n    use(...middleware: readonly (RouteMiddleware<NodeHttpRequest> | HttpMiddleware<RouteContext<NodeHttpRequest>>)[]): this;\n    all<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    all<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    controller(controller: ControllerDefinition<NodeHttpRequest> | ClassConstructor | object | ((routes: RouteRegistry<NodeHttpRequest>) => void), options?: ControllerOptions<NodeHttpRequest>): this;\n    delete<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    delete<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    get<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    get<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    group(prefix: string, configure: (routes: RouteRegistry<NodeHttpRequest>) => void): this;\n    group(prefix: string, options: RouteGroupOptions<NodeHttpRequest>, configure: (routes: RouteRegistry<NodeHttpRequest>) => void): this;\n    head<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    head<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    on<TPath extends string = string>(methods: string | readonly string[], path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    on<TPath extends string = string>(methods: string | readonly string[], path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    options<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    options<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    patch<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    patch<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    post<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    post<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    put<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    put<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>): this;\n    registerController(controller: ControllerDefinition<NodeHttpRequest> | ClassConstructor | object | ((routes: RouteRegistry<NodeHttpRequest>) => void), options?: ControllerOptions<NodeHttpRequest>): this;\n}",
         "executable": false,
         "verificationType": "none",
@@ -9125,175 +9305,175 @@ const doc: DocItem = {
             "`address`",
             "Required",
             "`HttpServerAddress | undefined`",
-            "—"
+            "Current bound HttpServerAddress once listening, or undefined before listen()/initialize()."
           ],
           [
             "`router`",
             "Required",
             "`HttpRouter<NodeHttpRequest>`",
-            "—"
+            "Underlying compiled HttpRouter instance used for route dispatch and testing."
           ],
           [
             "`server`",
             "Required",
             "`NodeHttpServerAdapter`",
-            "—"
+            "Managed NodeHttpServerAdapter wrapping Node's native http.Server."
           ],
           [
             "`close`",
             "Required",
             "`(signal?: AbortSignal) => Promise<void>`",
-            "—"
+            "Gracefully drains connections and disposes Core lifecycle resources."
           ],
           [
             "`handle`",
             "Required",
             "`(request: NodeHttpRequest) => Promise<HttpResponse>`",
-            "—"
+            "Executes an in-memory NodeHttpRequest through middleware and router without opening TCP sockets."
           ],
           [
             "`listen`",
             "Required",
             "`(port?: number, host?: string) => Promise<HttpServerAddress>`",
-            "—"
+            "Initializes the Core application, binds Node HTTP server on (port, host), and resolves address."
           ],
           [
             "`use`",
             "Required",
             "`(...middleware: readonly (RouteMiddleware<NodeHttpRequest> | HttpMiddleware<RouteContext<NodeHttpRequest>>)[]) => this`",
-            "—"
+            "Attaches one or more middleware functions across all routes registered in this scope."
           ],
           [
             "`all`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers a handler matching every standard HTTP method on the given path pattern."
           ],
           [
             "`all`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers a handler matching every standard HTTP method on the given path pattern."
           ],
           [
             "`controller`",
             "Required",
             "`(controller: ControllerDefinition<NodeHttpRequest> | ClassConstructor | object | ((routes: RouteRegistry<NodeHttpRequest>) => void), options?: ControllerOptions<NodeHttpRequest>) => this`",
-            "—"
+            "Mounts a class controller definition or route callback with shared prefix and middleware."
           ],
           [
             "`delete`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers an HTTP DELETE route handler with optional per-route middleware and metadata."
           ],
           [
             "`delete`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers an HTTP DELETE route handler with optional per-route middleware and metadata."
           ],
           [
             "`get`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers an HTTP GET route handler with optional per-route middleware and metadata."
           ],
           [
             "`get`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers an HTTP GET route handler with optional per-route middleware and metadata."
           ],
           [
             "`group`",
             "Required",
             "`(prefix: string, configure: (routes: RouteRegistry<NodeHttpRequest>) => void) => this`",
-            "—"
+            "Creates a nested route prefix scope sharing common route middleware."
           ],
           [
             "`group`",
             "Required",
             "`(prefix: string, options: RouteGroupOptions<NodeHttpRequest>, configure: (routes: RouteRegistry<NodeHttpRequest>) => void) => this`",
-            "—"
+            "Creates a nested route prefix scope sharing common route middleware."
           ],
           [
             "`head`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers an HTTP HEAD route handler explicitly."
           ],
           [
             "`head`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers an HTTP HEAD route handler explicitly."
           ],
           [
             "`on`",
             "Required",
             "`<TPath extends string = string>(methods: string | readonly string[], path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers a handler for one or more explicit HTTP method names."
           ],
           [
             "`on`",
             "Required",
             "`<TPath extends string = string>(methods: string | readonly string[], path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers a handler for one or more explicit HTTP method names."
           ],
           [
             "`options`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers an HTTP OPTIONS route handler explicitly."
           ],
           [
             "`options`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers an HTTP OPTIONS route handler explicitly."
           ],
           [
             "`patch`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers an HTTP PATCH route handler with optional per-route middleware and metadata."
           ],
           [
             "`patch`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers an HTTP PATCH route handler with optional per-route middleware and metadata."
           ],
           [
             "`post`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers an HTTP POST route handler with optional per-route middleware and metadata."
           ],
           [
             "`post`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers an HTTP POST route handler with optional per-route middleware and metadata."
           ],
           [
             "`put`",
             "Required",
             "`<TPath extends string = string>(path: TPath, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers an HTTP PUT route handler with optional per-route middleware and metadata."
           ],
           [
             "`put`",
             "Required",
             "`<TPath extends string = string>(path: TPath, options: RouteRegistrationOptions<NodeHttpRequest, ExtractRouteParams<TPath>>, handler: RouteHandler<NodeHttpRequest, ExtractRouteParams<TPath>>) => this`",
-            "—"
+            "Registers an HTTP PUT route handler with optional per-route middleware and metadata."
           ],
           [
             "`registerController`",
             "Required",
             "`(controller: ControllerDefinition<NodeHttpRequest> | ClassConstructor | object | ((routes: RouteRegistry<NodeHttpRequest>) => void), options?: ControllerOptions<NodeHttpRequest>) => this`",
-            "—"
+            "Registers a ControllerDefinition or controller class directly (equivalent to controller())."
           ]
         ]
       }
@@ -9312,9 +9492,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-146",
+        "id": "api-http-router-code-161",
         "language": "typescript",
-        "filename": "api-http-router-146.ts",
+        "filename": "api-http-router-161.ts",
         "content": "export interface NodeHttpApplicationHttpOptions extends HttpServerConfigurationInput {\n    readonly handleRequestError?: NodeHttpErrorHandler | undefined;\n    readonly onError?: ((cause: unknown) => void) | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -9336,13 +9516,13 @@ const doc: DocItem = {
             "`handleRequestError`",
             "Optional",
             "`NodeHttpErrorHandler | undefined`",
-            "—"
+            "Custom RFC 7807 HTTP error handler created with createHttpErrorHandler."
           ],
           [
             "`onError`",
             "Optional",
             "`((cause: unknown) => void) | undefined`",
-            "—"
+            "Low-level fallback error callback invoked if request error formatting itself throws."
           ]
         ]
       }
@@ -9361,9 +9541,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-147",
+        "id": "api-http-router-code-162",
         "language": "typescript",
-        "filename": "api-http-router-147.ts",
+        "filename": "api-http-router-162.ts",
         "content": "export interface NodeHttpApplicationOptions<T = unknown> {\n    readonly bodyParser?: boolean | BodyParserOptions | undefined;\n    readonly configuration?: ConfigurationDefinition<T> | undefined;\n    readonly features?: readonly FeatureDefinition[] | undefined;\n    readonly handler?: NodeHttpHandler | undefined;\n    readonly http?: NodeHttpApplicationHttpOptions | undefined;\n    readonly initialize?: ((context: ApplicationInitializationContext<T>) => Promise<void> | void) | undefined;\n    readonly logger?: CoreLogger | undefined;\n    readonly observability?: HttpMiddleware<RouteContext<NodeHttpRequest>> | undefined;\n    readonly overrides?: readonly ApplicationOverride[] | undefined;\n    readonly providers?: readonly (ClassConstructor | ProviderDefinition)[] | undefined;\n    readonly rollbackTimeoutMs?: number | undefined;\n    readonly router?: RouterOptions<NodeHttpRequest> | undefined;\n    readonly routes?: ((routes: RouteRegistry<NodeHttpRequest>) => void) | undefined;\n    readonly shutdownTimeoutMs?: number | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -9385,85 +9565,85 @@ const doc: DocItem = {
             "`bodyParser`",
             "Optional",
             "`boolean | BodyParserOptions | undefined`",
-            "—"
+            "Enables automatic pre-parsing middleware globally (boolean or BodyParserOptions)."
           ],
           [
             "`configuration`",
             "Optional",
             "`ConfigurationDefinition<T> | undefined`",
-            "—"
+            "Optional startup ConfigurationDefinition validated and frozen before sockets open."
           ],
           [
             "`features`",
             "Optional",
             "`readonly FeatureDefinition[] | undefined`",
-            "—"
+            "Ordered array of FeatureDefinition modules registered into the DI container and router."
           ],
           [
             "`handler`",
             "Optional",
             "`NodeHttpHandler | undefined`",
-            "—"
+            "Optional custom low-level NodeHttpHandler replacing built-in router dispatch."
           ],
           [
             "`http`",
             "Optional",
             "`NodeHttpApplicationHttpOptions | undefined`",
-            "—"
+            "Error handling options applied to incoming Node HTTP requests."
           ],
           [
             "`initialize`",
             "Optional",
             "`((context: ApplicationInitializationContext<T>) => Promise<void> | void) | undefined`",
-            "—"
+            "Async/sync hook running during initialize() with container access and resource registration."
           ],
           [
             "`logger`",
             "Optional",
             "`CoreLogger | undefined`",
-            "—"
+            "CoreLogger instance reporting container, feature, and lifecycle events."
           ],
           [
             "`observability`",
             "Optional",
             "`HttpMiddleware<RouteContext<NodeHttpRequest>> | undefined`",
-            "—"
+            "Telemetry middleware mounted around requests (e.g. observability(manager))."
           ],
           [
             "`overrides`",
             "Optional",
             "`readonly ApplicationOverride[] | undefined`",
-            "—"
+            "Test or runtime ApplicationOverride entries replacing tokens or disabling features."
           ],
           [
             "`providers`",
             "Optional",
             "`readonly (ClassConstructor | ProviderDefinition)[] | undefined`",
-            "—"
+            "Top-level class constructors or ProviderDefinition items registered into DI."
           ],
           [
             "`rollbackTimeoutMs`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum milliseconds awaited during startup failure rollback (default 10_000)."
           ],
           [
             "`router`",
             "Optional",
             "`RouterOptions<NodeHttpRequest> | undefined`",
-            "—"
+            "RouterOptions forwarded to createRouter() when constructing built-in router dispatch."
           ],
           [
             "`routes`",
             "Optional",
             "`((routes: RouteRegistry<NodeHttpRequest>) => void) | undefined`",
-            "—"
+            "Callback registering top-level routes cleanly at application creation time."
           ],
           [
             "`shutdownTimeoutMs`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum milliseconds awaited during graceful shutdown disposal (default 10_000)."
           ]
         ]
       }
@@ -9482,9 +9662,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-148",
+        "id": "api-http-router-code-163",
         "language": "typescript",
-        "filename": "api-http-router-148.ts",
+        "filename": "api-http-router-163.ts",
         "content": "export type NodeHttpErrorHandler = HttpErrorHandler<NodeHttpRequest>;",
         "executable": false,
         "verificationType": "none",
@@ -9506,9 +9686,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript type)."
       ],
       "code": {
-        "id": "api-http-router-code-149",
+        "id": "api-http-router-code-164",
         "language": "typescript",
-        "filename": "api-http-router-149.ts",
+        "filename": "api-http-router-164.ts",
         "content": "export type NodeHttpHandler = HttpHandler<NodeHttpRequest>;",
         "executable": false,
         "verificationType": "none",
@@ -9530,9 +9710,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-150",
+        "id": "api-http-router-code-165",
         "language": "typescript",
-        "filename": "api-http-router-150.ts",
+        "filename": "api-http-router-165.ts",
         "content": "export interface NodeHttpRequest extends HttpRequest {\n    readonly raw: IncomingMessage;\n}",
         "executable": false,
         "verificationType": "none",
@@ -9554,7 +9734,7 @@ const doc: DocItem = {
             "`raw`",
             "Required",
             "`IncomingMessage`",
-            "—"
+            "Native Node.js http.IncomingMessage stream backing this request."
           ]
         ]
       }
@@ -9573,9 +9753,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-151",
+        "id": "api-http-router-code-166",
         "language": "typescript",
-        "filename": "api-http-router-151.ts",
+        "filename": "api-http-router-166.ts",
         "content": "export interface NodeHttpServerAdapter extends HttpServerAdapter {\n    readonly nativeServer: Server;\n    listen(override?: HttpServerConfigurationInput): Promise<HttpServerAddress>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -9597,13 +9777,13 @@ const doc: DocItem = {
             "`nativeServer`",
             "Required",
             "`Server`",
-            "—"
+            "Underlying Node.js http.Server instance created for this adapter."
           ],
           [
             "`listen`",
             "Required",
             "`(override?: HttpServerConfigurationInput) => Promise<HttpServerAddress>`",
-            "—"
+            "Starts the Node HTTP server with optional host/port overrides and resolves bound HttpServerAddress."
           ]
         ]
       }
@@ -9622,9 +9802,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
-        "id": "api-http-router-code-152",
+        "id": "api-http-router-code-167",
         "language": "typescript",
-        "filename": "api-http-router-152.ts",
+        "filename": "api-http-router-167.ts",
         "content": "export interface NodeHttpServerOptions extends HttpServerConfigurationInput {\n    readonly handleRequestError?: NodeHttpErrorHandler | undefined;\n    readonly handler: NodeHttpHandler;\n    readonly onError?: ((cause: unknown) => void) | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -9646,19 +9826,19 @@ const doc: DocItem = {
             "`handleRequestError`",
             "Optional",
             "`NodeHttpErrorHandler | undefined`",
-            "—"
+            "Structured error handler translating uncaught request errors into HttpResponse payloads."
           ],
           [
             "`handler`",
             "Required",
             "`NodeHttpHandler`",
-            "—"
+            "Required NodeHttpHandler processing each normalized NodeHttpRequest."
           ],
           [
             "`onError`",
             "Optional",
             "`((cause: unknown) => void) | undefined`",
-            "—"
+            "Transport-level fallback error observer invoked on unexpected socket or serialization errors."
           ]
         ]
       }

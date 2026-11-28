@@ -841,7 +841,7 @@ const doc: DocItem = {
           [
             "[`setRequestLogger`](#setrequestlogger)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Associates a request-scoped Logger with a context object in an internal WeakMap and optionally defines a 'logger' property."
           ]
         ]
@@ -882,19 +882,19 @@ const doc: DocItem = {
             "`level`",
             "Optional",
             "`LogLevel | undefined`",
-            "—"
+            "Optional log level override scoped only to this child logger."
           ],
           [
             "`redact`",
             "Optional",
             "`readonly string[] | RedactionOptions | undefined`",
-            "—"
+            "Additional secret key paths or RedactionOptions applied to child logs."
           ],
           [
             "`serializers`",
             "Optional",
             "`Readonly<Record<string, LogSerializer>> | undefined`",
-            "—"
+            "Custom field serializers merged onto this child logger."
           ]
         ]
       }
@@ -1156,6 +1156,19 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-observability-logging-code-11",
+        "language": "typescript",
+        "filename": "api-observability-logging-11.ts",
+        "content": "import { getLoggerToken } from \"@rovixjs-internal/logger-pino\";\n\nconst AUDIT_LOGGER = getLoggerToken(\"audit\");",
+        "executable": false,
+        "verificationType": "compile",
+        "requiresExternal": true,
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`LOGGER_TOKEN`](#loggertoken) · [`REQUEST_LOGGER_TOKEN`](#requestloggertoken) · [`createLoggingFeature`](#createloggingfeature)"
     },
     {
@@ -1170,9 +1183,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws Error('No request-scoped logger found on the provided context.') if no logger is attached."
       ],
       "code": {
-        "id": "api-observability-logging-code-11",
+        "id": "api-observability-logging-code-12",
         "language": "typescript",
-        "filename": "api-observability-logging-11.ts",
+        "filename": "api-observability-logging-12.ts",
         "content": "export declare function getRequestLogger(context: object): Logger;",
         "executable": false,
         "verificationType": "none",
@@ -1214,9 +1227,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws for valid object arguments."
       ],
       "code": {
-        "id": "api-observability-logging-code-12",
+        "id": "api-observability-logging-code-13",
         "language": "typescript",
-        "filename": "api-observability-logging-12.ts",
+        "filename": "api-observability-logging-13.ts",
         "content": "export declare function hasRequestLogger(context: object): boolean;",
         "executable": false,
         "verificationType": "none",
@@ -1257,9 +1270,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
-        "id": "api-observability-logging-code-13",
+        "id": "api-observability-logging-code-14",
         "language": "typescript",
-        "filename": "api-observability-logging-13.ts",
+        "filename": "api-observability-logging-14.ts",
         "content": "export type LogBindings = Readonly<Record<string, unknown>>;",
         "executable": false,
         "verificationType": "none",
@@ -1282,9 +1295,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-observability-logging-code-14",
+        "id": "api-observability-logging-code-15",
         "language": "typescript",
-        "filename": "api-observability-logging-14.ts",
+        "filename": "api-observability-logging-15.ts",
         "content": "export interface LogFn {\n    (message: string, ...args: readonly unknown[]): void;\n    (object: Record<string, unknown> | object, message?: string, ...args: readonly unknown[]): void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1306,13 +1319,13 @@ const doc: DocItem = {
             "`(call)`",
             "Required",
             "`(message: string, ...args: readonly unknown[]) => void`",
-            "—"
+            "Structured log call accepting either (message, ...args) or (mergingObject, message?, ...args)."
           ],
           [
             "`(call)`",
             "Required",
             "`(object: Record<string, unknown> | object, message?: string, ...args: readonly unknown[]) => void`",
-            "—"
+            "Structured log call accepting either (message, ...args) or (mergingObject, message?, ...args)."
           ]
         ]
       }
@@ -1331,9 +1344,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Setting an invalid level or creating a child with an invalid level throws RangeError in RovixLogger."
       ],
       "code": {
-        "id": "api-observability-logging-code-15",
+        "id": "api-observability-logging-code-16",
         "language": "typescript",
-        "filename": "api-observability-logging-15.ts",
+        "filename": "api-observability-logging-16.ts",
         "content": "export interface Logger {\n    readonly level: LogLevel;\n    readonly raw: unknown;\n    trace: LogFn;\n    debug: LogFn;\n    info: LogFn;\n    warn: LogFn;\n    error: LogFn;\n    fatal: LogFn;\n    child(bindings: LogBindings, options?: ChildLoggerOptions): Logger;\n    flush(): Promise<void>;\n    asCoreLogger(): CoreLogger;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1355,67 +1368,67 @@ const doc: DocItem = {
             "`level`",
             "Required",
             "`LogLevel`",
-            "—"
+            "Current active log threshold level (trace | debug | info | warn | error | fatal | silent)."
           ],
           [
             "`raw`",
             "Required",
             "`unknown`",
-            "—"
+            "Underlying Pino instance (or internal fallback logger object when pino is absent)."
           ],
           [
             "`trace`",
             "Required",
             "`LogFn`",
-            "—"
+            "Emits trace-level structured log entries."
           ],
           [
             "`debug`",
             "Required",
             "`LogFn`",
-            "—"
+            "Emits debug-level structured log entries."
           ],
           [
             "`info`",
             "Required",
             "`LogFn`",
-            "—"
+            "Emits info-level structured log entries."
           ],
           [
             "`warn`",
             "Required",
             "`LogFn`",
-            "—"
+            "Emits warn-level structured log entries."
           ],
           [
             "`error`",
             "Required",
             "`LogFn`",
-            "—"
+            "Emits error-level structured log entries."
           ],
           [
             "`fatal`",
             "Required",
             "`LogFn`",
-            "—"
+            "Emits fatal-level structured log entries."
           ],
           [
             "`child`",
             "Required",
             "`(bindings: LogBindings, options?: ChildLoggerOptions) => Logger`",
-            "—"
+            "Creates a child Logger binding static fields (such as requestId) to every subsequent log."
           ],
           [
             "`flush`",
             "Required",
             "`() => Promise<void>`",
-            "—"
+            "Flushes buffered log destinations asynchronously during graceful shutdown."
           ],
           [
             "`asCoreLogger`",
             "Required",
             "`() => CoreLogger`",
-            "—"
+            "Adapts this Logger into a CoreLogger compatible with createApplication({ logger })."
           ]
         ]
       }
@@ -1434,9 +1447,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-observability-logging-code-16",
+        "id": "api-observability-logging-code-17",
         "language": "typescript",
-        "filename": "api-observability-logging-16.ts",
+        "filename": "api-observability-logging-17.ts",
         "content": "export declare const LOGGER_TOKEN: Token<Logger>;",
         "executable": false,
         "verificationType": "none",
@@ -1458,9 +1471,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-observability-logging-code-17",
+        "id": "api-observability-logging-code-18",
         "language": "typescript",
-        "filename": "api-observability-logging-17.ts",
+        "filename": "api-observability-logging-18.ts",
         "content": "export interface LoggerOptions {\n    readonly base?: LogBindings | null | undefined;\n    readonly destination?: unknown;\n    readonly enabled?: boolean | undefined;\n    readonly formatters?: Readonly<Record<string, unknown>> | undefined;\n    readonly level?: LogLevel | undefined;\n    readonly messageKey?: string | undefined;\n    readonly name?: string | undefined;\n    readonly pinoInstance?: unknown;\n    readonly pretty?: boolean | PrettyOptions | undefined;\n    readonly redact?: readonly string[] | RedactionOptions | undefined;\n    readonly serializers?: Readonly<Record<string, LogSerializer>> | undefined;\n    readonly timestamp?: boolean | (() => string) | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1482,73 +1495,73 @@ const doc: DocItem = {
             "`base`",
             "Optional",
             "`LogBindings | null | undefined`",
-            "—"
+            "Static base bindings included on every log line (pass null to omit pid/hostname)."
           ],
           [
             "`destination`",
             "Optional",
             "`unknown`",
-            "—"
+            "Custom Pino destination stream or file descriptor."
           ],
           [
             "`enabled`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Toggles log output emission globally (default true)."
           ],
           [
             "`formatters`",
             "Optional",
             "`Readonly<Record<string, unknown>> | undefined`",
-            "—"
+            "Custom Pino level/bindings/log formatter hooks."
           ],
           [
             "`level`",
             "Optional",
             "`LogLevel | undefined`",
-            "—"
+            "Minimum log severity emitted (default \"info\" or NODE_ENV-aware)."
           ],
           [
             "`messageKey`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "JSON key used for log message strings (default \"msg\")."
           ],
           [
             "`name`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Service or logger name recorded in log entries."
           ],
           [
             "`pinoInstance`",
             "Optional",
             "`unknown`",
-            "—"
+            "Existing pre-configured Pino logger instance to wrap cleanly."
           ],
           [
             "`pretty`",
             "Optional",
             "`boolean | PrettyOptions | undefined`",
-            "—"
+            "Enables development pretty formatting when true or PrettyOptions object."
           ],
           [
             "`redact`",
             "Optional",
             "`readonly string[] | RedactionOptions | undefined`",
-            "—"
+            "Array of dot/bracket paths or RedactionOptions layered onto DEFAULT_REDACT_PATHS."
           ],
           [
             "`serializers`",
             "Optional",
             "`Readonly<Record<string, LogSerializer>> | undefined`",
-            "—"
+            "Custom field serializer functions (defaults include req, res, err)."
           ],
           [
             "`timestamp`",
             "Optional",
             "`boolean | (() => string) | undefined`",
-            "—"
+            "Boolean or custom timestamp string producer included on each record."
           ]
         ]
       }
@@ -1567,9 +1580,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-observability-logging-code-18",
+        "id": "api-observability-logging-code-19",
         "language": "typescript",
-        "filename": "api-observability-logging-18.ts",
+        "filename": "api-observability-logging-19.ts",
         "content": "export interface LoggingFeatureOptions {\n    readonly global?: boolean | undefined;\n    readonly logger?: Logger | undefined;\n    readonly name?: string | undefined;\n    readonly options?: LoggerOptions | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1591,25 +1604,25 @@ const doc: DocItem = {
             "`global`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Exposes LOGGER_TOKEN globally across features when true."
           ],
           [
             "`logger`",
             "Optional",
             "`Logger | undefined`",
-            "—"
+            "Optional pre-constructed Logger instance reusing existing config."
           ],
           [
             "`name`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Feature identifier or named logger token key (default \"default\")."
           ],
           [
             "`options`",
             "Optional",
             "`LoggerOptions | undefined`",
-            "—"
+            "LoggerOptions used when constructing a new Logger inside the feature."
           ]
         ]
       }
@@ -1628,9 +1641,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Runtime validation in createLogger/RovixLogger throws RangeError for unsupported values."
       ],
       "code": {
-        "id": "api-observability-logging-code-19",
+        "id": "api-observability-logging-code-20",
         "language": "typescript",
-        "filename": "api-observability-logging-19.ts",
+        "filename": "api-observability-logging-20.ts",
         "content": "export type LogLevel = \"trace\" | \"debug\" | \"info\" | \"warn\" | \"error\" | \"fatal\" | \"silent\";",
         "executable": false,
         "verificationType": "none",
@@ -1653,9 +1666,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
-        "id": "api-observability-logging-code-20",
+        "id": "api-observability-logging-code-21",
         "language": "typescript",
-        "filename": "api-observability-logging-20.ts",
+        "filename": "api-observability-logging-21.ts",
         "content": "export type LogSerializer = (value: unknown) => unknown;",
         "executable": false,
         "verificationType": "none",
@@ -1677,9 +1690,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-observability-logging-code-21",
+        "id": "api-observability-logging-code-22",
         "language": "typescript",
-        "filename": "api-observability-logging-21.ts",
+        "filename": "api-observability-logging-22.ts",
         "content": "export interface PrettyOptions {\n    readonly colorize?: boolean | undefined;\n    readonly errorLikeObjectKeys?: readonly string[] | undefined;\n    readonly hideObject?: boolean | undefined;\n    readonly ignore?: string | undefined;\n    readonly minimumLevel?: LogLevel | undefined;\n    readonly singleLine?: boolean | undefined;\n    readonly sync?: boolean | undefined;\n    readonly translateTime?: boolean | string | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1701,49 +1714,49 @@ const doc: DocItem = {
             "`colorize`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Colorize terminal output with ANSI escape codes when TTY is active."
           ],
           [
             "`errorLikeObjectKeys`",
             "Optional",
             "`readonly string[] | undefined`",
-            "—"
+            "Object keys formatted like Error instances (e.g. [\"err\", \"error\"])."
           ],
           [
             "`hideObject`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Omits structured payload JSON fields leaving only formatted timestamp, level, and msg."
           ],
           [
             "`ignore`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Comma-separated keys excluded from pretty-printed lines (for example \"pid,hostname\")."
           ],
           [
             "`minimumLevel`",
             "Optional",
             "`LogLevel | undefined`",
-            "—"
+            "Minimum LogLevel printed in pretty mode."
           ],
           [
             "`singleLine`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Renders each structured log payload on one compact line."
           ],
           [
             "`sync`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Writes synchronously (useful in local CLI tools or crash handlers)."
           ],
           [
             "`translateTime`",
             "Optional",
             "`boolean | string | undefined`",
-            "—"
+            "Boolean or date format string used for human-readable timestamps."
           ]
         ]
       }
@@ -1762,9 +1775,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-observability-logging-code-22",
+        "id": "api-observability-logging-code-23",
         "language": "typescript",
-        "filename": "api-observability-logging-22.ts",
+        "filename": "api-observability-logging-23.ts",
         "content": "export interface RedactionOptions {\n    readonly censor?: string | ((value: unknown, path: readonly string[]) => unknown) | undefined;\n    readonly paths?: readonly string[] | undefined;\n    readonly remove?: boolean | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1786,19 +1799,19 @@ const doc: DocItem = {
             "`censor`",
             "Optional",
             "`string | ((value: unknown, path: readonly string[]) => unknown) | undefined`",
-            "—"
+            "Replacement string (default \"[REDACTED]\") or custom masker function."
           ],
           [
             "`paths`",
             "Optional",
             "`readonly string[] | undefined`",
-            "—"
+            "Key path patterns redacted recursively in emitted logs."
           ],
           [
             "`remove`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "When true, deletes matched sensitive keys completely instead of replacing them."
           ]
         ]
       }
@@ -1818,9 +1831,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws; returns '' on non-string input."
       ],
       "code": {
-        "id": "api-observability-logging-code-23",
+        "id": "api-observability-logging-code-24",
         "language": "typescript",
-        "filename": "api-observability-logging-23.ts",
+        "filename": "api-observability-logging-24.ts",
         "content": "export declare function redactSecrets(text: string): string;",
         "executable": false,
         "verificationType": "none",
@@ -1850,9 +1863,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-observability-logging-code-24",
+        "id": "api-observability-logging-code-25",
         "language": "typescript",
-        "filename": "api-observability-logging-24.ts",
+        "filename": "api-observability-logging-25.ts",
         "content": "import { redactSecrets } from \"@rovixjs-internal/logger-pino\";\n\nconsole.log(redactSecrets(\"Authorization: Bearer secret-jwt-token\"));",
         "executable": false,
         "verificationType": "compile",
@@ -1874,9 +1887,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None."
       ],
       "code": {
-        "id": "api-observability-logging-code-25",
+        "id": "api-observability-logging-code-26",
         "language": "typescript",
-        "filename": "api-observability-logging-25.ts",
+        "filename": "api-observability-logging-26.ts",
         "content": "export declare const REQUEST_LOGGER_TOKEN: Token<Logger>;",
         "executable": false,
         "verificationType": "none",
@@ -1899,9 +1912,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Propagates errors thrown by next() after logging; createLogger() inside setup throws if pino is unavailable."
       ],
       "code": {
-        "id": "api-observability-logging-code-26",
+        "id": "api-observability-logging-code-27",
         "language": "typescript",
-        "filename": "api-observability-logging-26.ts",
+        "filename": "api-observability-logging-27.ts",
         "content": "export declare function requestLogger<TContext extends {\n    readonly request: HttpRequest;\n} = {\n    readonly request: HttpRequest;\n}>(options?: RequestLoggerOptions): HttpMiddleware<TContext>;",
         "executable": false,
         "verificationType": "none",
@@ -1931,9 +1944,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-observability-logging-code-27",
+        "id": "api-observability-logging-code-28",
         "language": "typescript",
-        "filename": "api-observability-logging-27.ts",
+        "filename": "api-observability-logging-28.ts",
         "content": "import { createNodeHttpApplication } from \"@rovixjs-internal/node\";\nimport { createLogger, getRequestLogger, requestLogger } from \"@rovixjs-internal/logger-pino\";\n\nconst logger = createLogger({ name: \"orders\" });\nconst app = createNodeHttpApplication({ http: { port: 0 } });\napp.use(requestLogger({ logger }));\napp.get(\"/ping\", (ctx) => {\n  getRequestLogger(ctx).info(\"ping handled\");\n  return ctx.json({ ok: true });\n});",
         "executable": false,
         "verificationType": "compile",
@@ -1955,9 +1968,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-observability-logging-code-28",
+        "id": "api-observability-logging-code-29",
         "language": "typescript",
-        "filename": "api-observability-logging-28.ts",
+        "filename": "api-observability-logging-29.ts",
         "content": "export interface RequestLoggerOptions {\n    readonly customErrorMessage?: ((context: unknown, error: unknown, durationMs: number) => string) | undefined;\n    readonly customLogLevel?: ((context: unknown, durationMs: number, error?: unknown) => LogLevel) | undefined;\n    readonly customProps?: ((context: unknown, error?: unknown) => Record<string, unknown>) | undefined;\n    readonly customSuccessMessage?: ((context: unknown, durationMs: number) => string) | undefined;\n    readonly generateRequestId?: ((request: HttpRequest) => string) | undefined;\n    readonly headerName?: string | undefined;\n    readonly includeResponseHeaders?: boolean | undefined;\n    readonly logger?: Logger | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1979,49 +1992,49 @@ const doc: DocItem = {
             "`customErrorMessage`",
             "Optional",
             "`((context: unknown, error: unknown, durationMs: number) => string) | undefined`",
-            "—"
+            "Callback producing custom log messages on request errors."
           ],
           [
             "`customLogLevel`",
             "Optional",
             "`((context: unknown, durationMs: number, error?: unknown) => LogLevel) | undefined`",
-            "—"
+            "Callback dynamically choosing LogLevel from status, duration, or error."
           ],
           [
             "`customProps`",
             "Optional",
             "`((context: unknown, error?: unknown) => Record<string, unknown>) | undefined`",
-            "—"
+            "Callback attaching extra request-scoped fields onto HTTP access logs."
           ],
           [
             "`customSuccessMessage`",
             "Optional",
             "`((context: unknown, durationMs: number) => string) | undefined`",
-            "—"
+            "Callback producing custom log messages on completed responses."
           ],
           [
             "`generateRequestId`",
             "Optional",
             "`((request: HttpRequest) => string) | undefined`",
-            "—"
+            "Custom correlation ID generator replacing default incoming header/UUID fallback."
           ],
           [
             "`headerName`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "HTTP header propagated for request correlation IDs (default \"x-request-id\")."
           ],
           [
             "`includeResponseHeaders`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Includes serialized response headers on completion logs when true."
           ],
           [
             "`logger`",
             "Optional",
             "`Logger | undefined`",
-            "—"
+            "Explicit Logger instance used instead of resolving LOGGER_TOKEN from container."
           ]
         ]
       }
@@ -2041,9 +2054,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws on malformed non-object inputs."
       ],
       "code": {
-        "id": "api-observability-logging-code-29",
+        "id": "api-observability-logging-code-30",
         "language": "typescript",
-        "filename": "api-observability-logging-29.ts",
+        "filename": "api-observability-logging-30.ts",
         "content": "export declare function requestSerializer(req: unknown): Record<string, unknown>;",
         "executable": false,
         "verificationType": "none",
@@ -2084,9 +2097,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-observability-logging-code-30",
+        "id": "api-observability-logging-code-31",
         "language": "typescript",
-        "filename": "api-observability-logging-30.ts",
+        "filename": "api-observability-logging-31.ts",
         "content": "export interface ResolvedRedaction {\n    readonly censor: string | ((value: unknown, path: readonly string[]) => unknown);\n    readonly paths: readonly string[];\n    readonly remove: boolean;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2108,19 +2121,19 @@ const doc: DocItem = {
             "`censor`",
             "Required",
             "`string | ((value: unknown, path: readonly string[]) => unknown)`",
-            "—"
+            "Normalized censor value or callback applied to matched fields."
           ],
           [
             "`paths`",
             "Required",
             "`readonly string[]`",
-            "—"
+            "Merged deduplicated list of DEFAULT_REDACT_PATHS and user-supplied secret paths."
           ],
           [
             "`remove`",
             "Required",
             "`boolean`",
-            "—"
+            "Whether matched keys are removed outright instead of censored."
           ]
         ]
       }
@@ -2140,9 +2153,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws."
       ],
       "code": {
-        "id": "api-observability-logging-code-31",
+        "id": "api-observability-logging-code-32",
         "language": "typescript",
-        "filename": "api-observability-logging-31.ts",
+        "filename": "api-observability-logging-32.ts",
         "content": "export declare function resolveRedaction(redact?: readonly string[] | RedactionOptions): ResolvedRedaction;",
         "executable": false,
         "verificationType": "none",
@@ -2170,6 +2183,19 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-observability-logging-code-33",
+        "language": "typescript",
+        "filename": "api-observability-logging-33.ts",
+        "content": "import { resolveRedaction } from \"@rovixjs-internal/logger-pino\";\n\nconst cfg = resolveRedaction([\"req.headers.x-api-key\", \"body.ssn\"]);",
+        "executable": false,
+        "verificationType": "compile",
+        "requiresExternal": true,
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`ResolvedRedaction`](#resolvedredaction) · [`DEFAULT_REDACT_PATHS`](#defaultredactpaths) · [`DEFAULT_CENSOR`](#defaultcensor)"
     },
     {
@@ -2184,9 +2210,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws on malformed non-object inputs."
       ],
       "code": {
-        "id": "api-observability-logging-code-32",
+        "id": "api-observability-logging-code-34",
         "language": "typescript",
-        "filename": "api-observability-logging-32.ts",
+        "filename": "api-observability-logging-34.ts",
         "content": "export declare function responseSerializer(res: unknown): Record<string, unknown>;",
         "executable": false,
         "verificationType": "none",
@@ -2221,16 +2247,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { setRequestLogger } from \"@rovixjs-internal/logger-pino\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Associates a request-scoped Logger with a context object in an internal WeakMap and optionally defines a 'logger' property.",
         "**Behavior & Lifecycle:** Always records (context, logger) in the internal WeakMap; if Object.isExtensible(context) and !Object.hasOwn(context, 'logger'), also defines configurable, enumerable, writable 'logger' property (ignoring errors on restricted objects).",
         "**Returns:** void",
         "**Errors & Edge Cases:** Does not throw on frozen or non-extensible objects."
       ],
       "code": {
-        "id": "api-observability-logging-code-33",
+        "id": "api-observability-logging-code-35",
         "language": "typescript",
-        "filename": "api-observability-logging-33.ts",
+        "filename": "api-observability-logging-35.ts",
         "content": "export declare function setRequestLogger(context: object, logger: Logger): void;",
         "executable": false,
         "verificationType": "none",
@@ -2388,13 +2414,13 @@ const doc: DocItem = {
           [
             "[`disableAsyncLocalStorage`](#disableasynclocalstorage)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Disables global AsyncLocalStorage span propagation by clearing the singleton AsyncLocalStorage instance."
           ],
           [
             "[`enableAsyncLocalStorage`](#enableasynclocalstorage)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Opts in to global Node.js AsyncLocalStorage tracking for active spans across async call chains."
           ],
           [
@@ -2412,13 +2438,13 @@ const doc: DocItem = {
           [
             "[`generateSpanId`](#generatespanid)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Generates a cryptographically random non-zero 8-byte (16 lowercase hex character) W3C span ID."
           ],
           [
             "[`generateTraceId`](#generatetraceid)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Generates a cryptographically random non-zero 16-byte (32 lowercase hex character) W3C trace ID."
           ],
           [
@@ -2496,7 +2522,7 @@ const doc: DocItem = {
           [
             "[`isAsyncLocalStorageEnabled`](#isasynclocalstorageenabled)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Reports whether global AsyncLocalStorage span propagation is currently enabled."
           ],
           [
@@ -2682,19 +2708,19 @@ const doc: DocItem = {
           [
             "[`setActiveSpan`](#setactivespan)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Attaches an active Span and its TraceContext to a target object via WeakMap and an enumerable \"span\" property."
           ],
           [
             "[`setMetricsRegistry`](#setmetricsregistry)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Attaches a MetricsRegistry to a target object via WeakMap and an enumerable \"metrics\" property."
           ],
           [
             "[`setTraceContext`](#settracecontext)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Attaches a TraceContext to a target object via WeakMap and an enumerable \"trace\" property."
           ],
           [
@@ -2831,9 +2857,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Frozen instance; property assignment throws TypeError in strict mode."
       ],
       "code": {
-        "id": "api-observability-logging-code-34",
+        "id": "api-observability-logging-code-36",
         "language": "typescript",
-        "filename": "api-observability-logging-34.ts",
+        "filename": "api-observability-logging-36.ts",
         "content": "export declare const ALWAYS_OFF: Readonly<AlwaysOffSampler>;",
         "executable": false,
         "verificationType": "none",
@@ -2855,9 +2881,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Frozen instance; property assignment throws TypeError in strict mode."
       ],
       "code": {
-        "id": "api-observability-logging-code-35",
+        "id": "api-observability-logging-code-37",
         "language": "typescript",
-        "filename": "api-observability-logging-35.ts",
+        "filename": "api-observability-logging-37.ts",
         "content": "export declare const ALWAYS_ON: Readonly<AlwaysOnSampler>;",
         "executable": false,
         "verificationType": "none",
@@ -2879,9 +2905,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-36",
+        "id": "api-observability-logging-code-38",
         "language": "typescript",
-        "filename": "api-observability-logging-36.ts",
+        "filename": "api-observability-logging-38.ts",
         "content": "export declare class AlwaysOffSampler implements Sampler {\n    shouldSample(): SamplingResult;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2903,7 +2929,7 @@ const doc: DocItem = {
             "`shouldSample`",
             "method",
             "`shouldSample(): SamplingResult`",
-            "—"
+            "Always returns SamplingDecision.DROP."
           ]
         ]
       }
@@ -2922,9 +2948,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-37",
+        "id": "api-observability-logging-code-39",
         "language": "typescript",
-        "filename": "api-observability-logging-37.ts",
+        "filename": "api-observability-logging-39.ts",
         "content": "export declare class AlwaysOnSampler implements Sampler {\n    shouldSample(): SamplingResult;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2946,7 +2972,7 @@ const doc: DocItem = {
             "`shouldSample`",
             "method",
             "`shouldSample(): SamplingResult`",
-            "—"
+            "Always returns SamplingDecision.RECORD_AND_SAMPLE."
           ]
         ]
       }
@@ -2965,9 +2991,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-38",
+        "id": "api-observability-logging-code-40",
         "language": "typescript",
-        "filename": "api-observability-logging-38.ts",
+        "filename": "api-observability-logging-40.ts",
         "content": "export interface ApplicationWithUse<TContext = unknown> {\n    use(...middleware: readonly HttpMiddleware<TContext>[]): unknown;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2989,7 +3015,7 @@ const doc: DocItem = {
             "`use`",
             "Required",
             "`(...middleware: readonly HttpMiddleware<TContext>[]) => unknown`",
-            "—"
+            "Minimal middleware-mounting structural contract implemented by NodeHttpApplication and HttpRouter."
           ]
         ]
       }
@@ -3009,9 +3035,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Propagates errors thrown by app.use()."
       ],
       "code": {
-        "id": "api-observability-logging-code-39",
+        "id": "api-observability-logging-code-41",
         "language": "typescript",
-        "filename": "api-observability-logging-39.ts",
+        "filename": "api-observability-logging-41.ts",
         "content": "export declare function attachObservability<TContext extends {\n    readonly request: HttpRequest;\n} = {\n    readonly request: HttpRequest;\n}>(app: ApplicationWithUse<TContext>, options?: ObservabilityOptions): ObservabilityManager;",
         "executable": false,
         "verificationType": "none",
@@ -3058,9 +3084,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Swallows all errors thrown/rejected by exporter.export(), forceFlush(), and shutdown() so telemetry never disrupts requests."
       ],
       "code": {
-        "id": "api-observability-logging-code-40",
+        "id": "api-observability-logging-code-42",
         "language": "typescript",
-        "filename": "api-observability-logging-40.ts",
+        "filename": "api-observability-logging-42.ts",
         "content": "export declare class BatchSpanProcessor implements SpanProcessor {\n    #private;\n    constructor(exporter: SpanExporter, options?: BatchSpanProcessorOptions);\n    onStart(): void;\n    onEnd(span: ReadableSpan): void;\n    forceFlush(): Promise<void>;\n    shutdown(): Promise<void>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3082,13 +3108,13 @@ const doc: DocItem = {
             "`exporter`",
             "Required",
             "`SpanExporter`",
-            "SpanExporter receiving flushed batches."
+            "SpanExporter receiving flushed batches of completed spans."
           ],
           [
             "`options`",
             "Optional",
             "`BatchSpanProcessorOptions`",
-            "Optional BatchSpanProcessorOptions configuring maxQueueSize (default 2048), scheduledDelayMillis (default 5000), and maxExportBatchSize (default 512)."
+            "Batch queue capacity, batch size, and flush schedule options."
           ]
         ]
       }
@@ -3107,27 +3133,39 @@ const doc: DocItem = {
             "`onStart`",
             "method",
             "`onStart(): void`",
-            "—"
+            "Invoked when a span starts."
           ],
           [
             "`onEnd`",
             "method",
             "`onEnd(span: ReadableSpan): void`",
-            "—"
+            "Queues finished spans into the internal batch buffer and flushes when full."
           ],
           [
             "`forceFlush`",
             "method",
             "`forceFlush(): Promise<void>`",
-            "—"
+            "Immediately exports all queued spans via the configured SpanExporter."
           ],
           [
             "`shutdown`",
             "method",
             "`shutdown(): Promise<void>`",
-            "—"
+            "Stops timers, flushes remaining spans, and shuts down the exporter."
           ]
         ]
+      }
+    },
+    {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-observability-logging-code-43",
+        "language": "typescript",
+        "filename": "api-observability-logging-43.ts",
+        "content": "import { BatchSpanProcessor, InMemorySpanExporter } from \"@rovixjs-internal/observability\";\n\nconst processor = new BatchSpanProcessor(new InMemorySpanExporter(), { maxExportBatchSize: 64 });",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -3144,9 +3182,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-41",
+        "id": "api-observability-logging-code-44",
         "language": "typescript",
-        "filename": "api-observability-logging-41.ts",
+        "filename": "api-observability-logging-44.ts",
         "content": "export interface BatchSpanProcessorOptions {\n    readonly maxQueueSize?: number | undefined;\n    readonly scheduledDelayMillis?: number | undefined;\n    readonly maxExportBatchSize?: number | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3168,19 +3206,19 @@ const doc: DocItem = {
             "`maxQueueSize`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum spans buffered in memory before dropping oldest items."
           ],
           [
             "`scheduledDelayMillis`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Interval in milliseconds between automatic background batch flushes."
           ],
           [
             "`maxExportBatchSize`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum number of spans exported in a single batch call."
           ]
         ]
       }
@@ -3199,9 +3237,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws if JSON.stringify fails on non-serializable values; ignores exports after shutdown."
       ],
       "code": {
-        "id": "api-observability-logging-code-42",
+        "id": "api-observability-logging-code-45",
         "language": "typescript",
-        "filename": "api-observability-logging-42.ts",
+        "filename": "api-observability-logging-45.ts",
         "content": "export declare class ConsoleMetricExporter implements MetricExporter {\n    #private;\n    export(metrics: readonly MetricSnapshot[]): void;\n    shutdown(): void;\n    forceFlush(): void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3223,19 +3261,19 @@ const doc: DocItem = {
             "`export`",
             "method",
             "`export(metrics: readonly MetricSnapshot[]): void`",
-            "—"
+            "Writes serialized metric snapshots to stdout."
           ],
           [
             "`shutdown`",
             "method",
             "`shutdown(): void`",
-            "—"
+            "No-op shutdown hook satisfying MetricExporter."
           ],
           [
             "`forceFlush`",
             "method",
             "`forceFlush(): void`",
-            "—"
+            "No-op flush hook satisfying MetricExporter."
           ]
         ]
       }
@@ -3254,9 +3292,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws if JSON.stringify fails on span data (e.g. BigInt in event attributes); ignores exports after shutdown."
       ],
       "code": {
-        "id": "api-observability-logging-code-43",
+        "id": "api-observability-logging-code-46",
         "language": "typescript",
-        "filename": "api-observability-logging-43.ts",
+        "filename": "api-observability-logging-46.ts",
         "content": "export declare class ConsoleSpanExporter implements SpanExporter {\n    #private;\n    export(spans: readonly ReadableSpan[]): void;\n    shutdown(): void;\n    forceFlush(): void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3278,19 +3316,19 @@ const doc: DocItem = {
             "`export`",
             "method",
             "`export(spans: readonly ReadableSpan[]): void`",
-            "—"
+            "Prints finished ReadableSpan summaries to stdout for local trace debugging."
           ],
           [
             "`shutdown`",
             "method",
             "`shutdown(): void`",
-            "—"
+            "No-op shutdown hook satisfying SpanExporter."
           ],
           [
             "`forceFlush`",
             "method",
             "`forceFlush(): void`",
-            "—"
+            "No-op flush hook satisfying SpanExporter."
           ]
         ]
       }
@@ -3309,9 +3347,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Implementations (CounterImpl.add) throw an Error if a negative value is passed to add()."
       ],
       "code": {
-        "id": "api-observability-logging-code-44",
+        "id": "api-observability-logging-code-47",
         "language": "typescript",
-        "filename": "api-observability-logging-44.ts",
+        "filename": "api-observability-logging-47.ts",
         "content": "export interface Counter {\n    readonly name: string;\n    readonly description?: string | undefined;\n    readonly unit?: string | undefined;\n    add(value: number, attributes?: MetricAttributes): void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3333,25 +3371,25 @@ const doc: DocItem = {
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Metric instrument identifier string."
           ],
           [
             "`description`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Human-readable description included in Prometheus HELP lines."
           ],
           [
             "`unit`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional measurement unit label (for example \"requests\" or \"bytes\")."
           ],
           [
             "`add`",
             "Required",
             "`(value: number, attributes?: MetricAttributes) => void`",
-            "—"
+            "Adds a non-negative increment to the counter for the specified attribute set."
           ]
         ]
       }
@@ -3370,9 +3408,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only contract; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-45",
+        "id": "api-observability-logging-code-48",
         "language": "typescript",
-        "filename": "api-observability-logging-45.ts",
+        "filename": "api-observability-logging-48.ts",
         "content": "export interface CounterValueSnapshot {\n    readonly attributes: MetricAttributes;\n    readonly value: number;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3394,13 +3432,13 @@ const doc: DocItem = {
             "`attributes`",
             "Required",
             "`MetricAttributes`",
-            "—"
+            "Normalized metric dimension label key-value pairs."
           ],
           [
             "`value`",
             "Required",
             "`number`",
-            "—"
+            "Accumulated numeric value for this label series."
           ]
         ]
       }
@@ -3420,9 +3458,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Suppresses any errors thrown by manager.shutdown() during feature disposal."
       ],
       "code": {
-        "id": "api-observability-logging-code-46",
+        "id": "api-observability-logging-code-49",
         "language": "typescript",
-        "filename": "api-observability-logging-46.ts",
+        "filename": "api-observability-logging-49.ts",
         "content": "export declare function createObservabilityFeature(options?: ObservabilityFeatureOptions): FeatureDefinition;",
         "executable": false,
         "verificationType": "none",
@@ -3450,6 +3488,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-observability-logging-code-50",
+        "language": "typescript",
+        "filename": "api-observability-logging-50.ts",
+        "content": "import { createObservabilityFeature, createObservabilityManager } from \"@rovixjs-internal/observability\";\n\nconst manager = createObservabilityManager({ serviceName: \"orders-api\" });\nconst obsFeature = createObservabilityFeature({ global: true, manager });",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`ObservabilityFeatureOptions`](#observabilityfeatureoptions) · [`OBSERVABILITY_TOKEN`](#observabilitytoken) · [`TRACER_TOKEN`](#tracertoken) · [`METRICS_TOKEN`](#metricstoken) · [`createObservabilityManager`](#createobservabilitymanager)"
     },
     {
@@ -3464,9 +3514,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Does not throw during creation; forceFlush() and shutdown() forward to processors and metrics registry."
       ],
       "code": {
-        "id": "api-observability-logging-code-47",
+        "id": "api-observability-logging-code-51",
         "language": "typescript",
-        "filename": "api-observability-logging-47.ts",
+        "filename": "api-observability-logging-51.ts",
         "content": "export declare function createObservabilityManager(options?: ObservabilityOptions): ObservabilityManager;",
         "executable": false,
         "verificationType": "none",
@@ -3496,9 +3546,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-observability-logging-code-48",
+        "id": "api-observability-logging-code-52",
         "language": "typescript",
-        "filename": "api-observability-logging-48.ts",
+        "filename": "api-observability-logging-52.ts",
         "content": "import { createObservabilityManager, InMemorySpanExporter } from \"@rovixjs-internal/observability\";\n\nconst exporter = new InMemorySpanExporter();\nconst obs = createObservabilityManager({ serviceName: \"billing\", spanExporters: [exporter] });\nawait obs.tracer.startActiveSpan(\"compute\", () => 42);\nconsole.log(exporter.getFinishedSpans().length);\nawait obs.shutdown();",
         "executable": false,
         "verificationType": "compile",
@@ -3520,9 +3570,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws no explicit errors; propagates only unexpected errors from formatPrometheus."
       ],
       "code": {
-        "id": "api-observability-logging-code-49",
+        "id": "api-observability-logging-code-53",
         "language": "typescript",
-        "filename": "api-observability-logging-49.ts",
+        "filename": "api-observability-logging-53.ts",
         "content": "export declare function createPrometheusMetricsHandler(registry: MetricsRegistry): () => HttpResponse;",
         "executable": false,
         "verificationType": "none",
@@ -3552,9 +3602,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-observability-logging-code-50",
+        "id": "api-observability-logging-code-54",
         "language": "typescript",
-        "filename": "api-observability-logging-50.ts",
+        "filename": "api-observability-logging-54.ts",
         "content": "import { createNodeHttpApplication } from \"@rovixjs-internal/node\";\nimport { createObservabilityManager, createPrometheusMetricsHandler } from \"@rovixjs-internal/observability\";\n\nconst obs = createObservabilityManager({ serviceName: \"metrics-demo\" });\nconst app = createNodeHttpApplication({ http: { port: 0 } });\napp.get(\"/metrics\", createPrometheusMetricsHandler(obs.metrics));",
         "executable": false,
         "verificationType": "compile",
@@ -3576,9 +3626,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** May throw only if Node.js crypto.randomBytes fails."
       ],
       "code": {
-        "id": "api-observability-logging-code-51",
+        "id": "api-observability-logging-code-55",
         "language": "typescript",
-        "filename": "api-observability-logging-51.ts",
+        "filename": "api-observability-logging-55.ts",
         "content": "export declare function createRootTraceContext(sampled?: boolean): TraceContext;",
         "executable": false,
         "verificationType": "none",
@@ -3606,6 +3656,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-observability-logging-code-56",
+        "language": "typescript",
+        "filename": "api-observability-logging-56.ts",
+        "content": "import { createRootTraceContext } from \"@rovixjs-internal/observability\";\n\nconst traceCtx = createRootTraceContext(true);",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`TraceContext`](#tracecontext) · [`generateTraceId`](#generatetraceid) · [`generateSpanId`](#generatespanid) · [`serializeTraceParent`](#serializetraceparent)"
     },
     {
@@ -3619,9 +3681,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Frozen array; mutations throw TypeError in strict mode."
       ],
       "code": {
-        "id": "api-observability-logging-code-52",
+        "id": "api-observability-logging-code-57",
         "language": "typescript",
-        "filename": "api-observability-logging-52.ts",
+        "filename": "api-observability-logging-57.ts",
         "content": "export declare const DEFAULT_REDACT_HEADERS: readonly string[];",
         "executable": false,
         "verificationType": "none",
@@ -3643,9 +3705,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Frozen array; mutations throw TypeError in strict mode."
       ],
       "code": {
-        "id": "api-observability-logging-code-53",
+        "id": "api-observability-logging-code-58",
         "language": "typescript",
-        "filename": "api-observability-logging-53.ts",
+        "filename": "api-observability-logging-58.ts",
         "content": "export declare const DEFAULT_REDACT_QUERY_KEYS: readonly string[];",
         "executable": false,
         "verificationType": "none",
@@ -3661,16 +3723,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { disableAsyncLocalStorage } from \"@rovixjs-internal/observability\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Disables global AsyncLocalStorage span propagation by clearing the singleton AsyncLocalStorage instance.",
         "**Behavior & Lifecycle:** Sets the module-level AsyncLocalStorage instance to undefined so runWithSpan() executes directly and getCurrentSpan()/getCurrentTraceContext() return undefined.",
         "**Returns:** void.",
         "**Errors & Edge Cases:** Throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-54",
+        "id": "api-observability-logging-code-59",
         "language": "typescript",
-        "filename": "api-observability-logging-54.ts",
+        "filename": "api-observability-logging-59.ts",
         "content": "export declare function disableAsyncLocalStorage(): void;",
         "executable": false,
         "verificationType": "none",
@@ -3686,16 +3748,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { enableAsyncLocalStorage } from \"@rovixjs-internal/observability\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Opts in to global Node.js AsyncLocalStorage tracking for active spans across async call chains.",
         "**Behavior & Lifecycle:** Lazily allocates a singleton AsyncLocalStorage<Span> if not already enabled; disabled by default to avoid overhead unless explicitly called.",
         "**Returns:** void.",
         "**Errors & Edge Cases:** Throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-55",
+        "id": "api-observability-logging-code-60",
         "language": "typescript",
-        "filename": "api-observability-logging-55.ts",
+        "filename": "api-observability-logging-60.ts",
         "content": "export declare function enableAsyncLocalStorage(): void;",
         "executable": false,
         "verificationType": "none",
@@ -3718,9 +3780,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Does not throw for empty inputs or non-standard metric/label characters."
       ],
       "code": {
-        "id": "api-observability-logging-code-56",
+        "id": "api-observability-logging-code-61",
         "language": "typescript",
-        "filename": "api-observability-logging-56.ts",
+        "filename": "api-observability-logging-61.ts",
         "content": "export declare function formatPrometheus(registryOrSnapshots: MetricsRegistry | readonly MetricSnapshot[]): string;",
         "executable": false,
         "verificationType": "none",
@@ -3748,6 +3810,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-observability-logging-code-62",
+        "language": "typescript",
+        "filename": "api-observability-logging-62.ts",
+        "content": "import { formatPrometheus, MetricsRegistry } from \"@rovixjs-internal/observability\";\n\nconst metrics = new MetricsRegistry();\nmetrics.createCounter(\"jobs_total\").add(1);\nconst exposition = formatPrometheus(metrics);",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`createPrometheusMetricsHandler`](#createprometheusmetricshandler) · [`MetricsRegistry`](#metricsregistry) · [`MetricSnapshot`](#metricsnapshot)"
     },
     {
@@ -3761,9 +3835,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only alias; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-57",
+        "id": "api-observability-logging-code-63",
         "language": "typescript",
-        "filename": "api-observability-logging-57.ts",
+        "filename": "api-observability-logging-63.ts",
         "content": "export type Gauge = UpDownCounter;",
         "executable": false,
         "verificationType": "none",
@@ -3779,16 +3853,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { generateSpanId } from \"@rovixjs-internal/observability\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Generates a cryptographically random non-zero 8-byte (16 lowercase hex character) W3C span ID.",
         "**Behavior & Lifecycle:** Loops with crypto.randomBytes(8).toString(\"hex\") until the result is not \"0000000000000000\".",
         "**Returns:** A 16-character lowercase hexadecimal string guaranteed not to be all zeros.",
         "**Errors & Edge Cases:** Propagates crypto.randomBytes errors if entropy generation fails."
       ],
       "code": {
-        "id": "api-observability-logging-code-58",
+        "id": "api-observability-logging-code-64",
         "language": "typescript",
-        "filename": "api-observability-logging-58.ts",
+        "filename": "api-observability-logging-64.ts",
         "content": "export declare function generateSpanId(): string;",
         "executable": false,
         "verificationType": "none",
@@ -3804,16 +3878,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { generateTraceId } from \"@rovixjs-internal/observability\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Generates a cryptographically random non-zero 16-byte (32 lowercase hex character) W3C trace ID.",
         "**Behavior & Lifecycle:** Loops with crypto.randomBytes(16).toString(\"hex\") until the result is not 32 zeros.",
         "**Returns:** A 32-character lowercase hexadecimal string guaranteed not to be all zeros.",
         "**Errors & Edge Cases:** Propagates crypto.randomBytes errors if entropy generation fails."
       ],
       "code": {
-        "id": "api-observability-logging-code-59",
+        "id": "api-observability-logging-code-65",
         "language": "typescript",
-        "filename": "api-observability-logging-59.ts",
+        "filename": "api-observability-logging-65.ts",
         "content": "export declare function generateTraceId(): string;",
         "executable": false,
         "verificationType": "none",
@@ -3836,9 +3910,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Does not throw."
       ],
       "code": {
-        "id": "api-observability-logging-code-60",
+        "id": "api-observability-logging-code-66",
         "language": "typescript",
-        "filename": "api-observability-logging-60.ts",
+        "filename": "api-observability-logging-66.ts",
         "content": "export declare function getActiveSpan(target: object): Span | undefined;",
         "executable": false,
         "verificationType": "none",
@@ -3866,6 +3940,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-observability-logging-code-67",
+        "language": "typescript",
+        "filename": "api-observability-logging-67.ts",
+        "content": "import { getActiveSpan } from \"@rovixjs-internal/observability\";\n\nfunction readSpan(ctx: object) {\n  return getActiveSpan(ctx);\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`setActiveSpan`](#setactivespan) · [`hasActiveSpan`](#hasactivespan) · [`getCurrentSpan`](#getcurrentspan) · [`getTraceContext`](#gettracecontext)"
     },
     {
@@ -3880,9 +3966,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Does not throw."
       ],
       "code": {
-        "id": "api-observability-logging-code-61",
+        "id": "api-observability-logging-code-68",
         "language": "typescript",
-        "filename": "api-observability-logging-61.ts",
+        "filename": "api-observability-logging-68.ts",
         "content": "export declare function getCurrentSpan(): Span | undefined;",
         "executable": false,
         "verificationType": "none",
@@ -3905,9 +3991,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Does not throw."
       ],
       "code": {
-        "id": "api-observability-logging-code-62",
+        "id": "api-observability-logging-code-69",
         "language": "typescript",
-        "filename": "api-observability-logging-62.ts",
+        "filename": "api-observability-logging-69.ts",
         "content": "export declare function getCurrentTraceContext(): TraceContext | undefined;",
         "executable": false,
         "verificationType": "none",
@@ -3930,9 +4016,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Does not throw."
       ],
       "code": {
-        "id": "api-observability-logging-code-63",
+        "id": "api-observability-logging-code-70",
         "language": "typescript",
-        "filename": "api-observability-logging-63.ts",
+        "filename": "api-observability-logging-70.ts",
         "content": "export declare function getMetricsRegistry(target: object): MetricsRegistry | undefined;",
         "executable": false,
         "verificationType": "none",
@@ -3974,9 +4060,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Does not throw."
       ],
       "code": {
-        "id": "api-observability-logging-code-64",
+        "id": "api-observability-logging-code-71",
         "language": "typescript",
-        "filename": "api-observability-logging-64.ts",
+        "filename": "api-observability-logging-71.ts",
         "content": "export declare function getTraceContext(target: object): TraceContext | undefined;",
         "executable": false,
         "verificationType": "none",
@@ -4018,9 +4104,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Does not throw."
       ],
       "code": {
-        "id": "api-observability-logging-code-65",
+        "id": "api-observability-logging-code-72",
         "language": "typescript",
-        "filename": "api-observability-logging-65.ts",
+        "filename": "api-observability-logging-72.ts",
         "content": "export declare function hasActiveSpan(target: object): boolean;",
         "executable": false,
         "verificationType": "none",
@@ -4061,9 +4147,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** No explicit validation error thrown on record(); NaN values will not match value <= boundary and corrupt sum."
       ],
       "code": {
-        "id": "api-observability-logging-code-66",
+        "id": "api-observability-logging-code-73",
         "language": "typescript",
-        "filename": "api-observability-logging-66.ts",
+        "filename": "api-observability-logging-73.ts",
         "content": "export interface Histogram {\n    readonly name: string;\n    readonly description?: string | undefined;\n    readonly unit?: string | undefined;\n    readonly boundaries: readonly number[];\n    record(value: number, attributes?: MetricAttributes): void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4085,31 +4171,31 @@ const doc: DocItem = {
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Metric instrument identifier string."
           ],
           [
             "`description`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Human-readable description included in Prometheus HELP output."
           ],
           [
             "`unit`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional unit (such as \"ms\" or \"bytes\")."
           ],
           [
             "`boundaries`",
             "Required",
             "`readonly number[]`",
-            "—"
+            "Sorted numeric upper-bound bucket thresholds."
           ],
           [
             "`record`",
             "Required",
             "`(value: number, attributes?: MetricAttributes) => void`",
-            "—"
+            "Records an observed measurement value into matching buckets."
           ]
         ]
       }
@@ -4128,9 +4214,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-67",
+        "id": "api-observability-logging-code-74",
         "language": "typescript",
-        "filename": "api-observability-logging-67.ts",
+        "filename": "api-observability-logging-74.ts",
         "content": "export interface HistogramBucketSnapshot {\n    readonly boundary: number;\n    readonly count: number;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4152,13 +4238,13 @@ const doc: DocItem = {
             "`boundary`",
             "Required",
             "`number`",
-            "—"
+            "Bucket upper threshold boundary."
           ],
           [
             "`count`",
             "Required",
             "`number`",
-            "—"
+            "Cumulative count of observations <= boundary."
           ]
         ]
       }
@@ -4177,9 +4263,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-68",
+        "id": "api-observability-logging-code-75",
         "language": "typescript",
-        "filename": "api-observability-logging-68.ts",
+        "filename": "api-observability-logging-75.ts",
         "content": "export interface HistogramOptions extends MetricOptions {\n    readonly boundaries?: readonly number[] | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4201,7 +4287,7 @@ const doc: DocItem = {
             "`boundaries`",
             "Optional",
             "`readonly number[] | undefined`",
-            "—"
+            "Custom sorted numeric histogram bucket edges overriding default latency buckets."
           ]
         ]
       }
@@ -4220,9 +4306,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-69",
+        "id": "api-observability-logging-code-76",
         "language": "typescript",
-        "filename": "api-observability-logging-69.ts",
+        "filename": "api-observability-logging-76.ts",
         "content": "export interface HistogramValueSnapshot {\n    readonly attributes: MetricAttributes;\n    readonly count: number;\n    readonly sum: number;\n    readonly min: number;\n    readonly max: number;\n    readonly buckets: readonly HistogramBucketSnapshot[];\n}",
         "executable": false,
         "verificationType": "none",
@@ -4244,37 +4330,37 @@ const doc: DocItem = {
             "`attributes`",
             "Required",
             "`MetricAttributes`",
-            "—"
+            "Normalized label dimensions associated with this distribution."
           ],
           [
             "`count`",
             "Required",
             "`number`",
-            "—"
+            "Total observation count recorded."
           ],
           [
             "`sum`",
             "Required",
             "`number`",
-            "—"
+            "Sum of all recorded numeric observations."
           ],
           [
             "`min`",
             "Required",
             "`number`",
-            "—"
+            "Smallest observed sample value."
           ],
           [
             "`max`",
             "Required",
             "`number`",
-            "—"
+            "Largest observed sample value."
           ],
           [
             "`buckets`",
             "Required",
             "`readonly HistogramBucketSnapshot[]`",
-            "—"
+            "Bucket boundary counts along the configured thresholds."
           ]
         ]
       }
@@ -4293,9 +4379,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws no runtime errors; silently ignores export() calls after shutdown()."
       ],
       "code": {
-        "id": "api-observability-logging-code-70",
+        "id": "api-observability-logging-code-77",
         "language": "typescript",
-        "filename": "api-observability-logging-70.ts",
+        "filename": "api-observability-logging-77.ts",
         "content": "export declare class InMemoryMetricExporter implements MetricExporter {\n    #private;\n    getExportedMetrics(): readonly MetricSnapshot[];\n    export(metrics: readonly MetricSnapshot[]): void;\n    reset(): void;\n    shutdown(): void;\n    forceFlush(): void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4317,31 +4403,31 @@ const doc: DocItem = {
             "`getExportedMetrics`",
             "method",
             "`getExportedMetrics(): readonly MetricSnapshot[]`",
-            "—"
+            "Returns all MetricSnapshot batches captured since construction or last reset()."
           ],
           [
             "`export`",
             "method",
             "`export(metrics: readonly MetricSnapshot[]): void`",
-            "—"
+            "Appends metric snapshots into memory for assertion in tests."
           ],
           [
             "`reset`",
             "method",
             "`reset(): void`",
-            "—"
+            "Clears all captured metric snapshots."
           ],
           [
             "`shutdown`",
             "method",
             "`shutdown(): void`",
-            "—"
+            "Clears internal export state cleanly."
           ],
           [
             "`forceFlush`",
             "method",
             "`forceFlush(): void`",
-            "—"
+            "No-op flush satisfying MetricExporter."
           ]
         ]
       }
@@ -4360,9 +4446,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws no runtime errors; silently ignores export() calls after shutdown()."
       ],
       "code": {
-        "id": "api-observability-logging-code-71",
+        "id": "api-observability-logging-code-78",
         "language": "typescript",
-        "filename": "api-observability-logging-71.ts",
+        "filename": "api-observability-logging-78.ts",
         "content": "export declare class InMemorySpanExporter implements SpanExporter {\n    #private;\n    getFinishedSpans(): readonly ReadableSpan[];\n    export(spans: readonly ReadableSpan[]): void;\n    reset(): void;\n    shutdown(): void;\n    forceFlush(): void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4384,33 +4470,45 @@ const doc: DocItem = {
             "`getFinishedSpans`",
             "method",
             "`getFinishedSpans(): readonly ReadableSpan[]`",
-            "—"
+            "Returns all finished ReadableSpan records captured in memory."
           ],
           [
             "`export`",
             "method",
             "`export(spans: readonly ReadableSpan[]): void`",
-            "—"
+            "Stores completed spans in memory for automated test verification."
           ],
           [
             "`reset`",
             "method",
             "`reset(): void`",
-            "—"
+            "Clears all stored finished spans."
           ],
           [
             "`shutdown`",
             "method",
             "`shutdown(): void`",
-            "—"
+            "Resets buffered spans cleanly."
           ],
           [
             "`forceFlush`",
             "method",
             "`forceFlush(): void`",
-            "—"
+            "No-op flush satisfying SpanExporter."
           ]
         ]
+      }
+    },
+    {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-observability-logging-code-79",
+        "language": "typescript",
+        "filename": "api-observability-logging-79.ts",
+        "content": "import { InMemorySpanExporter, SimpleSpanProcessor, Tracer } from \"@rovixjs-internal/observability\";\n\nconst exporter = new InMemorySpanExporter();\nconst tracer = new Tracer(\"orders-api\", undefined, { processors: [new SimpleSpanProcessor(exporter)] });",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -4421,16 +4519,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { isAsyncLocalStorageEnabled } from \"@rovixjs-internal/observability\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Reports whether global AsyncLocalStorage span propagation is currently enabled.",
         "**Behavior & Lifecycle:** Checks whether the internal AsyncLocalStorage singleton is defined.",
         "**Returns:** true if enableAsyncLocalStorage() is active; false if disabled or not yet enabled.",
         "**Errors & Edge Cases:** Does not throw."
       ],
       "code": {
-        "id": "api-observability-logging-code-72",
+        "id": "api-observability-logging-code-80",
         "language": "typescript",
-        "filename": "api-observability-logging-72.ts",
+        "filename": "api-observability-logging-80.ts",
         "content": "export declare function isAsyncLocalStorageEnabled(): boolean;",
         "executable": false,
         "verificationType": "none",
@@ -4453,9 +4551,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Does not throw for malformed strings."
       ],
       "code": {
-        "id": "api-observability-logging-code-73",
+        "id": "api-observability-logging-code-81",
         "language": "typescript",
-        "filename": "api-observability-logging-73.ts",
+        "filename": "api-observability-logging-81.ts",
         "content": "export declare function isValidSpanId(spanId: string): boolean;",
         "executable": false,
         "verificationType": "none",
@@ -4497,9 +4595,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Does not throw for malformed strings."
       ],
       "code": {
-        "id": "api-observability-logging-code-74",
+        "id": "api-observability-logging-code-82",
         "language": "typescript",
-        "filename": "api-observability-logging-74.ts",
+        "filename": "api-observability-logging-82.ts",
         "content": "export declare function isValidTraceId(traceId: string): boolean;",
         "executable": false,
         "verificationType": "none",
@@ -4540,9 +4638,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only alias; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-75",
+        "id": "api-observability-logging-code-83",
         "language": "typescript",
-        "filename": "api-observability-logging-75.ts",
+        "filename": "api-observability-logging-83.ts",
         "content": "export type MetricAttributes = Readonly<Record<string, MetricAttributeValue>>;",
         "executable": false,
         "verificationType": "none",
@@ -4564,9 +4662,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only union; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-76",
+        "id": "api-observability-logging-code-84",
         "language": "typescript",
-        "filename": "api-observability-logging-76.ts",
+        "filename": "api-observability-logging-84.ts",
         "content": "export type MetricAttributeValue = string | number | boolean;",
         "executable": false,
         "verificationType": "none",
@@ -4588,9 +4686,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** MetricsRegistry catches and suppresses exporter errors during flush() and shutdown()."
       ],
       "code": {
-        "id": "api-observability-logging-code-77",
+        "id": "api-observability-logging-code-85",
         "language": "typescript",
-        "filename": "api-observability-logging-77.ts",
+        "filename": "api-observability-logging-85.ts",
         "content": "export interface MetricExporter {\n    export(metrics: readonly MetricSnapshot[]): Promise<void> | void;\n    shutdown(): Promise<void> | void;\n    forceFlush(): Promise<void> | void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4612,19 +4710,19 @@ const doc: DocItem = {
             "`export`",
             "Required",
             "`(metrics: readonly MetricSnapshot[]) => Promise<void> | void`",
-            "—"
+            "Persists or transmits a batch of MetricSnapshot records."
           ],
           [
             "`shutdown`",
             "Required",
             "`() => Promise<void> | void`",
-            "—"
+            "Releases exporter connections or timers gracefully."
           ],
           [
             "`forceFlush`",
             "Required",
             "`() => Promise<void> | void`",
-            "—"
+            "Flushes pending metric exports synchronously or asynchronously."
           ]
         ]
       }
@@ -4643,9 +4741,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-78",
+        "id": "api-observability-logging-code-86",
         "language": "typescript",
-        "filename": "api-observability-logging-78.ts",
+        "filename": "api-observability-logging-86.ts",
         "content": "export interface MetricOptions {\n    readonly description?: string | undefined;\n    readonly unit?: string | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4667,13 +4765,13 @@ const doc: DocItem = {
             "`description`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional human-readable metric summary string."
           ],
           [
             "`unit`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional measurement unit label."
           ]
         ]
       }
@@ -4692,9 +4790,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-79",
+        "id": "api-observability-logging-code-87",
         "language": "typescript",
-        "filename": "api-observability-logging-79.ts",
+        "filename": "api-observability-logging-87.ts",
         "content": "export declare const METRICS_TOKEN: Token<MetricsRegistry>;",
         "executable": false,
         "verificationType": "none",
@@ -4716,9 +4814,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-80",
+        "id": "api-observability-logging-code-88",
         "language": "typescript",
-        "filename": "api-observability-logging-80.ts",
+        "filename": "api-observability-logging-88.ts",
         "content": "export interface MetricSnapshot {\n    readonly name: string;\n    readonly type: MetricType;\n    readonly description?: string | undefined;\n    readonly unit?: string | undefined;\n    readonly values: readonly (CounterValueSnapshot | HistogramValueSnapshot)[];\n}",
         "executable": false,
         "verificationType": "none",
@@ -4740,31 +4838,31 @@ const doc: DocItem = {
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Metric series name."
           ],
           [
             "`type`",
             "Required",
             "`MetricType`",
-            "—"
+            "Instrument kind (counter | up_down_counter | gauge | histogram)."
           ],
           [
             "`description`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional instrument description."
           ],
           [
             "`unit`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional measurement unit."
           ],
           [
             "`values`",
             "Required",
             "`readonly (CounterValueSnapshot | HistogramValueSnapshot)[]`",
-            "—"
+            "Point-in-time CounterValueSnapshot or HistogramValueSnapshot entries."
           ]
         ]
       }
@@ -4783,9 +4881,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** CounterImpl.add() throws an Error if value < 0; flush() and shutdown() catch and suppress exporter errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-81",
+        "id": "api-observability-logging-code-89",
         "language": "typescript",
-        "filename": "api-observability-logging-81.ts",
+        "filename": "api-observability-logging-89.ts",
         "content": "export declare class MetricsRegistry {\n    #private;\n    constructor(options?: MetricsRegistryOptions);\n    createCounter(name: string, options?: MetricOptions): Counter;\n    createGauge(name: string, options?: MetricOptions): Gauge;\n    createHistogram(name: string, options?: HistogramOptions): Histogram;\n    getMetrics(): readonly MetricSnapshot[];\n    flush(): Promise<void>;\n    reset(): void;\n    shutdown(): Promise<void>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4826,43 +4924,43 @@ const doc: DocItem = {
             "`createCounter`",
             "method",
             "`createCounter(name: string, options?: MetricOptions): Counter`",
-            "—"
+            "Creates or returns a monotonic Counter instrument."
           ],
           [
             "`createGauge`",
             "method",
             "`createGauge(name: string, options?: MetricOptions): Gauge`",
-            "—"
+            "Creates or returns an UpDownCounter / gauge tracking reversible values."
           ],
           [
             "`createHistogram`",
             "method",
             "`createHistogram(name: string, options?: HistogramOptions): Histogram`",
-            "—"
+            "Creates or returns a bucketed Histogram distribution instrument."
           ],
           [
             "`getMetrics`",
             "method",
             "`getMetrics(): readonly MetricSnapshot[]`",
-            "—"
+            "Captures a frozen array of MetricSnapshot records across all instruments."
           ],
           [
             "`flush`",
             "method",
             "`flush(): Promise<void>`",
-            "—"
+            "Exports current metric snapshots through configured MetricExporter targets."
           ],
           [
             "`reset`",
             "method",
             "`reset(): void`",
-            "—"
+            "Clears recorded series values across registered metrics."
           ],
           [
             "`shutdown`",
             "method",
             "`shutdown(): Promise<void>`",
-            "—"
+            "Flushes final metrics and shuts down all attached exporters."
           ]
         ]
       }
@@ -4870,9 +4968,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-observability-logging-code-82",
+        "id": "api-observability-logging-code-90",
         "language": "typescript",
-        "filename": "api-observability-logging-82.ts",
+        "filename": "api-observability-logging-90.ts",
         "content": "import { formatPrometheus, MetricsRegistry } from \"@rovixjs-internal/observability\";\n\nconst registry = new MetricsRegistry({ maxCardinality: 200 });\nconst counter = registry.createCounter(\"jobs_processed_total\");\ncounter.add(1, { queue: \"emails\" });\nconsole.log(formatPrometheus(registry));",
         "executable": false,
         "verificationType": "compile",
@@ -4893,9 +4991,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-83",
+        "id": "api-observability-logging-code-91",
         "language": "typescript",
-        "filename": "api-observability-logging-83.ts",
+        "filename": "api-observability-logging-91.ts",
         "content": "export interface MetricsRegistryOptions {\n    readonly maxCardinality?: number | undefined;\n    readonly exporters?: readonly MetricExporter[] | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4917,13 +5015,13 @@ const doc: DocItem = {
             "`maxCardinality`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Unique label series limit per metric before collapsing overflow attributes."
           ],
           [
             "`exporters`",
             "Optional",
             "`readonly MetricExporter[] | undefined`",
-            "—"
+            "MetricExporter targets invoked on flush() / shutdown()."
           ]
         ]
       }
@@ -4942,9 +5040,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only union; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-84",
+        "id": "api-observability-logging-code-92",
         "language": "typescript",
-        "filename": "api-observability-logging-84.ts",
+        "filename": "api-observability-logging-92.ts",
         "content": "export type MetricType = \"counter\" | \"gauge\" | \"histogram\";",
         "executable": false,
         "verificationType": "none",
@@ -4967,9 +5065,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Catches and rethrows errors from next() after recording the exception, setting HTTP 500 attributes/metrics, and ending the span; note asyncLocalStorage/redactHeaders/recordRequestSize/recordResponseSize on ObservabilityOptions are not applied by this middleware."
       ],
       "code": {
-        "id": "api-observability-logging-code-85",
+        "id": "api-observability-logging-code-93",
         "language": "typescript",
-        "filename": "api-observability-logging-85.ts",
+        "filename": "api-observability-logging-93.ts",
         "content": "export declare function observability<TContext extends {\n    readonly request: HttpRequest;\n    route?: {\n        path?: string;\n    };\n} = {\n    readonly request: HttpRequest;\n    route?: {\n        path?: string;\n    };\n}>(options?: ObservabilityOptions | ObservabilityManager): HttpMiddleware<TContext>;",
         "executable": false,
         "verificationType": "none",
@@ -4999,9 +5097,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-observability-logging-code-86",
+        "id": "api-observability-logging-code-94",
         "language": "typescript",
-        "filename": "api-observability-logging-86.ts",
+        "filename": "api-observability-logging-94.ts",
         "content": "import type { HttpRequest } from \"@rovixjs-internal/http\";\nimport { createNodeHttpApplication } from \"@rovixjs-internal/node\";\nimport { observability } from \"@rovixjs-internal/observability\";\n\nconst app = createNodeHttpApplication({\n  http: { port: 0 },\n  observability: observability<{ readonly request: HttpRequest }>({ serviceName: \"svc\" }),\n});\nvoid app;",
         "executable": false,
         "verificationType": "compile",
@@ -5022,9 +5120,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-87",
+        "id": "api-observability-logging-code-95",
         "language": "typescript",
-        "filename": "api-observability-logging-87.ts",
+        "filename": "api-observability-logging-95.ts",
         "content": "export declare const OBSERVABILITY_TOKEN: Token<ObservabilityManager>;",
         "executable": false,
         "verificationType": "none",
@@ -5046,9 +5144,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-88",
+        "id": "api-observability-logging-code-96",
         "language": "typescript",
-        "filename": "api-observability-logging-88.ts",
+        "filename": "api-observability-logging-96.ts",
         "content": "export interface ObservabilityFeatureOptions extends ObservabilityOptions {\n    readonly name?: string | undefined;\n    readonly global?: boolean | undefined;\n    readonly manager?: ObservabilityManager | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -5070,19 +5168,19 @@ const doc: DocItem = {
             "`name`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional feature identifier overriding default \"observability\"."
           ],
           [
             "`global`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Exposes OBSERVABILITY_TOKEN, TRACER_TOKEN, and METRICS_TOKEN globally when true."
           ],
           [
             "`manager`",
             "Optional",
             "`ObservabilityManager | undefined`",
-            "—"
+            "Existing ObservabilityManager instance bound into Core DI lifecycle."
           ]
         ]
       }
@@ -5101,9 +5199,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-89",
+        "id": "api-observability-logging-code-97",
         "language": "typescript",
-        "filename": "api-observability-logging-89.ts",
+        "filename": "api-observability-logging-97.ts",
         "content": "export interface ObservabilityManager {\n    readonly tracer: Tracer;\n    readonly metrics: MetricsRegistry;\n    shutdown(): Promise<void>;\n    forceFlush(): Promise<void>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -5125,25 +5223,25 @@ const doc: DocItem = {
             "`tracer`",
             "Required",
             "`Tracer`",
-            "—"
+            "Configured Tracer instance starting request and custom spans."
           ],
           [
             "`metrics`",
             "Required",
             "`MetricsRegistry`",
-            "—"
+            "Configured MetricsRegistry collecting request and domain metrics."
           ],
           [
             "`shutdown`",
             "Required",
             "`() => Promise<void>`",
-            "—"
+            "Flushes and shuts down tracer processors and metrics exporters in order."
           ],
           [
             "`forceFlush`",
             "Required",
             "`() => Promise<void>`",
-            "—"
+            "Forces immediate export across active span processors and metrics exporters."
           ]
         ]
       }
@@ -5162,9 +5260,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-90",
+        "id": "api-observability-logging-code-98",
         "language": "typescript",
-        "filename": "api-observability-logging-90.ts",
+        "filename": "api-observability-logging-98.ts",
         "content": "export interface ObservabilityOptions {\n    readonly serviceName?: string | undefined;\n    readonly sampler?: Sampler | undefined;\n    readonly spanProcessors?: readonly SpanProcessor[] | undefined;\n    readonly spanExporters?: readonly SpanExporter[] | undefined;\n    readonly metricExporters?: readonly MetricExporter[] | undefined;\n    readonly propagateResponseHeaders?: boolean | undefined;\n    readonly redactHeaders?: readonly string[] | undefined;\n    readonly redactQueryKeys?: readonly string[] | undefined;\n    readonly recordRequestSize?: boolean | undefined;\n    readonly recordResponseSize?: boolean | undefined;\n    readonly maxMetricCardinality?: number | undefined;\n    readonly asyncLocalStorage?: boolean | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -5186,73 +5284,73 @@ const doc: DocItem = {
             "`serviceName`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Service name attribute attached to emitted spans and metrics."
           ],
           [
             "`sampler`",
             "Optional",
             "`Sampler | undefined`",
-            "—"
+            "Trace sampling strategy (defaults to ParentBasedSampler)."
           ],
           [
             "`spanProcessors`",
             "Optional",
             "`readonly SpanProcessor[] | undefined`",
-            "—"
+            "Explicit SpanProcessor instances receiving span lifecycle events."
           ],
           [
             "`spanExporters`",
             "Optional",
             "`readonly SpanExporter[] | undefined`",
-            "—"
+            "SpanExporter targets automatically wrapped in Simple/Batch processors."
           ],
           [
             "`metricExporters`",
             "Optional",
             "`readonly MetricExporter[] | undefined`",
-            "—"
+            "MetricExporter targets attached to MetricsRegistry."
           ],
           [
             "`propagateResponseHeaders`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Writes W3C traceparent/tracestate headers onto HTTP responses when true."
           ],
           [
             "`redactHeaders`",
             "Optional",
             "`readonly string[] | undefined`",
-            "—"
+            "Sensitive request headers omitted from captured span attributes."
           ],
           [
             "`redactQueryKeys`",
             "Optional",
             "`readonly string[] | undefined`",
-            "—"
+            "Query parameter keys redacted in span URL attributes."
           ],
           [
             "`recordRequestSize`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Records request size metric bytes when Content-Length is available."
           ],
           [
             "`recordResponseSize`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Records response size metric bytes for emitted bodies."
           ],
           [
             "`maxMetricCardinality`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Cardinality cap forwarded to MetricsRegistryOptions."
           ],
           [
             "`asyncLocalStorage`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Enables AsyncLocalStorage active span tracking during requests."
           ]
         ]
       }
@@ -5271,9 +5369,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Frozen instance; property assignment throws TypeError in strict mode."
       ],
       "code": {
-        "id": "api-observability-logging-code-91",
+        "id": "api-observability-logging-code-99",
         "language": "typescript",
-        "filename": "api-observability-logging-91.ts",
+        "filename": "api-observability-logging-99.ts",
         "content": "export declare const PARENT_BASED: Readonly<ParentBasedSampler>;",
         "executable": false,
         "verificationType": "none",
@@ -5295,9 +5393,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Propagates errors only if a custom root sampler throws."
       ],
       "code": {
-        "id": "api-observability-logging-code-92",
+        "id": "api-observability-logging-code-100",
         "language": "typescript",
-        "filename": "api-observability-logging-92.ts",
+        "filename": "api-observability-logging-100.ts",
         "content": "export declare class ParentBasedSampler implements Sampler {\n    #private;\n    constructor(options?: {\n        root?: Sampler;\n    });\n    shouldSample(parentContext: TraceContext | undefined, traceId: string, spanName: string, spanKind: SpanKind, attributes?: Readonly<Record<string, SpanAttributeValue>>): SamplingResult;\n}",
         "executable": false,
         "verificationType": "none",
@@ -5338,7 +5436,7 @@ const doc: DocItem = {
             "`shouldSample`",
             "method",
             "`shouldSample(parentContext: TraceContext | undefined, traceId: string, spanName: string, spanKind: SpanKind, attributes?: Readonly<Record<string, SpanAttributeValue>>): SamplingResult`",
-            "—"
+            "Respects incoming sampled parent TraceContext, falling back to rootSampler otherwise."
           ]
         ]
       }
@@ -5358,9 +5456,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws; returns undefined for undefined, non-string, malformed, version \"ff\", all-zero, or non-55-char v00 headers."
       ],
       "code": {
-        "id": "api-observability-logging-code-93",
+        "id": "api-observability-logging-code-101",
         "language": "typescript",
-        "filename": "api-observability-logging-93.ts",
+        "filename": "api-observability-logging-101.ts",
         "content": "export declare function parseTraceParent(headerValue?: string | readonly string[]): TraceContext | undefined;",
         "executable": false,
         "verificationType": "none",
@@ -5402,9 +5500,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws; returns undefined on invalid or oversized (>512 chars) inputs without validating strict key/value character sets."
       ],
       "code": {
-        "id": "api-observability-logging-code-94",
+        "id": "api-observability-logging-code-102",
         "language": "typescript",
-        "filename": "api-observability-logging-94.ts",
+        "filename": "api-observability-logging-102.ts",
         "content": "export declare function parseTraceState(headerValue?: string | readonly string[]): string | undefined;",
         "executable": false,
         "verificationType": "none",
@@ -5445,9 +5543,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-95",
+        "id": "api-observability-logging-code-103",
         "language": "typescript",
-        "filename": "api-observability-logging-95.ts",
+        "filename": "api-observability-logging-103.ts",
         "content": "export interface ReadableSpan {\n    readonly name: string;\n    readonly kind: SpanKind;\n    readonly spanContext: TraceContext;\n    readonly parentSpanId?: string | undefined;\n    readonly startTime: number;\n    readonly endTime?: number | undefined;\n    readonly durationMs?: number | undefined;\n    readonly status: SpanStatus;\n    readonly attributes: SpanAttributes;\n    readonly events: readonly SpanEvent[];\n    readonly ended: boolean;\n}",
         "executable": false,
         "verificationType": "none",
@@ -5469,67 +5567,67 @@ const doc: DocItem = {
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Span operation name."
           ],
           [
             "`kind`",
             "Required",
             "`SpanKind`",
-            "—"
+            "SpanKind role (INTERNAL | SERVER | CLIENT | PRODUCER | CONSUMER)."
           ],
           [
             "`spanContext`",
             "Required",
             "`TraceContext`",
-            "—"
+            "W3C TraceContext holding traceId, spanId, and flags."
           ],
           [
             "`parentSpanId`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Parent span ID string when created inside an active parent trace."
           ],
           [
             "`startTime`",
             "Required",
             "`number`",
-            "—"
+            "High-resolution start timestamp in milliseconds."
           ],
           [
             "`endTime`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "End timestamp in milliseconds once end() is called."
           ],
           [
             "`durationMs`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Computed span execution duration in milliseconds once ended."
           ],
           [
             "`status`",
             "Required",
             "`SpanStatus`",
-            "—"
+            "Final SpanStatus code and optional error message."
           ],
           [
             "`attributes`",
             "Required",
             "`SpanAttributes`",
-            "—"
+            "Frozen key-value SpanAttributes map attached to the span."
           ],
           [
             "`events`",
             "Required",
             "`readonly SpanEvent[]`",
-            "—"
+            "Chronological SpanEvent annotations recorded during span lifetime."
           ],
           [
             "`ended`",
             "Required",
             "`boolean`",
-            "—"
+            "True once end() has finalized this span."
           ]
         ]
       }
@@ -5549,9 +5647,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError if text is not a string (e.g. undefined at runtime)."
       ],
       "code": {
-        "id": "api-observability-logging-code-96",
+        "id": "api-observability-logging-code-104",
         "language": "typescript",
-        "filename": "api-observability-logging-96.ts",
+        "filename": "api-observability-logging-104.ts",
         "content": "export declare function redactSecretsInString(text: string): string;",
         "executable": false,
         "verificationType": "none",
@@ -5593,9 +5691,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Propagates any error thrown or rejected by fn."
       ],
       "code": {
-        "id": "api-observability-logging-code-97",
+        "id": "api-observability-logging-code-105",
         "language": "typescript",
-        "filename": "api-observability-logging-97.ts",
+        "filename": "api-observability-logging-105.ts",
         "content": "export declare function runWithSpan<T>(span: Span, fn: () => T | Promise<T>): T | Promise<T>;",
         "executable": false,
         "verificationType": "none",
@@ -5629,6 +5727,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-observability-logging-code-106",
+        "language": "typescript",
+        "filename": "api-observability-logging-106.ts",
+        "content": "import { runWithSpan, Tracer } from \"@rovixjs-internal/observability\";\n\nconst tracer = new Tracer(\"orders-api\");\nconst span = tracer.startSpan(\"work\");\nawait runWithSpan(span, () => \"done\");\nspan.end();",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`enableAsyncLocalStorage`](#enableasynclocalstorage) · [`getCurrentSpan`](#getcurrentspan) · [`observability`](#observability)"
     },
     {
@@ -5642,9 +5752,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; exceptions from custom samplers propagate out of Tracer.startSpan()."
       ],
       "code": {
-        "id": "api-observability-logging-code-98",
+        "id": "api-observability-logging-code-107",
         "language": "typescript",
-        "filename": "api-observability-logging-98.ts",
+        "filename": "api-observability-logging-107.ts",
         "content": "export interface Sampler {\n    shouldSample(parentContext: TraceContext | undefined, traceId: string, spanName: string, spanKind: SpanKind, attributes?: Readonly<Record<string, SpanAttributeValue>>): SamplingResult;\n}",
         "executable": false,
         "verificationType": "none",
@@ -5666,7 +5776,7 @@ const doc: DocItem = {
             "`shouldSample`",
             "Required",
             "`(parentContext: TraceContext | undefined, traceId: string, spanName: string, spanKind: SpanKind, attributes?: Readonly<Record<string, SpanAttributeValue>>) => SamplingResult`",
-            "—"
+            "Decides whether a span should be dropped or recorded based on parent context and attributes."
           ]
         ]
       }
@@ -5685,9 +5795,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Frozen object; property mutation throws TypeError in strict mode."
       ],
       "code": {
-        "id": "api-observability-logging-code-99",
+        "id": "api-observability-logging-code-108",
         "language": "typescript",
-        "filename": "api-observability-logging-99.ts",
+        "filename": "api-observability-logging-108.ts",
         "content": "export declare const SamplingDecision: {\n    readonly NOT_RECORD: 0;\n    readonly RECORD_ONLY: 1;\n    readonly RECORD_AND_SAMPLE: 2;\n};\nexport type SamplingDecision = (typeof SamplingDecision)[keyof typeof SamplingDecision];",
         "executable": false,
         "verificationType": "none",
@@ -5709,9 +5819,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-100",
+        "id": "api-observability-logging-code-109",
         "language": "typescript",
-        "filename": "api-observability-logging-100.ts",
+        "filename": "api-observability-logging-109.ts",
         "content": "export interface SamplingResult {\n    readonly decision: SamplingDecision;\n    readonly attributes?: Readonly<Record<string, SpanAttributeValue>> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -5733,13 +5843,13 @@ const doc: DocItem = {
             "`decision`",
             "Required",
             "`SamplingDecision`",
-            "—"
+            "SamplingDecision enum outcome (DROP | RECORD_ONLY | RECORD_AND_SAMPLE)."
           ],
           [
             "`attributes`",
             "Optional",
             "`Readonly<Record<string, SpanAttributeValue>> | undefined`",
-            "—"
+            "Optional static attributes appended automatically onto sampled spans."
           ]
         ]
       }
@@ -5759,9 +5869,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** JSON.stringify() throws TypeError on non-redacted object header values containing circular references or BigInt."
       ],
       "code": {
-        "id": "api-observability-logging-code-101",
+        "id": "api-observability-logging-code-110",
         "language": "typescript",
-        "filename": "api-observability-logging-101.ts",
+        "filename": "api-observability-logging-110.ts",
         "content": "export declare function sanitizeHeaders(headers: Readonly<Record<string, unknown>>, redactHeaderNames?: readonly string[]): Record<string, string>;",
         "executable": false,
         "verificationType": "none",
@@ -5809,9 +5919,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError if queryString is not a string or redactKeys is not iterable."
       ],
       "code": {
-        "id": "api-observability-logging-code-102",
+        "id": "api-observability-logging-code-111",
         "language": "typescript",
-        "filename": "api-observability-logging-102.ts",
+        "filename": "api-observability-logging-111.ts",
         "content": "export declare function sanitizeQueryString(queryString: string, redactKeys?: readonly string[]): string;",
         "executable": false,
         "verificationType": "none",
@@ -5859,9 +5969,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Catches URL parse errors and falls back to splitting at the first \"?\" and calling sanitizeQueryString() (basic-auth credentials without a valid URL are not stripped in that fallback)."
       ],
       "code": {
-        "id": "api-observability-logging-code-103",
+        "id": "api-observability-logging-code-112",
         "language": "typescript",
-        "filename": "api-observability-logging-103.ts",
+        "filename": "api-observability-logging-112.ts",
         "content": "export declare function sanitizeUrl(url: string, redactKeys?: readonly string[]): string;",
         "executable": false,
         "verificationType": "none",
@@ -5909,9 +6019,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Does not validate context.traceId or context.spanId format; invalid IDs are interpolated verbatim."
       ],
       "code": {
-        "id": "api-observability-logging-code-104",
+        "id": "api-observability-logging-code-113",
         "language": "typescript",
-        "filename": "api-observability-logging-104.ts",
+        "filename": "api-observability-logging-113.ts",
         "content": "export declare function serializeTraceParent(context: TraceContext): string;",
         "executable": false,
         "verificationType": "none",
@@ -5946,16 +6056,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { setActiveSpan } from \"@rovixjs-internal/observability\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Attaches an active Span and its TraceContext to a target object via WeakMap and an enumerable \"span\" property.",
         "**Behavior & Lifecycle:** Stores span in activeSpanStore WeakMap, calls setTraceContext(target, span.spanContext), and defines target.span when target is extensible and lacks own \"span\".",
         "**Returns:** void.",
         "**Errors & Edge Cases:** Catches property definition errors (e.g. non-extensible objects) and falls back to WeakMap storage; WeakMap.set throws TypeError if target is not an object."
       ],
       "code": {
-        "id": "api-observability-logging-code-105",
+        "id": "api-observability-logging-code-114",
         "language": "typescript",
-        "filename": "api-observability-logging-105.ts",
+        "filename": "api-observability-logging-114.ts",
         "content": "export declare function setActiveSpan(target: object, span: Span): void;",
         "executable": false,
         "verificationType": "none",
@@ -5996,16 +6106,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { setMetricsRegistry } from \"@rovixjs-internal/observability\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Attaches a MetricsRegistry to a target object via WeakMap and an enumerable \"metrics\" property.",
         "**Behavior & Lifecycle:** Stores registry in metricsRegistryStore WeakMap and defines target.metrics when target is extensible and lacks own \"metrics\".",
         "**Returns:** void.",
         "**Errors & Edge Cases:** Catches property definition errors and retains WeakMap entry; WeakMap.set throws TypeError if target is not an object."
       ],
       "code": {
-        "id": "api-observability-logging-code-106",
+        "id": "api-observability-logging-code-115",
         "language": "typescript",
-        "filename": "api-observability-logging-106.ts",
+        "filename": "api-observability-logging-115.ts",
         "content": "export declare function setMetricsRegistry(target: object, registry: MetricsRegistry): void;",
         "executable": false,
         "verificationType": "none",
@@ -6046,16 +6156,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { setTraceContext } from \"@rovixjs-internal/observability\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Attaches a TraceContext to a target object via WeakMap and an enumerable \"trace\" property.",
         "**Behavior & Lifecycle:** Stores context in traceContextStore WeakMap and defines target.trace when target is extensible and lacks own \"trace\".",
         "**Returns:** void.",
         "**Errors & Edge Cases:** Catches property definition errors and retains WeakMap entry; WeakMap.set throws TypeError if target is not an object."
       ],
       "code": {
-        "id": "api-observability-logging-code-107",
+        "id": "api-observability-logging-code-116",
         "language": "typescript",
-        "filename": "api-observability-logging-107.ts",
+        "filename": "api-observability-logging-116.ts",
         "content": "export declare function setTraceContext(target: object, context: TraceContext): void;",
         "executable": false,
         "verificationType": "none",
@@ -6102,9 +6212,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Catches and suppresses synchronous errors in onEnd() and async errors in forceFlush()/shutdown()."
       ],
       "code": {
-        "id": "api-observability-logging-code-108",
+        "id": "api-observability-logging-code-117",
         "language": "typescript",
-        "filename": "api-observability-logging-108.ts",
+        "filename": "api-observability-logging-117.ts",
         "content": "export declare class SimpleSpanProcessor implements SpanProcessor {\n    #private;\n    constructor(exporter: SpanExporter);\n    onStart(): void;\n    onEnd(span: ReadableSpan): void;\n    shutdown(): Promise<void>;\n    forceFlush(): Promise<void>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6145,25 +6255,25 @@ const doc: DocItem = {
             "`onStart`",
             "method",
             "`onStart(): void`",
-            "—"
+            "No-op onStart lifecycle callback."
           ],
           [
             "`onEnd`",
             "method",
             "`onEnd(span: ReadableSpan): void`",
-            "—"
+            "Exports each completed span immediately on end()."
           ],
           [
             "`shutdown`",
             "method",
             "`shutdown(): Promise<void>`",
-            "—"
+            "Shuts down the underlying SpanExporter cleanly."
           ],
           [
             "`forceFlush`",
             "method",
             "`forceFlush(): Promise<void>`",
-            "—"
+            "Forces flush on the underlying SpanExporter."
           ]
         ]
       }
@@ -6182,9 +6292,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; implemented by SpanImpl."
       ],
       "code": {
-        "id": "api-observability-logging-code-109",
+        "id": "api-observability-logging-code-118",
         "language": "typescript",
-        "filename": "api-observability-logging-109.ts",
+        "filename": "api-observability-logging-118.ts",
         "content": "export interface Span extends ReadableSpan {\n    updateName(name: string): this;\n    setAttribute(key: string, value: SpanAttributeValue): this;\n    setAttributes(attributes: Record<string, SpanAttributeValue>): this;\n    setStatus(status: SpanStatus): this;\n    recordException(exception: unknown, time?: number): this;\n    addEvent(name: string, attributes?: Record<string, unknown>, time?: number): this;\n    end(endTime?: number): void;\n    isRecording(): boolean;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6206,49 +6316,49 @@ const doc: DocItem = {
             "`updateName`",
             "Required",
             "`(name: string) => this`",
-            "—"
+            "Updates the span name dynamically while still recording."
           ],
           [
             "`setAttribute`",
             "Required",
             "`(key: string, value: SpanAttributeValue) => this`",
-            "—"
+            "Sets a single typed attribute key-value pair on the span."
           ],
           [
             "`setAttributes`",
             "Required",
             "`(attributes: Record<string, SpanAttributeValue>) => this`",
-            "—"
+            "Merges multiple typed attributes onto the span."
           ],
           [
             "`setStatus`",
             "Required",
             "`(status: SpanStatus) => this`",
-            "—"
+            "Sets final SpanStatus code (OK/ERROR) and optional message."
           ],
           [
             "`recordException`",
             "Required",
             "`(exception: unknown, time?: number) => this`",
-            "—"
+            "Captures exception details and stack event without halting execution."
           ],
           [
             "`addEvent`",
             "Required",
             "`(name: string, attributes?: Record<string, unknown>, time?: number) => this`",
-            "—"
+            "Appends a named point-in-time event annotation onto the span."
           ],
           [
             "`end`",
             "Required",
             "`(endTime?: number) => void`",
-            "—"
+            "Marks the span complete, computes duration, and triggers processors."
           ],
           [
             "`isRecording`",
             "Required",
             "`() => boolean`",
-            "—"
+            "Returns true if this span is sampled and has not ended."
           ]
         ]
       }
@@ -6267,9 +6377,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only alias; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-110",
+        "id": "api-observability-logging-code-119",
         "language": "typescript",
-        "filename": "api-observability-logging-110.ts",
+        "filename": "api-observability-logging-119.ts",
         "content": "export type SpanAttributes = Readonly<Record<string, SpanAttributeValue>>;",
         "executable": false,
         "verificationType": "none",
@@ -6291,9 +6401,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only union; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-111",
+        "id": "api-observability-logging-code-120",
         "language": "typescript",
-        "filename": "api-observability-logging-111.ts",
+        "filename": "api-observability-logging-120.ts",
         "content": "export type SpanAttributeValue = string | number | boolean | readonly string[] | readonly number[] | readonly boolean[];",
         "executable": false,
         "verificationType": "none",
@@ -6315,9 +6425,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-112",
+        "id": "api-observability-logging-code-121",
         "language": "typescript",
-        "filename": "api-observability-logging-112.ts",
+        "filename": "api-observability-logging-121.ts",
         "content": "export interface SpanEvent {\n    readonly name: string;\n    readonly time: number;\n    readonly attributes?: Readonly<Record<string, unknown>> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6339,19 +6449,19 @@ const doc: DocItem = {
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Event name (for example \"exception\" or \"cache.miss\")."
           ],
           [
             "`time`",
             "Required",
             "`number`",
-            "—"
+            "Event timestamp in milliseconds."
           ],
           [
             "`attributes`",
             "Optional",
             "`Readonly<Record<string, unknown>> | undefined`",
-            "—"
+            "Optional structured attributes describing the event."
           ]
         ]
       }
@@ -6370,9 +6480,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Built-in SimpleSpanProcessor and BatchSpanProcessor catch and ignore exporter errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-113",
+        "id": "api-observability-logging-code-122",
         "language": "typescript",
-        "filename": "api-observability-logging-113.ts",
+        "filename": "api-observability-logging-122.ts",
         "content": "export interface SpanExporter {\n    export(spans: readonly ReadableSpan[]): Promise<void> | void;\n    shutdown(): Promise<void> | void;\n    forceFlush(): Promise<void> | void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6394,19 +6504,19 @@ const doc: DocItem = {
             "`export`",
             "Required",
             "`(spans: readonly ReadableSpan[]) => Promise<void> | void`",
-            "—"
+            "Delivers finished ReadableSpan batches to console, memory, or telemetry backends."
           ],
           [
             "`shutdown`",
             "Required",
             "`() => Promise<void> | void`",
-            "—"
+            "Closes exporter resources gracefully."
           ],
           [
             "`forceFlush`",
             "Required",
             "`() => Promise<void> | void`",
-            "—"
+            "Exports any buffered spans immediately."
           ]
         ]
       }
@@ -6425,9 +6535,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Does not throw during normal span operations; JSON.stringify failure on circular exception objects falls back to Object.prototype.toString.call()."
       ],
       "code": {
-        "id": "api-observability-logging-code-114",
+        "id": "api-observability-logging-code-123",
         "language": "typescript",
-        "filename": "api-observability-logging-114.ts",
+        "filename": "api-observability-logging-123.ts",
         "content": "export declare class SpanImpl implements Span {\n    #private;\n    constructor(name: string, spanContext: TraceContext, options: {\n        parentSpanId?: string | undefined;\n        kind?: SpanKind | undefined;\n        startTime?: number | undefined;\n        recording?: boolean | undefined;\n        attributes?: Record<string, SpanAttributeValue> | undefined;\n        onEnd: (span: ReadableSpan) => void;\n    });\n    get name(): string;\n    updateName(value: string): this;\n    get kind(): SpanKind;\n    get spanContext(): TraceContext;\n    get parentSpanId(): string | undefined;\n    get startTime(): number;\n    get endTime(): number | undefined;\n    get durationMs(): number | undefined;\n    get status(): SpanStatus;\n    get attributes(): SpanAttributes;\n    get events(): readonly SpanEvent[];\n    get ended(): boolean;\n    isRecording(): boolean;\n    setAttribute(key: string, value: SpanAttributeValue): this;\n    setAttributes(attributes: Record<string, SpanAttributeValue>): this;\n    setStatus(status: SpanStatus): this;\n    recordException(exception: unknown, time?: number): this;\n    addEvent(name: string, attributes?: Record<string, unknown>, time?: number): this;\n    end(endTime?: number): void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6486,13 +6596,13 @@ const doc: DocItem = {
             "`updateName`",
             "method",
             "`updateName(value: string): this`",
-            "—"
+            "Updates the span name while recording."
           ],
           [
             "`kind`",
             "getter",
             "`SpanKind`",
-            "—"
+            "SpanKind role assigned to this span."
           ],
           [
             "`spanContext`",
@@ -6504,91 +6614,91 @@ const doc: DocItem = {
             "`parentSpanId`",
             "getter",
             "`string | undefined`",
-            "—"
+            "Parent span ID if created under a parent trace."
           ],
           [
             "`startTime`",
             "getter",
             "`number`",
-            "—"
+            "Span start timestamp in milliseconds."
           ],
           [
             "`endTime`",
             "getter",
             "`number | undefined`",
-            "—"
+            "Span completion timestamp once ended."
           ],
           [
             "`durationMs`",
             "getter",
             "`number | undefined`",
-            "—"
+            "Elapsed span duration in milliseconds."
           ],
           [
             "`status`",
             "getter",
             "`SpanStatus`",
-            "—"
+            "Current SpanStatus record."
           ],
           [
             "`attributes`",
             "getter",
             "`SpanAttributes`",
-            "—"
+            "Captured attributes map."
           ],
           [
             "`events`",
             "getter",
             "`readonly SpanEvent[]`",
-            "—"
+            "Captured chronological events array."
           ],
           [
             "`ended`",
             "getter",
             "`boolean`",
-            "—"
+            "True once end() has been called."
           ],
           [
             "`isRecording`",
             "method",
             "`isRecording(): boolean`",
-            "—"
+            "True if sampled and open for mutation."
           ],
           [
             "`setAttribute`",
             "method",
             "`setAttribute(key: string, value: SpanAttributeValue): this`",
-            "—"
+            "Sets a single span attribute."
           ],
           [
             "`setAttributes`",
             "method",
             "`setAttributes(attributes: Record<string, SpanAttributeValue>): this`",
-            "—"
+            "Sets multiple span attributes."
           ],
           [
             "`setStatus`",
             "method",
             "`setStatus(status: SpanStatus): this`",
-            "—"
+            "Sets the span status."
           ],
           [
             "`recordException`",
             "method",
             "`recordException(exception: unknown, time?: number): this`",
-            "—"
+            "Records an exception event onto the span."
           ],
           [
             "`addEvent`",
             "method",
             "`addEvent(name: string, attributes?: Record<string, unknown>, time?: number): this`",
-            "—"
+            "Appends a named timestamped event."
           ],
           [
             "`end`",
             "method",
             "`end(endTime?: number): void`",
-            "—"
+            "Ends the span and invokes registered processors."
           ]
         ]
       }
@@ -6607,9 +6717,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Frozen object; property mutation throws TypeError in strict mode."
       ],
       "code": {
-        "id": "api-observability-logging-code-115",
+        "id": "api-observability-logging-code-124",
         "language": "typescript",
-        "filename": "api-observability-logging-115.ts",
+        "filename": "api-observability-logging-124.ts",
         "content": "export declare const SpanKind: {\n    readonly INTERNAL: 0;\n    readonly SERVER: 1;\n    readonly CLIENT: 2;\n    readonly PRODUCER: 3;\n    readonly CONSUMER: 4;\n};\nexport type SpanKind = (typeof SpanKind)[keyof typeof SpanKind];",
         "executable": false,
         "verificationType": "none",
@@ -6631,9 +6741,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-116",
+        "id": "api-observability-logging-code-125",
         "language": "typescript",
-        "filename": "api-observability-logging-116.ts",
+        "filename": "api-observability-logging-125.ts",
         "content": "export interface SpanOptions {\n    readonly kind?: SpanKind | undefined;\n    readonly attributes?: Record<string, SpanAttributeValue> | undefined;\n    readonly startTime?: number | undefined;\n    readonly parent?: TraceContext | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6655,25 +6765,25 @@ const doc: DocItem = {
             "`kind`",
             "Optional",
             "`SpanKind | undefined`",
-            "—"
+            "SpanKind assigned to the new span (default INTERNAL)."
           ],
           [
             "`attributes`",
             "Optional",
             "`Record<string, SpanAttributeValue> | undefined`",
-            "—"
+            "Initial SpanAttributes recorded at span creation."
           ],
           [
             "`startTime`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Explicit start timestamp override in milliseconds."
           ],
           [
             "`parent`",
             "Optional",
             "`TraceContext | undefined`",
-            "—"
+            "Explicit parent TraceContext overriding active async context."
           ]
         ]
       }
@@ -6692,9 +6802,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; built-in processors never throw from onStart/onEnd/forceFlush/shutdown."
       ],
       "code": {
-        "id": "api-observability-logging-code-117",
+        "id": "api-observability-logging-code-126",
         "language": "typescript",
-        "filename": "api-observability-logging-117.ts",
+        "filename": "api-observability-logging-126.ts",
         "content": "export interface SpanProcessor {\n    onStart(span: Span, parentContext?: TraceContext): void;\n    onEnd(span: ReadableSpan): void;\n    shutdown(): Promise<void>;\n    forceFlush(): Promise<void>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6716,25 +6826,25 @@ const doc: DocItem = {
             "`onStart`",
             "Required",
             "`(span: Span, parentContext?: TraceContext) => void`",
-            "—"
+            "Called synchronously when Tracer creates a new Span."
           ],
           [
             "`onEnd`",
             "Required",
             "`(span: ReadableSpan) => void`",
-            "—"
+            "Called synchronously when Span.end() finishes a span."
           ],
           [
             "`shutdown`",
             "Required",
             "`() => Promise<void>`",
-            "—"
+            "Flushes and tears down processor resources on application stop."
           ],
           [
             "`forceFlush`",
             "Required",
             "`() => Promise<void>`",
-            "—"
+            "Flushes buffered spans immediately."
           ]
         ]
       }
@@ -6753,9 +6863,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-118",
+        "id": "api-observability-logging-code-127",
         "language": "typescript",
-        "filename": "api-observability-logging-118.ts",
+        "filename": "api-observability-logging-127.ts",
         "content": "export interface SpanStatus {\n    readonly code: SpanStatusCode;\n    readonly message?: string | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6777,13 +6887,13 @@ const doc: DocItem = {
             "`code`",
             "Required",
             "`SpanStatusCode`",
-            "—"
+            "SpanStatusCode (UNSET | OK | ERROR)."
           ],
           [
             "`message`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional status message explaining ERROR states."
           ]
         ]
       }
@@ -6802,9 +6912,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Frozen object; property mutation throws TypeError in strict mode."
       ],
       "code": {
-        "id": "api-observability-logging-code-119",
+        "id": "api-observability-logging-code-128",
         "language": "typescript",
-        "filename": "api-observability-logging-119.ts",
+        "filename": "api-observability-logging-128.ts",
         "content": "export declare const SpanStatusCode: {\n    readonly UNSET: 0;\n    readonly OK: 1;\n    readonly ERROR: 2;\n};\nexport type SpanStatusCode = (typeof SpanStatusCode)[keyof typeof SpanStatusCode];",
         "executable": false,
         "verificationType": "none",
@@ -6826,9 +6936,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Primitive constant; throws no errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-120",
+        "id": "api-observability-logging-code-129",
         "language": "typescript",
-        "filename": "api-observability-logging-120.ts",
+        "filename": "api-observability-logging-129.ts",
         "content": "export declare const TRACE_FLAGS_NONE = 0;",
         "executable": false,
         "verificationType": "none",
@@ -6850,9 +6960,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Primitive constant; throws no errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-121",
+        "id": "api-observability-logging-code-130",
         "language": "typescript",
-        "filename": "api-observability-logging-121.ts",
+        "filename": "api-observability-logging-130.ts",
         "content": "export declare const TRACE_FLAGS_SAMPLED = 1;",
         "executable": false,
         "verificationType": "none",
@@ -6874,9 +6984,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-122",
+        "id": "api-observability-logging-code-131",
         "language": "typescript",
-        "filename": "api-observability-logging-122.ts",
+        "filename": "api-observability-logging-131.ts",
         "content": "export interface TraceContext {\n    readonly traceId: string;\n    readonly spanId: string;\n    readonly traceFlags: number;\n    readonly traceState?: string | undefined;\n    readonly isRemote?: boolean | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6898,31 +7008,31 @@ const doc: DocItem = {
             "`traceId`",
             "Required",
             "`string`",
-            "—"
+            "32-character lowercase hex W3C trace identifier."
           ],
           [
             "`spanId`",
             "Required",
             "`string`",
-            "—"
+            "16-character lowercase hex W3C span identifier."
           ],
           [
             "`traceFlags`",
             "Required",
             "`number`",
-            "—"
+            "Numeric W3C flags byte (TRACE_FLAGS_SAMPLED = 1, TRACE_FLAGS_NONE = 0)."
           ],
           [
             "`traceState`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional serialized W3C tracestate vendor header."
           ],
           [
             "`isRemote`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "True when parsed from an incoming remote request header."
           ]
         ]
       }
@@ -6941,9 +7051,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Catches BigInt parse errors on non-hex traceIds and defaults to SamplingDecision.RECORD_AND_SAMPLE; NaN ratio yields NaN clamp and falls through to comparison."
       ],
       "code": {
-        "id": "api-observability-logging-code-123",
+        "id": "api-observability-logging-code-132",
         "language": "typescript",
-        "filename": "api-observability-logging-123.ts",
+        "filename": "api-observability-logging-132.ts",
         "content": "export declare class TraceIdRatioBasedSampler implements Sampler {\n    #private;\n    constructor(ratio: number);\n    get ratio(): number;\n    shouldSample(_parentContext: TraceContext | undefined, traceId: string): SamplingResult;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6990,9 +7100,21 @@ const doc: DocItem = {
             "`shouldSample`",
             "method",
             "`shouldSample(_parentContext: TraceContext | undefined, traceId: string): SamplingResult`",
-            "—"
+            "Deterministically samples traces proportionally to configured ratio using traceId hash."
           ]
         ]
+      }
+    },
+    {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-observability-logging-code-133",
+        "language": "typescript",
+        "filename": "api-observability-logging-133.ts",
+        "content": "import { TraceIdRatioBasedSampler } from \"@rovixjs-internal/observability\";\n\nconst sampler = new TraceIdRatioBasedSampler(0.25);",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -7009,9 +7131,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** startActiveSpan() catches errors from fn, records the exception on the span, ends the span, and rethrows the original cause."
       ],
       "code": {
-        "id": "api-observability-logging-code-124",
+        "id": "api-observability-logging-code-134",
         "language": "typescript",
-        "filename": "api-observability-logging-124.ts",
+        "filename": "api-observability-logging-134.ts",
         "content": "export declare class Tracer {\n    #private;\n    constructor(name: string, version?: string, options?: TracerOptions);\n    get name(): string;\n    get version(): string | undefined;\n    startSpan(name: string, options?: SpanOptions, parentContext?: TraceContext): Span;\n    startActiveSpan<T>(name: string, fn: (span: Span) => Promise<T> | T, options?: SpanOptions, parentContext?: TraceContext): Promise<T>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -7076,13 +7198,13 @@ const doc: DocItem = {
             "`startSpan`",
             "method",
             "`startSpan(name: string, options?: SpanOptions, parentContext?: TraceContext): Span`",
-            "—"
+            "Creates a new manually ended Span with optional options and parent context."
           ],
           [
             "`startActiveSpan`",
             "method",
             "`startActiveSpan<T>(name: string, fn: (span: Span) => Promise<T> | T, options?: SpanOptions, parentContext?: TraceContext): Promise<T>`",
-            "—"
+            "Runs fn inside an active span lifecycle, recording errors and calling span.end() automatically."
           ]
         ]
       }
@@ -7090,9 +7212,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-observability-logging-code-125",
+        "id": "api-observability-logging-code-135",
         "language": "typescript",
-        "filename": "api-observability-logging-125.ts",
+        "filename": "api-observability-logging-135.ts",
         "content": "import { InMemorySpanExporter, SimpleSpanProcessor, Tracer } from \"@rovixjs-internal/observability\";\n\nconst exporter = new InMemorySpanExporter();\nconst tracer = new Tracer(\"payments\", \"1.0.0\", { processors: [new SimpleSpanProcessor(exporter)] });\nconst span = tracer.startSpan(\"charge\");\nspan.setAttribute(\"amount\", 1000);\nspan.end();",
         "executable": false,
         "verificationType": "compile",
@@ -7113,9 +7235,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-126",
+        "id": "api-observability-logging-code-136",
         "language": "typescript",
-        "filename": "api-observability-logging-126.ts",
+        "filename": "api-observability-logging-136.ts",
         "content": "export declare const TRACER_TOKEN: Token<Tracer>;",
         "executable": false,
         "verificationType": "none",
@@ -7137,9 +7259,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Type-only interface; throws no runtime errors."
       ],
       "code": {
-        "id": "api-observability-logging-code-127",
+        "id": "api-observability-logging-code-137",
         "language": "typescript",
-        "filename": "api-observability-logging-127.ts",
+        "filename": "api-observability-logging-137.ts",
         "content": "export interface TracerOptions {\n    readonly sampler?: Sampler | undefined;\n    readonly processors?: readonly SpanProcessor[] | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -7161,13 +7283,13 @@ const doc: DocItem = {
             "`sampler`",
             "Optional",
             "`Sampler | undefined`",
-            "—"
+            "Sampling policy applied to root and child spans."
           ],
           [
             "`processors`",
             "Optional",
             "`readonly SpanProcessor[] | undefined`",
-            "—"
+            "Ordered SpanProcessor list notified on span start and completion."
           ]
         ]
       }
@@ -7186,9 +7308,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Accepts negative deltas without throwing."
       ],
       "code": {
-        "id": "api-observability-logging-code-128",
+        "id": "api-observability-logging-code-138",
         "language": "typescript",
-        "filename": "api-observability-logging-128.ts",
+        "filename": "api-observability-logging-138.ts",
         "content": "export interface UpDownCounter {\n    readonly name: string;\n    readonly description?: string | undefined;\n    readonly unit?: string | undefined;\n    add(value: number, attributes?: MetricAttributes): void;\n    set(value: number, attributes?: MetricAttributes): void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -7210,31 +7332,31 @@ const doc: DocItem = {
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Metric instrument identifier string."
           ],
           [
             "`description`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Human-readable HELP summary text."
           ],
           [
             "`unit`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional measurement unit."
           ],
           [
             "`add`",
             "Required",
             "`(value: number, attributes?: MetricAttributes) => void`",
-            "—"
+            "Adds a positive or negative delta to the gauge/counter."
           ],
           [
             "`set`",
             "Required",
             "`(value: number, attributes?: MetricAttributes) => void`",
-            "—"
+            "Records an explicit point-in-time numeric value."
           ]
         ]
       }

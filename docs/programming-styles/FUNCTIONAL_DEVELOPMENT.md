@@ -8,13 +8,13 @@ RovixJS treats **functional programming** as a first-class architectural paradig
 
 > [!NOTE]
 > **Prerequisites & How to Run This Track**
-> 1. Scaffold a workspace (or minimal sandbox) configured with `"type": "module"` in `package.json` and `"module": "NodeNext"`, `"strict": true`, `"erasableSyntaxOnly": true` in `tsconfig.json` (see [Installation](../getting-started/INSTALLATION.md)).
+> 1. Scaffold a workspace (or minimal sandbox) configured with `"type": "module"` in `package.json` and `"module": "NodeNext"`, `"strict": true`, `"rootDir": "./"`, `"outDir": "./dist"` in `tsconfig.json` (plus optional `"erasableSyntaxOnly": true` for native Node.js type stripping; see [Installation](../getting-started/INSTALLATION.md)).
 > 2. Place files in `src/functional/` and run TypeScript compilation + Node execution:
 >    ```bash
->    npx tsc --noEmit && npx tsc && node dist/functional/users-api.verify.js
->    node dist/functional/users-api.test.js
+>    npx tsc --noEmit && npx tsc && node dist/src/functional/users-api.verify.js
+>    node dist/src/functional/users-api.test.js
 >    ```
->    Or run `.ts` files directly in development with `tsx`: `npx tsx src/functional/users-api.verify.ts`.
+>    *(If your custom `tsconfig.json` sets `"rootDir": "./src"`, run `node dist/functional/...` instead.)* Or run `.ts` files directly in development with `tsx`: `npx tsx src/functional/users-api.verify.ts`.
 
 ---
 

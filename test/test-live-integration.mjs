@@ -143,12 +143,13 @@ try {
 
   // 3. All Documentation Pages Direct SSR Navigation
   console.log(`\n[3] All ${DOCS_DATA.length} Documentation Pages Direct SSR Navigation`);
-  for (const doc of DOCS_DATA) {
+  for (let i = 0; i < DOCS_DATA.length; i++) {
+    const doc = DOCS_DATA[i];
     const docRes = await rawRequest({
       path: `/docs/${doc.slug}`,
       method: "GET",
     });
-    it(`Doc page /docs/${doc.slug} returns 200 OK and valid JSON-LD breadcrumbs`, () => {
+    it(`Doc page /docs/${doc.slug} returns 200 OK, canonical URL, unique IDs, and JSON-LD breadcrumbs`, () => {
       assert.strictEqual(docRes.statusCode, 200);
       const titleEscaped = doc.title.replace(/&/g, "&amp;");
       const sectionEscaped = doc.section.replace(/&/g, "&amp;");
@@ -162,6 +163,24 @@ try {
       assert(
         docRes.text.includes('"@type":"BreadcrumbList"'),
         "Contains BreadcrumbList JSON-LD",
+      );
+      assert(
+        docRes.text.includes(`/docs/${doc.slug}`),
+        `Contains canonical/path reference for /docs/${doc.slug}`,
+      );
+      assert(docRes.text.includes("<h1"), `Rendered <h1> on /docs/${doc.slug}`);
+      // Verify zero duplicate DOM element IDs in SSR output
+      const ids = Array.from(docRes.text.matchAll(/\sid="([^"]+)"/g)).map((m) => m[1]);
+      const seenIds = new Set();
+      const dupIds = [];
+      for (const id of ids) {
+        if (seenIds.has(id)) dupIds.push(id);
+        seenIds.add(id);
+      }
+      assert.strictEqual(
+        dupIds.length,
+        0,
+        `Duplicate DOM IDs on /docs/${doc.slug}: ${dupIds.slice(0, 5).join(", ")}`,
       );
     });
   }

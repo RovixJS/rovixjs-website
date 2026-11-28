@@ -221,8 +221,8 @@ const doc: DocItem = {
       "level": 3
     },
     {
-      "id": "rovix-generate-guard-style-class-fails-erasablesyntaxonly-check",
-      "text": "`rovix generate guard --style class` Fails `erasableSyntaxOnly` Check",
+      "id": "custom-classes-fail-erasablesyntaxonly-check-ts1294",
+      "text": "Custom Classes Fail `erasableSyntaxOnly` Check (`TS1294`)",
       "level": 3
     },
     {
@@ -561,12 +561,12 @@ const doc: DocItem = {
       ]
     },
     {
-      "title": "`rovix generate guard --style class` Fails `erasableSyntaxOnly` Check",
+      "title": "Custom Classes Fail `erasableSyntaxOnly` Check (`TS1294`)",
       "headingLevel": 3,
       "list": [
-        "**Cause:** The built-in class template emitted by `packages/cli/src/generators/guard.ts` currently writes `constructor(private readonly options: ...)`.",
-        "**Diagnosis:** Running `tsc --noEmit` flags TS1294 on the newly generated class guard file.",
-        "**Solution:** Refactor the generated parameter property into an explicit `readonly #options` field assigned inside the constructor."
+        "**Cause:** Writing TypeScript constructor parameter properties such as `constructor(private readonly options: MyOptions)` instead of explicit class field declarations.",
+        "**Diagnosis:** Running `tsc --noEmit` (with `\"erasableSyntaxOnly\": true`) or `node --experimental-strip-types` flags TS1294 on parameter property syntax.",
+        "**Solution:** Declare fields explicitly on the class body (`private readonly options: MyOptions;` or `readonly #options: MyOptions;`) and assign them inside the constructor body. *(Note: Built-in `@rovixjs-internal/cli` templates, including `rovix generate guard --style class`, already emit explicit fields compliant with `erasableSyntaxOnly`.)*"
       ]
     },
     {

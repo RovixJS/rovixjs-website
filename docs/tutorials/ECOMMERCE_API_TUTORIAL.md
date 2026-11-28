@@ -12,9 +12,9 @@ In this intermediate project, you will build a **two-feature backend** combining
 
 > [!NOTE]
 > **How to Run This Tutorial**
-> Place `src/catalog.feature.ts`, `src/orders.feature.ts`, and `src/main.ts` inside a TypeScript ESM project (`"type": "module"`, `"module": "NodeNext"`), then compile and execute:
+> Place `src/catalog.feature.ts`, `src/orders.feature.ts`, and `src/main.ts` inside a TypeScript ESM project (`"type": "module"`, `"module": "NodeNext"`, `"rootDir": "./"`, `"outDir": "./dist"`), then compile and execute:
 > ```bash
-> npx tsc --noEmit && npx tsc && node dist/main.js
+> npx tsc --noEmit && npx tsc && node dist/src/main.js
 > ```
 
 ---

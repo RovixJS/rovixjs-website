@@ -196,10 +196,10 @@ Each issue follows a predictable workflow: **Error Message -> Root Cause -> Diag
 - **Cause:** Using unbounded high-cardinality attributes (`userId`, full URL path with IDs, UUIDs) on `Counter` / `Histogram`.
 - **Solution:** Restrict attributes to bounded enums (`method`, `route` pattern, `status_code`); RovixJS collapses overflow buckets once `maxCardinality` is reached, but avoiding dynamic attributes preserves clean metrics.
 
-### `rovix generate guard --style class` Fails `erasableSyntaxOnly` Check
-- **Cause:** The built-in class template emitted by `packages/cli/src/generators/guard.ts` currently writes `constructor(private readonly options: ...)`.
-- **Diagnosis:** Running `tsc --noEmit` flags TS1294 on the newly generated class guard file.
-- **Solution:** Refactor the generated parameter property into an explicit `readonly #options` field assigned inside the constructor.
+### Custom Classes Fail `erasableSyntaxOnly` Check (`TS1294`)
+- **Cause:** Writing TypeScript constructor parameter properties such as `constructor(private readonly options: MyOptions)` instead of explicit class field declarations.
+- **Diagnosis:** Running `tsc --noEmit` (with `"erasableSyntaxOnly": true`) or `node --experimental-strip-types` flags TS1294 on parameter property syntax.
+- **Solution:** Declare fields explicitly on the class body (`private readonly options: MyOptions;` or `readonly #options: MyOptions;`) and assign them inside the constructor body. *(Note: Built-in `@rovixjs-internal/cli` templates, including `rovix generate guard --style class`, already emit explicit fields compliant with `erasableSyntaxOnly`.)*
 
 ### Port Already In Use (`EADDRINUSE`) During Vitest Suites
 - **Cause:** Tests hardcoded `port: 3000` instead of ephemeral port binding or failed to close apps cleanly in `afterEach`.

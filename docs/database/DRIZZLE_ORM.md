@@ -221,8 +221,6 @@ export const app = createNodeHttpApplication({
 
 ---
 
----
-
 ## 5B. Dialect Configurations & Migration Workflow (PostgreSQL, MySQL, SQLite)
 
 When scaffolding with `create-rovixjs --starter database --database drizzle --dialect <postgresql|mysql|sqlite>`, RovixJS generates matching driver imports, schema tables, and `drizzle.config.ts`:
@@ -288,6 +286,8 @@ npx drizzle-kit migrate
 # 3. Inspect local data visually in Drizzle Studio
 npx drizzle-kit studio
 ```
+
+---
 
 ## 6. Next Steps
 

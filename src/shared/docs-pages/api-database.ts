@@ -620,7 +620,7 @@ const doc: DocItem = {
           [
             "[`clearDatabaseTokenCache`](#cleardatabasetokencache)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Clears the module-level client and connection DI token caches."
           ],
           [
@@ -674,13 +674,13 @@ const doc: DocItem = {
           [
             "[`createUnavailableConnection`](#createunavailableconnection)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Creates a frozen degraded-mode DatabaseConnection placeholder when an optional connection fails startup."
           ],
           [
             "[`CreateUnavailableConnectionOptions`](#createunavailableconnectionoptions)",
             "`interface`",
-            "Public",
+            "Internal / Plumbing",
             "Configuration interface passed to createUnavailableConnection."
           ],
           [
@@ -854,7 +854,7 @@ const doc: DocItem = {
           [
             "[`normalizeConnectionName`](#normalizeconnectionname)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Validates and normalizes a database connection identifier."
           ],
           [
@@ -931,31 +931,31 @@ const doc: DocItem = {
             "`connections`",
             "Required",
             "`readonly DatabaseHealthStatus[]`",
-            "—"
+            "Individual DatabaseHealthStatus snapshots for each checked connection."
           ],
           [
             "`healthyConnections`",
             "Required",
             "`number`",
-            "—"
+            "Count of connections reporting healthy status."
           ],
           [
             "`status`",
             "Required",
             "`DatabaseHealthStatusType`",
-            "—"
+            "Overall aggregated health (up | degraded | down)."
           ],
           [
             "`timestamp`",
             "Required",
             "`number`",
-            "—"
+            "Unix epoch timestamp in milliseconds when aggregation completed."
           ],
           [
             "`totalConnections`",
             "Required",
             "`number`",
-            "—"
+            "Total registered database connections evaluated."
           ]
         ]
       }
@@ -968,7 +968,7 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { clearDatabaseTokenCache } from \"@rovixjs-internal/database\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Clears the module-level client and connection DI token caches.",
         "**Behavior & Lifecycle:** Calls clear() on both clientTokenCache and connectionTokenCache Maps so subsequent getDatabaseToken/getDatabaseConnectionToken calls mint fresh Token instances.",
         "**Returns:** void",
@@ -1030,6 +1030,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-4",
+        "language": "typescript",
+        "filename": "api-database-4.ts",
+        "content": "import { createDatabaseConnection } from \"@rovixjs-internal/database\";\n\nconst conn = createDatabaseConnection({\n  client: { ok: true },\n  kind: \"custom\",\n  name: \"cache\",\n  close: () => undefined,\n});",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`CreateDatabaseConnectionOptions`](#createdatabaseconnectionoptions) · [`createUnavailableConnection`](#createunavailableconnection) · [`DatabaseDisposalError`](#databasedisposalerror)"
     },
     {
@@ -1043,9 +1055,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-4",
+        "id": "api-database-code-5",
         "language": "typescript",
-        "filename": "api-database-4.ts",
+        "filename": "api-database-5.ts",
         "content": "export interface CreateDatabaseConnectionOptions<TClient> {\n    readonly client: TClient;\n    readonly close: (signal?: AbortSignal) => Promise<void> | void;\n    readonly initialState?: DatabaseLifecycleState | undefined;\n    readonly kind: DatabaseKind;\n    readonly name: string;\n    readonly ping?: ((signal?: AbortSignal) => Promise<DatabaseHealthStatus> | DatabaseHealthStatus) | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1067,37 +1079,37 @@ const doc: DocItem = {
             "`client`",
             "Required",
             "`TClient`",
-            "—"
+            "Underlying native client/pool instance exposed via DI."
           ],
           [
             "`close`",
             "Required",
             "`(signal?: AbortSignal) => Promise<void> | void`",
-            "—"
+            "Teardown callback invoked during application shutdown to close connections or pools."
           ],
           [
             "`initialState`",
             "Optional",
             "`DatabaseLifecycleState | undefined`",
-            "—"
+            "Optional initial lifecycle state overriding \"connected\"."
           ],
           [
             "`kind`",
             "Required",
             "`DatabaseKind`",
-            "—"
+            "Normalized DatabaseKind identifier (\"prisma\" | \"drizzle\" | \"mongoose\" | \"custom\" | etc.)."
           ],
           [
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Unique connection identifier (normalized lowercase, e.g. \"default\")."
           ],
           [
             "`ping`",
             "Optional",
             "`((signal?: AbortSignal) => Promise<DatabaseHealthStatus> | DatabaseHealthStatus) | undefined`",
-            "—"
+            "Optional readiness probe callback executed by DatabaseHealthChecker."
           ]
         ]
       }
@@ -1117,9 +1129,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws synchronously on invalid connection name; at initialization throws DatabaseInitializationError (with redacted cause) if connection fails and optional is not true."
       ],
       "code": {
-        "id": "api-database-code-5",
+        "id": "api-database-code-6",
         "language": "typescript",
-        "filename": "api-database-5.ts",
+        "filename": "api-database-6.ts",
         "content": "export declare function createDatabaseFeature<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(options: DatabaseFeatureOptions<TClient, TOptions>): FeatureDefinition;",
         "executable": false,
         "verificationType": "none",
@@ -1147,6 +1159,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-7",
+        "language": "typescript",
+        "filename": "api-database-7.ts",
+        "content": "import { createDatabaseFeature, createMockDatabaseAdapter } from \"@rovixjs-internal/database\";\n\nconst feature = createDatabaseFeature({\n  adapter: createMockDatabaseAdapter({ name: \"notes\" }),\n  name: \"notes\",\n  options: { url: \"postgres://localhost:5432/notes\" },\n});",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`defineDatabaseFeature`](#definedatabasefeature) · [`DatabaseFeatureOptions`](#databasefeatureoptions) · [`DatabaseRegistry`](#databaseregistry)"
     },
     {
@@ -1161,9 +1185,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Does not throw synchronously; propagates whatever connection.ping(signal) returns or rejects with."
       ],
       "code": {
-        "id": "api-database-code-6",
+        "id": "api-database-code-8",
         "language": "typescript",
-        "filename": "api-database-6.ts",
+        "filename": "api-database-8.ts",
         "content": "export declare function createDatabaseHealthCheck(connection: DatabaseConnection): DatabaseHealthCheck;",
         "executable": false,
         "verificationType": "none",
@@ -1191,6 +1215,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-9",
+        "language": "typescript",
+        "filename": "api-database-9.ts",
+        "content": "import { createDatabaseConnection, createDatabaseHealthCheck } from \"@rovixjs-internal/database\";\n\nconst conn = createDatabaseConnection({ client: {}, kind: \"custom\", name: \"default\", close: () => {} });\nconst check = createDatabaseHealthCheck(conn);",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`DatabaseHealthCheck`](#databasehealthcheck) · [`createDatabaseHealthChecker`](#createdatabasehealthchecker) · [`DatabaseConnection`](#databaseconnection)"
     },
     {
@@ -1205,9 +1241,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** check() throws TypeError/DatabaseError if name is invalid and throws DatabaseNotFoundError if the normalized name is absent from the connection Map."
       ],
       "code": {
-        "id": "api-database-code-7",
+        "id": "api-database-code-10",
         "language": "typescript",
-        "filename": "api-database-7.ts",
+        "filename": "api-database-10.ts",
         "content": "export declare function createDatabaseHealthChecker(connections: readonly DatabaseConnection[]): DatabaseHealthChecker;",
         "executable": false,
         "verificationType": "none",
@@ -1237,9 +1273,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-database-code-8",
+        "id": "api-database-code-11",
         "language": "typescript",
-        "filename": "api-database-8.ts",
+        "filename": "api-database-11.ts",
         "content": "import { createApplication } from \"@rovixjs-internal/core\";\nimport {\n  createDatabaseFeature,\n  createDatabaseHealthChecker,\n  createMockDatabaseAdapter,\n  getDatabaseConnectionToken,\n} from \"@rovixjs-internal/database\";\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createDatabaseFeature({ adapter: createMockDatabaseAdapter(), name: \"main\", options: {} })],\n});\nawait app.initialize();\nconst conn = app.container!.get(getDatabaseConnectionToken(\"main\"));\nconst report = await createDatabaseHealthChecker([conn]).checkAll();\nconsole.log(report.status);\nawait app.shutdown();",
         "executable": true,
         "verificationType": "execute",
@@ -1261,9 +1297,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws."
       ],
       "code": {
-        "id": "api-database-code-9",
+        "id": "api-database-code-12",
         "language": "typescript",
-        "filename": "api-database-9.ts",
+        "filename": "api-database-12.ts",
         "content": "export declare function createDatabaseRegistry(): DatabaseRegistry;",
         "executable": false,
         "verificationType": "none",
@@ -1274,9 +1310,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-database-code-10",
+        "id": "api-database-code-13",
         "language": "typescript",
-        "filename": "api-database-10.ts",
+        "filename": "api-database-13.ts",
         "content": "import { createDatabaseRegistry, createMockDatabaseAdapter } from \"@rovixjs-internal/database\";\n\nconst dbFeature = createDatabaseRegistry()\n  .register({ name: \"primary\", adapter: createMockDatabaseAdapter(), options: {} })\n  .toFeature({ global: true });\nvoid dbFeature;",
         "executable": false,
         "verificationType": "compile",
@@ -1298,9 +1334,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError if name is not a string; throws DatabaseError (code 'INVALID_CONNECTION_NAME') if empty or invalid format."
       ],
       "code": {
-        "id": "api-database-code-11",
+        "id": "api-database-code-14",
         "language": "typescript",
-        "filename": "api-database-11.ts",
+        "filename": "api-database-14.ts",
         "content": "export declare function createDatabaseToken<TClient = unknown>(name?: string): Token<TClient>;",
         "executable": false,
         "verificationType": "none",
@@ -1342,9 +1378,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** connect() throws DatabaseConnectionError if signal?.aborted === true or shouldFailConnect === true (or throws custom connectError); close() rejects with closeError or Error when shouldFailClose === true (wrapped by createDatabaseConnection into DatabaseDisposalError); ping() throws pingError or Error when shouldFailPing === true (converted by createDatabaseConnection to status 'unhealthy')."
       ],
       "code": {
-        "id": "api-database-code-12",
+        "id": "api-database-code-15",
         "language": "typescript",
-        "filename": "api-database-12.ts",
+        "filename": "api-database-15.ts",
         "content": "export declare function createMockDatabaseAdapter<TClient = MockDatabaseClient, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(adapterOptions?: MockDatabaseAdapterOptions<TClient>): MockDatabaseAdapter<TClient, TOptions>;",
         "executable": false,
         "verificationType": "none",
@@ -1374,9 +1410,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-database-code-13",
+        "id": "api-database-code-16",
         "language": "typescript",
-        "filename": "api-database-13.ts",
+        "filename": "api-database-16.ts",
         "content": "import { createMockDatabaseAdapter } from \"@rovixjs-internal/database\";\n\nconst adapter = createMockDatabaseAdapter({ name: \"test-db\" });\nconst conn = await adapter.connect({});\nawait conn.client.query(\"SELECT 1\");\nawait conn.close();",
         "executable": false,
         "verificationType": "compile",
@@ -1391,16 +1427,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { createUnavailableConnection } from \"@rovixjs-internal/database\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Creates a frozen degraded-mode DatabaseConnection placeholder when an optional connection fails startup.",
         "**Behavior & Lifecycle:** Normalizes options.name and redacts options.cause via redactDatabaseError; ping() resolves to frozen status with error 'ConnectionUnavailable', latencyMs 0, and current timestamp.",
         "**Returns:** Frozen DatabaseConnection<TClient> with state 'failed', client as undefined, no-op close(), and ping() resolving to status 'unavailable'.",
         "**Errors & Edge Cases:** Throws TypeError or DatabaseError if options.name fails normalizeConnectionName."
       ],
       "code": {
-        "id": "api-database-code-14",
+        "id": "api-database-code-17",
         "language": "typescript",
-        "filename": "api-database-14.ts",
+        "filename": "api-database-17.ts",
         "content": "export declare function createUnavailableConnection<TClient = unknown>(options: CreateUnavailableConnectionOptions): DatabaseConnection<TClient>;",
         "executable": false,
         "verificationType": "none",
@@ -1435,15 +1471,15 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import type { CreateUnavailableConnectionOptions } from \"@rovixjs-internal/database\";`",
-        "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `interface` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Configuration interface passed to createUnavailableConnection.",
         "**Behavior & Lifecycle:** Requires kind and name, with optional cause and adapterName (adapterName is currently ignored in implementation).",
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-15",
+        "id": "api-database-code-18",
         "language": "typescript",
-        "filename": "api-database-15.ts",
+        "filename": "api-database-18.ts",
         "content": "export interface CreateUnavailableConnectionOptions {\n    readonly adapterName?: string | undefined;\n    readonly cause?: unknown;\n    readonly kind: DatabaseKind;\n    readonly name: string;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1465,25 +1501,25 @@ const doc: DocItem = {
             "`adapterName`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Adapter package identifier displayed in unavailable error diagnostics."
           ],
           [
             "`cause`",
             "Optional",
             "`unknown`",
-            "—"
+            "Original initialization error stored internally and sanitized on diagnostics."
           ],
           [
             "`kind`",
             "Required",
             "`DatabaseKind`",
-            "—"
+            "DatabaseKind classification of the failed optional connection."
           ],
           [
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Normalized connection name for which a degraded fallback proxy was created."
           ]
         ]
       }
@@ -1502,9 +1538,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Implementations typically throw DatabaseConnectionError or DatabaseInitializationError on startup failure or signal abort."
       ],
       "code": {
-        "id": "api-database-code-16",
+        "id": "api-database-code-19",
         "language": "typescript",
-        "filename": "api-database-16.ts",
+        "filename": "api-database-19.ts",
         "content": "export interface DatabaseAdapter<TClient = unknown, TOptions = DatabaseConnectionOptions> {\n    readonly kind: DatabaseKind;\n    readonly name: string;\n    connect(options: TOptions, signal?: AbortSignal): Promise<DatabaseConnection<TClient>>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1526,19 +1562,19 @@ const doc: DocItem = {
             "`kind`",
             "Required",
             "`DatabaseKind`",
-            "—"
+            "Engine/ORM adapter kind identifier."
           ],
           [
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Adapter identifier label used in logs and health checks."
           ],
           [
             "`connect`",
             "Required",
             "`(options: TOptions, signal?: AbortSignal) => Promise<DatabaseConnection<TClient>>`",
-            "—"
+            "Asynchronous factory establishing and returning an active DatabaseConnection."
           ]
         ]
       }
@@ -1557,9 +1593,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** close(signal?) throws DatabaseDisposalError on teardown failure when implemented via createDatabaseConnection."
       ],
       "code": {
-        "id": "api-database-code-17",
+        "id": "api-database-code-20",
         "language": "typescript",
-        "filename": "api-database-17.ts",
+        "filename": "api-database-20.ts",
         "content": "export interface DatabaseConnection<TClient = unknown> {\n    readonly client: TClient;\n    readonly kind: DatabaseKind;\n    readonly name: string;\n    readonly state: DatabaseLifecycleState;\n    close(signal?: AbortSignal): Promise<void>;\n    ping(signal?: AbortSignal): Promise<DatabaseHealthStatus>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1581,37 +1617,37 @@ const doc: DocItem = {
             "`client`",
             "Required",
             "`TClient`",
-            "—"
+            "Native database or ORM client instance."
           ],
           [
             "`kind`",
             "Required",
             "`DatabaseKind`",
-            "—"
+            "Adapter kind classification."
           ],
           [
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Normalized connection name."
           ],
           [
             "`state`",
             "Required",
             "`DatabaseLifecycleState`",
-            "—"
+            "Current DatabaseLifecycleState (connecting | connected | degraded | closing | closed | error)."
           ],
           [
             "`close`",
             "Required",
             "`(signal?: AbortSignal) => Promise<void>`",
-            "—"
+            "Closes the database connection/pool cleanly with optional AbortSignal timeout."
           ],
           [
             "`ping`",
             "Required",
             "`(signal?: AbortSignal) => Promise<DatabaseHealthStatus>`",
-            "—"
+            "Runs a live readiness health probe returning DatabaseHealthStatus."
           ]
         ]
       }
@@ -1630,9 +1666,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Constructs an Error instance with code 'DATABASE_CONNECTION_ERROR'."
       ],
       "code": {
-        "id": "api-database-code-18",
+        "id": "api-database-code-21",
         "language": "typescript",
-        "filename": "api-database-18.ts",
+        "filename": "api-database-21.ts",
         "content": "export declare class DatabaseConnectionError extends DatabaseError {\n    constructor(message: string, options?: Omit<DatabaseErrorOptions, \"code\">);\n}",
         "executable": false,
         "verificationType": "none",
@@ -1679,9 +1715,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Invalid name values fail when passed through normalizeConnectionName."
       ],
       "code": {
-        "id": "api-database-code-19",
+        "id": "api-database-code-22",
         "language": "typescript",
-        "filename": "api-database-19.ts",
+        "filename": "api-database-22.ts",
         "content": "export interface DatabaseConnectionOptions {\n    readonly connectTimeoutMs?: number | undefined;\n    readonly disconnectTimeoutMs?: number | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly url?: string | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1703,31 +1739,31 @@ const doc: DocItem = {
             "`connectTimeoutMs`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Timeout in milliseconds applied while establishing the initial connection."
           ],
           [
             "`disconnectTimeoutMs`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Timeout in milliseconds enforced during graceful shutdown teardown."
           ],
           [
             "`name`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Logical connection identifier (defaults to \"default\")."
           ],
           [
             "`optional`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "When true, startup failure creates a degraded connection instead of aborting boot."
           ],
           [
             "`url`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional database connection string (automatically redacted in errors/diagnostics)."
           ]
         ]
       }
@@ -1746,9 +1782,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Constructs an Error instance with code 'DATABASE_DISPOSAL_ERROR'."
       ],
       "code": {
-        "id": "api-database-code-20",
+        "id": "api-database-code-23",
         "language": "typescript",
-        "filename": "api-database-20.ts",
+        "filename": "api-database-23.ts",
         "content": "export declare class DatabaseDisposalError extends DatabaseError {\n    constructor(message: string, options?: Omit<DatabaseErrorOptions, \"code\">);\n}",
         "executable": false,
         "verificationType": "none",
@@ -1795,9 +1831,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Constructs an Error instance with code 'DATABASE_DUPLICATE_CONNECTION'."
       ],
       "code": {
-        "id": "api-database-code-21",
+        "id": "api-database-code-24",
         "language": "typescript",
-        "filename": "api-database-21.ts",
+        "filename": "api-database-24.ts",
         "content": "export declare class DatabaseDuplicateConnectionError extends DatabaseError {\n    constructor(connectionName: string);\n}",
         "executable": false,
         "verificationType": "none",
@@ -1838,9 +1874,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Base Error subclass; if message is non-string at runtime redactDatabaseSecrets coerces it to empty string."
       ],
       "code": {
-        "id": "api-database-code-22",
+        "id": "api-database-code-25",
         "language": "typescript",
-        "filename": "api-database-22.ts",
+        "filename": "api-database-25.ts",
         "content": "export declare class DatabaseError extends Error {\n    readonly code: string;\n    readonly connectionName?: string | undefined;\n    readonly diagnostic?: Readonly<Record<string, unknown>> | undefined;\n    constructor(message: string, options?: DatabaseErrorOptions);\n    toDiagnostic(): Readonly<Record<string, unknown>>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1887,25 +1923,25 @@ const doc: DocItem = {
             "`code`",
             "readonly property (required)",
             "`string`",
-            "—"
+            "Structured database error code (for example ROVIX_DB_CONNECTION_FAILED)."
           ],
           [
             "`connectionName`",
             "readonly property (optional)",
             "`string | undefined`",
-            "—"
+            "Normalized connection name associated with the error when known."
           ],
           [
             "`diagnostic`",
             "readonly property (optional)",
             "`Readonly<Record<string, unknown>> | undefined`",
-            "—"
+            "Redacted diagnostic metadata safe to inspect in structured logs."
           ],
           [
             "`toDiagnostic`",
             "method",
             "`toDiagnostic(): Readonly<Record<string, unknown>>`",
-            "—"
+            "Returns sanitized diagnostic object with connection credentials stripped."
           ]
         ]
       }
@@ -1924,9 +1960,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-23",
+        "id": "api-database-code-26",
         "language": "typescript",
-        "filename": "api-database-23.ts",
+        "filename": "api-database-26.ts",
         "content": "export interface DatabaseErrorOptions {\n    readonly cause?: unknown;\n    readonly code?: string | undefined;\n    readonly connectionName?: string | undefined;\n    readonly diagnostic?: Readonly<Record<string, unknown>> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1948,25 +1984,25 @@ const doc: DocItem = {
             "`cause`",
             "Optional",
             "`unknown`",
-            "—"
+            "Original underlying database driver or connection error."
           ],
           [
             "`code`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional machine-readable database error code override."
           ],
           [
             "`connectionName`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Logical connection name associated with the failure."
           ],
           [
             "`diagnostic`",
             "Optional",
             "`Readonly<Record<string, unknown>> | undefined`",
-            "—"
+            "Additional redacted diagnostic properties."
           ]
         ]
       }
@@ -1985,9 +2021,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-24",
+        "id": "api-database-code-27",
         "language": "typescript",
-        "filename": "api-database-24.ts",
+        "filename": "api-database-27.ts",
         "content": "export interface DatabaseFeatureOptions<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions> {\n    readonly adapter: DatabaseAdapter<TClient, TOptions>;\n    readonly connectionToken?: Token<DatabaseConnection<TClient>> | undefined;\n    readonly global?: boolean | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options: TOptions;\n    readonly token?: Token<TClient> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2009,43 +2045,43 @@ const doc: DocItem = {
             "`adapter`",
             "Required",
             "`DatabaseAdapter<TClient, TOptions>`",
-            "—"
+            "DatabaseAdapter implementation handling connect, ping, and close."
           ],
           [
             "`connectionToken`",
             "Optional",
             "`Token<DatabaseConnection<TClient>> | undefined`",
-            "—"
+            "Optional override token receiving the full DatabaseConnection wrapper."
           ],
           [
             "`global`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Exposes database client and connection tokens globally to all features when true."
           ],
           [
             "`name`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Logical connection name and feature suffix (defaults to \"default\")."
           ],
           [
             "`optional`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Marks this connection non-fatal during startup initialization when true."
           ],
           [
             "`options`",
             "Required",
             "`TOptions`",
-            "—"
+            "Driver/adapter-specific connection options forwarded to adapter.connect()."
           ],
           [
             "`token`",
             "Optional",
             "`Token<TClient> | undefined`",
-            "—"
+            "Optional override DI token receiving the raw client directly."
           ]
         ]
       }
@@ -2064,9 +2100,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None defined on the interface; createDatabaseHealthCheck delegates to connection.ping(signal)."
       ],
       "code": {
-        "id": "api-database-code-25",
+        "id": "api-database-code-28",
         "language": "typescript",
-        "filename": "api-database-25.ts",
+        "filename": "api-database-28.ts",
         "content": "export interface DatabaseHealthCheck {\n    readonly name: string;\n    check(signal?: AbortSignal): Promise<DatabaseHealthStatus>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2088,13 +2124,13 @@ const doc: DocItem = {
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Normalized connection name reported by this health check."
           ],
           [
             "`check`",
             "Required",
             "`(signal?: AbortSignal) => Promise<DatabaseHealthStatus>`",
-            "—"
+            "Executes connection.ping() with timing and error normalization."
           ]
         ]
       }
@@ -2113,9 +2149,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Implementations may throw DatabaseNotFoundError when check() targets an unknown name."
       ],
       "code": {
-        "id": "api-database-code-26",
+        "id": "api-database-code-29",
         "language": "typescript",
-        "filename": "api-database-26.ts",
+        "filename": "api-database-29.ts",
         "content": "export interface DatabaseHealthChecker {\n    check(name?: string, signal?: AbortSignal): Promise<DatabaseHealthStatus>;\n    checkAll(signal?: AbortSignal): Promise<AggregateDatabaseHealth>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2137,13 +2173,13 @@ const doc: DocItem = {
             "`check`",
             "Required",
             "`(name?: string, signal?: AbortSignal) => Promise<DatabaseHealthStatus>`",
-            "—"
+            "Runs a single named connection health check (defaults to \"default\")."
           ],
           [
             "`checkAll`",
             "Required",
             "`(signal?: AbortSignal) => Promise<AggregateDatabaseHealth>`",
-            "—"
+            "Runs health checks across all registered connections and computes AggregateDatabaseHealth."
           ]
         ]
       }
@@ -2162,9 +2198,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Message strings returned through createDatabaseConnection.ping() are passed through redactDatabaseSecrets."
       ],
       "code": {
-        "id": "api-database-code-27",
+        "id": "api-database-code-30",
         "language": "typescript",
-        "filename": "api-database-27.ts",
+        "filename": "api-database-30.ts",
         "content": "export interface DatabaseHealthStatus {\n    readonly details?: Readonly<Record<string, unknown>> | undefined;\n    readonly error?: string | undefined;\n    readonly latencyMs: number;\n    readonly message?: string | undefined;\n    readonly name: string;\n    readonly status: DatabaseHealthStatusType;\n    readonly timestamp: number;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2186,43 +2222,43 @@ const doc: DocItem = {
             "`details`",
             "Optional",
             "`Readonly<Record<string, unknown>> | undefined`",
-            "—"
+            "Optional sanitized metadata returned by the adapter ping probe."
           ],
           [
             "`error`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Redacted error summary string when status is \"down\" or \"degraded\"."
           ],
           [
             "`latencyMs`",
             "Required",
             "`number`",
-            "—"
+            "Elapsed readiness probe latency in milliseconds."
           ],
           [
             "`message`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional status description string."
           ],
           [
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Normalized connection name evaluated."
           ],
           [
             "`status`",
             "Required",
             "`DatabaseHealthStatusType`",
-            "—"
+            "Computed connection health (\"up\" | \"degraded\" | \"down\")."
           ],
           [
             "`timestamp`",
             "Required",
             "`number`",
-            "—"
+            "Unix epoch timestamp in milliseconds when check completed."
           ]
         ]
       }
@@ -2241,9 +2277,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
-        "id": "api-database-code-28",
+        "id": "api-database-code-31",
         "language": "typescript",
-        "filename": "api-database-28.ts",
+        "filename": "api-database-31.ts",
         "content": "export type DatabaseHealthStatusType = \"healthy\" | \"unhealthy\" | \"unavailable\" | \"degraded\";",
         "executable": false,
         "verificationType": "none",
@@ -2265,9 +2301,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Constructs an Error instance with code 'DATABASE_INITIALIZATION_ERROR'."
       ],
       "code": {
-        "id": "api-database-code-29",
+        "id": "api-database-code-32",
         "language": "typescript",
-        "filename": "api-database-29.ts",
+        "filename": "api-database-32.ts",
         "content": "export declare class DatabaseInitializationError extends DatabaseError {\n    constructor(message: string, options?: Omit<DatabaseErrorOptions, \"code\">);\n}",
         "executable": false,
         "verificationType": "none",
@@ -2314,9 +2350,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
-        "id": "api-database-code-30",
+        "id": "api-database-code-33",
         "language": "typescript",
-        "filename": "api-database-30.ts",
+        "filename": "api-database-33.ts",
         "content": "export type DatabaseKind = \"sql\" | \"mongodb\" | \"custom\";",
         "executable": false,
         "verificationType": "none",
@@ -2338,9 +2374,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
-        "id": "api-database-code-31",
+        "id": "api-database-code-34",
         "language": "typescript",
-        "filename": "api-database-31.ts",
+        "filename": "api-database-34.ts",
         "content": "export type DatabaseLifecycleState = \"disconnected\" | \"connecting\" | \"connected\" | \"disconnecting\" | \"failed\";",
         "executable": false,
         "verificationType": "none",
@@ -2362,9 +2398,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Constructs an Error instance with code 'DATABASE_NOT_FOUND'."
       ],
       "code": {
-        "id": "api-database-code-32",
+        "id": "api-database-code-35",
         "language": "typescript",
-        "filename": "api-database-32.ts",
+        "filename": "api-database-35.ts",
         "content": "export declare class DatabaseNotFoundError extends DatabaseError {\n    constructor(connectionName: string);\n}",
         "executable": false,
         "verificationType": "none",
@@ -2405,9 +2441,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-33",
+        "id": "api-database-code-36",
         "language": "typescript",
-        "filename": "api-database-33.ts",
+        "filename": "api-database-36.ts",
         "content": "export interface DatabaseRegistration<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions> {\n    readonly adapter: DatabaseAdapter<TClient, TOptions>;\n    readonly connectionToken?: Token<DatabaseConnection<TClient>> | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options: TOptions;\n    readonly token?: Token<TClient> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2429,37 +2465,37 @@ const doc: DocItem = {
             "`adapter`",
             "Required",
             "`DatabaseAdapter<TClient, TOptions>`",
-            "—"
+            "DatabaseAdapter registered for this named connection."
           ],
           [
             "`connectionToken`",
             "Optional",
             "`Token<DatabaseConnection<TClient>> | undefined`",
-            "—"
+            "Optional explicit token binding for the DatabaseConnection wrapper."
           ],
           [
             "`name`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional connection name overriding options.name (defaults to \"default\")."
           ],
           [
             "`optional`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Allows application boot to continue in degraded state if connecting fails."
           ],
           [
             "`options`",
             "Required",
             "`TOptions`",
-            "—"
+            "Connection options passed to adapter.connect()."
           ],
           [
             "`token`",
             "Optional",
             "`Token<TClient> | undefined`",
-            "—"
+            "Optional explicit DI token binding for the native client."
           ]
         ]
       }
@@ -2478,9 +2514,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** register() throws DatabaseDuplicateConnectionError on duplicate normalized names; get() throws DatabaseNotFoundError when missing; register/has/get throw TypeError or DatabaseError on invalid connection names; connection initialization throws DatabaseInitializationError when non-optional."
       ],
       "code": {
-        "id": "api-database-code-34",
+        "id": "api-database-code-37",
         "language": "typescript",
-        "filename": "api-database-34.ts",
+        "filename": "api-database-37.ts",
         "content": "export declare class DatabaseRegistry {\n    #private;\n    register<TClient, TOptions extends DatabaseConnectionOptions>(registration: DatabaseRegistration<TClient, TOptions>): this;\n    has(name: string): boolean;\n    get<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(name: string): DatabaseRegistration<TClient, TOptions>;\n    getNames(): readonly string[];\n    clear(): void;\n    toFeature(options?: {\n        readonly global?: boolean;\n        readonly name?: string;\n    }): FeatureDefinition;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2502,39 +2538,51 @@ const doc: DocItem = {
             "`register`",
             "method",
             "`register<TClient, TOptions extends DatabaseConnectionOptions>(registration: DatabaseRegistration<TClient, TOptions>): this`",
-            "—"
+            "Registers a named DatabaseRegistration entry fluently and validates uniqueness."
           ],
           [
             "`has`",
             "method",
             "`has(name: string): boolean`",
-            "—"
+            "Checks whether a normalized connection name is registered."
           ],
           [
             "`get`",
             "method",
             "`get<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(name: string): DatabaseRegistration<TClient, TOptions>`",
-            "—"
+            "Retrieves a registered DatabaseRegistration by name or throws DatabaseNotFoundError."
           ],
           [
             "`getNames`",
             "method",
             "`getNames(): readonly string[]`",
-            "—"
+            "Returns a frozen list of all registered connection names."
           ],
           [
             "`clear`",
             "method",
             "`clear(): void`",
-            "—"
+            "Removes all registrations from the registry instance."
           ],
           [
             "`toFeature`",
             "method",
             "`toFeature(options?: { readonly global?: boolean; readonly name?: string; }): FeatureDefinition`",
-            "—"
+            "Compiles all registered connections into a single Core FeatureDefinition."
           ]
         ]
+      }
+    },
+    {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-38",
+        "language": "typescript",
+        "filename": "api-database-38.ts",
+        "content": "import { DatabaseRegistry, createMockDatabaseAdapter, MockDatabaseClient } from \"@rovixjs-internal/database\";\n\nconst registry = new DatabaseRegistry().register({\n  adapter: createMockDatabaseAdapter<MockDatabaseClient>({ name: \"mock\" }),\n  name: \"primary\",\n  options: { url: \"postgres://localhost:5432/app\" },\n});\nconst dbFeature = registry.toFeature({ global: true });",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -2551,9 +2599,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-35",
+        "id": "api-database-code-39",
         "language": "typescript",
-        "filename": "api-database-35.ts",
+        "filename": "api-database-39.ts",
         "content": "export interface DatabaseTransactional<TClient = unknown, TResult = unknown> {\n    transaction<R = TResult>(handler: (tx: TClient) => Promise<R>, options?: TransactionOptions): Promise<R>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2575,7 +2623,7 @@ const doc: DocItem = {
             "`transaction`",
             "Required",
             "`<R = TResult>(handler: (tx: TClient) => Promise<R>, options?: TransactionOptions) => Promise<R>`",
-            "—"
+            "Executes an async unit-of-work callback with a scoped transactional client."
           ]
         ]
       }
@@ -2594,9 +2642,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-36",
+        "id": "api-database-code-40",
         "language": "typescript",
-        "filename": "api-database-36.ts",
+        "filename": "api-database-40.ts",
         "content": "export interface DatabaseTransactionContext<TTransactionClient = unknown> {\n    readonly transaction: TTransactionClient;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2618,7 +2666,7 @@ const doc: DocItem = {
             "`transaction`",
             "Required",
             "`TTransactionClient`",
-            "—"
+            "Active transaction-scoped database/ORM client instance."
           ]
         ]
       }
@@ -2638,9 +2686,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Identical to createDatabaseFeature."
       ],
       "code": {
-        "id": "api-database-code-37",
+        "id": "api-database-code-41",
         "language": "typescript",
-        "filename": "api-database-37.ts",
+        "filename": "api-database-41.ts",
         "content": "export declare const defineDatabaseFeature: typeof createDatabaseFeature;",
         "executable": false,
         "verificationType": "none",
@@ -2663,9 +2711,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError if name is not a string; throws DatabaseError (code 'INVALID_CONNECTION_NAME') if invalid."
       ],
       "code": {
-        "id": "api-database-code-38",
+        "id": "api-database-code-42",
         "language": "typescript",
-        "filename": "api-database-38.ts",
+        "filename": "api-database-42.ts",
         "content": "export declare function getDatabaseConnectionToken<TClient = unknown>(name?: string): Token<DatabaseConnection<TClient>>;",
         "executable": false,
         "verificationType": "none",
@@ -2707,9 +2755,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError if name is not a string; throws DatabaseError (code 'INVALID_CONNECTION_NAME') if invalid."
       ],
       "code": {
-        "id": "api-database-code-39",
+        "id": "api-database-code-43",
         "language": "typescript",
-        "filename": "api-database-39.ts",
+        "filename": "api-database-43.ts",
         "content": "export declare function getDatabaseToken<TClient = unknown>(name?: string): Token<TClient>;",
         "executable": false,
         "verificationType": "none",
@@ -2737,6 +2785,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-44",
+        "language": "typescript",
+        "filename": "api-database-44.ts",
+        "content": "import { getDatabaseToken } from \"@rovixjs-internal/database\";\n\nconst DB_TOKEN = getDatabaseToken<{ query(sql: string): Promise<unknown> }>(\"primary\");",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`getDatabaseConnectionToken`](#getdatabaseconnectiontoken) · [`createDatabaseToken`](#createdatabasetoken) · [`clearDatabaseTokenCache`](#cleardatabasetokencache)"
     },
     {
@@ -2750,9 +2810,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
-        "id": "api-database-code-40",
+        "id": "api-database-code-45",
         "language": "typescript",
-        "filename": "api-database-40.ts",
+        "filename": "api-database-45.ts",
         "content": "export type IsolationLevel = \"read-uncommitted\" | \"read-committed\" | \"repeatable-read\" | \"serializable\" | \"snapshot\";",
         "executable": false,
         "verificationType": "none",
@@ -2774,9 +2834,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-41",
+        "id": "api-database-code-46",
         "language": "typescript",
-        "filename": "api-database-41.ts",
+        "filename": "api-database-46.ts",
         "content": "export interface MockDatabaseAdapter<TClient = MockDatabaseClient, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions> extends DatabaseAdapter<TClient, TOptions> {\n    readonly closeCalls: number;\n    readonly connectCalls: number;\n    readonly lastConnectedOptions: TOptions | undefined;\n    readonly pingCalls: number;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2798,25 +2858,25 @@ const doc: DocItem = {
             "`closeCalls`",
             "Required",
             "`number`",
-            "—"
+            "Recorded count of close() calls triggered during shutdown tests."
           ],
           [
             "`connectCalls`",
             "Required",
             "`number`",
-            "—"
+            "Recorded count of connect() calls triggered during boot tests."
           ],
           [
             "`lastConnectedOptions`",
             "Required",
             "`TOptions | undefined`",
-            "—"
+            "Most recent connection options received by connect()."
           ],
           [
             "`pingCalls`",
             "Required",
             "`number`",
-            "—"
+            "Recorded count of readiness ping() calls during health check tests."
           ]
         ]
       }
@@ -2835,9 +2895,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-42",
+        "id": "api-database-code-47",
         "language": "typescript",
-        "filename": "api-database-42.ts",
+        "filename": "api-database-47.ts",
         "content": "export interface MockDatabaseAdapterOptions<TClient = MockDatabaseClient> {\n    readonly client?: TClient | undefined;\n    readonly closeError?: Error | undefined;\n    readonly connectDelayMs?: number | undefined;\n    readonly connectError?: Error | undefined;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly pingDelayMs?: number | undefined;\n    readonly pingError?: Error | undefined;\n    readonly shouldFailClose?: boolean | undefined;\n    readonly shouldFailConnect?: boolean | undefined;\n    readonly shouldFailPing?: boolean | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2859,67 +2919,67 @@ const doc: DocItem = {
             "`client`",
             "Optional",
             "`TClient | undefined`",
-            "—"
+            "Optional custom mock client object returned when connect() resolves."
           ],
           [
             "`closeError`",
             "Optional",
             "`Error | undefined`",
-            "—"
+            "Custom Error thrown on close() when simulating teardown failure."
           ],
           [
             "`connectDelayMs`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Simulated async connection latency in milliseconds."
           ],
           [
             "`connectError`",
             "Optional",
             "`Error | undefined`",
-            "—"
+            "Custom Error thrown on connect() when testing startup rollback."
           ],
           [
             "`kind`",
             "Optional",
             "`DatabaseKind | undefined`",
-            "—"
+            "Custom DatabaseKind label reported by the mock adapter."
           ],
           [
             "`name`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Mock adapter name (default \"mock\")."
           ],
           [
             "`pingDelayMs`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Simulated health probe latency in milliseconds."
           ],
           [
             "`pingError`",
             "Optional",
             "`Error | undefined`",
-            "—"
+            "Custom Error thrown on ping() to test degraded readiness states."
           ],
           [
             "`shouldFailClose`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "When true, makes close() reject automatically."
           ],
           [
             "`shouldFailConnect`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "When true, makes connect() reject automatically."
           ],
           [
             "`shouldFailPing`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "When true, makes ping() report down/reject automatically."
           ]
         ]
       }
@@ -2938,9 +2998,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never rejects on default mock client."
       ],
       "code": {
-        "id": "api-database-code-43",
+        "id": "api-database-code-48",
         "language": "typescript",
-        "filename": "api-database-43.ts",
+        "filename": "api-database-48.ts",
         "content": "export interface MockDatabaseClient {\n    readonly isMock: true;\n    readonly name: string;\n    readonly queries: readonly string[];\n    query(sql: string): Promise<{\n        readonly rows: readonly unknown[];\n        readonly rowCount: number;\n    }>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2962,25 +3022,25 @@ const doc: DocItem = {
             "`isMock`",
             "Required",
             "`true`",
-            "—"
+            "Literal true discriminant identifying MockDatabaseClient test doubles."
           ],
           [
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Logical connection name bound to this mock client."
           ],
           [
             "`queries`",
             "Required",
             "`readonly string[]`",
-            "—"
+            "Ordered log of SQL/command strings executed against query()."
           ],
           [
             "`query`",
             "Required",
             "`(sql: string) => Promise<{ readonly rows: readonly unknown[]; readonly rowCount: number; }>`",
-            "—"
+            "Records sql and returns an empty rows/rowCount result for deterministic tests."
           ]
         ]
       }
@@ -2993,16 +3053,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { normalizeConnectionName } from \"@rovixjs-internal/database\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Validates and normalizes a database connection identifier.",
         "**Behavior & Lifecycle:** Trims leading/trailing whitespace before testing length and allowed character set (1-64 alphanumeric, hyphen, or underscore characters).",
         "**Returns:** Trimmed connection name matching /^[a-zA-Z0-9_-]{1,64}$/.",
         "**Errors & Edge Cases:** Throws TypeError if typeof name !== 'string'; throws DatabaseError with code 'INVALID_CONNECTION_NAME' if trimmed string is empty or fails regex."
       ],
       "code": {
-        "id": "api-database-code-44",
+        "id": "api-database-code-49",
         "language": "typescript",
-        "filename": "api-database-44.ts",
+        "filename": "api-database-49.ts",
         "content": "export declare function normalizeConnectionName(name?: string): string;",
         "executable": false,
         "verificationType": "none",
@@ -3044,9 +3104,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Does not throw for standard inputs; does not guard against throwing getters on custom error objects."
       ],
       "code": {
-        "id": "api-database-code-45",
+        "id": "api-database-code-50",
         "language": "typescript",
-        "filename": "api-database-45.ts",
+        "filename": "api-database-50.ts",
         "content": "export declare function redactDatabaseError(error: unknown): string;",
         "executable": false,
         "verificationType": "none",
@@ -3074,6 +3134,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-51",
+        "language": "typescript",
+        "filename": "api-database-51.ts",
+        "content": "import { redactDatabaseError } from \"@rovixjs-internal/database\";\n\nconst safeMessage = redactDatabaseError(new Error(\"connect postgres://user:pass@db:5432/app failed\"));",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`redactDatabaseSecrets`](#redactdatabasesecrets) · [`redactDatabaseUrl`](#redactdatabaseurl) · [`DatabaseError`](#databaseerror)"
     },
     {
@@ -3088,9 +3160,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws; returns '' for non-string inputs."
       ],
       "code": {
-        "id": "api-database-code-46",
+        "id": "api-database-code-52",
         "language": "typescript",
-        "filename": "api-database-46.ts",
+        "filename": "api-database-52.ts",
         "content": "export declare function redactDatabaseSecrets(text: string): string;",
         "executable": false,
         "verificationType": "none",
@@ -3120,9 +3192,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-database-code-47",
+        "id": "api-database-code-53",
         "language": "typescript",
-        "filename": "api-database-47.ts",
+        "filename": "api-database-53.ts",
         "content": "import { redactDatabaseSecrets } from \"@rovixjs-internal/database\";\n\nconsole.log(redactDatabaseSecrets(\"postgresql://alice:s3cr3t@db.local:5432/app\"));",
         "executable": false,
         "verificationType": "compile",
@@ -3144,9 +3216,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws."
       ],
       "code": {
-        "id": "api-database-code-48",
+        "id": "api-database-code-54",
         "language": "typescript",
-        "filename": "api-database-48.ts",
+        "filename": "api-database-54.ts",
         "content": "export declare function redactDatabaseUrl(url: string | undefined): string | undefined;",
         "executable": false,
         "verificationType": "none",
@@ -3174,6 +3246,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-55",
+        "language": "typescript",
+        "filename": "api-database-55.ts",
+        "content": "import { redactDatabaseUrl } from \"@rovixjs-internal/database\";\n\nconst safe = redactDatabaseUrl(\"postgresql://admin:s3cret@localhost:5432/app\");",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`redactDatabaseSecrets`](#redactdatabasesecrets) · [`DatabaseConnectionOptions`](#databaseconnectionoptions)"
     },
     {
@@ -3188,9 +3272,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError on invalid name; throws DatabaseInitializationError with redacted cause if connect() fails and optional is false."
       ],
       "code": {
-        "id": "api-database-code-49",
+        "id": "api-database-code-56",
         "language": "typescript",
-        "filename": "api-database-49.ts",
+        "filename": "api-database-56.ts",
         "content": "export declare function registerDatabaseConnection<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(options: RegisterDatabaseConnectionOptions<TClient, TOptions>): Promise<DatabaseConnection<TClient>>;",
         "executable": false,
         "verificationType": "none",
@@ -3231,9 +3315,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-50",
+        "id": "api-database-code-57",
         "language": "typescript",
-        "filename": "api-database-50.ts",
+        "filename": "api-database-57.ts",
         "content": "export interface RegisterDatabaseConnectionOptions<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions> {\n    readonly adapter: DatabaseAdapter<TClient, TOptions>;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options: TOptions;\n    readonly registerResource: (resource: {\n        readonly dispose: (signal: AbortSignal) => Promise<void> | void;\n        readonly name: string;\n    }) => void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3255,31 +3339,31 @@ const doc: DocItem = {
             "`adapter`",
             "Required",
             "`DatabaseAdapter<TClient, TOptions>`",
-            "—"
+            "DatabaseAdapter used to open the managed connection."
           ],
           [
             "`name`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional connection name override."
           ],
           [
             "`optional`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Allows degraded placeholder connection on startup error when true."
           ],
           [
             "`options`",
             "Required",
             "`TOptions`",
-            "—"
+            "Connection options passed to adapter.connect()."
           ],
           [
             "`registerResource`",
             "Required",
             "`(resource: { readonly dispose: (signal: AbortSignal) => Promise<void> | void; readonly name: string; }) => void`",
-            "—"
+            "Lifecycle hook callback accepting the connection's close disposer."
           ]
         ]
       }
@@ -3298,9 +3382,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-51",
+        "id": "api-database-code-58",
         "language": "typescript",
-        "filename": "api-database-51.ts",
+        "filename": "api-database-58.ts",
         "content": "export interface TransactionOptions {\n    readonly isolationLevel?: IsolationLevel | undefined;\n    readonly maxWaitMs?: number | undefined;\n    readonly readOnly?: boolean | undefined;\n    readonly timeoutMs?: number | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3322,25 +3406,25 @@ const doc: DocItem = {
             "`isolationLevel`",
             "Optional",
             "`IsolationLevel | undefined`",
-            "—"
+            "Requested SQL isolation level (read uncommitted | read committed | repeatable read | serializable)."
           ],
           [
             "`maxWaitMs`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum wait time in milliseconds to acquire a transaction connection."
           ],
           [
             "`readOnly`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Requests a read-only transaction when supported by the underlying engine."
           ],
           [
             "`timeoutMs`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum transaction execution duration in milliseconds."
           ]
         ]
       }
@@ -3374,7 +3458,7 @@ const doc: DocItem = {
           [
             "[`createUnavailableDrizzleClient`](#createunavailabledrizzleclient)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Creates a Proxy placeholder representing an unavailable Drizzle client when an optional connection fails startup."
           ],
           [
@@ -3464,9 +3548,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws DatabaseConnectionError if signal is already aborted or if source factory throws/rejects; ping/close errors are normalized by createDatabaseConnection (unhealthy / DatabaseDisposalError)."
       ],
       "code": {
-        "id": "api-database-code-52",
+        "id": "api-database-code-59",
         "language": "typescript",
-        "filename": "api-database-52.ts",
+        "filename": "api-database-59.ts",
         "content": "export declare function createDrizzleAdapter<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike>(adapterOptions: DrizzleAdapterOptions<TDatabase>): DatabaseAdapter<TDatabase, DrizzleConnectionOptions>;",
         "executable": false,
         "verificationType": "none",
@@ -3496,10 +3580,10 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-database-code-53",
+        "id": "api-database-code-60",
         "language": "typescript",
-        "filename": "api-database-53.ts",
-        "content": "import { createDrizzleAdapter } from \"@rovixjs-internal/db-drizzle\";\n\nconst adapter = createDrizzleAdapter({ db: { execute: async () => [] }, close: async () => {} });\nconst conn = await adapter.connect({});\nconsole.log(await conn.ping());\nawait conn.close();",
+        "filename": "api-database-60.ts",
+        "content": "import { createDrizzleAdapter } from \"@rovixjs-internal/db-drizzle\";\n\nconst adapter = createDrizzleAdapter({\n  name: \"default\",\n  db: () => ({ execute: async () => ({ rows: [] }), close: async () => undefined }),\n});",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -3520,9 +3604,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws synchronously on invalid connection name; throws DatabaseInitializationError with redacted cause when connect() fails and optional is false."
       ],
       "code": {
-        "id": "api-database-code-54",
+        "id": "api-database-code-61",
         "language": "typescript",
-        "filename": "api-database-54.ts",
+        "filename": "api-database-61.ts",
         "content": "export declare function createDrizzleFeature<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike>(options: DrizzleFeatureOptions<TDatabase>): FeatureDefinition;",
         "executable": false,
         "verificationType": "none",
@@ -3552,9 +3636,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-database-code-55",
+        "id": "api-database-code-62",
         "language": "typescript",
-        "filename": "api-database-55.ts",
+        "filename": "api-database-62.ts",
         "content": "import { createDrizzleFeature, getDrizzleClient } from \"@rovixjs-internal/db-drizzle\";\nimport { createApplication } from \"@rovixjs-internal/core\";\n\nconst fakeDb = { async execute() { return []; } };\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createDrizzleFeature({ db: fakeDb, name: \"primary\", close: async () => {} })],\n});\nawait app.initialize();\nconst db = getDrizzleClient(app.container!, \"primary\");\nvoid db;\nawait app.shutdown();",
         "executable": true,
         "verificationType": "execute",
@@ -3569,16 +3653,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { createUnavailableDrizzleClient } from \"@rovixjs-internal/db-drizzle\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Creates a Proxy placeholder representing an unavailable Drizzle client when an optional connection fails startup.",
         "**Behavior & Lifecycle:** Returns undefined for Promise traps ('then', 'catch', 'finally') and unknown symbols, true for the unavailable symbol, string label on toString(), and { name, unavailable: true } on toJSON().",
         "**Returns:** Callable Proxy tagged with Symbol.for('rovix.drizzle.unavailable') = true.",
         "**Errors & Edge Cases:** Throws DatabaseConnectionError (with redacted cause) on function invocation (apply) or any other property access."
       ],
       "code": {
-        "id": "api-database-code-56",
+        "id": "api-database-code-63",
         "language": "typescript",
-        "filename": "api-database-56.ts",
+        "filename": "api-database-63.ts",
         "content": "export declare function createUnavailableDrizzleClient(name: string, cause?: unknown): unknown;",
         "executable": false,
         "verificationType": "none",
@@ -3626,9 +3710,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Identical to createDrizzleFeature."
       ],
       "code": {
-        "id": "api-database-code-57",
+        "id": "api-database-code-64",
         "language": "typescript",
-        "filename": "api-database-57.ts",
+        "filename": "api-database-64.ts",
         "content": "export declare const defineDrizzleFeature: typeof createDrizzleFeature;",
         "executable": false,
         "verificationType": "none",
@@ -3650,9 +3734,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-58",
+        "id": "api-database-code-65",
         "language": "typescript",
-        "filename": "api-database-58.ts",
+        "filename": "api-database-65.ts",
         "content": "export interface DrizzleAdapterOptions<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> {\n    readonly client?: unknown;\n    readonly close?: ((signal?: AbortSignal) => Promise<void> | void) | undefined;\n    readonly db: DrizzleSource<TDatabase>;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly ping?: ((db: TDatabase, signal?: AbortSignal) => unknown) | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3674,37 +3758,37 @@ const doc: DocItem = {
             "`client`",
             "Optional",
             "`unknown`",
-            "—"
+            "Optional underlying SQL driver pool (used for auto-cleanup if descriptor omits close)."
           ],
           [
             "`close`",
             "Optional",
             "`((signal?: AbortSignal) => Promise<void> | void) | undefined`",
-            "—"
+            "Explicit pool teardown callback invoked at application shutdown."
           ],
           [
             "`db`",
             "Required",
             "`DrizzleSource<TDatabase>`",
-            "—"
+            "Drizzle database instance, DrizzleInstanceDescriptor Descriptor, or lazy factory function."
           ],
           [
             "`kind`",
             "Optional",
             "`DatabaseKind | undefined`",
-            "—"
+            "Custom DatabaseKind override (default \"drizzle\")."
           ],
           [
             "`name`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Logical connection name (default \"default\")."
           ],
           [
             "`ping`",
             "Optional",
             "`((db: TDatabase, signal?: AbortSignal) => unknown) | undefined`",
-            "—"
+            "Custom readiness probe executed against the resolved Drizzle instance."
           ]
         ]
       }
@@ -3723,9 +3807,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-59",
+        "id": "api-database-code-66",
         "language": "typescript",
-        "filename": "api-database-59.ts",
+        "filename": "api-database-66.ts",
         "content": "export interface DrizzleConnectionOptions extends DatabaseConnectionOptions {\n    readonly datasourceUrl?: string | undefined;\n    readonly options?: Readonly<Record<string, unknown>> | undefined;\n    readonly schema?: unknown;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3747,19 +3831,19 @@ const doc: DocItem = {
             "`datasourceUrl`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional connection URL string passed through connection options cleanly."
           ],
           [
             "`options`",
             "Optional",
             "`Readonly<Record<string, unknown>> | undefined`",
-            "—"
+            "Arbitrary adapter/pool configuration metadata."
           ],
           [
             "`schema`",
             "Optional",
             "`unknown`",
-            "—"
+            "Optional Drizzle schema module object used when constructing Drizzle instances."
           ]
         ]
       }
@@ -3779,9 +3863,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Any thrown/rejected error is caught by createDrizzleAdapter and wrapped in DatabaseConnectionError."
       ],
       "code": {
-        "id": "api-database-code-60",
+        "id": "api-database-code-67",
         "language": "typescript",
-        "filename": "api-database-60.ts",
+        "filename": "api-database-67.ts",
         "content": "export type DrizzleDatabaseFactory<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> = (options?: DrizzleConnectionOptions) => Promise<TDatabase | DrizzleInstanceDescriptor<TDatabase>> | TDatabase | DrizzleInstanceDescriptor<TDatabase>;",
         "executable": false,
         "verificationType": "none",
@@ -3803,9 +3887,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-61",
+        "id": "api-database-code-68",
         "language": "typescript",
-        "filename": "api-database-61.ts",
+        "filename": "api-database-68.ts",
         "content": "export interface DrizzleDatabaseLike {\n    readonly $client?: unknown;\n    execute?(query: unknown): Promise<unknown>;\n    transaction?(...args: readonly unknown[]): Promise<unknown>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3827,19 +3911,19 @@ const doc: DocItem = {
             "`$client`",
             "Optional",
             "`unknown`",
-            "—"
+            "Optional reference to underlying database driver pool exposed by Drizzle."
           ],
           [
             "`execute`",
             "Optional",
             "`(query: unknown) => Promise<unknown>`",
-            "—"
+            "Optional raw SQL execution method used for default readiness probes."
           ],
           [
             "`transaction`",
             "Optional",
             "`(...args: readonly unknown[]) => Promise<unknown>`",
-            "—"
+            "Optional Drizzle transaction helper method."
           ]
         ]
       }
@@ -3858,9 +3942,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-62",
+        "id": "api-database-code-69",
         "language": "typescript",
-        "filename": "api-database-62.ts",
+        "filename": "api-database-69.ts",
         "content": "export interface DrizzleFeatureOptions<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> {\n    readonly client?: unknown;\n    readonly close?: ((signal?: AbortSignal) => Promise<void> | void) | undefined;\n    readonly connectionToken?: Token<DatabaseConnection<TDatabase>> | undefined;\n    readonly db: DrizzleSource<TDatabase>;\n    readonly global?: boolean | undefined;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options?: DrizzleConnectionOptions | undefined;\n    readonly ping?: ((db: TDatabase, signal?: AbortSignal) => unknown) | undefined;\n    readonly token?: Token<TDatabase> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3882,67 +3966,67 @@ const doc: DocItem = {
             "`client`",
             "Optional",
             "`unknown`",
-            "—"
+            "Optional underlying pool/driver reference for cleanup."
           ],
           [
             "`close`",
             "Optional",
             "`((signal?: AbortSignal) => Promise<void> | void) | undefined`",
-            "—"
+            "Teardown callback executed when shutting down the Drizzle pool."
           ],
           [
             "`connectionToken`",
             "Optional",
             "`Token<DatabaseConnection<TDatabase>> | undefined`",
-            "—"
+            "Optional explicit DI token binding the full DatabaseConnection."
           ],
           [
             "`db`",
             "Required",
             "`DrizzleSource<TDatabase>`",
-            "—"
+            "Drizzle client instance, factory, or { db, client?, close? } descriptor."
           ],
           [
             "`global`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Exposes Drizzle tokens globally to all features when true (default true)."
           ],
           [
             "`kind`",
             "Optional",
             "`DatabaseKind | undefined`",
-            "—"
+            "Optional DatabaseKind override."
           ],
           [
             "`name`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Logical connection name (default \"default\")."
           ],
           [
             "`optional`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Allows startup with a degraded proxy when Drizzle connection fails."
           ],
           [
             "`options`",
             "Optional",
             "`DrizzleConnectionOptions | undefined`",
-            "—"
+            "Optional DrizzleConnectionOptions forwarded during initialization."
           ],
           [
             "`ping`",
             "Optional",
             "`((db: TDatabase, signal?: AbortSignal) => unknown) | undefined`",
-            "—"
+            "Optional readiness probe callback."
           ],
           [
             "`token`",
             "Optional",
             "`Token<TDatabase> | undefined`",
-            "—"
+            "Optional explicit DI token overriding getDrizzleToken(name)."
           ]
         ]
       }
@@ -3961,9 +4045,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-63",
+        "id": "api-database-code-70",
         "language": "typescript",
-        "filename": "api-database-63.ts",
+        "filename": "api-database-70.ts",
         "content": "export interface DrizzleInstanceDescriptor<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> {\n    readonly client?: unknown;\n    readonly close?: ((signal?: AbortSignal) => Promise<void> | void) | undefined;\n    readonly db: TDatabase;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3985,19 +4069,19 @@ const doc: DocItem = {
             "`client`",
             "Optional",
             "`unknown`",
-            "—"
+            "Optional underlying driver pool handle associated with db."
           ],
           [
             "`close`",
             "Optional",
             "`((signal?: AbortSignal) => Promise<void> | void) | undefined`",
-            "—"
+            "Cleanup function closing the underlying connection pool cleanly."
           ],
           [
             "`db`",
             "Required",
             "`TDatabase`",
-            "—"
+            "Constructed Drizzle ORM database instance."
           ]
         ]
       }
@@ -4016,9 +4100,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
-        "id": "api-database-code-64",
+        "id": "api-database-code-71",
         "language": "typescript",
-        "filename": "api-database-64.ts",
+        "filename": "api-database-71.ts",
         "content": "export type DrizzleSource<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike> = TDatabase | DrizzleInstanceDescriptor<TDatabase> | DrizzleDatabaseFactory<TDatabase>;",
         "executable": false,
         "verificationType": "none",
@@ -4041,9 +4125,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError on invalid name; propagates container.get() missing-provider errors; throws DatabaseConnectionError if client is null/undefined or an unavailable proxy."
       ],
       "code": {
-        "id": "api-database-code-65",
+        "id": "api-database-code-72",
         "language": "typescript",
-        "filename": "api-database-65.ts",
+        "filename": "api-database-72.ts",
         "content": "export declare function getDrizzleClient<TDatabase extends DrizzleDatabaseLike = DrizzleDatabaseLike>(container: Container, name?: string): TDatabase;",
         "executable": false,
         "verificationType": "none",
@@ -4077,6 +4161,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-73",
+        "language": "typescript",
+        "filename": "api-database-73.ts",
+        "content": "import { getDrizzleClient, type DrizzleDatabaseLike } from \"@rovixjs-internal/db-drizzle\";\nimport type { Container } from \"@rovixjs-internal/core\";\n\nfunction resolveDb(container: Container) {\n  return getDrizzleClient<DrizzleDatabaseLike>(container, \"default\");\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`isDrizzleClientAvailable`](#isdrizzleclientavailable) · [`getDrizzleToken`](#getdrizzletoken) · [`createUnavailableDrizzleClient`](#createunavailabledrizzleclient)"
     },
     {
@@ -4091,9 +4187,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
-        "id": "api-database-code-66",
+        "id": "api-database-code-74",
         "language": "typescript",
-        "filename": "api-database-66.ts",
+        "filename": "api-database-74.ts",
         "content": "export declare function getDrizzleConnectionToken<TDatabase = DrizzleDatabaseLike>(name?: string): Token<DatabaseConnection<TDatabase>>;",
         "executable": false,
         "verificationType": "none",
@@ -4135,9 +4231,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
-        "id": "api-database-code-67",
+        "id": "api-database-code-75",
         "language": "typescript",
-        "filename": "api-database-67.ts",
+        "filename": "api-database-75.ts",
         "content": "export declare function getDrizzleToken<TDatabase = DrizzleDatabaseLike>(name?: string): Token<TDatabase>;",
         "executable": false,
         "verificationType": "none",
@@ -4165,6 +4261,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-76",
+        "language": "typescript",
+        "filename": "api-database-76.ts",
+        "content": "import { getDrizzleToken, type DrizzleDatabaseLike } from \"@rovixjs-internal/db-drizzle\";\n\nconst DRIZZLE_DB = getDrizzleToken<DrizzleDatabaseLike>(\"default\");",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`getDrizzleConnectionToken`](#getdrizzleconnectiontoken) · [`getDatabaseToken`](#getdatabasetoken) · [`getDrizzleClient`](#getdrizzleclient)"
     },
     {
@@ -4179,9 +4287,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws for plain objects or createUnavailableDrizzleClient proxies."
       ],
       "code": {
-        "id": "api-database-code-68",
+        "id": "api-database-code-77",
         "language": "typescript",
-        "filename": "api-database-68.ts",
+        "filename": "api-database-77.ts",
         "content": "export declare function isDrizzleClientAvailable(client: unknown): boolean;",
         "executable": false,
         "verificationType": "none",
@@ -4206,6 +4314,18 @@ const doc: DocItem = {
             "Resolved Drizzle client value to inspect."
           ]
         ]
+      }
+    },
+    {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-78",
+        "language": "typescript",
+        "filename": "api-database-78.ts",
+        "content": "import { isDrizzleClientAvailable } from \"@rovixjs-internal/db-drizzle\";\n\nconst ready = isDrizzleClientAvailable({ execute: async () => [] });",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -4237,7 +4357,7 @@ const doc: DocItem = {
           [
             "[`createUnavailablePrismaClient`](#createunavailableprismaclient)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Creates a Proxy placeholder representing an unavailable Prisma client when an optional connection fails startup."
           ],
           [
@@ -4327,9 +4447,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws DatabaseConnectionError on aborted connect signal, client resolution failure, or $connect() failure (all messages redacted via redactDatabaseError); ping/close failures are normalized by createDatabaseConnection."
       ],
       "code": {
-        "id": "api-database-code-69",
+        "id": "api-database-code-79",
         "language": "typescript",
-        "filename": "api-database-69.ts",
+        "filename": "api-database-79.ts",
         "content": "export declare function createPrismaAdapter<TClient extends PrismaClientLike = PrismaClientLike>(adapterOptions: PrismaAdapterOptions<TClient>): DatabaseAdapter<TClient, PrismaConnectionOptions>;",
         "executable": false,
         "verificationType": "none",
@@ -4357,6 +4477,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-80",
+        "language": "typescript",
+        "filename": "api-database-80.ts",
+        "content": "import { createPrismaAdapter } from \"@rovixjs-internal/db-prisma\";\n\nconst adapter = createPrismaAdapter({\n  name: \"default\",\n  client: () => ({ $connect: async () => {}, $disconnect: async () => {} }),\n});",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`PrismaAdapterOptions`](#prismaadapteroptions) · [`createPrismaFeature`](#createprismafeature) · [`createDatabaseConnection`](#createdatabaseconnection)"
     },
     {
@@ -4371,9 +4503,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws synchronously on invalid connection name; throws DatabaseInitializationError with redacted cause on non-optional startup failure."
       ],
       "code": {
-        "id": "api-database-code-70",
+        "id": "api-database-code-81",
         "language": "typescript",
-        "filename": "api-database-70.ts",
+        "filename": "api-database-81.ts",
         "content": "export declare function createPrismaFeature<TClient extends PrismaClientLike = PrismaClientLike>(options: PrismaFeatureOptions<TClient>): FeatureDefinition;",
         "executable": false,
         "verificationType": "none",
@@ -4403,9 +4535,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-database-code-71",
+        "id": "api-database-code-82",
         "language": "typescript",
-        "filename": "api-database-71.ts",
+        "filename": "api-database-82.ts",
         "content": "import { createPrismaFeature, getPrismaClient } from \"@rovixjs-internal/db-prisma\";\nimport { createApplication } from \"@rovixjs-internal/core\";\n\nconst mockPrisma = { async $connect() {}, async $disconnect() {}, async $queryRawUnsafe() { return [1]; } };\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createPrismaFeature({ client: mockPrisma, name: \"primary\" })],\n});\nawait app.initialize();\nconst client = getPrismaClient(app.container!, \"primary\");\nvoid client;\nawait app.shutdown();",
         "executable": true,
         "verificationType": "execute",
@@ -4420,16 +4552,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { createUnavailablePrismaClient } from \"@rovixjs-internal/db-prisma\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Creates a Proxy placeholder representing an unavailable Prisma client when an optional connection fails startup.",
         "**Behavior & Lifecycle:** Returns undefined for Promise traps ('then', 'catch', 'finally') and unknown symbols, true for the unavailable symbol, string label on toString(), and { name, unavailable: true } on toJSON(). Unlike Drizzle/Mongoose proxies, the target is a plain object rather than a function.",
         "**Returns:** Plain-object Proxy tagged with Symbol.for('rovix.prisma.unavailable') = true.",
         "**Errors & Edge Cases:** Throws DatabaseConnectionError (with redacted cause) on accessing any other property (e.g. model delegates, $queryRawUnsafe)."
       ],
       "code": {
-        "id": "api-database-code-72",
+        "id": "api-database-code-83",
         "language": "typescript",
-        "filename": "api-database-72.ts",
+        "filename": "api-database-83.ts",
         "content": "export declare function createUnavailablePrismaClient(name: string, cause?: unknown): unknown;",
         "executable": false,
         "verificationType": "none",
@@ -4477,9 +4609,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Identical to createPrismaFeature."
       ],
       "code": {
-        "id": "api-database-code-73",
+        "id": "api-database-code-84",
         "language": "typescript",
-        "filename": "api-database-73.ts",
+        "filename": "api-database-84.ts",
         "content": "export declare const definePrismaFeature: typeof createPrismaFeature;",
         "executable": false,
         "verificationType": "none",
@@ -4502,9 +4634,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError on invalid name; propagates missing-provider error from container.get(); throws DatabaseConnectionError if client is nullish or unavailable."
       ],
       "code": {
-        "id": "api-database-code-74",
+        "id": "api-database-code-85",
         "language": "typescript",
-        "filename": "api-database-74.ts",
+        "filename": "api-database-85.ts",
         "content": "export declare function getPrismaClient<TClient extends PrismaClientLike = PrismaClientLike>(container: Container, name?: string): TClient;",
         "executable": false,
         "verificationType": "none",
@@ -4538,6 +4670,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-86",
+        "language": "typescript",
+        "filename": "api-database-86.ts",
+        "content": "import { getPrismaClient, type PrismaClientLike } from \"@rovixjs-internal/db-prisma\";\nimport type { Container } from \"@rovixjs-internal/core\";\n\nfunction resolvePrisma(container: Container) {\n  return getPrismaClient<PrismaClientLike>(container, \"default\");\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`isPrismaClientAvailable`](#isprismaclientavailable) · [`getPrismaToken`](#getprismatoken) · [`createUnavailablePrismaClient`](#createunavailableprismaclient)"
     },
     {
@@ -4552,9 +4696,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
-        "id": "api-database-code-75",
+        "id": "api-database-code-87",
         "language": "typescript",
-        "filename": "api-database-75.ts",
+        "filename": "api-database-87.ts",
         "content": "export declare function getPrismaConnectionToken<TClient = PrismaClientLike>(name?: string): Token<DatabaseConnection<TClient>>;",
         "executable": false,
         "verificationType": "none",
@@ -4596,9 +4740,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
-        "id": "api-database-code-76",
+        "id": "api-database-code-88",
         "language": "typescript",
-        "filename": "api-database-76.ts",
+        "filename": "api-database-88.ts",
         "content": "export declare function getPrismaToken<TClient = PrismaClientLike>(name?: string): Token<TClient>;",
         "executable": false,
         "verificationType": "none",
@@ -4626,6 +4770,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-89",
+        "language": "typescript",
+        "filename": "api-database-89.ts",
+        "content": "import { getPrismaToken, type PrismaClientLike } from \"@rovixjs-internal/db-prisma\";\n\nconst prismaToken = getPrismaToken<PrismaClientLike>(\"default\");",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`getPrismaConnectionToken`](#getprismaconnectiontoken) · [`getDatabaseToken`](#getdatabasetoken) · [`getPrismaClient`](#getprismaclient)"
     },
     {
@@ -4640,9 +4796,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws for standard objects or createUnavailablePrismaClient proxies."
       ],
       "code": {
-        "id": "api-database-code-77",
+        "id": "api-database-code-90",
         "language": "typescript",
-        "filename": "api-database-77.ts",
+        "filename": "api-database-90.ts",
         "content": "export declare function isPrismaClientAvailable(client: unknown): boolean;",
         "executable": false,
         "verificationType": "none",
@@ -4670,6 +4826,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-91",
+        "language": "typescript",
+        "filename": "api-database-91.ts",
+        "content": "import { isPrismaClientAvailable } from \"@rovixjs-internal/db-prisma\";\n\nconst ok = isPrismaClientAvailable({ $connect: async () => {}, $disconnect: async () => {} });",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`createUnavailablePrismaClient`](#createunavailableprismaclient) · [`getPrismaClient`](#getprismaclient)"
     },
     {
@@ -4683,9 +4851,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-78",
+        "id": "api-database-code-92",
         "language": "typescript",
-        "filename": "api-database-78.ts",
+        "filename": "api-database-92.ts",
         "content": "export interface PrismaAdapterOptions<TClient extends PrismaClientLike = PrismaClientLike> {\n    readonly client: PrismaClientSource<TClient>;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly ping?: ((client: TClient, signal?: AbortSignal) => unknown) | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4707,25 +4875,25 @@ const doc: DocItem = {
             "`client`",
             "Required",
             "`PrismaClientSource<TClient>`",
-            "—"
+            "PrismaClient instance or factory callback (optionally receiving PrismaConnectionOptions)."
           ],
           [
             "`kind`",
             "Optional",
             "`DatabaseKind | undefined`",
-            "—"
+            "Custom DatabaseKind override (default \"prisma\")."
           ],
           [
             "`name`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Logical connection name (default \"default\")."
           ],
           [
             "`ping`",
             "Optional",
             "`((client: TClient, signal?: AbortSignal) => unknown) | undefined`",
-            "—"
+            "Custom readiness probe function replacing default $queryRawUnsafe SELECT 1 / $runCommandRaw."
           ]
         ]
       }
@@ -4745,9 +4913,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
-        "id": "api-database-code-79",
+        "id": "api-database-code-93",
         "language": "typescript",
-        "filename": "api-database-79.ts",
+        "filename": "api-database-93.ts",
         "content": "export type PrismaClientConstructor<TClient extends PrismaClientLike = PrismaClientLike> = new (options?: Record<string, unknown>) => TClient;",
         "executable": false,
         "verificationType": "none",
@@ -4770,9 +4938,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown/rejected errors are wrapped in DatabaseConnectionError."
       ],
       "code": {
-        "id": "api-database-code-80",
+        "id": "api-database-code-94",
         "language": "typescript",
-        "filename": "api-database-80.ts",
+        "filename": "api-database-94.ts",
         "content": "export type PrismaClientFactory<TClient extends PrismaClientLike = PrismaClientLike> = (options?: Record<string, unknown>) => Promise<TClient> | TClient;",
         "executable": false,
         "verificationType": "none",
@@ -4794,9 +4962,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-81",
+        "id": "api-database-code-95",
         "language": "typescript",
-        "filename": "api-database-81.ts",
+        "filename": "api-database-95.ts",
         "content": "export interface PrismaClientLike {\n    $connect(): Promise<void>;\n    $disconnect(): Promise<void>;\n    $executeRawUnsafe?(query: string, ...values: readonly unknown[]): Promise<number>;\n    $queryRawUnsafe?(query: string, ...values: readonly unknown[]): Promise<unknown>;\n    $runCommandRaw?(command: Record<string, unknown>): Promise<unknown>;\n    $transaction?(...args: readonly unknown[]): Promise<unknown>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4818,37 +4986,37 @@ const doc: DocItem = {
             "`$connect`",
             "Required",
             "`() => Promise<void>`",
-            "—"
+            "Connects the Prisma client engine cleanly on startup."
           ],
           [
             "`$disconnect`",
             "Required",
             "`() => Promise<void>`",
-            "—"
+            "Disconnects the Prisma client engine cleanly on shutdown."
           ],
           [
             "`$executeRawUnsafe`",
             "Optional",
             "`(query: string, ...values: readonly unknown[]) => Promise<number>`",
-            "—"
+            "Optional raw SQL mutation helper supported by relational Prisma clients."
           ],
           [
             "`$queryRawUnsafe`",
             "Optional",
             "`(query: string, ...values: readonly unknown[]) => Promise<unknown>`",
-            "—"
+            "Optional raw SQL query method used by default health check probes."
           ],
           [
             "`$runCommandRaw`",
             "Optional",
             "`(command: Record<string, unknown>) => Promise<unknown>`",
-            "—"
+            "Optional MongoDB raw command helper supported on Prisma MongoDB clients."
           ],
           [
             "`$transaction`",
             "Optional",
             "`(...args: readonly unknown[]) => Promise<unknown>`",
-            "—"
+            "Optional interactive or batch transaction helper exposed by PrismaClient."
           ]
         ]
       }
@@ -4867,9 +5035,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
-        "id": "api-database-code-82",
+        "id": "api-database-code-96",
         "language": "typescript",
-        "filename": "api-database-82.ts",
+        "filename": "api-database-96.ts",
         "content": "export type PrismaClientSource<TClient extends PrismaClientLike = PrismaClientLike> = TClient | PrismaClientConstructor<TClient> | PrismaClientFactory<TClient>;",
         "executable": false,
         "verificationType": "none",
@@ -4891,9 +5059,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-83",
+        "id": "api-database-code-97",
         "language": "typescript",
-        "filename": "api-database-83.ts",
+        "filename": "api-database-97.ts",
         "content": "export interface PrismaConnectionOptions extends DatabaseConnectionOptions {\n    readonly datasourceUrl?: string | undefined;\n    readonly log?: readonly (\"error\" | \"info\" | \"query\" | \"warn\")[] | undefined;\n    readonly options?: Readonly<Record<string, unknown>> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4915,19 +5083,19 @@ const doc: DocItem = {
             "`datasourceUrl`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional datasource connection URL passed into client factory callbacks."
           ],
           [
             "`log`",
             "Optional",
             "`readonly (\"error\" | \"info\" | \"query\" | \"warn\")[] | undefined`",
-            "—"
+            "Optional Prisma query/info/warn/error logging configuration array."
           ],
           [
             "`options`",
             "Optional",
             "`Readonly<Record<string, unknown>> | undefined`",
-            "—"
+            "Extra driver/client configuration options object."
           ]
         ]
       }
@@ -4946,9 +5114,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-84",
+        "id": "api-database-code-98",
         "language": "typescript",
-        "filename": "api-database-84.ts",
+        "filename": "api-database-98.ts",
         "content": "export interface PrismaFeatureOptions<TClient extends PrismaClientLike = PrismaClientLike> {\n    readonly client: PrismaClientSource<TClient>;\n    readonly connectionToken?: Token<DatabaseConnection<TClient>> | undefined;\n    readonly global?: boolean | undefined;\n    readonly kind?: DatabaseKind | undefined;\n    readonly name?: string | undefined;\n    readonly optional?: boolean | undefined;\n    readonly options?: PrismaConnectionOptions | undefined;\n    readonly ping?: ((client: TClient, signal?: AbortSignal) => unknown) | undefined;\n    readonly token?: Token<TClient> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4970,55 +5138,55 @@ const doc: DocItem = {
             "`client`",
             "Required",
             "`PrismaClientSource<TClient>`",
-            "—"
+            "PrismaClient instance or async/sync factory function."
           ],
           [
             "`connectionToken`",
             "Optional",
             "`Token<DatabaseConnection<TClient>> | undefined`",
-            "—"
+            "Optional explicit DI token binding the DatabaseConnection wrapper."
           ],
           [
             "`global`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Exposes Prisma tokens across all features when true (default true)."
           ],
           [
             "`kind`",
             "Optional",
             "`DatabaseKind | undefined`",
-            "—"
+            "Optional DatabaseKind override."
           ],
           [
             "`name`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Logical connection name (default \"default\")."
           ],
           [
             "`optional`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Allows degraded fallback when database startup fails."
           ],
           [
             "`options`",
             "Optional",
             "`PrismaConnectionOptions | undefined`",
-            "—"
+            "Optional PrismaConnectionOptions passed into client factory."
           ],
           [
             "`ping`",
             "Optional",
             "`((client: TClient, signal?: AbortSignal) => unknown) | undefined`",
-            "—"
+            "Optional custom health probe callback."
           ],
           [
             "`token`",
             "Optional",
             "`Token<TClient> | undefined`",
-            "—"
+            "Optional explicit DI token overriding getPrismaToken(name)."
           ]
         ]
       }
@@ -5052,13 +5220,13 @@ const doc: DocItem = {
           [
             "[`createUnavailableMongooseClient`](#createunavailablemongooseclient)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Creates a Proxy placeholder representing an unavailable Mongoose connection when an optional connection fails startup."
           ],
           [
             "[`createUnavailableMongooseModel`](#createunavailablemongoosemodel)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Creates a Proxy placeholder representing an unavailable Mongoose model when its optional parent connection fails startup."
           ],
           [
@@ -5202,9 +5370,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws DatabaseConnectionError if signal already aborted (note: without connectionName), if source is missing, if dynamic 'mongoose' import/createConnection fails, or if connection fails; throws DatabaseInitializationError if model registration fails; ping() catches errors itself into status 'unhealthy' with redacted message."
       ],
       "code": {
-        "id": "api-database-code-85",
+        "id": "api-database-code-99",
         "language": "typescript",
-        "filename": "api-database-85.ts",
+        "filename": "api-database-99.ts",
         "content": "export declare function createMongooseAdapter<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(adapterOptions: MongooseAdapterOptions<TConnection>): DatabaseAdapter<TConnection, MongooseConnectionOptions>;",
         "executable": false,
         "verificationType": "none",
@@ -5232,6 +5400,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-100",
+        "language": "typescript",
+        "filename": "api-database-100.ts",
+        "content": "import { createMongooseAdapter } from \"@rovixjs-internal/db-mongoose\";\n\nconst adapter = createMongooseAdapter({\n  name: \"default\",\n  uri: \"mongodb://127.0.0.1:27017/app\",\n});",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`MongooseAdapterOptions`](#mongooseadapteroptions) · [`createMongooseFeature`](#createmongoosefeature) · [`registerMongooseModels`](#registermongoosemodels)"
     },
     {
@@ -5246,9 +5426,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws synchronously on invalid connection name; throws DatabaseInitializationError with redacted cause if connect() fails when optional is false."
       ],
       "code": {
-        "id": "api-database-code-86",
+        "id": "api-database-code-101",
         "language": "typescript",
-        "filename": "api-database-86.ts",
+        "filename": "api-database-101.ts",
         "content": "export declare function createMongooseFeature<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(options: MongooseFeatureOptions<TConnection>): FeatureDefinition;",
         "executable": false,
         "verificationType": "none",
@@ -5278,9 +5458,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-database-code-87",
+        "id": "api-database-code-102",
         "language": "typescript",
-        "filename": "api-database-87.ts",
+        "filename": "api-database-102.ts",
         "content": "import { createMongooseFeature, getMongooseClient, type MongooseConnectionLike } from \"@rovixjs-internal/db-mongoose\";\nimport { createApplication } from \"@rovixjs-internal/core\";\n\nconst mockConnection: MongooseConnectionLike = {\n  models: {},\n  readyState: 1,\n  async close() {},\n  db: { admin: () => ({ ping: async () => ({ ok: 1 }) }) },\n  model: (name: string) => ({ modelName: name }),\n};\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createMongooseFeature({ connection: mockConnection, name: \"primary\" })],\n});\nawait app.initialize();\nconst client = getMongooseClient(app.container!, \"primary\");\nvoid client;\nawait app.shutdown();",
         "executable": true,
         "verificationType": "execute",
@@ -5295,16 +5475,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { createUnavailableMongooseClient } from \"@rovixjs-internal/db-mongoose\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Creates a Proxy placeholder representing an unavailable Mongoose connection when an optional connection fails startup.",
         "**Behavior & Lifecycle:** Returns undefined for Promise traps ('then', 'catch', 'finally') and unknown symbols, true for unavailable symbol, label on toString(), and { name, unavailable: true } on toJSON().",
         "**Returns:** Callable Proxy tagged with Symbol.for('rovix.mongoose.unavailable') = true.",
         "**Errors & Edge Cases:** Throws DatabaseConnectionError (with redacted cause) on apply or any other property access."
       ],
       "code": {
-        "id": "api-database-code-88",
+        "id": "api-database-code-103",
         "language": "typescript",
-        "filename": "api-database-88.ts",
+        "filename": "api-database-103.ts",
         "content": "export declare function createUnavailableMongooseClient(name: string, cause?: unknown): unknown;",
         "executable": false,
         "verificationType": "none",
@@ -5345,16 +5525,16 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { createUnavailableMongooseModel } from \"@rovixjs-internal/db-mongoose\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Creates a Proxy placeholder representing an unavailable Mongoose model when its optional parent connection fails startup.",
         "**Behavior & Lifecycle:** Exposes modelName, toString() -> 'UnavailableMongooseModel(<conn>.<model>)', toJSON() -> { connectionName, modelName, unavailable: true }, true for the unavailable symbol, and undefined for then/catch/finally and other symbols.",
         "**Returns:** Callable Proxy tagged with Symbol.for('rovix.mongoose.unavailable') = true.",
         "**Errors & Edge Cases:** Throws DatabaseConnectionError (with redacted cause) on apply or any other property access (such as find() or create())."
       ],
       "code": {
-        "id": "api-database-code-89",
+        "id": "api-database-code-104",
         "language": "typescript",
-        "filename": "api-database-89.ts",
+        "filename": "api-database-104.ts",
         "content": "export declare function createUnavailableMongooseModel(modelName: string, connectionName: string, cause?: unknown): unknown;",
         "executable": false,
         "verificationType": "none",
@@ -5408,9 +5588,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Identical to createMongooseFeature."
       ],
       "code": {
-        "id": "api-database-code-90",
+        "id": "api-database-code-105",
         "language": "typescript",
-        "filename": "api-database-90.ts",
+        "filename": "api-database-105.ts",
         "content": "export declare const defineMongooseFeature: typeof createMongooseFeature;",
         "executable": false,
         "verificationType": "none",
@@ -5433,9 +5613,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError on invalid name; propagates missing-provider error from container; throws DatabaseConnectionError if client is nullish or unavailable."
       ],
       "code": {
-        "id": "api-database-code-91",
+        "id": "api-database-code-106",
         "language": "typescript",
-        "filename": "api-database-91.ts",
+        "filename": "api-database-106.ts",
         "content": "export declare function getMongooseClient<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(container: Container, name?: string): TConnection;",
         "executable": false,
         "verificationType": "none",
@@ -5483,9 +5663,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
-        "id": "api-database-code-92",
+        "id": "api-database-code-107",
         "language": "typescript",
-        "filename": "api-database-92.ts",
+        "filename": "api-database-107.ts",
         "content": "export declare function getMongooseConnectionToken<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(name?: string): Token<DatabaseConnection<TConnection>>;",
         "executable": false,
         "verificationType": "none",
@@ -5527,9 +5707,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError on invalid connectionName; propagates missing-provider error from container; throws DatabaseConnectionError if model is nullish or unavailable."
       ],
       "code": {
-        "id": "api-database-code-93",
+        "id": "api-database-code-108",
         "language": "typescript",
-        "filename": "api-database-93.ts",
+        "filename": "api-database-108.ts",
         "content": "export declare function getMongooseModel<TModel extends MongooseModelLike = MongooseModelLike>(container: Container, modelName: string, connectionName?: string): TModel;",
         "executable": false,
         "verificationType": "none",
@@ -5569,6 +5749,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-109",
+        "language": "typescript",
+        "filename": "api-database-109.ts",
+        "content": "import { getMongooseModel, type MongooseModelLike } from \"@rovixjs-internal/db-mongoose\";\nimport type { Container } from \"@rovixjs-internal/core\";\n\nfunction resolveUserModel(container: Container): MongooseModelLike {\n  return getMongooseModel(container, \"User\", \"default\");\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`isMongooseModelAvailable`](#ismongoosemodelavailable) · [`getMongooseModelToken`](#getmongoosemodeltoken) · [`createUnavailableMongooseModel`](#createunavailablemongoosemodel)"
     },
     {
@@ -5583,9 +5775,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError if connectionName fails normalizeConnectionName."
       ],
       "code": {
-        "id": "api-database-code-94",
+        "id": "api-database-code-110",
         "language": "typescript",
-        "filename": "api-database-94.ts",
+        "filename": "api-database-110.ts",
         "content": "export declare function getMongooseModelToken<TModel extends MongooseModelLike = MongooseModelLike>(modelName: string, connectionName?: string): Token<TModel>;",
         "executable": false,
         "verificationType": "none",
@@ -5633,9 +5825,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
-        "id": "api-database-code-95",
+        "id": "api-database-code-111",
         "language": "typescript",
-        "filename": "api-database-95.ts",
+        "filename": "api-database-111.ts",
         "content": "export declare function getMongooseToken<TConnection extends MongooseConnectionLike = MongooseConnectionLike>(name?: string): Token<TConnection>;",
         "executable": false,
         "verificationType": "none",
@@ -5663,6 +5855,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-112",
+        "language": "typescript",
+        "filename": "api-database-112.ts",
+        "content": "import { getMongooseToken } from \"@rovixjs-internal/db-mongoose\";\n\nconst MONGO_CONN = getMongooseToken(\"default\");",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`getMongooseConnectionToken`](#getmongooseconnectiontoken) · [`getDatabaseToken`](#getdatabasetoken) · [`getMongooseClient`](#getmongooseclient)"
     },
     {
@@ -5677,9 +5881,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws for plain objects or createUnavailableMongooseClient proxies."
       ],
       "code": {
-        "id": "api-database-code-96",
+        "id": "api-database-code-113",
         "language": "typescript",
-        "filename": "api-database-96.ts",
+        "filename": "api-database-113.ts",
         "content": "export declare function isMongooseClientAvailable(client: unknown): boolean;",
         "executable": false,
         "verificationType": "none",
@@ -5721,9 +5925,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Never throws for plain objects or createUnavailableMongooseModel proxies."
       ],
       "code": {
-        "id": "api-database-code-97",
+        "id": "api-database-code-114",
         "language": "typescript",
-        "filename": "api-database-97.ts",
+        "filename": "api-database-114.ts",
         "content": "export declare function isMongooseModelAvailable(model: unknown): boolean;",
         "executable": false,
         "verificationType": "none",
@@ -5764,9 +5968,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-98",
+        "id": "api-database-code-115",
         "language": "typescript",
-        "filename": "api-database-98.ts",
+        "filename": "api-database-115.ts",
         "content": "export interface MongooseAdapterOptions<TConnection extends MongooseConnectionLike = MongooseConnectionLike> {\n    readonly connection?: MongooseSource<TConnection> | undefined;\n    readonly kind?: DatabaseKind | undefined;\n    readonly manageConnection?: boolean | undefined;\n    readonly models?: readonly MongooseModelDefinition[] | undefined;\n    readonly name?: string | undefined;\n    readonly options?: MongooseConnectionOptions | undefined;\n    readonly ping?: ((connection: TConnection, signal?: AbortSignal) => Promise<DatabaseHealthStatus | undefined> | undefined) | undefined;\n    readonly uri?: string | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -5788,49 +5992,49 @@ const doc: DocItem = {
             "`connection`",
             "Optional",
             "`MongooseSource<TConnection> | undefined`",
-            "—"
+            "Existing Mongoose connection instance or MongooseInstanceDescriptor/factory."
           ],
           [
             "`kind`",
             "Optional",
             "`DatabaseKind | undefined`",
-            "—"
+            "Custom DatabaseKind override (default \"mongoose\")."
           ],
           [
             "`manageConnection`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Controls whether close() automatically disconnects this Mongoose connection."
           ],
           [
             "`models`",
             "Optional",
             "`readonly MongooseModelDefinition[] | undefined`",
-            "—"
+            "Pre-registered MongooseModelDefinition entries bound onto this connection with rollback."
           ],
           [
             "`name`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Logical connection name (default \"default\")."
           ],
           [
             "`options`",
             "Optional",
             "`MongooseConnectionOptions | undefined`",
-            "—"
+            "Mongoose connect options passed to mongoose.createConnection()."
           ],
           [
             "`ping`",
             "Optional",
             "`((connection: TConnection, signal?: AbortSignal) => Promise<DatabaseHealthStatus | undefined> | undefined) | undefined`",
-            "—"
+            "Optional custom readiness check replacing default db.admin().ping() check."
           ],
           [
             "`uri`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional MongoDB connection URI used when creating a managed connection."
           ]
         ]
       }
@@ -5849,9 +6053,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-99",
+        "id": "api-database-code-116",
         "language": "typescript",
-        "filename": "api-database-99.ts",
+        "filename": "api-database-116.ts",
         "content": "export interface MongooseClientSessionLike {\n    abortTransaction?(): Promise<unknown>;\n    commitTransaction?(): Promise<unknown>;\n    endSession?(): Promise<void> | void;\n    startTransaction?(options?: unknown): void;\n    withTransaction?<T>(fn: (session: this) => Promise<T>): Promise<T>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -5873,31 +6077,31 @@ const doc: DocItem = {
             "`abortTransaction`",
             "Optional",
             "`() => Promise<unknown>`",
-            "—"
+            "Aborts the active MongoDB transaction session."
           ],
           [
             "`commitTransaction`",
             "Optional",
             "`() => Promise<unknown>`",
-            "—"
+            "Commits changes performed inside the transaction session."
           ],
           [
             "`endSession`",
             "Optional",
             "`() => Promise<void> | void`",
-            "—"
+            "Releases session resources cleanly after completion."
           ],
           [
             "`startTransaction`",
             "Optional",
             "`(options?: unknown) => void`",
-            "—"
+            "Begins a multi-document transaction on this session."
           ],
           [
             "`withTransaction`",
             "Optional",
             "`<T>(fn: (session: this) => Promise<T>) => Promise<T>`",
-            "—"
+            "Executes an async callback inside a retryable MongoDB transaction."
           ]
         ]
       }
@@ -5917,9 +6121,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown/rejected errors are wrapped in DatabaseConnectionError."
       ],
       "code": {
-        "id": "api-database-code-100",
+        "id": "api-database-code-117",
         "language": "typescript",
-        "filename": "api-database-100.ts",
+        "filename": "api-database-117.ts",
         "content": "export type MongooseConnectionFactory<TConnection extends MongooseConnectionLike = MongooseConnectionLike> = (options?: MongooseConnectionOptions) => Promise<TConnection | MongooseInstanceDescriptor<TConnection>> | TConnection | MongooseInstanceDescriptor<TConnection>;",
         "executable": false,
         "verificationType": "none",
@@ -5941,9 +6145,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-101",
+        "id": "api-database-code-118",
         "language": "typescript",
-        "filename": "api-database-101.ts",
+        "filename": "api-database-118.ts",
         "content": "export interface MongooseConnectionLike {\n    asPromise?(): Promise<this>;\n    close(force?: boolean): Promise<void>;\n    readonly db?: {\n        admin?(): {\n            ping?(): Promise<unknown>;\n        };\n        command?(cmd: Readonly<Record<string, unknown>>): Promise<unknown>;\n    } | undefined;\n    destroy?(): Promise<void> | void;\n    model(name: string, schema?: unknown, collection?: string): MongooseModelLike;\n    readonly models: Record<string, MongooseModelLike>;\n    on?(event: string, listener: (...args: unknown[]) => void): this;\n    once?(event: string, listener: (...args: unknown[]) => void): this;\n    readonly readyState: number;\n    startSession?(options?: unknown): Promise<MongooseClientSessionLike>;\n    readonly [key: string]: unknown;\n}",
         "executable": false,
         "verificationType": "none",
@@ -5965,67 +6169,67 @@ const doc: DocItem = {
             "`asPromise`",
             "Optional",
             "`() => Promise<this>`",
-            "—"
+            "Optional Mongoose 6+/8+ promise resolving when initial connection finishes."
           ],
           [
             "`close`",
             "Required",
             "`(force?: boolean) => Promise<void>`",
-            "—"
+            "Closes this isolated connection cleanly on shutdown."
           ],
           [
             "`db`",
             "Optional",
             "`{ admin?(): { ping?(): Promise<unknown>; }; command?(cmd: Readonly<Record<string, unknown>>): Promise<unknown>; } | undefined`",
-            "—"
+            "Optional underlying MongoDB Db handle exposing admin().ping() or command()."
           ],
           [
             "`destroy`",
             "Optional",
             "`() => Promise<void> | void`",
-            "—"
+            "Optional forceful connection teardown fallback."
           ],
           [
             "`model`",
             "Required",
             "`(name: string, schema?: unknown, collection?: string) => MongooseModelLike`",
-            "—"
+            "Registers or retrieves a Mongoose model scoped to this connection."
           ],
           [
             "`models`",
             "Required",
             "`Record<string, MongooseModelLike>`",
-            "—"
+            "Map of currently compiled model instances bound on this connection."
           ],
           [
             "`on`",
             "Optional",
             "`(event: string, listener: (...args: unknown[]) => void) => this`",
-            "—"
+            "Subscribes an event listener on the connection EventEmitter."
           ],
           [
             "`once`",
             "Optional",
             "`(event: string, listener: (...args: unknown[]) => void) => this`",
-            "—"
+            "Subscribes a one-shot event listener on the connection."
           ],
           [
             "`readyState`",
             "Required",
             "`number`",
-            "—"
+            "Numeric Mongoose connection state (0 disconnected, 1 connected, 2 connecting, 3 disconnecting)."
           ],
           [
             "`startSession`",
             "Optional",
             "`(options?: unknown) => Promise<MongooseClientSessionLike>`",
-            "—"
+            "Starts a MongoDB ClientSession for ACID replica-set transactions."
           ],
           [
             "`[index]`",
             "Index",
             "`[key: string]: unknown`",
-            "—"
+            "Permits additional native Mongoose Connection properties."
           ]
         ]
       }
@@ -6044,9 +6248,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-102",
+        "id": "api-database-code-119",
         "language": "typescript",
-        "filename": "api-database-102.ts",
+        "filename": "api-database-119.ts",
         "content": "export interface MongooseConnectionOptions extends DatabaseConnectionOptions {\n    readonly authSource?: string | undefined;\n    readonly autoIndex?: boolean | undefined;\n    readonly connectTimeoutMS?: number | undefined;\n    readonly dbName?: string | undefined;\n    readonly maxPoolSize?: number | undefined;\n    readonly minPoolSize?: number | undefined;\n    readonly pass?: string | undefined;\n    readonly serverSelectionTimeoutMS?: number | undefined;\n    readonly socketTimeoutMS?: number | undefined;\n    readonly uri?: string | undefined;\n    readonly user?: string | undefined;\n    readonly [key: string]: unknown;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6068,73 +6272,73 @@ const doc: DocItem = {
             "`authSource`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Authentication database name used with SCRAM credentials."
           ],
           [
             "`autoIndex`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Controls automatic index builds by Mongoose on startup."
           ],
           [
             "`connectTimeoutMS`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "TCP socket connection timeout in milliseconds."
           ],
           [
             "`dbName`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Override MongoDB database name selected on the connection."
           ],
           [
             "`maxPoolSize`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Maximum socket pool size opened per Node worker."
           ],
           [
             "`minPoolSize`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Minimum idle connections retained in the pool."
           ],
           [
             "`pass`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Database authentication password (redacted from error diagnostics)."
           ],
           [
             "`serverSelectionTimeoutMS`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Server selection timeout in milliseconds before failing."
           ],
           [
             "`socketTimeoutMS`",
             "Optional",
             "`number | undefined`",
-            "—"
+            "Inactivity socket read/write timeout in milliseconds."
           ],
           [
             "`uri`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "MongoDB connection string (redacted automatically in diagnostics)."
           ],
           [
             "`user`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Database authentication username."
           ],
           [
             "`[index]`",
             "Index",
             "`[key: string]: unknown`",
-            "—"
+            "Additional driver-supported Mongoose ConnectOptions keys."
           ]
         ]
       }
@@ -6153,9 +6357,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-103",
+        "id": "api-database-code-120",
         "language": "typescript",
-        "filename": "api-database-103.ts",
+        "filename": "api-database-120.ts",
         "content": "export interface MongooseFeatureOptions<TConnection extends MongooseConnectionLike = MongooseConnectionLike> extends MongooseAdapterOptions<TConnection> {\n    readonly connectionToken?: Token | undefined;\n    readonly global?: boolean | undefined;\n    readonly optional?: boolean | undefined;\n    readonly token?: Token<TConnection> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6177,25 +6381,25 @@ const doc: DocItem = {
             "`connectionToken`",
             "Optional",
             "`Token | undefined`",
-            "—"
+            "Optional explicit DI token binding the DatabaseConnection wrapper."
           ],
           [
             "`global`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Exposes connection and model tokens globally across features when true (default true)."
           ],
           [
             "`optional`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Allows degraded startup placeholder when MongoDB is unreachable."
           ],
           [
             "`token`",
             "Optional",
             "`Token<TConnection> | undefined`",
-            "—"
+            "Optional explicit DI token overriding getMongooseToken(name)."
           ]
         ]
       }
@@ -6214,9 +6418,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-104",
+        "id": "api-database-code-121",
         "language": "typescript",
-        "filename": "api-database-104.ts",
+        "filename": "api-database-121.ts",
         "content": "export interface MongooseInstanceDescriptor<TConnection extends MongooseConnectionLike = MongooseConnectionLike> {\n    readonly close?: ((signal?: AbortSignal) => Promise<void> | void) | undefined;\n    readonly connection: TConnection;\n    readonly manageConnection?: boolean | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6238,19 +6442,19 @@ const doc: DocItem = {
             "`close`",
             "Optional",
             "`((signal?: AbortSignal) => Promise<void> | void) | undefined`",
-            "—"
+            "Custom cleanup callback invoked during shutdown."
           ],
           [
             "`connection`",
             "Required",
             "`TConnection`",
-            "—"
+            "Constructed isolated Mongoose connection object."
           ],
           [
             "`manageConnection`",
             "Optional",
             "`boolean | undefined`",
-            "—"
+            "Overrides whether RovixJS closes this connection at shutdown."
           ]
         ]
       }
@@ -6269,9 +6473,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-105",
+        "id": "api-database-code-122",
         "language": "typescript",
-        "filename": "api-database-105.ts",
+        "filename": "api-database-122.ts",
         "content": "export interface MongooseModelDefinition<TModel extends MongooseModelLike = MongooseModelLike> {\n    readonly collection?: string | undefined;\n    readonly name: string;\n    readonly schema: MongooseSchemaLike;\n    readonly token?: Token<TModel> | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6293,25 +6497,25 @@ const doc: DocItem = {
             "`collection`",
             "Optional",
             "`string | undefined`",
-            "—"
+            "Optional explicit MongoDB collection name overriding pluralized model name."
           ],
           [
             "`name`",
             "Required",
             "`string`",
-            "—"
+            "Registered Mongoose model name."
           ],
           [
             "`schema`",
             "Required",
             "`MongooseSchemaLike`",
-            "—"
+            "Mongoose Schema instance passed to connection.model()."
           ],
           [
             "`token`",
             "Optional",
             "`Token<TModel> | undefined`",
-            "—"
+            "Optional custom DI token bound to the compiled model instance."
           ]
         ]
       }
@@ -6330,9 +6534,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time interface)."
       ],
       "code": {
-        "id": "api-database-code-106",
+        "id": "api-database-code-123",
         "language": "typescript",
-        "filename": "api-database-106.ts",
+        "filename": "api-database-123.ts",
         "content": "export interface MongooseModelLike {\n    aggregate?(pipeline?: unknown, options?: unknown): unknown;\n    countDocuments?(filter?: unknown, options?: unknown): Promise<number>;\n    create?(docs: unknown, options?: unknown): Promise<unknown>;\n    deleteMany?(filter?: unknown, options?: unknown): Promise<unknown>;\n    deleteOne?(filter?: unknown, options?: unknown): Promise<unknown>;\n    find?(filter?: unknown, projection?: unknown, options?: unknown): unknown;\n    findById?(id: unknown, projection?: unknown, options?: unknown): unknown;\n    findOne?(filter?: unknown, projection?: unknown, options?: unknown): unknown;\n    readonly modelName: string;\n    readonly schema?: unknown;\n    updateMany?(filter?: unknown, update?: unknown, options?: unknown): Promise<unknown>;\n    updateOne?(filter?: unknown, update?: unknown, options?: unknown): Promise<unknown>;\n    readonly [key: string]: unknown;\n}",
         "executable": false,
         "verificationType": "none",
@@ -6354,79 +6558,79 @@ const doc: DocItem = {
             "`aggregate`",
             "Optional",
             "`(pipeline?: unknown, options?: unknown) => unknown`",
-            "—"
+            "Executes a MongoDB aggregation pipeline on this model's collection."
           ],
           [
             "`countDocuments`",
             "Optional",
             "`(filter?: unknown, options?: unknown) => Promise<number>`",
-            "—"
+            "Counts matching documents in the collection."
           ],
           [
             "`create`",
             "Optional",
             "`(docs: unknown, options?: unknown) => Promise<unknown>`",
-            "—"
+            "Inserts one or more documents and runs schema validation."
           ],
           [
             "`deleteMany`",
             "Optional",
             "`(filter?: unknown, options?: unknown) => Promise<unknown>`",
-            "—"
+            "Deletes all documents matching filter."
           ],
           [
             "`deleteOne`",
             "Optional",
             "`(filter?: unknown, options?: unknown) => Promise<unknown>`",
-            "—"
+            "Deletes the first document matching filter."
           ],
           [
             "`find`",
             "Optional",
             "`(filter?: unknown, projection?: unknown, options?: unknown) => unknown`",
-            "—"
+            "Queries matching documents returning a query cursor or array."
           ],
           [
             "`findById`",
             "Optional",
             "`(id: unknown, projection?: unknown, options?: unknown) => unknown`",
-            "—"
+            "Finds a single document by primary _id."
           ],
           [
             "`findOne`",
             "Optional",
             "`(filter?: unknown, projection?: unknown, options?: unknown) => unknown`",
-            "—"
+            "Finds the first document matching filter."
           ],
           [
             "`modelName`",
             "Required",
             "`string`",
-            "—"
+            "Registered Mongoose model name string."
           ],
           [
             "`schema`",
             "Optional",
             "`unknown`",
-            "—"
+            "Associated Mongoose schema object."
           ],
           [
             "`updateMany`",
             "Optional",
             "`(filter?: unknown, update?: unknown, options?: unknown) => Promise<unknown>`",
-            "—"
+            "Updates all documents matching filter."
           ],
           [
             "`updateOne`",
             "Optional",
             "`(filter?: unknown, update?: unknown, options?: unknown) => Promise<unknown>`",
-            "—"
+            "Updates the first document matching filter."
           ],
           [
             "`[index]`",
             "Index",
             "`[key: string]: unknown`",
-            "—"
+            "Additional custom static methods or properties defined on the Mongoose model."
           ]
         ]
       }
@@ -6445,9 +6649,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
-        "id": "api-database-code-107",
+        "id": "api-database-code-124",
         "language": "typescript",
-        "filename": "api-database-107.ts",
+        "filename": "api-database-124.ts",
         "content": "export type MongooseSchemaLike = unknown;",
         "executable": false,
         "verificationType": "none",
@@ -6469,9 +6673,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
-        "id": "api-database-code-108",
+        "id": "api-database-code-125",
         "language": "typescript",
-        "filename": "api-database-108.ts",
+        "filename": "api-database-125.ts",
         "content": "export type MongooseSource<TConnection extends MongooseConnectionLike = MongooseConnectionLike> = string | TConnection | MongooseInstanceDescriptor<TConnection> | MongooseConnectionFactory<TConnection>;",
         "executable": false,
         "verificationType": "none",
@@ -6494,9 +6698,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws DatabaseInitializationError if model is not already in connection.models and connection.model is not a function."
       ],
       "code": {
-        "id": "api-database-code-109",
+        "id": "api-database-code-126",
         "language": "typescript",
-        "filename": "api-database-109.ts",
+        "filename": "api-database-126.ts",
         "content": "export declare function registerMongooseModel<TModel extends MongooseModelLike = MongooseModelLike>(connection: MongooseConnectionLike, definition: MongooseModelDefinition): TModel;",
         "executable": false,
         "verificationType": "none",
@@ -6530,6 +6734,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-database-code-127",
+        "language": "typescript",
+        "filename": "api-database-127.ts",
+        "content": "import { registerMongooseModel, type MongooseConnectionLike } from \"@rovixjs-internal/db-mongoose\";\n\nfunction bindUserModel(conn: MongooseConnectionLike) {\n  return registerMongooseModel(conn, { name: \"User\", schema: { fields: [\"email\"] } });\n}",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`registerMongooseModels`](#registermongoosemodels) · [`MongooseModelDefinition`](#mongoosemodeldefinition) · [`getMongooseModel`](#getmongoosemodel)"
     },
     {
@@ -6544,9 +6760,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Propagates DatabaseInitializationError from registerMongooseModel() if connection.model is missing."
       ],
       "code": {
-        "id": "api-database-code-110",
+        "id": "api-database-code-128",
         "language": "typescript",
-        "filename": "api-database-110.ts",
+        "filename": "api-database-128.ts",
         "content": "export declare function registerMongooseModels(connection: MongooseConnectionLike, definitions?: readonly MongooseModelDefinition[]): void;",
         "executable": false,
         "verificationType": "none",

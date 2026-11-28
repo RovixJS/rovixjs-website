@@ -2,7 +2,7 @@
 
 - **Section:** 15 — Complete Package & Symbol Reference
 - **Source of Truth:** Extracted directly via TypeScript Compiler AST from installed `.d.ts` declarations across all **14 workspace packages** (**677 exported symbols**; **549 canonical definitions** + **128 convenience re-exports**).
-- **Documentation Coverage:** **549/549** canonical symbols documented (100.0%), **55** with code examples.
+- **Documentation Coverage:** **549/549** canonical symbols documented (100.0%), **113** with code examples.
 
 > [!NOTE]
 > All runtime packages are currently scoped under `@rovixjs-internal/*` (`0.0.0`, `'private': true`). Every signature, class member table, interface method parameter list, and return type is generated reproducibly from compiled `.d.ts` declarations (`scripts/generate-api-docs.mjs`).

@@ -35,7 +35,7 @@ Application container, feature boundaries, configuration snapshots, provider lif
 | [`CleanupFailure`](#cleanupfailure) | `interface` | Public | Frozen record describing a single resource disposal error or timeout during rollback or shutdown. |
 | [`CompiledFeatureRoute`](#compiledfeatureroute) | `interface` | Public | Normalized, immutable route entry produced by compileFeatureRoutes for mounting into an HTTP router. |
 | [`CompiledProviderGraph`](#compiledprovidergraph) | `class` | Public | Compiled dependency injection container executing topological singleton initialization, synchronous resolution, and per-request scoping. |
-| [`compileFeatureRoutes`](#compilefeatureroutes) | `function` | Public | Compiles declarative FeatureRoutesMap tables from active features into frozen CompiledFeatureRoute descriptors bound to a DI container. |
+| [`compileFeatureRoutes`](#compilefeatureroutes) | `function` | Internal / Plumbing | Compiles declarative FeatureRoutesMap tables from active features into frozen CompiledFeatureRoute descriptors bound to a DI container. |
 | [`ConfigurationDefinition`](#configurationdefinition) | `interface` | Public | Declarative specification describing configuration defaults, raw input, validation function, and secret redaction paths. |
 | [`ConfigurationPath`](#configurationpath) | `type` | Public | Readonly path tuple/array of string keys and numeric indices locating a nested value in a configuration object. |
 | [`ConfigurationPathSegment`](#configurationpathsegment) | `type` | Public | Single step (object property name or array index) within a ConfigurationPath. |
@@ -142,7 +142,7 @@ export interface ApplicationContainer extends Container {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `createRequestScope` | Required | `() => RequestScopeContainer` | — |
+| `createRequestScope` | Required | `() => RequestScopeContainer` | Creates an isolated child RequestScopeContainer for resolving request-scoped providers. |
 
 **Related APIs:** [`Container`](#container) · [`RequestScopeContainer`](#requestscopecontainer) · [`CompiledProviderGraph`](#compiledprovidergraph)
 
@@ -420,18 +420,18 @@ export declare class CompiledProviderGraph implements ApplicationContainer {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `initializationOrder` | getter | `readonly string[]` | — |
-| `initialize` | method | `initialize(resources: ResourceManager): Promise<void>` | — |
-| `has` | method | `has(token: ProviderToken): boolean` | — |
-| `get` | method | `get<T>(token: ProviderToken<T>): T` | — |
-| `createRequestScope` | method | `createRequestScope(): RequestScopeContainer` | — |
+| `initializationOrder` | getter | `readonly string[]` | Frozen topological list of initialized provider names/identifiers. |
+| `initialize` | method | `initialize(resources: ResourceManager): Promise<void>` | Initializes every singleton provider in dependency order and registers disposers onto ResourceManager. |
+| `has` | method | `has(token: ProviderToken): boolean` | Checks whether a provider token is registered in this compiled container graph. |
+| `get` | method | `get<T>(token: ProviderToken<T>): T` | Resolves an initialized singleton or transient provider synchronously by token. |
+| `createRequestScope` | method | `createRequestScope(): RequestScopeContainer` | Creates a disposable child RequestScopeContainer for request-scoped providers. |
 
 **Related APIs:** [`ProviderGraphBuilder`](#providergraphbuilder) · [`ApplicationContainer`](#applicationcontainer) · [`RequestScopeContainer`](#requestscopecontainer) · [`ProviderMissingError`](#providermissingerror) · [`ProviderScopeError`](#providerscopeerror)
 
 ### `compileFeatureRoutes`
 
 - **Import:** `import { compileFeatureRoutes } from "@rovixjs-internal/core";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Compiles declarative FeatureRoutesMap tables from active features into frozen CompiledFeatureRoute descriptors bound to a DI container.
 - **Behavior & Lifecycle:** Skips features with undefined or function-form routes. Evaluates feature.context(container) and resolves routes.controller once per feature. Parses 'METHOD /path' keys, normalizes prefix + subpath, prepends feature.middleware before route middleware, binds controller methods to the controller instance, or wraps functional handlers via Object.create(base) with { context: featureContext } plus spread featureContext properties when featureContext is defined.
 - **Returns:** Frozen readonly CompiledFeatureRoute[] array ready for router registration.
@@ -535,9 +535,22 @@ export declare class ConfigurationSnapshot<T> {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `get` | method | `get(): DeepReadonly<T>` | — |
-| `redacted` | method | `redacted(): unknown` | — |
-| `toJSON` | method | `toJSON(): unknown` | — |
+| `get` | method | `get(): DeepReadonly<T>` | Returns the deeply frozen validated configuration value (DeepReadonly<T>). |
+| `redacted` | method | `redacted(): unknown` | Returns a deep clone with configured secretPaths masked as "[REDACTED]". |
+| `toJSON` | method | `toJSON(): unknown` | Delegates to redacted() so JSON.stringify(snapshot) never leaks configured secrets. |
+
+**Example:**
+
+```ts
+import { ConfigurationSnapshot } from "@rovixjs-internal/core";
+
+const snapshot = new ConfigurationSnapshot(
+  { port: 3000, apiKey: "secret-key" },
+  [["apiKey"]],
+);
+const port = snapshot.get().port;
+const safeJson = JSON.stringify(snapshot);
+```
 
 **Related APIs:** [`createConfigurationSnapshot`](#createconfigurationsnapshot) · [`ConfigurationDefinition`](#configurationdefinition) · [`ConfigurationPath`](#configurationpath) · [`DeepReadonly`](#deepreadonly) · [`ConfigurationValueError`](#configurationvalueerror)
 
@@ -606,8 +619,8 @@ export interface Container {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `get` | Required | `<T>(token: ProviderToken<T>) => T` | — |
-| `has` | Required | `(token: ProviderToken) => boolean` | — |
+| `get` | Required | `<T>(token: ProviderToken<T>) => T` | Resolves the registered value or instance for the given ProviderToken. |
+| `has` | Required | `(token: ProviderToken) => boolean` | Returns true if a provider for token exists in this container. |
 
 **Related APIs:** [`ApplicationContainer`](#applicationcontainer) · [`RequestScopeContainer`](#requestscopecontainer) · [`ProviderToken`](#providertoken) · [`CompiledProviderGraph`](#compiledprovidergraph)
 
@@ -635,13 +648,13 @@ export interface CoreApplication<T> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `configuration` | Required | `ConfigurationSnapshot<T> \| undefined` | — |
-| `container` | Required | `ApplicationContainer \| undefined` | — |
-| `failure` | Required | `ApplicationInitializationError \| ApplicationShutdownError \| undefined` | — |
-| `routes` | Required | `readonly CompiledFeatureRoute[]` | — |
-| `state` | Required | `ApplicationState` | — |
-| `initialize` | Required | `() => Promise<void>` | — |
-| `shutdown` | Required | `() => Promise<void>` | — |
+| `configuration` | Required | `ConfigurationSnapshot<T> \| undefined` | Initialized ConfigurationSnapshot<T> once initialize() configures settings, or undefined beforehand. |
+| `container` | Required | `ApplicationContainer \| undefined` | Initialized ApplicationContainer once DI setup completes, or undefined. |
+| `failure` | Required | `ApplicationInitializationError \| ApplicationShutdownError \| undefined` | Captured ApplicationInitializationError or ApplicationShutdownError when lifecycle enters "failed". |
+| `routes` | Required | `readonly CompiledFeatureRoute[]` | Frozen array of CompiledFeatureRoute definitions compiled during initialize(). |
+| `state` | Required | `ApplicationState` | Current transactional lifecycle state (created \| initializing \| ready \| shuttingDown \| stopped \| failed). |
+| `initialize` | Required | `() => Promise<void>` | Boots configuration, DI graph, feature routes, and initialize hook with rollback on failure. |
+| `shutdown` | Required | `() => Promise<void>` | Transitions to shuttingDown and disposes registered resources in strict reverse LIFO order. |
 
 **Related APIs:** [`createApplication`](#createapplication) · [`ApplicationOptions`](#applicationoptions) · [`ApplicationState`](#applicationstate) · [`ApplicationInitializationError`](#applicationinitializationerror) · [`ApplicationShutdownError`](#applicationshutdownerror) · [`LifecycleStateError`](#lifecyclestateerror)
 
@@ -1343,6 +1356,15 @@ export declare function isLifecycleTransitionAllowed(from: ApplicationState, to:
 | `from` | Required | `ApplicationState` | Current ApplicationState. |
 | `to` | Required | `ApplicationState` | Target ApplicationState. |
 
+**Example:**
+
+```ts
+import { isLifecycleTransitionAllowed } from "@rovixjs-internal/core";
+
+const canBoot = isLifecycleTransitionAllowed("created", "initializing");
+const canRewind = isLifecycleTransitionAllowed("ready", "created");
+```
+
 **Related APIs:** [`ApplicationState`](#applicationstate) · [`LifecycleStateError`](#lifecyclestateerror) · [`CoreApplication`](#coreapplication)
 
 ### `isToken`
@@ -1361,6 +1383,15 @@ export declare function isToken(value: unknown): value is Token;
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
 | `value` | Required | `unknown` | Arbitrary value to test. |
+
+**Example:**
+
+```ts
+import { createToken, isToken } from "@rovixjs-internal/core";
+
+const LOGGER = createToken<string>("Logger");
+const valid = isToken(LOGGER);
+```
 
 **Related APIs:** [`Token`](#token) · [`createToken`](#createtoken) · [`tokenName`](#tokenname)
 
@@ -1495,7 +1526,7 @@ export declare class ProviderGraphBuilder {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `build` | method | `build(options?: GraphBuilderOptions): { features: readonly FeatureDefinition[]; graph: CompiledProviderGraph; }` | — |
+| `build` | method | `build(options?: GraphBuilderOptions): { features: readonly FeatureDefinition[]; graph: CompiledProviderGraph; }` | Compiles features, providers, and overrides into an acyclic topologically ordered CompiledProviderGraph. |
 
 **Example:**
 
@@ -1700,7 +1731,7 @@ export interface RequestScopeContainer extends Container {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `dispose` | Required | `(signal?: AbortSignal) => Promise<void>` | — |
+| `dispose` | Required | `(signal?: AbortSignal) => Promise<void>` | Disposes request-scoped instances and resources created within this request scope. |
 
 **Related APIs:** [`ApplicationContainer`](#applicationcontainer) · [`Container`](#container) · [`CompiledProviderGraph`](#compiledprovidergraph)
 
@@ -1809,12 +1840,12 @@ export declare class RovixError extends Error {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `category` | readonly property (required) | `RovixErrorCategory` | — |
+| `category` | readonly property (required) | `RovixErrorCategory` | Machine-readable RovixErrorCategory (lifecycle \| container \| feature \| configuration \| resource). |
 | `code` | readonly property (required) | `string` | Stable string diagnostic error code. |
-| `context` | readonly property (required) | `Readonly<Record<string, DiagnosticContextValue>>` | — |
-| `toDiagnostic` | method | `toDiagnostic(): RovixDiagnostic` | — |
-| `toJSON` | method | `toJSON(): RovixDiagnostic` | — |
-| `[nodeInspectSymbol]` | method | `[nodeInspectSymbol](): RovixDiagnostic` | — |
+| `context` | readonly property (required) | `Readonly<Record<string, DiagnosticContextValue>>` | Sanitized contextual key-value diagnostic metadata attached at throw time. |
+| `toDiagnostic` | method | `toDiagnostic(): RovixDiagnostic` | Serializes structured error code, category, message, and diagnostic context. |
+| `toJSON` | method | `toJSON(): RovixDiagnostic` | Delegates to toDiagnostic() for safe structured logging and JSON serialization. |
+| `[nodeInspectSymbol]` | method | `[nodeInspectSymbol](): RovixDiagnostic` | Custom Node.js util.inspect formatter returning structured diagnostic output. |
 
 **Example:**
 
@@ -1863,9 +1894,9 @@ export interface Token<T = unknown> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `[tokenBrand]` | Required | `true` | — |
+| `[tokenBrand]` | Required | `true` | Nominal symbol brand identifying created Token<T> objects at compile and runtime. |
 | `description` | Required | `string` | Human-readable token label. |
-| `__type` | Optional | `T` | — |
+| `__type` | Optional | `T` | Phantom TypeScript property carrying static value type T with zero runtime allocation. |
 | `toString` | Required | `() => string` | Method returning 'Token(<description>)'. |
 
 **Related APIs:** [`createToken`](#createtoken) · [`isToken`](#istoken) · [`ProviderToken`](#providertoken)
@@ -1886,6 +1917,15 @@ export declare function tokenName(token: ProviderToken): string;
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
 | `token` | Required | `ProviderToken` | ProviderToken (Token, ClassConstructor, string, or symbol). |
+
+**Example:**
+
+```ts
+import { createToken, tokenName } from "@rovixjs-internal/core";
+
+const PORT = createToken<number>("Port");
+const label = tokenName(PORT);
+```
 
 **Related APIs:** [`ProviderToken`](#providertoken) · [`Token`](#token) · [`createToken`](#createtoken) · [`isToken`](#istoken)
 

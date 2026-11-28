@@ -185,7 +185,7 @@ const doc: DocItem = {
       "code": {
         "id": "deployment-code-5",
         "language": "bash",
-        "content": "pnpm build                    # Compile TypeScript ESM build targets to dist/\nnpx rovix doctor              # Verify TS strictness, ESM module resolution, and packages\nNODE_ENV=production node dist/src/entrypoint.js",
+        "content": "pnpm build                    # Compile TypeScript ESM build targets to dist/\npnpm exec rovix doctor        # Verify TS strictness, ESM module resolution, and packages\nNODE_ENV=production node dist/src/entrypoint.js",
         "executable": false,
         "verificationType": "cli",
         "verificationNotes": "Verified against live CLI parser, execution, and help output"

@@ -26,7 +26,7 @@ DatabaseRegistry, DatabaseAdapter contracts, health checks, mock adapter, and cr
 | Symbol | Kind | Stability | Summary |
 | --- | --- | --- | --- |
 | [`AggregateDatabaseHealth`](#aggregatedatabasehealth) | `interface` | Public | Frozen summary shape returned by DatabaseHealthChecker.checkAll(). |
-| [`clearDatabaseTokenCache`](#cleardatabasetokencache) | `function` | Public | Clears the module-level client and connection DI token caches. |
+| [`clearDatabaseTokenCache`](#cleardatabasetokencache) | `function` | Internal / Plumbing | Clears the module-level client and connection DI token caches. |
 | [`createDatabaseConnection`](#createdatabaseconnection) | `function` | Public | Constructs a stateful DatabaseConnection wrapper around a native client with coalesced close() and safe ping() normalization. |
 | [`CreateDatabaseConnectionOptions`](#createdatabaseconnectionoptions) | `interface` | Public | Configuration interface passed to createDatabaseConnection. |
 | [`createDatabaseFeature`](#createdatabasefeature) | `function` | Public | Creates a Core FeatureDefinition registering singleton connection and client providers for any DatabaseAdapter. |
@@ -35,8 +35,8 @@ DatabaseRegistry, DatabaseAdapter contracts, health checks, mock adapter, and cr
 | [`createDatabaseRegistry`](#createdatabaseregistry) | `function` | Public | Factory function instantiating a new isolated DatabaseRegistry. |
 | [`createDatabaseToken`](#createdatabasetoken) | `function` | Public | Creates a brand-new uncached DI Token for a database client without reading or mutating the shared token cache. |
 | [`createMockDatabaseAdapter`](#createmockdatabaseadapter) | `function` | Public | Creates an in-memory DatabaseAdapter test double with call counters, recorded SQL queries, delays, and failure injection. |
-| [`createUnavailableConnection`](#createunavailableconnection) | `function` | Public | Creates a frozen degraded-mode DatabaseConnection placeholder when an optional connection fails startup. |
-| [`CreateUnavailableConnectionOptions`](#createunavailableconnectionoptions) | `interface` | Public | Configuration interface passed to createUnavailableConnection. |
+| [`createUnavailableConnection`](#createunavailableconnection) | `function` | Internal / Plumbing | Creates a frozen degraded-mode DatabaseConnection placeholder when an optional connection fails startup. |
+| [`CreateUnavailableConnectionOptions`](#createunavailableconnectionoptions) | `interface` | Internal / Plumbing | Configuration interface passed to createUnavailableConnection. |
 | [`DatabaseAdapter`](#databaseadapter) | `interface` | Public | Defines the contract for ORM/driver adapters that establish typed DatabaseConnection instances. |
 | [`DatabaseConnection`](#databaseconnection) | `interface` | Public | Represents an active or degraded database connection wrapping a native ORM/driver client with lifecycle controls. |
 | [`DatabaseConnectionError`](#databaseconnectionerror) | `class` | Public | DatabaseError subclass representing connection establishment, abort, or unavailable client access failures. |
@@ -65,7 +65,7 @@ DatabaseRegistry, DatabaseAdapter contracts, health checks, mock adapter, and cr
 | [`MockDatabaseAdapter`](#mockdatabaseadapter) | `interface` | Public | Extended DatabaseAdapter interface exposing test inspection getters for connection, close, and ping invocations. |
 | [`MockDatabaseAdapterOptions`](#mockdatabaseadapteroptions) | `interface` | Public | Configuration and fault-injection options for createMockDatabaseAdapter(). |
 | [`MockDatabaseClient`](#mockdatabaseclient) | `interface` | Public | Default in-memory mock SQL client shape produced by createMockDatabaseAdapter. |
-| [`normalizeConnectionName`](#normalizeconnectionname) | `function` | Public | Validates and normalizes a database connection identifier. |
+| [`normalizeConnectionName`](#normalizeconnectionname) | `function` | Internal / Plumbing | Validates and normalizes a database connection identifier. |
 | [`redactDatabaseError`](#redactdatabaseerror) | `function` | Public | Normalizes an unknown thrown value into a single redacted error message string. |
 | [`redactDatabaseSecrets`](#redactdatabasesecrets) | `function` | Public | Scrubs inline URI passwords, sensitive query parameters, and key=value credential pairs from text. |
 | [`redactDatabaseUrl`](#redactdatabaseurl) | `function` | Public | Optional-safe wrapper around redactDatabaseSecrets for database connection URLs. |
@@ -95,18 +95,18 @@ export interface AggregateDatabaseHealth {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `connections` | Required | `readonly DatabaseHealthStatus[]` | — |
-| `healthyConnections` | Required | `number` | — |
-| `status` | Required | `DatabaseHealthStatusType` | — |
-| `timestamp` | Required | `number` | — |
-| `totalConnections` | Required | `number` | — |
+| `connections` | Required | `readonly DatabaseHealthStatus[]` | Individual DatabaseHealthStatus snapshots for each checked connection. |
+| `healthyConnections` | Required | `number` | Count of connections reporting healthy status. |
+| `status` | Required | `DatabaseHealthStatusType` | Overall aggregated health (up \| degraded \| down). |
+| `timestamp` | Required | `number` | Unix epoch timestamp in milliseconds when aggregation completed. |
+| `totalConnections` | Required | `number` | Total registered database connections evaluated. |
 
 **Related APIs:** [`DatabaseHealthChecker`](#databasehealthchecker) · [`createDatabaseHealthChecker`](#createdatabasehealthchecker) · [`DatabaseHealthStatus`](#databasehealthstatus)
 
 ### `clearDatabaseTokenCache`
 
 - **Import:** `import { clearDatabaseTokenCache } from "@rovixjs-internal/database";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Clears the module-level client and connection DI token caches.
 - **Behavior & Lifecycle:** Calls clear() on both clientTokenCache and connectionTokenCache Maps so subsequent getDatabaseToken/getDatabaseConnectionToken calls mint fresh Token instances.
 - **Returns:** void
@@ -137,6 +137,19 @@ export declare function createDatabaseConnection<TClient>(options: CreateDatabas
 | --- | --- | --- | --- |
 | `options` | Required | `CreateDatabaseConnectionOptions<TClient>` | CreateDatabaseConnectionOptions providing client, close, kind, name, optional initialState, and optional ping. |
 
+**Example:**
+
+```ts
+import { createDatabaseConnection } from "@rovixjs-internal/database";
+
+const conn = createDatabaseConnection({
+  client: { ok: true },
+  kind: "custom",
+  name: "cache",
+  close: () => undefined,
+});
+```
+
 **Related APIs:** [`CreateDatabaseConnectionOptions`](#createdatabaseconnectionoptions) · [`createUnavailableConnection`](#createunavailableconnection) · [`DatabaseDisposalError`](#databasedisposalerror)
 
 ### `CreateDatabaseConnectionOptions`
@@ -162,12 +175,12 @@ export interface CreateDatabaseConnectionOptions<TClient> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `client` | Required | `TClient` | — |
-| `close` | Required | `(signal?: AbortSignal) => Promise<void> \| void` | — |
-| `initialState` | Optional | `DatabaseLifecycleState \| undefined` | — |
-| `kind` | Required | `DatabaseKind` | — |
-| `name` | Required | `string` | — |
-| `ping` | Optional | `((signal?: AbortSignal) => Promise<DatabaseHealthStatus> \| DatabaseHealthStatus) \| undefined` | — |
+| `client` | Required | `TClient` | Underlying native client/pool instance exposed via DI. |
+| `close` | Required | `(signal?: AbortSignal) => Promise<void> \| void` | Teardown callback invoked during application shutdown to close connections or pools. |
+| `initialState` | Optional | `DatabaseLifecycleState \| undefined` | Optional initial lifecycle state overriding "connected". |
+| `kind` | Required | `DatabaseKind` | Normalized DatabaseKind identifier ("prisma" \| "drizzle" \| "mongoose" \| "custom" \| etc.). |
+| `name` | Required | `string` | Unique connection identifier (normalized lowercase, e.g. "default"). |
+| `ping` | Optional | `((signal?: AbortSignal) => Promise<DatabaseHealthStatus> \| DatabaseHealthStatus) \| undefined` | Optional readiness probe callback executed by DatabaseHealthChecker. |
 
 **Related APIs:** [`createDatabaseConnection`](#createdatabaseconnection) · [`DatabaseConnection`](#databaseconnection) · [`DatabaseHealthStatus`](#databasehealthstatus)
 
@@ -190,6 +203,18 @@ export declare function createDatabaseFeature<TClient = unknown, TOptions extend
 | --- | --- | --- | --- |
 | `options` | Required | `DatabaseFeatureOptions<TClient, TOptions>` | DatabaseFeatureOptions specifying adapter, options, optional name, optional flag, global flag (default true), and custom token/connectionToken. |
 
+**Example:**
+
+```ts
+import { createDatabaseFeature, createMockDatabaseAdapter } from "@rovixjs-internal/database";
+
+const feature = createDatabaseFeature({
+  adapter: createMockDatabaseAdapter({ name: "notes" }),
+  name: "notes",
+  options: { url: "postgres://localhost:5432/notes" },
+});
+```
+
 **Related APIs:** [`defineDatabaseFeature`](#definedatabasefeature) · [`DatabaseFeatureOptions`](#databasefeatureoptions) · [`DatabaseRegistry`](#databaseregistry)
 
 ### `createDatabaseHealthCheck`
@@ -210,6 +235,15 @@ export declare function createDatabaseHealthCheck(connection: DatabaseConnection
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
 | `connection` | Required | `DatabaseConnection` | DatabaseConnection instance to probe. |
+
+**Example:**
+
+```ts
+import { createDatabaseConnection, createDatabaseHealthCheck } from "@rovixjs-internal/database";
+
+const conn = createDatabaseConnection({ client: {}, kind: "custom", name: "default", close: () => {} });
+const check = createDatabaseHealthCheck(conn);
+```
 
 **Related APIs:** [`DatabaseHealthCheck`](#databasehealthcheck) · [`createDatabaseHealthChecker`](#createdatabasehealthchecker) · [`DatabaseConnection`](#databaseconnection)
 
@@ -338,7 +372,7 @@ await conn.close();
 ### `createUnavailableConnection`
 
 - **Import:** `import { createUnavailableConnection } from "@rovixjs-internal/database";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Creates a frozen degraded-mode DatabaseConnection placeholder when an optional connection fails startup.
 - **Behavior & Lifecycle:** Normalizes options.name and redacts options.cause via redactDatabaseError; ping() resolves to frozen status with error 'ConnectionUnavailable', latencyMs 0, and current timestamp.
 - **Returns:** Frozen DatabaseConnection<TClient> with state 'failed', client as undefined, no-op close(), and ping() resolving to status 'unavailable'.
@@ -359,7 +393,7 @@ export declare function createUnavailableConnection<TClient = unknown>(options: 
 ### `CreateUnavailableConnectionOptions`
 
 - **Import:** `import type { CreateUnavailableConnectionOptions } from "@rovixjs-internal/database";`
-- **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `interface` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Configuration interface passed to createUnavailableConnection.
 - **Behavior & Lifecycle:** Requires kind and name, with optional cause and adapterName (adapterName is currently ignored in implementation).
 - **Errors & Edge Cases:** None (compile-time interface).
@@ -377,10 +411,10 @@ export interface CreateUnavailableConnectionOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `adapterName` | Optional | `string \| undefined` | — |
-| `cause` | Optional | `unknown` | — |
-| `kind` | Required | `DatabaseKind` | — |
-| `name` | Required | `string` | — |
+| `adapterName` | Optional | `string \| undefined` | Adapter package identifier displayed in unavailable error diagnostics. |
+| `cause` | Optional | `unknown` | Original initialization error stored internally and sanitized on diagnostics. |
+| `kind` | Required | `DatabaseKind` | DatabaseKind classification of the failed optional connection. |
+| `name` | Required | `string` | Normalized connection name for which a degraded fallback proxy was created. |
 
 **Related APIs:** [`createUnavailableConnection`](#createunavailableconnection) · [`DatabaseKind`](#databasekind)
 
@@ -404,9 +438,9 @@ export interface DatabaseAdapter<TClient = unknown, TOptions = DatabaseConnectio
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `kind` | Required | `DatabaseKind` | — |
-| `name` | Required | `string` | — |
-| `connect` | Required | `(options: TOptions, signal?: AbortSignal) => Promise<DatabaseConnection<TClient>>` | — |
+| `kind` | Required | `DatabaseKind` | Engine/ORM adapter kind identifier. |
+| `name` | Required | `string` | Adapter identifier label used in logs and health checks. |
+| `connect` | Required | `(options: TOptions, signal?: AbortSignal) => Promise<DatabaseConnection<TClient>>` | Asynchronous factory establishing and returning an active DatabaseConnection. |
 
 **Related APIs:** [`DatabaseConnection`](#databaseconnection) · [`DatabaseConnectionOptions`](#databaseconnectionoptions) · [`createMockDatabaseAdapter`](#createmockdatabaseadapter)
 
@@ -433,12 +467,12 @@ export interface DatabaseConnection<TClient = unknown> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `client` | Required | `TClient` | — |
-| `kind` | Required | `DatabaseKind` | — |
-| `name` | Required | `string` | — |
-| `state` | Required | `DatabaseLifecycleState` | — |
-| `close` | Required | `(signal?: AbortSignal) => Promise<void>` | — |
-| `ping` | Required | `(signal?: AbortSignal) => Promise<DatabaseHealthStatus>` | — |
+| `client` | Required | `TClient` | Native database or ORM client instance. |
+| `kind` | Required | `DatabaseKind` | Adapter kind classification. |
+| `name` | Required | `string` | Normalized connection name. |
+| `state` | Required | `DatabaseLifecycleState` | Current DatabaseLifecycleState (connecting \| connected \| degraded \| closing \| closed \| error). |
+| `close` | Required | `(signal?: AbortSignal) => Promise<void>` | Closes the database connection/pool cleanly with optional AbortSignal timeout. |
+| `ping` | Required | `(signal?: AbortSignal) => Promise<DatabaseHealthStatus>` | Runs a live readiness health probe returning DatabaseHealthStatus. |
 
 **Related APIs:** [`createDatabaseConnection`](#createdatabaseconnection) · [`createUnavailableConnection`](#createunavailableconnection) · [`DatabaseLifecycleState`](#databaselifecyclestate)
 
@@ -487,11 +521,11 @@ export interface DatabaseConnectionOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `connectTimeoutMs` | Optional | `number \| undefined` | — |
-| `disconnectTimeoutMs` | Optional | `number \| undefined` | — |
-| `name` | Optional | `string \| undefined` | — |
-| `optional` | Optional | `boolean \| undefined` | — |
-| `url` | Optional | `string \| undefined` | — |
+| `connectTimeoutMs` | Optional | `number \| undefined` | Timeout in milliseconds applied while establishing the initial connection. |
+| `disconnectTimeoutMs` | Optional | `number \| undefined` | Timeout in milliseconds enforced during graceful shutdown teardown. |
+| `name` | Optional | `string \| undefined` | Logical connection identifier (defaults to "default"). |
+| `optional` | Optional | `boolean \| undefined` | When true, startup failure creates a degraded connection instead of aborting boot. |
+| `url` | Optional | `string \| undefined` | Optional database connection string (automatically redacted in errors/diagnostics). |
 
 **Related APIs:** [`DatabaseAdapter`](#databaseadapter) · [`createDatabaseFeature`](#createdatabasefeature) · [`normalizeConnectionName`](#normalizeconnectionname)
 
@@ -569,10 +603,10 @@ export declare class DatabaseError extends Error {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `code` | readonly property (required) | `string` | — |
-| `connectionName` | readonly property (optional) | `string \| undefined` | — |
-| `diagnostic` | readonly property (optional) | `Readonly<Record<string, unknown>> \| undefined` | — |
-| `toDiagnostic` | method | `toDiagnostic(): Readonly<Record<string, unknown>>` | — |
+| `code` | readonly property (required) | `string` | Structured database error code (for example ROVIX_DB_CONNECTION_FAILED). |
+| `connectionName` | readonly property (optional) | `string \| undefined` | Normalized connection name associated with the error when known. |
+| `diagnostic` | readonly property (optional) | `Readonly<Record<string, unknown>> \| undefined` | Redacted diagnostic metadata safe to inspect in structured logs. |
+| `toDiagnostic` | method | `toDiagnostic(): Readonly<Record<string, unknown>>` | Returns sanitized diagnostic object with connection credentials stripped. |
 
 **Related APIs:** [`DatabaseErrorOptions`](#databaseerroroptions) · [`redactDatabaseSecrets`](#redactdatabasesecrets) · [`DatabaseConnectionError`](#databaseconnectionerror)
 
@@ -597,10 +631,10 @@ export interface DatabaseErrorOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `cause` | Optional | `unknown` | — |
-| `code` | Optional | `string \| undefined` | — |
-| `connectionName` | Optional | `string \| undefined` | — |
-| `diagnostic` | Optional | `Readonly<Record<string, unknown>> \| undefined` | — |
+| `cause` | Optional | `unknown` | Original underlying database driver or connection error. |
+| `code` | Optional | `string \| undefined` | Optional machine-readable database error code override. |
+| `connectionName` | Optional | `string \| undefined` | Logical connection name associated with the failure. |
+| `diagnostic` | Optional | `Readonly<Record<string, unknown>> \| undefined` | Additional redacted diagnostic properties. |
 
 **Related APIs:** [`DatabaseError`](#databaseerror) · [`DatabaseConnectionError`](#databaseconnectionerror) · [`DatabaseInitializationError`](#databaseinitializationerror)
 
@@ -628,13 +662,13 @@ export interface DatabaseFeatureOptions<TClient = unknown, TOptions extends Data
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `adapter` | Required | `DatabaseAdapter<TClient, TOptions>` | — |
-| `connectionToken` | Optional | `Token<DatabaseConnection<TClient>> \| undefined` | — |
-| `global` | Optional | `boolean \| undefined` | — |
-| `name` | Optional | `string \| undefined` | — |
-| `optional` | Optional | `boolean \| undefined` | — |
-| `options` | Required | `TOptions` | — |
-| `token` | Optional | `Token<TClient> \| undefined` | — |
+| `adapter` | Required | `DatabaseAdapter<TClient, TOptions>` | DatabaseAdapter implementation handling connect, ping, and close. |
+| `connectionToken` | Optional | `Token<DatabaseConnection<TClient>> \| undefined` | Optional override token receiving the full DatabaseConnection wrapper. |
+| `global` | Optional | `boolean \| undefined` | Exposes database client and connection tokens globally to all features when true. |
+| `name` | Optional | `string \| undefined` | Logical connection name and feature suffix (defaults to "default"). |
+| `optional` | Optional | `boolean \| undefined` | Marks this connection non-fatal during startup initialization when true. |
+| `options` | Required | `TOptions` | Driver/adapter-specific connection options forwarded to adapter.connect(). |
+| `token` | Optional | `Token<TClient> \| undefined` | Optional override DI token receiving the raw client directly. |
 
 **Related APIs:** [`createDatabaseFeature`](#createdatabasefeature) · [`DatabaseAdapter`](#databaseadapter) · [`DatabaseConnectionOptions`](#databaseconnectionoptions)
 
@@ -657,8 +691,8 @@ export interface DatabaseHealthCheck {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `name` | Required | `string` | — |
-| `check` | Required | `(signal?: AbortSignal) => Promise<DatabaseHealthStatus>` | — |
+| `name` | Required | `string` | Normalized connection name reported by this health check. |
+| `check` | Required | `(signal?: AbortSignal) => Promise<DatabaseHealthStatus>` | Executes connection.ping() with timing and error normalization. |
 
 **Related APIs:** [`createDatabaseHealthCheck`](#createdatabasehealthcheck) · [`DatabaseHealthStatus`](#databasehealthstatus) · [`DatabaseHealthChecker`](#databasehealthchecker)
 
@@ -681,8 +715,8 @@ export interface DatabaseHealthChecker {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `check` | Required | `(name?: string, signal?: AbortSignal) => Promise<DatabaseHealthStatus>` | — |
-| `checkAll` | Required | `(signal?: AbortSignal) => Promise<AggregateDatabaseHealth>` | — |
+| `check` | Required | `(name?: string, signal?: AbortSignal) => Promise<DatabaseHealthStatus>` | Runs a single named connection health check (defaults to "default"). |
+| `checkAll` | Required | `(signal?: AbortSignal) => Promise<AggregateDatabaseHealth>` | Runs health checks across all registered connections and computes AggregateDatabaseHealth. |
 
 **Related APIs:** [`createDatabaseHealthChecker`](#createdatabasehealthchecker) · [`AggregateDatabaseHealth`](#aggregatedatabasehealth) · [`DatabaseHealthStatus`](#databasehealthstatus)
 
@@ -710,13 +744,13 @@ export interface DatabaseHealthStatus {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `details` | Optional | `Readonly<Record<string, unknown>> \| undefined` | — |
-| `error` | Optional | `string \| undefined` | — |
-| `latencyMs` | Required | `number` | — |
-| `message` | Optional | `string \| undefined` | — |
-| `name` | Required | `string` | — |
-| `status` | Required | `DatabaseHealthStatusType` | — |
-| `timestamp` | Required | `number` | — |
+| `details` | Optional | `Readonly<Record<string, unknown>> \| undefined` | Optional sanitized metadata returned by the adapter ping probe. |
+| `error` | Optional | `string \| undefined` | Redacted error summary string when status is "down" or "degraded". |
+| `latencyMs` | Required | `number` | Elapsed readiness probe latency in milliseconds. |
+| `message` | Optional | `string \| undefined` | Optional status description string. |
+| `name` | Required | `string` | Normalized connection name evaluated. |
+| `status` | Required | `DatabaseHealthStatusType` | Computed connection health ("up" \| "degraded" \| "down"). |
+| `timestamp` | Required | `number` | Unix epoch timestamp in milliseconds when check completed. |
 
 **Related APIs:** [`DatabaseHealthStatusType`](#databasehealthstatustype) · [`createDatabaseHealthCheck`](#createdatabasehealthcheck) · [`createDatabaseHealthChecker`](#createdatabasehealthchecker)
 
@@ -830,12 +864,12 @@ export interface DatabaseRegistration<TClient = unknown, TOptions extends Databa
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `adapter` | Required | `DatabaseAdapter<TClient, TOptions>` | — |
-| `connectionToken` | Optional | `Token<DatabaseConnection<TClient>> \| undefined` | — |
-| `name` | Optional | `string \| undefined` | — |
-| `optional` | Optional | `boolean \| undefined` | — |
-| `options` | Required | `TOptions` | — |
-| `token` | Optional | `Token<TClient> \| undefined` | — |
+| `adapter` | Required | `DatabaseAdapter<TClient, TOptions>` | DatabaseAdapter registered for this named connection. |
+| `connectionToken` | Optional | `Token<DatabaseConnection<TClient>> \| undefined` | Optional explicit token binding for the DatabaseConnection wrapper. |
+| `name` | Optional | `string \| undefined` | Optional connection name overriding options.name (defaults to "default"). |
+| `optional` | Optional | `boolean \| undefined` | Allows application boot to continue in degraded state if connecting fails. |
+| `options` | Required | `TOptions` | Connection options passed to adapter.connect(). |
+| `token` | Optional | `Token<TClient> \| undefined` | Optional explicit DI token binding for the native client. |
 
 **Related APIs:** [`DatabaseRegistry`](#databaseregistry) · [`createDatabaseRegistry`](#createdatabaseregistry)
 
@@ -866,12 +900,25 @@ export declare class DatabaseRegistry {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `register` | method | `register<TClient, TOptions extends DatabaseConnectionOptions>(registration: DatabaseRegistration<TClient, TOptions>): this` | — |
-| `has` | method | `has(name: string): boolean` | — |
-| `get` | method | `get<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(name: string): DatabaseRegistration<TClient, TOptions>` | — |
-| `getNames` | method | `getNames(): readonly string[]` | — |
-| `clear` | method | `clear(): void` | — |
-| `toFeature` | method | `toFeature(options?: { readonly global?: boolean; readonly name?: string; }): FeatureDefinition` | — |
+| `register` | method | `register<TClient, TOptions extends DatabaseConnectionOptions>(registration: DatabaseRegistration<TClient, TOptions>): this` | Registers a named DatabaseRegistration entry fluently and validates uniqueness. |
+| `has` | method | `has(name: string): boolean` | Checks whether a normalized connection name is registered. |
+| `get` | method | `get<TClient = unknown, TOptions extends DatabaseConnectionOptions = DatabaseConnectionOptions>(name: string): DatabaseRegistration<TClient, TOptions>` | Retrieves a registered DatabaseRegistration by name or throws DatabaseNotFoundError. |
+| `getNames` | method | `getNames(): readonly string[]` | Returns a frozen list of all registered connection names. |
+| `clear` | method | `clear(): void` | Removes all registrations from the registry instance. |
+| `toFeature` | method | `toFeature(options?: { readonly global?: boolean; readonly name?: string; }): FeatureDefinition` | Compiles all registered connections into a single Core FeatureDefinition. |
+
+**Example:**
+
+```ts
+import { DatabaseRegistry, createMockDatabaseAdapter, MockDatabaseClient } from "@rovixjs-internal/database";
+
+const registry = new DatabaseRegistry().register({
+  adapter: createMockDatabaseAdapter<MockDatabaseClient>({ name: "mock" }),
+  name: "primary",
+  options: { url: "postgres://localhost:5432/app" },
+});
+const dbFeature = registry.toFeature({ global: true });
+```
 
 **Related APIs:** [`createDatabaseRegistry`](#createdatabaseregistry) · [`DatabaseRegistration`](#databaseregistration) · [`DatabaseDuplicateConnectionError`](#databaseduplicateconnectionerror)
 
@@ -893,7 +940,7 @@ export interface DatabaseTransactional<TClient = unknown, TResult = unknown> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `transaction` | Required | `<R = TResult>(handler: (tx: TClient) => Promise<R>, options?: TransactionOptions) => Promise<R>` | — |
+| `transaction` | Required | `<R = TResult>(handler: (tx: TClient) => Promise<R>, options?: TransactionOptions) => Promise<R>` | Executes an async unit-of-work callback with a scoped transactional client. |
 
 **Related APIs:** [`TransactionOptions`](#transactionoptions) · [`IsolationLevel`](#isolationlevel) · [`DatabaseTransactionContext`](#databasetransactioncontext)
 
@@ -915,7 +962,7 @@ export interface DatabaseTransactionContext<TTransactionClient = unknown> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `transaction` | Required | `TTransactionClient` | — |
+| `transaction` | Required | `TTransactionClient` | Active transaction-scoped database/ORM client instance. |
 
 **Related APIs:** [`DatabaseTransactional`](#databasetransactional) · [`TransactionOptions`](#transactionoptions) · [`IsolationLevel`](#isolationlevel)
 
@@ -974,6 +1021,14 @@ export declare function getDatabaseToken<TClient = unknown>(name?: string): Toke
 | --- | --- | --- | --- |
 | `name` | Optional | `string` | Connection name (defaults to 'default'). |
 
+**Example:**
+
+```ts
+import { getDatabaseToken } from "@rovixjs-internal/database";
+
+const DB_TOKEN = getDatabaseToken<{ query(sql: string): Promise<unknown> }>("primary");
+```
+
 **Related APIs:** [`getDatabaseConnectionToken`](#getdatabaseconnectiontoken) · [`createDatabaseToken`](#createdatabasetoken) · [`clearDatabaseTokenCache`](#cleardatabasetokencache)
 
 ### `IsolationLevel`
@@ -1011,10 +1066,10 @@ export interface MockDatabaseAdapter<TClient = MockDatabaseClient, TOptions exte
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `closeCalls` | Required | `number` | — |
-| `connectCalls` | Required | `number` | — |
-| `lastConnectedOptions` | Required | `TOptions \| undefined` | — |
-| `pingCalls` | Required | `number` | — |
+| `closeCalls` | Required | `number` | Recorded count of close() calls triggered during shutdown tests. |
+| `connectCalls` | Required | `number` | Recorded count of connect() calls triggered during boot tests. |
+| `lastConnectedOptions` | Required | `TOptions \| undefined` | Most recent connection options received by connect(). |
+| `pingCalls` | Required | `number` | Recorded count of readiness ping() calls during health check tests. |
 
 **Related APIs:** [`createMockDatabaseAdapter`](#createmockdatabaseadapter) · [`MockDatabaseAdapterOptions`](#mockdatabaseadapteroptions) · [`MockDatabaseClient`](#mockdatabaseclient)
 
@@ -1046,17 +1101,17 @@ export interface MockDatabaseAdapterOptions<TClient = MockDatabaseClient> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `client` | Optional | `TClient \| undefined` | — |
-| `closeError` | Optional | `Error \| undefined` | — |
-| `connectDelayMs` | Optional | `number \| undefined` | — |
-| `connectError` | Optional | `Error \| undefined` | — |
-| `kind` | Optional | `DatabaseKind \| undefined` | — |
-| `name` | Optional | `string \| undefined` | — |
-| `pingDelayMs` | Optional | `number \| undefined` | — |
-| `pingError` | Optional | `Error \| undefined` | — |
-| `shouldFailClose` | Optional | `boolean \| undefined` | — |
-| `shouldFailConnect` | Optional | `boolean \| undefined` | — |
-| `shouldFailPing` | Optional | `boolean \| undefined` | — |
+| `client` | Optional | `TClient \| undefined` | Optional custom mock client object returned when connect() resolves. |
+| `closeError` | Optional | `Error \| undefined` | Custom Error thrown on close() when simulating teardown failure. |
+| `connectDelayMs` | Optional | `number \| undefined` | Simulated async connection latency in milliseconds. |
+| `connectError` | Optional | `Error \| undefined` | Custom Error thrown on connect() when testing startup rollback. |
+| `kind` | Optional | `DatabaseKind \| undefined` | Custom DatabaseKind label reported by the mock adapter. |
+| `name` | Optional | `string \| undefined` | Mock adapter name (default "mock"). |
+| `pingDelayMs` | Optional | `number \| undefined` | Simulated health probe latency in milliseconds. |
+| `pingError` | Optional | `Error \| undefined` | Custom Error thrown on ping() to test degraded readiness states. |
+| `shouldFailClose` | Optional | `boolean \| undefined` | When true, makes close() reject automatically. |
+| `shouldFailConnect` | Optional | `boolean \| undefined` | When true, makes connect() reject automatically. |
+| `shouldFailPing` | Optional | `boolean \| undefined` | When true, makes ping() report down/reject automatically. |
 
 **Related APIs:** [`createMockDatabaseAdapter`](#createmockdatabaseadapter) · [`MockDatabaseAdapter`](#mockdatabaseadapter)
 
@@ -1084,17 +1139,17 @@ export interface MockDatabaseClient {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `isMock` | Required | `true` | — |
-| `name` | Required | `string` | — |
-| `queries` | Required | `readonly string[]` | — |
-| `query` | Required | `(sql: string) => Promise<{ readonly rows: readonly unknown[]; readonly rowCount: number; }>` | — |
+| `isMock` | Required | `true` | Literal true discriminant identifying MockDatabaseClient test doubles. |
+| `name` | Required | `string` | Logical connection name bound to this mock client. |
+| `queries` | Required | `readonly string[]` | Ordered log of SQL/command strings executed against query(). |
+| `query` | Required | `(sql: string) => Promise<{ readonly rows: readonly unknown[]; readonly rowCount: number; }>` | Records sql and returns an empty rows/rowCount result for deterministic tests. |
 
 **Related APIs:** [`createMockDatabaseAdapter`](#createmockdatabaseadapter) · [`MockDatabaseAdapter`](#mockdatabaseadapter)
 
 ### `normalizeConnectionName`
 
 - **Import:** `import { normalizeConnectionName } from "@rovixjs-internal/database";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Validates and normalizes a database connection identifier.
 - **Behavior & Lifecycle:** Trims leading/trailing whitespace before testing length and allowed character set (1-64 alphanumeric, hyphen, or underscore characters).
 - **Returns:** Trimmed connection name matching /^[a-zA-Z0-9_-]{1,64}$/.
@@ -1130,6 +1185,14 @@ export declare function redactDatabaseError(error: unknown): string;
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
 | `error` | Required | `unknown` | Unknown error value (Error, string, number, boolean, { message: string }, null/undefined, or other). |
+
+**Example:**
+
+```ts
+import { redactDatabaseError } from "@rovixjs-internal/database";
+
+const safeMessage = redactDatabaseError(new Error("connect postgres://user:pass@db:5432/app failed"));
+```
 
 **Related APIs:** [`redactDatabaseSecrets`](#redactdatabasesecrets) · [`redactDatabaseUrl`](#redactdatabaseurl) · [`DatabaseError`](#databaseerror)
 
@@ -1181,6 +1244,14 @@ export declare function redactDatabaseUrl(url: string | undefined): string | und
 | --- | --- | --- | --- |
 | `url` | Required | `string \| undefined` | Connection URL string or undefined. |
 
+**Example:**
+
+```ts
+import { redactDatabaseUrl } from "@rovixjs-internal/database";
+
+const safe = redactDatabaseUrl("postgresql://admin:s3cret@localhost:5432/app");
+```
+
 **Related APIs:** [`redactDatabaseSecrets`](#redactdatabasesecrets) · [`DatabaseConnectionOptions`](#databaseconnectionoptions)
 
 ### `registerDatabaseConnection`
@@ -1229,11 +1300,11 @@ export interface RegisterDatabaseConnectionOptions<TClient = unknown, TOptions e
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `adapter` | Required | `DatabaseAdapter<TClient, TOptions>` | — |
-| `name` | Optional | `string \| undefined` | — |
-| `optional` | Optional | `boolean \| undefined` | — |
-| `options` | Required | `TOptions` | — |
-| `registerResource` | Required | `(resource: { readonly dispose: (signal: AbortSignal) => Promise<void> \| void; readonly name: string; }) => void` | — |
+| `adapter` | Required | `DatabaseAdapter<TClient, TOptions>` | DatabaseAdapter used to open the managed connection. |
+| `name` | Optional | `string \| undefined` | Optional connection name override. |
+| `optional` | Optional | `boolean \| undefined` | Allows degraded placeholder connection on startup error when true. |
+| `options` | Required | `TOptions` | Connection options passed to adapter.connect(). |
+| `registerResource` | Required | `(resource: { readonly dispose: (signal: AbortSignal) => Promise<void> \| void; readonly name: string; }) => void` | Lifecycle hook callback accepting the connection's close disposer. |
 
 **Related APIs:** [`registerDatabaseConnection`](#registerdatabaseconnection) · [`DatabaseAdapter`](#databaseadapter)
 
@@ -1258,10 +1329,10 @@ export interface TransactionOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `isolationLevel` | Optional | `IsolationLevel \| undefined` | — |
-| `maxWaitMs` | Optional | `number \| undefined` | — |
-| `readOnly` | Optional | `boolean \| undefined` | — |
-| `timeoutMs` | Optional | `number \| undefined` | — |
+| `isolationLevel` | Optional | `IsolationLevel \| undefined` | Requested SQL isolation level (read uncommitted \| read committed \| repeatable read \| serializable). |
+| `maxWaitMs` | Optional | `number \| undefined` | Maximum wait time in milliseconds to acquire a transaction connection. |
+| `readOnly` | Optional | `boolean \| undefined` | Requests a read-only transaction when supported by the underlying engine. |
+| `timeoutMs` | Optional | `number \| undefined` | Maximum transaction execution duration in milliseconds. |
 
 **Related APIs:** [`IsolationLevel`](#isolationlevel) · [`DatabaseTransactional`](#databasetransactional) · [`DatabaseTransactionContext`](#databasetransactioncontext)
 
@@ -1275,7 +1346,7 @@ Drizzle ORM lifecycle adapter, connection pools, and transaction integration. To
 | --- | --- | --- | --- |
 | [`createDrizzleAdapter`](#createdrizzleadapter) | `function` | Public | Creates a frozen DatabaseAdapter that manages Drizzle instance resolution, driver pool closing, and SQL health pings. |
 | [`createDrizzleFeature`](#createdrizzlefeature) | `function` | Public | Builds a Core FeatureDefinition that wires a Drizzle adapter into DI with optional degraded-client fallback. |
-| [`createUnavailableDrizzleClient`](#createunavailabledrizzleclient) | `function` | Public | Creates a Proxy placeholder representing an unavailable Drizzle client when an optional connection fails startup. |
+| [`createUnavailableDrizzleClient`](#createunavailabledrizzleclient) | `function` | Internal / Plumbing | Creates a Proxy placeholder representing an unavailable Drizzle client when an optional connection fails startup. |
 | [`defineDrizzleFeature`](#definedrizzlefeature) | `const` | Public | Reference alias for createDrizzleFeature matching Core's define* feature naming convention. |
 | [`DrizzleAdapterOptions`](#drizzleadapteroptions) | `interface` | Public | Configuration interface for createDrizzleAdapter(). |
 | [`DrizzleConnectionOptions`](#drizzleconnectionoptions) | `interface` | Public | Connection options passed when connecting a Drizzle adapter or initializing a Drizzle feature. |
@@ -1313,10 +1384,10 @@ export declare function createDrizzleAdapter<TDatabase extends DrizzleDatabaseLi
 ```ts
 import { createDrizzleAdapter } from "@rovixjs-internal/db-drizzle";
 
-const adapter = createDrizzleAdapter({ db: { execute: async () => [] }, close: async () => {} });
-const conn = await adapter.connect({});
-console.log(await conn.ping());
-await conn.close();
+const adapter = createDrizzleAdapter({
+  name: "default",
+  db: () => ({ execute: async () => ({ rows: [] }), close: async () => undefined }),
+});
 ```
 
 **Related APIs:** [`DrizzleAdapterOptions`](#drizzleadapteroptions) · [`createDrizzleFeature`](#createdrizzlefeature) · [`createDatabaseConnection`](#createdatabaseconnection)
@@ -1362,7 +1433,7 @@ await app.shutdown();
 ### `createUnavailableDrizzleClient`
 
 - **Import:** `import { createUnavailableDrizzleClient } from "@rovixjs-internal/db-drizzle";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Creates a Proxy placeholder representing an unavailable Drizzle client when an optional connection fails startup.
 - **Behavior & Lifecycle:** Returns undefined for Promise traps ('then', 'catch', 'finally') and unknown symbols, true for the unavailable symbol, string label on toString(), and { name, unavailable: true } on toJSON().
 - **Returns:** Callable Proxy tagged with Symbol.for('rovix.drizzle.unavailable') = true.
@@ -1419,12 +1490,12 @@ export interface DrizzleAdapterOptions<TDatabase extends DrizzleDatabaseLike = D
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `client` | Optional | `unknown` | — |
-| `close` | Optional | `((signal?: AbortSignal) => Promise<void> \| void) \| undefined` | — |
-| `db` | Required | `DrizzleSource<TDatabase>` | — |
-| `kind` | Optional | `DatabaseKind \| undefined` | — |
-| `name` | Optional | `string \| undefined` | — |
-| `ping` | Optional | `((db: TDatabase, signal?: AbortSignal) => unknown) \| undefined` | — |
+| `client` | Optional | `unknown` | Optional underlying SQL driver pool (used for auto-cleanup if descriptor omits close). |
+| `close` | Optional | `((signal?: AbortSignal) => Promise<void> \| void) \| undefined` | Explicit pool teardown callback invoked at application shutdown. |
+| `db` | Required | `DrizzleSource<TDatabase>` | Drizzle database instance, DrizzleInstanceDescriptor Descriptor, or lazy factory function. |
+| `kind` | Optional | `DatabaseKind \| undefined` | Custom DatabaseKind override (default "drizzle"). |
+| `name` | Optional | `string \| undefined` | Logical connection name (default "default"). |
+| `ping` | Optional | `((db: TDatabase, signal?: AbortSignal) => unknown) \| undefined` | Custom readiness probe executed against the resolved Drizzle instance. |
 
 **Related APIs:** [`createDrizzleAdapter`](#createdrizzleadapter) · [`DrizzleSource`](#drizzlesource) · [`DrizzleFeatureOptions`](#drizzlefeatureoptions)
 
@@ -1448,9 +1519,9 @@ export interface DrizzleConnectionOptions extends DatabaseConnectionOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `datasourceUrl` | Optional | `string \| undefined` | — |
-| `options` | Optional | `Readonly<Record<string, unknown>> \| undefined` | — |
-| `schema` | Optional | `unknown` | — |
+| `datasourceUrl` | Optional | `string \| undefined` | Optional connection URL string passed through connection options cleanly. |
+| `options` | Optional | `Readonly<Record<string, unknown>> \| undefined` | Arbitrary adapter/pool configuration metadata. |
+| `schema` | Optional | `unknown` | Optional Drizzle schema module object used when constructing Drizzle instances. |
 
 **Related APIs:** [`DrizzleAdapterOptions`](#drizzleadapteroptions) · [`DrizzleDatabaseFactory`](#drizzledatabasefactory) · [`DrizzleFeatureOptions`](#drizzlefeatureoptions)
 
@@ -1489,9 +1560,9 @@ export interface DrizzleDatabaseLike {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `$client` | Optional | `unknown` | — |
-| `execute` | Optional | `(query: unknown) => Promise<unknown>` | — |
-| `transaction` | Optional | `(...args: readonly unknown[]) => Promise<unknown>` | — |
+| `$client` | Optional | `unknown` | Optional reference to underlying database driver pool exposed by Drizzle. |
+| `execute` | Optional | `(query: unknown) => Promise<unknown>` | Optional raw SQL execution method used for default readiness probes. |
+| `transaction` | Optional | `(...args: readonly unknown[]) => Promise<unknown>` | Optional Drizzle transaction helper method. |
 
 **Related APIs:** [`DrizzleSource`](#drizzlesource) · [`createDrizzleAdapter`](#createdrizzleadapter) · [`getDrizzleClient`](#getdrizzleclient)
 
@@ -1523,17 +1594,17 @@ export interface DrizzleFeatureOptions<TDatabase extends DrizzleDatabaseLike = D
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `client` | Optional | `unknown` | — |
-| `close` | Optional | `((signal?: AbortSignal) => Promise<void> \| void) \| undefined` | — |
-| `connectionToken` | Optional | `Token<DatabaseConnection<TDatabase>> \| undefined` | — |
-| `db` | Required | `DrizzleSource<TDatabase>` | — |
-| `global` | Optional | `boolean \| undefined` | — |
-| `kind` | Optional | `DatabaseKind \| undefined` | — |
-| `name` | Optional | `string \| undefined` | — |
-| `optional` | Optional | `boolean \| undefined` | — |
-| `options` | Optional | `DrizzleConnectionOptions \| undefined` | — |
-| `ping` | Optional | `((db: TDatabase, signal?: AbortSignal) => unknown) \| undefined` | — |
-| `token` | Optional | `Token<TDatabase> \| undefined` | — |
+| `client` | Optional | `unknown` | Optional underlying pool/driver reference for cleanup. |
+| `close` | Optional | `((signal?: AbortSignal) => Promise<void> \| void) \| undefined` | Teardown callback executed when shutting down the Drizzle pool. |
+| `connectionToken` | Optional | `Token<DatabaseConnection<TDatabase>> \| undefined` | Optional explicit DI token binding the full DatabaseConnection. |
+| `db` | Required | `DrizzleSource<TDatabase>` | Drizzle client instance, factory, or { db, client?, close? } descriptor. |
+| `global` | Optional | `boolean \| undefined` | Exposes Drizzle tokens globally to all features when true (default true). |
+| `kind` | Optional | `DatabaseKind \| undefined` | Optional DatabaseKind override. |
+| `name` | Optional | `string \| undefined` | Logical connection name (default "default"). |
+| `optional` | Optional | `boolean \| undefined` | Allows startup with a degraded proxy when Drizzle connection fails. |
+| `options` | Optional | `DrizzleConnectionOptions \| undefined` | Optional DrizzleConnectionOptions forwarded during initialization. |
+| `ping` | Optional | `((db: TDatabase, signal?: AbortSignal) => unknown) \| undefined` | Optional readiness probe callback. |
+| `token` | Optional | `Token<TDatabase> \| undefined` | Optional explicit DI token overriding getDrizzleToken(name). |
 
 **Related APIs:** [`createDrizzleFeature`](#createdrizzlefeature) · [`defineDrizzleFeature`](#definedrizzlefeature) · [`DrizzleAdapterOptions`](#drizzleadapteroptions)
 
@@ -1557,9 +1628,9 @@ export interface DrizzleInstanceDescriptor<TDatabase extends DrizzleDatabaseLike
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `client` | Optional | `unknown` | — |
-| `close` | Optional | `((signal?: AbortSignal) => Promise<void> \| void) \| undefined` | — |
-| `db` | Required | `TDatabase` | — |
+| `client` | Optional | `unknown` | Optional underlying driver pool handle associated with db. |
+| `close` | Optional | `((signal?: AbortSignal) => Promise<void> \| void) \| undefined` | Cleanup function closing the underlying connection pool cleanly. |
+| `db` | Required | `TDatabase` | Constructed Drizzle ORM database instance. |
 
 **Related APIs:** [`DrizzleDatabaseFactory`](#drizzledatabasefactory) · [`DrizzleSource`](#drizzlesource) · [`createDrizzleAdapter`](#createdrizzleadapter)
 
@@ -1596,6 +1667,17 @@ export declare function getDrizzleClient<TDatabase extends DrizzleDatabaseLike =
 | --- | --- | --- | --- |
 | `container` | Required | `Container` | Core DI Container to resolve the client token from. |
 | `name` | Optional | `string` | Connection name (defaults to 'default'). |
+
+**Example:**
+
+```ts
+import { getDrizzleClient, type DrizzleDatabaseLike } from "@rovixjs-internal/db-drizzle";
+import type { Container } from "@rovixjs-internal/core";
+
+function resolveDb(container: Container) {
+  return getDrizzleClient<DrizzleDatabaseLike>(container, "default");
+}
+```
 
 **Related APIs:** [`isDrizzleClientAvailable`](#isdrizzleclientavailable) · [`getDrizzleToken`](#getdrizzletoken) · [`createUnavailableDrizzleClient`](#createunavailabledrizzleclient)
 
@@ -1639,6 +1721,14 @@ export declare function getDrizzleToken<TDatabase = DrizzleDatabaseLike>(name?: 
 | --- | --- | --- | --- |
 | `name` | Optional | `string` | Connection name (defaults to 'default'). |
 
+**Example:**
+
+```ts
+import { getDrizzleToken, type DrizzleDatabaseLike } from "@rovixjs-internal/db-drizzle";
+
+const DRIZZLE_DB = getDrizzleToken<DrizzleDatabaseLike>("default");
+```
+
 **Related APIs:** [`getDrizzleConnectionToken`](#getdrizzleconnectiontoken) · [`getDatabaseToken`](#getdatabasetoken) · [`getDrizzleClient`](#getdrizzleclient)
 
 ### `isDrizzleClientAvailable`
@@ -1660,6 +1750,14 @@ export declare function isDrizzleClientAvailable(client: unknown): boolean;
 | --- | --- | --- | --- |
 | `client` | Required | `unknown` | Resolved Drizzle client value to inspect. |
 
+**Example:**
+
+```ts
+import { isDrizzleClientAvailable } from "@rovixjs-internal/db-drizzle";
+
+const ready = isDrizzleClientAvailable({ execute: async () => [] });
+```
+
 **Related APIs:** [`createUnavailableDrizzleClient`](#createunavailabledrizzleclient) · [`getDrizzleClient`](#getdrizzleclient)
 
 ---
@@ -1672,7 +1770,7 @@ Prisma client lifecycle adapter, interactive transactions, and feature bindings.
 | --- | --- | --- | --- |
 | [`createPrismaAdapter`](#createprismaadapter) | `function` | Public | Creates a frozen DatabaseAdapter managing Prisma client instantiation, $connect(), health pings, and $disconnect(). |
 | [`createPrismaFeature`](#createprismafeature) | `function` | Public | Builds a Core FeatureDefinition wiring Prisma connection and client providers into DI with optional fallback. |
-| [`createUnavailablePrismaClient`](#createunavailableprismaclient) | `function` | Public | Creates a Proxy placeholder representing an unavailable Prisma client when an optional connection fails startup. |
+| [`createUnavailablePrismaClient`](#createunavailableprismaclient) | `function` | Internal / Plumbing | Creates a Proxy placeholder representing an unavailable Prisma client when an optional connection fails startup. |
 | [`definePrismaFeature`](#defineprismafeature) | `const` | Public | Reference alias for createPrismaFeature matching Core's define* naming convention. |
 | [`getPrismaClient`](#getprismaclient) | `function` | Public | Resolves a Prisma client from a Core DI Container and ensures it is not an unavailable fallback proxy. |
 | [`getPrismaConnectionToken`](#getprismaconnectiontoken) | `function` | Public | Returns the shared memoized DI Token for a named Prisma DatabaseConnection. |
@@ -1704,6 +1802,17 @@ export declare function createPrismaAdapter<TClient extends PrismaClientLike = P
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
 | `adapterOptions` | Required | `PrismaAdapterOptions<TClient>` | PrismaAdapterOptions providing client source and optional kind ('sql'), name ('prisma'), and ping callback. |
+
+**Example:**
+
+```ts
+import { createPrismaAdapter } from "@rovixjs-internal/db-prisma";
+
+const adapter = createPrismaAdapter({
+  name: "default",
+  client: () => ({ $connect: async () => {}, $disconnect: async () => {} }),
+});
+```
 
 **Related APIs:** [`PrismaAdapterOptions`](#prismaadapteroptions) · [`createPrismaFeature`](#createprismafeature) · [`createDatabaseConnection`](#createdatabaseconnection)
 
@@ -1748,7 +1857,7 @@ await app.shutdown();
 ### `createUnavailablePrismaClient`
 
 - **Import:** `import { createUnavailablePrismaClient } from "@rovixjs-internal/db-prisma";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Creates a Proxy placeholder representing an unavailable Prisma client when an optional connection fails startup.
 - **Behavior & Lifecycle:** Returns undefined for Promise traps ('then', 'catch', 'finally') and unknown symbols, true for the unavailable symbol, string label on toString(), and { name, unavailable: true } on toJSON(). Unlike Drizzle/Mongoose proxies, the target is a plain object rather than a function.
 - **Returns:** Plain-object Proxy tagged with Symbol.for('rovix.prisma.unavailable') = true.
@@ -1802,6 +1911,17 @@ export declare function getPrismaClient<TClient extends PrismaClientLike = Prism
 | `container` | Required | `Container` | Core DI Container to resolve the client token from. |
 | `name` | Optional | `string` | Connection name (defaults to 'default'). |
 
+**Example:**
+
+```ts
+import { getPrismaClient, type PrismaClientLike } from "@rovixjs-internal/db-prisma";
+import type { Container } from "@rovixjs-internal/core";
+
+function resolvePrisma(container: Container) {
+  return getPrismaClient<PrismaClientLike>(container, "default");
+}
+```
+
 **Related APIs:** [`isPrismaClientAvailable`](#isprismaclientavailable) · [`getPrismaToken`](#getprismatoken) · [`createUnavailablePrismaClient`](#createunavailableprismaclient)
 
 ### `getPrismaConnectionToken`
@@ -1844,6 +1964,14 @@ export declare function getPrismaToken<TClient = PrismaClientLike>(name?: string
 | --- | --- | --- | --- |
 | `name` | Optional | `string` | Connection name (defaults to 'default'). |
 
+**Example:**
+
+```ts
+import { getPrismaToken, type PrismaClientLike } from "@rovixjs-internal/db-prisma";
+
+const prismaToken = getPrismaToken<PrismaClientLike>("default");
+```
+
 **Related APIs:** [`getPrismaConnectionToken`](#getprismaconnectiontoken) · [`getDatabaseToken`](#getdatabasetoken) · [`getPrismaClient`](#getprismaclient)
 
 ### `isPrismaClientAvailable`
@@ -1864,6 +1992,14 @@ export declare function isPrismaClientAvailable(client: unknown): boolean;
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
 | `client` | Required | `unknown` | Resolved Prisma client value to inspect. |
+
+**Example:**
+
+```ts
+import { isPrismaClientAvailable } from "@rovixjs-internal/db-prisma";
+
+const ok = isPrismaClientAvailable({ $connect: async () => {}, $disconnect: async () => {} });
+```
 
 **Related APIs:** [`createUnavailablePrismaClient`](#createunavailableprismaclient) · [`getPrismaClient`](#getprismaclient)
 
@@ -1888,10 +2024,10 @@ export interface PrismaAdapterOptions<TClient extends PrismaClientLike = PrismaC
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `client` | Required | `PrismaClientSource<TClient>` | — |
-| `kind` | Optional | `DatabaseKind \| undefined` | — |
-| `name` | Optional | `string \| undefined` | — |
-| `ping` | Optional | `((client: TClient, signal?: AbortSignal) => unknown) \| undefined` | — |
+| `client` | Required | `PrismaClientSource<TClient>` | PrismaClient instance or factory callback (optionally receiving PrismaConnectionOptions). |
+| `kind` | Optional | `DatabaseKind \| undefined` | Custom DatabaseKind override (default "prisma"). |
+| `name` | Optional | `string \| undefined` | Logical connection name (default "default"). |
+| `ping` | Optional | `((client: TClient, signal?: AbortSignal) => unknown) \| undefined` | Custom readiness probe function replacing default $queryRawUnsafe SELECT 1 / $runCommandRaw. |
 
 **Related APIs:** [`createPrismaAdapter`](#createprismaadapter) · [`PrismaClientSource`](#prismaclientsource) · [`PrismaFeatureOptions`](#prismafeatureoptions)
 
@@ -1948,12 +2084,12 @@ export interface PrismaClientLike {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `$connect` | Required | `() => Promise<void>` | — |
-| `$disconnect` | Required | `() => Promise<void>` | — |
-| `$executeRawUnsafe` | Optional | `(query: string, ...values: readonly unknown[]) => Promise<number>` | — |
-| `$queryRawUnsafe` | Optional | `(query: string, ...values: readonly unknown[]) => Promise<unknown>` | — |
-| `$runCommandRaw` | Optional | `(command: Record<string, unknown>) => Promise<unknown>` | — |
-| `$transaction` | Optional | `(...args: readonly unknown[]) => Promise<unknown>` | — |
+| `$connect` | Required | `() => Promise<void>` | Connects the Prisma client engine cleanly on startup. |
+| `$disconnect` | Required | `() => Promise<void>` | Disconnects the Prisma client engine cleanly on shutdown. |
+| `$executeRawUnsafe` | Optional | `(query: string, ...values: readonly unknown[]) => Promise<number>` | Optional raw SQL mutation helper supported by relational Prisma clients. |
+| `$queryRawUnsafe` | Optional | `(query: string, ...values: readonly unknown[]) => Promise<unknown>` | Optional raw SQL query method used by default health check probes. |
+| `$runCommandRaw` | Optional | `(command: Record<string, unknown>) => Promise<unknown>` | Optional MongoDB raw command helper supported on Prisma MongoDB clients. |
+| `$transaction` | Optional | `(...args: readonly unknown[]) => Promise<unknown>` | Optional interactive or batch transaction helper exposed by PrismaClient. |
 
 **Related APIs:** [`PrismaClientSource`](#prismaclientsource) · [`createPrismaAdapter`](#createprismaadapter) · [`getPrismaClient`](#getprismaclient)
 
@@ -1991,9 +2127,9 @@ export interface PrismaConnectionOptions extends DatabaseConnectionOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `datasourceUrl` | Optional | `string \| undefined` | — |
-| `log` | Optional | `readonly ("error" \| "info" \| "query" \| "warn")[] \| undefined` | — |
-| `options` | Optional | `Readonly<Record<string, unknown>> \| undefined` | — |
+| `datasourceUrl` | Optional | `string \| undefined` | Optional datasource connection URL passed into client factory callbacks. |
+| `log` | Optional | `readonly ("error" \| "info" \| "query" \| "warn")[] \| undefined` | Optional Prisma query/info/warn/error logging configuration array. |
+| `options` | Optional | `Readonly<Record<string, unknown>> \| undefined` | Extra driver/client configuration options object. |
 
 **Related APIs:** [`PrismaAdapterOptions`](#prismaadapteroptions) · [`PrismaFeatureOptions`](#prismafeatureoptions) · [`DatabaseConnectionOptions`](#databaseconnectionoptions)
 
@@ -2023,15 +2159,15 @@ export interface PrismaFeatureOptions<TClient extends PrismaClientLike = PrismaC
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `client` | Required | `PrismaClientSource<TClient>` | — |
-| `connectionToken` | Optional | `Token<DatabaseConnection<TClient>> \| undefined` | — |
-| `global` | Optional | `boolean \| undefined` | — |
-| `kind` | Optional | `DatabaseKind \| undefined` | — |
-| `name` | Optional | `string \| undefined` | — |
-| `optional` | Optional | `boolean \| undefined` | — |
-| `options` | Optional | `PrismaConnectionOptions \| undefined` | — |
-| `ping` | Optional | `((client: TClient, signal?: AbortSignal) => unknown) \| undefined` | — |
-| `token` | Optional | `Token<TClient> \| undefined` | — |
+| `client` | Required | `PrismaClientSource<TClient>` | PrismaClient instance or async/sync factory function. |
+| `connectionToken` | Optional | `Token<DatabaseConnection<TClient>> \| undefined` | Optional explicit DI token binding the DatabaseConnection wrapper. |
+| `global` | Optional | `boolean \| undefined` | Exposes Prisma tokens across all features when true (default true). |
+| `kind` | Optional | `DatabaseKind \| undefined` | Optional DatabaseKind override. |
+| `name` | Optional | `string \| undefined` | Logical connection name (default "default"). |
+| `optional` | Optional | `boolean \| undefined` | Allows degraded fallback when database startup fails. |
+| `options` | Optional | `PrismaConnectionOptions \| undefined` | Optional PrismaConnectionOptions passed into client factory. |
+| `ping` | Optional | `((client: TClient, signal?: AbortSignal) => unknown) \| undefined` | Optional custom health probe callback. |
+| `token` | Optional | `Token<TClient> \| undefined` | Optional explicit DI token overriding getPrismaToken(name). |
 
 **Related APIs:** [`createPrismaFeature`](#createprismafeature) · [`definePrismaFeature`](#defineprismafeature) · [`PrismaAdapterOptions`](#prismaadapteroptions)
 
@@ -2045,8 +2181,8 @@ Mongoose ODM connection registry, model features, and health diagnostics. Total 
 | --- | --- | --- | --- |
 | [`createMongooseAdapter`](#createmongooseadapter) | `function` | Public | Creates a frozen DatabaseAdapter managing isolated Mongoose connections, model registration with rollback, ping checks, and closing. |
 | [`createMongooseFeature`](#createmongoosefeature) | `function` | Public | Builds a Core FeatureDefinition wiring Mongoose connection, client, and per-model singleton providers into DI. |
-| [`createUnavailableMongooseClient`](#createunavailablemongooseclient) | `function` | Public | Creates a Proxy placeholder representing an unavailable Mongoose connection when an optional connection fails startup. |
-| [`createUnavailableMongooseModel`](#createunavailablemongoosemodel) | `function` | Public | Creates a Proxy placeholder representing an unavailable Mongoose model when its optional parent connection fails startup. |
+| [`createUnavailableMongooseClient`](#createunavailablemongooseclient) | `function` | Internal / Plumbing | Creates a Proxy placeholder representing an unavailable Mongoose connection when an optional connection fails startup. |
+| [`createUnavailableMongooseModel`](#createunavailablemongoosemodel) | `function` | Internal / Plumbing | Creates a Proxy placeholder representing an unavailable Mongoose model when its optional parent connection fails startup. |
 | [`defineMongooseFeature`](#definemongoosefeature) | `const` | Public | Reference alias for createMongooseFeature matching Core's define* feature naming convention. |
 | [`getMongooseClient`](#getmongooseclient) | `function` | Public | Resolves a Mongoose connection client from a Core DI Container and verifies it is available. |
 | [`getMongooseConnectionToken`](#getmongooseconnectiontoken) | `function` | Public | Returns the shared memoized DI Token for a named Mongoose DatabaseConnection wrapper. |
@@ -2087,6 +2223,17 @@ export declare function createMongooseAdapter<TConnection extends MongooseConnec
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
 | `adapterOptions` | Required | `MongooseAdapterOptions<TConnection>` | MongooseAdapterOptions configuring connection/uri, models, manageConnection, ping, kind ('mongodb'), and name ('mongoose'). |
+
+**Example:**
+
+```ts
+import { createMongooseAdapter } from "@rovixjs-internal/db-mongoose";
+
+const adapter = createMongooseAdapter({
+  name: "default",
+  uri: "mongodb://127.0.0.1:27017/app",
+});
+```
 
 **Related APIs:** [`MongooseAdapterOptions`](#mongooseadapteroptions) · [`createMongooseFeature`](#createmongoosefeature) · [`registerMongooseModels`](#registermongoosemodels)
 
@@ -2137,7 +2284,7 @@ await app.shutdown();
 ### `createUnavailableMongooseClient`
 
 - **Import:** `import { createUnavailableMongooseClient } from "@rovixjs-internal/db-mongoose";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Creates a Proxy placeholder representing an unavailable Mongoose connection when an optional connection fails startup.
 - **Behavior & Lifecycle:** Returns undefined for Promise traps ('then', 'catch', 'finally') and unknown symbols, true for unavailable symbol, label on toString(), and { name, unavailable: true } on toJSON().
 - **Returns:** Callable Proxy tagged with Symbol.for('rovix.mongoose.unavailable') = true.
@@ -2159,7 +2306,7 @@ export declare function createUnavailableMongooseClient(name: string, cause?: un
 ### `createUnavailableMongooseModel`
 
 - **Import:** `import { createUnavailableMongooseModel } from "@rovixjs-internal/db-mongoose";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Creates a Proxy placeholder representing an unavailable Mongoose model when its optional parent connection fails startup.
 - **Behavior & Lifecycle:** Exposes modelName, toString() -> 'UnavailableMongooseModel(<conn>.<model>)', toJSON() -> { connectionName, modelName, unavailable: true }, true for the unavailable symbol, and undefined for then/catch/finally and other symbols.
 - **Returns:** Callable Proxy tagged with Symbol.for('rovix.mongoose.unavailable') = true.
@@ -2258,6 +2405,17 @@ export declare function getMongooseModel<TModel extends MongooseModelLike = Mong
 | `modelName` | Required | `string` | Model name registered in the Mongoose feature. |
 | `connectionName` | Optional | `string` | Parent connection name (defaults to 'default'). |
 
+**Example:**
+
+```ts
+import { getMongooseModel, type MongooseModelLike } from "@rovixjs-internal/db-mongoose";
+import type { Container } from "@rovixjs-internal/core";
+
+function resolveUserModel(container: Container): MongooseModelLike {
+  return getMongooseModel(container, "User", "default");
+}
+```
+
 **Related APIs:** [`isMongooseModelAvailable`](#ismongoosemodelavailable) · [`getMongooseModelToken`](#getmongoosemodeltoken) · [`createUnavailableMongooseModel`](#createunavailablemongoosemodel)
 
 ### `getMongooseModelToken`
@@ -2300,6 +2458,14 @@ export declare function getMongooseToken<TConnection extends MongooseConnectionL
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
 | `name` | Optional | `string` | Connection name (defaults to 'default'). |
+
+**Example:**
+
+```ts
+import { getMongooseToken } from "@rovixjs-internal/db-mongoose";
+
+const MONGO_CONN = getMongooseToken("default");
+```
 
 **Related APIs:** [`getMongooseConnectionToken`](#getmongooseconnectiontoken) · [`getDatabaseToken`](#getdatabasetoken) · [`getMongooseClient`](#getmongooseclient)
 
@@ -2370,14 +2536,14 @@ export interface MongooseAdapterOptions<TConnection extends MongooseConnectionLi
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `connection` | Optional | `MongooseSource<TConnection> \| undefined` | — |
-| `kind` | Optional | `DatabaseKind \| undefined` | — |
-| `manageConnection` | Optional | `boolean \| undefined` | — |
-| `models` | Optional | `readonly MongooseModelDefinition[] \| undefined` | — |
-| `name` | Optional | `string \| undefined` | — |
-| `options` | Optional | `MongooseConnectionOptions \| undefined` | — |
-| `ping` | Optional | `((connection: TConnection, signal?: AbortSignal) => Promise<DatabaseHealthStatus \| undefined> \| undefined) \| undefined` | — |
-| `uri` | Optional | `string \| undefined` | — |
+| `connection` | Optional | `MongooseSource<TConnection> \| undefined` | Existing Mongoose connection instance or MongooseInstanceDescriptor/factory. |
+| `kind` | Optional | `DatabaseKind \| undefined` | Custom DatabaseKind override (default "mongoose"). |
+| `manageConnection` | Optional | `boolean \| undefined` | Controls whether close() automatically disconnects this Mongoose connection. |
+| `models` | Optional | `readonly MongooseModelDefinition[] \| undefined` | Pre-registered MongooseModelDefinition entries bound onto this connection with rollback. |
+| `name` | Optional | `string \| undefined` | Logical connection name (default "default"). |
+| `options` | Optional | `MongooseConnectionOptions \| undefined` | Mongoose connect options passed to mongoose.createConnection(). |
+| `ping` | Optional | `((connection: TConnection, signal?: AbortSignal) => Promise<DatabaseHealthStatus \| undefined> \| undefined) \| undefined` | Optional custom readiness check replacing default db.admin().ping() check. |
+| `uri` | Optional | `string \| undefined` | Optional MongoDB connection URI used when creating a managed connection. |
 
 **Related APIs:** [`createMongooseAdapter`](#createmongooseadapter) · [`MongooseSource`](#mongoosesource) · [`MongooseFeatureOptions`](#mongoosefeatureoptions)
 
@@ -2403,11 +2569,11 @@ export interface MongooseClientSessionLike {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `abortTransaction` | Optional | `() => Promise<unknown>` | — |
-| `commitTransaction` | Optional | `() => Promise<unknown>` | — |
-| `endSession` | Optional | `() => Promise<void> \| void` | — |
-| `startTransaction` | Optional | `(options?: unknown) => void` | — |
-| `withTransaction` | Optional | `<T>(fn: (session: this) => Promise<T>) => Promise<T>` | — |
+| `abortTransaction` | Optional | `() => Promise<unknown>` | Aborts the active MongoDB transaction session. |
+| `commitTransaction` | Optional | `() => Promise<unknown>` | Commits changes performed inside the transaction session. |
+| `endSession` | Optional | `() => Promise<void> \| void` | Releases session resources cleanly after completion. |
+| `startTransaction` | Optional | `(options?: unknown) => void` | Begins a multi-document transaction on this session. |
+| `withTransaction` | Optional | `<T>(fn: (session: this) => Promise<T>) => Promise<T>` | Executes an async callback inside a retryable MongoDB transaction. |
 
 **Related APIs:** [`MongooseConnectionLike`](#mongooseconnectionlike)
 
@@ -2459,17 +2625,17 @@ export interface MongooseConnectionLike {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `asPromise` | Optional | `() => Promise<this>` | — |
-| `close` | Required | `(force?: boolean) => Promise<void>` | — |
-| `db` | Optional | `{ admin?(): { ping?(): Promise<unknown>; }; command?(cmd: Readonly<Record<string, unknown>>): Promise<unknown>; } \| undefined` | — |
-| `destroy` | Optional | `() => Promise<void> \| void` | — |
-| `model` | Required | `(name: string, schema?: unknown, collection?: string) => MongooseModelLike` | — |
-| `models` | Required | `Record<string, MongooseModelLike>` | — |
-| `on` | Optional | `(event: string, listener: (...args: unknown[]) => void) => this` | — |
-| `once` | Optional | `(event: string, listener: (...args: unknown[]) => void) => this` | — |
-| `readyState` | Required | `number` | — |
-| `startSession` | Optional | `(options?: unknown) => Promise<MongooseClientSessionLike>` | — |
-| `[index]` | Index | `[key: string]: unknown` | — |
+| `asPromise` | Optional | `() => Promise<this>` | Optional Mongoose 6+/8+ promise resolving when initial connection finishes. |
+| `close` | Required | `(force?: boolean) => Promise<void>` | Closes this isolated connection cleanly on shutdown. |
+| `db` | Optional | `{ admin?(): { ping?(): Promise<unknown>; }; command?(cmd: Readonly<Record<string, unknown>>): Promise<unknown>; } \| undefined` | Optional underlying MongoDB Db handle exposing admin().ping() or command(). |
+| `destroy` | Optional | `() => Promise<void> \| void` | Optional forceful connection teardown fallback. |
+| `model` | Required | `(name: string, schema?: unknown, collection?: string) => MongooseModelLike` | Registers or retrieves a Mongoose model scoped to this connection. |
+| `models` | Required | `Record<string, MongooseModelLike>` | Map of currently compiled model instances bound on this connection. |
+| `on` | Optional | `(event: string, listener: (...args: unknown[]) => void) => this` | Subscribes an event listener on the connection EventEmitter. |
+| `once` | Optional | `(event: string, listener: (...args: unknown[]) => void) => this` | Subscribes a one-shot event listener on the connection. |
+| `readyState` | Required | `number` | Numeric Mongoose connection state (0 disconnected, 1 connected, 2 connecting, 3 disconnecting). |
+| `startSession` | Optional | `(options?: unknown) => Promise<MongooseClientSessionLike>` | Starts a MongoDB ClientSession for ACID replica-set transactions. |
+| `[index]` | Index | `[key: string]: unknown` | Permits additional native Mongoose Connection properties. |
 
 **Related APIs:** [`MongooseModelLike`](#mongoosemodellike) · [`createMongooseAdapter`](#createmongooseadapter) · [`registerMongooseModel`](#registermongoosemodel)
 
@@ -2502,18 +2668,18 @@ export interface MongooseConnectionOptions extends DatabaseConnectionOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `authSource` | Optional | `string \| undefined` | — |
-| `autoIndex` | Optional | `boolean \| undefined` | — |
-| `connectTimeoutMS` | Optional | `number \| undefined` | — |
-| `dbName` | Optional | `string \| undefined` | — |
-| `maxPoolSize` | Optional | `number \| undefined` | — |
-| `minPoolSize` | Optional | `number \| undefined` | — |
-| `pass` | Optional | `string \| undefined` | — |
-| `serverSelectionTimeoutMS` | Optional | `number \| undefined` | — |
-| `socketTimeoutMS` | Optional | `number \| undefined` | — |
-| `uri` | Optional | `string \| undefined` | — |
-| `user` | Optional | `string \| undefined` | — |
-| `[index]` | Index | `[key: string]: unknown` | — |
+| `authSource` | Optional | `string \| undefined` | Authentication database name used with SCRAM credentials. |
+| `autoIndex` | Optional | `boolean \| undefined` | Controls automatic index builds by Mongoose on startup. |
+| `connectTimeoutMS` | Optional | `number \| undefined` | TCP socket connection timeout in milliseconds. |
+| `dbName` | Optional | `string \| undefined` | Override MongoDB database name selected on the connection. |
+| `maxPoolSize` | Optional | `number \| undefined` | Maximum socket pool size opened per Node worker. |
+| `minPoolSize` | Optional | `number \| undefined` | Minimum idle connections retained in the pool. |
+| `pass` | Optional | `string \| undefined` | Database authentication password (redacted from error diagnostics). |
+| `serverSelectionTimeoutMS` | Optional | `number \| undefined` | Server selection timeout in milliseconds before failing. |
+| `socketTimeoutMS` | Optional | `number \| undefined` | Inactivity socket read/write timeout in milliseconds. |
+| `uri` | Optional | `string \| undefined` | MongoDB connection string (redacted automatically in diagnostics). |
+| `user` | Optional | `string \| undefined` | Database authentication username. |
+| `[index]` | Index | `[key: string]: unknown` | Additional driver-supported Mongoose ConnectOptions keys. |
 
 **Related APIs:** [`MongooseAdapterOptions`](#mongooseadapteroptions) · [`DatabaseConnectionOptions`](#databaseconnectionoptions)
 
@@ -2538,10 +2704,10 @@ export interface MongooseFeatureOptions<TConnection extends MongooseConnectionLi
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `connectionToken` | Optional | `Token \| undefined` | — |
-| `global` | Optional | `boolean \| undefined` | — |
-| `optional` | Optional | `boolean \| undefined` | — |
-| `token` | Optional | `Token<TConnection> \| undefined` | — |
+| `connectionToken` | Optional | `Token \| undefined` | Optional explicit DI token binding the DatabaseConnection wrapper. |
+| `global` | Optional | `boolean \| undefined` | Exposes connection and model tokens globally across features when true (default true). |
+| `optional` | Optional | `boolean \| undefined` | Allows degraded startup placeholder when MongoDB is unreachable. |
+| `token` | Optional | `Token<TConnection> \| undefined` | Optional explicit DI token overriding getMongooseToken(name). |
 
 **Related APIs:** [`createMongooseFeature`](#createmongoosefeature) · [`defineMongooseFeature`](#definemongoosefeature) · [`MongooseAdapterOptions`](#mongooseadapteroptions)
 
@@ -2565,9 +2731,9 @@ export interface MongooseInstanceDescriptor<TConnection extends MongooseConnecti
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `close` | Optional | `((signal?: AbortSignal) => Promise<void> \| void) \| undefined` | — |
-| `connection` | Required | `TConnection` | — |
-| `manageConnection` | Optional | `boolean \| undefined` | — |
+| `close` | Optional | `((signal?: AbortSignal) => Promise<void> \| void) \| undefined` | Custom cleanup callback invoked during shutdown. |
+| `connection` | Required | `TConnection` | Constructed isolated Mongoose connection object. |
+| `manageConnection` | Optional | `boolean \| undefined` | Overrides whether RovixJS closes this connection at shutdown. |
 
 **Related APIs:** [`MongooseConnectionFactory`](#mongooseconnectionfactory) · [`MongooseSource`](#mongoosesource) · [`createMongooseAdapter`](#createmongooseadapter)
 
@@ -2592,10 +2758,10 @@ export interface MongooseModelDefinition<TModel extends MongooseModelLike = Mong
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `collection` | Optional | `string \| undefined` | — |
-| `name` | Required | `string` | — |
-| `schema` | Required | `MongooseSchemaLike` | — |
-| `token` | Optional | `Token<TModel> \| undefined` | — |
+| `collection` | Optional | `string \| undefined` | Optional explicit MongoDB collection name overriding pluralized model name. |
+| `name` | Required | `string` | Registered Mongoose model name. |
+| `schema` | Required | `MongooseSchemaLike` | Mongoose Schema instance passed to connection.model(). |
+| `token` | Optional | `Token<TModel> \| undefined` | Optional custom DI token bound to the compiled model instance. |
 
 **Related APIs:** [`registerMongooseModel`](#registermongoosemodel) · [`createMongooseFeature`](#createmongoosefeature) · [`getMongooseModelToken`](#getmongoosemodeltoken)
 
@@ -2629,19 +2795,19 @@ export interface MongooseModelLike {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `aggregate` | Optional | `(pipeline?: unknown, options?: unknown) => unknown` | — |
-| `countDocuments` | Optional | `(filter?: unknown, options?: unknown) => Promise<number>` | — |
-| `create` | Optional | `(docs: unknown, options?: unknown) => Promise<unknown>` | — |
-| `deleteMany` | Optional | `(filter?: unknown, options?: unknown) => Promise<unknown>` | — |
-| `deleteOne` | Optional | `(filter?: unknown, options?: unknown) => Promise<unknown>` | — |
-| `find` | Optional | `(filter?: unknown, projection?: unknown, options?: unknown) => unknown` | — |
-| `findById` | Optional | `(id: unknown, projection?: unknown, options?: unknown) => unknown` | — |
-| `findOne` | Optional | `(filter?: unknown, projection?: unknown, options?: unknown) => unknown` | — |
-| `modelName` | Required | `string` | — |
-| `schema` | Optional | `unknown` | — |
-| `updateMany` | Optional | `(filter?: unknown, update?: unknown, options?: unknown) => Promise<unknown>` | — |
-| `updateOne` | Optional | `(filter?: unknown, update?: unknown, options?: unknown) => Promise<unknown>` | — |
-| `[index]` | Index | `[key: string]: unknown` | — |
+| `aggregate` | Optional | `(pipeline?: unknown, options?: unknown) => unknown` | Executes a MongoDB aggregation pipeline on this model's collection. |
+| `countDocuments` | Optional | `(filter?: unknown, options?: unknown) => Promise<number>` | Counts matching documents in the collection. |
+| `create` | Optional | `(docs: unknown, options?: unknown) => Promise<unknown>` | Inserts one or more documents and runs schema validation. |
+| `deleteMany` | Optional | `(filter?: unknown, options?: unknown) => Promise<unknown>` | Deletes all documents matching filter. |
+| `deleteOne` | Optional | `(filter?: unknown, options?: unknown) => Promise<unknown>` | Deletes the first document matching filter. |
+| `find` | Optional | `(filter?: unknown, projection?: unknown, options?: unknown) => unknown` | Queries matching documents returning a query cursor or array. |
+| `findById` | Optional | `(id: unknown, projection?: unknown, options?: unknown) => unknown` | Finds a single document by primary _id. |
+| `findOne` | Optional | `(filter?: unknown, projection?: unknown, options?: unknown) => unknown` | Finds the first document matching filter. |
+| `modelName` | Required | `string` | Registered Mongoose model name string. |
+| `schema` | Optional | `unknown` | Associated Mongoose schema object. |
+| `updateMany` | Optional | `(filter?: unknown, update?: unknown, options?: unknown) => Promise<unknown>` | Updates all documents matching filter. |
+| `updateOne` | Optional | `(filter?: unknown, update?: unknown, options?: unknown) => Promise<unknown>` | Updates the first document matching filter. |
+| `[index]` | Index | `[key: string]: unknown` | Additional custom static methods or properties defined on the Mongoose model. |
 
 **Related APIs:** [`MongooseModelDefinition`](#mongoosemodeldefinition) · [`registerMongooseModel`](#registermongoosemodel) · [`getMongooseModel`](#getmongoosemodel)
 
@@ -2692,6 +2858,16 @@ export declare function registerMongooseModel<TModel extends MongooseModelLike =
 | --- | --- | --- | --- |
 | `connection` | Required | `MongooseConnectionLike` | MongooseConnectionLike instance on which to register or look up the model. |
 | `definition` | Required | `MongooseModelDefinition` | MongooseModelDefinition specifying name, schema, and optional collection. |
+
+**Example:**
+
+```ts
+import { registerMongooseModel, type MongooseConnectionLike } from "@rovixjs-internal/db-mongoose";
+
+function bindUserModel(conn: MongooseConnectionLike) {
+  return registerMongooseModel(conn, { name: "User", schema: { fields: ["email"] } });
+}
+```
 
 **Related APIs:** [`registerMongooseModels`](#registermongoosemodels) · [`MongooseModelDefinition`](#mongoosemodeldefinition) · [`getMongooseModel`](#getmongoosemodel)
 

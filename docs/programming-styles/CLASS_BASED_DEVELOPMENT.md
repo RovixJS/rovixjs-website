@@ -8,13 +8,13 @@ RovixJS provides complete **class-based architecture**—controllers, injectable
 
 > [!NOTE]
 > **Prerequisites & How to Run This Track**
-> 1. Scaffold a workspace (or minimal sandbox) configured with `"type": "module"` in `package.json` and `"module": "NodeNext"`, `"strict": true`, `"erasableSyntaxOnly": true` in `tsconfig.json` (see [Installation](../getting-started/INSTALLATION.md)).
+> 1. Scaffold a workspace (or minimal sandbox) configured with `"type": "module"` in `package.json` and `"module": "NodeNext"`, `"strict": true`, `"rootDir": "./"`, `"outDir": "./dist"` in `tsconfig.json` (plus optional `"erasableSyntaxOnly": true` for native Node.js type stripping; see [Installation](../getting-started/INSTALLATION.md)).
 > 2. Place files in `src/class-based/` and compile + run:
 >    ```bash
->    npx tsc --noEmit && npx tsc && node dist/class-based/users-api.verify.js
->    node dist/class-based/users-override.test.js
+>    npx tsc --noEmit && npx tsc && node dist/src/class-based/users-api.verify.js
+>    node dist/src/class-based/users-override.test.js
 >    ```
->    Or run `.ts` files directly in development with `tsx`: `npx tsx src/class-based/users-api.verify.ts`.
+>    *(If your custom `tsconfig.json` sets `"rootDir": "./src"`, run `node dist/class-based/...` instead.)* Or run `.ts` files directly in development with `tsx`: `npx tsx src/class-based/users-api.verify.ts`.
 
 ---
 
@@ -667,7 +667,7 @@ Notice `new UsersController(...)` itself also stays directly unit-testable if yo
 ### Strengths
 - Familiar MVC / service-repository hierarchy (`Controller -> Service -> Repository`) for medium-to-large backend teams.
 - Container automatically instantiates controllers registered via `app.controller(...)` or `feature.routes.controller` and resolves `static readonly inject`.
-- Easy interface abstraction (`USER_REPO_TOKEN`) paired with `overrides` for testing.
+- Easy interface abstraction (`USER_REPOSITORY_TOKEN`) paired with `overrides` for testing.
 
 ### Limitations to Watch
 1. **`static readonly inject` Discipline**: Omitting `static readonly inject` on a class with constructor parameters causes `ProviderMetadataError` at container startup.

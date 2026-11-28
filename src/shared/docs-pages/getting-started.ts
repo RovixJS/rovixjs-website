@@ -567,9 +567,9 @@ const doc: DocItem = {
             "Register all routes and middleware before calling `listen()` or `initialize()`."
           ],
           [
-            "`ctx.readJson()` throws or returns unexpected errors",
-            "Omitted `bodyParser: true`, missing `content-type: application/json`, or invalid JSON",
-            "Enable `bodyParser: true` in `createApplication` and send valid JSON with `content-type: application/json`."
+            "`ctx.readJson()` throws or `ctx.body` is undefined",
+            "`ctx.readJson()` fails on non-JSON `Content-Type`, invalid JSON, oversized payload, or wrapped `feature.context` routes; `ctx.body` stays `undefined` without `bodyParser: true`",
+            "Send `content-type: application/json` with valid JSON (`ctx.readJson()` reads the raw stream without `bodyParser: true`), use `readJsonBody(ctx.request)` in `feature.context` routes, or enable `bodyParser: true` when reading `ctx.body`."
           ],
           [
             "Node `ERR_MODULE_NOT_FOUND` on relative imports",
@@ -627,7 +627,7 @@ const doc: DocItem = {
           ],
           [
             "`vitest.config.ts`, `tsconfig.json`",
-            "Strict ESM TypeScript configuration (`NodeNext`, `strict: true`) and test runner defaults"
+            "Strict ESM TypeScript configuration (`NodeNext`, `strict: true`, `rootDir: \"./\"`) and test runner defaults"
           ]
         ]
       }
@@ -639,7 +639,7 @@ const doc: DocItem = {
       "code": {
         "id": "getting-started-code-14",
         "language": "bash",
-        "content": "npm create rovixjs@latest my-api -- --starter minimal --no-install\npnpm create rovixjs my-api --starter minimal --no-install\nyarn create rovixjs my-api --starter minimal --no-install",
+        "content": "npm create rovixjs@latest my-api -- --starter minimal --skip-install\npnpm create rovixjs my-api --starter minimal --skip-install\nyarn create rovixjs my-api --starter minimal --skip-install",
         "executable": false,
         "verificationType": "none",
         "skipReason": "shell-workflow",
@@ -647,9 +647,12 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "*(Note: `--no-install` is also accepted as an alias for `--skip-install`.)*"
+    },
+    {
       "title": "TypeScript vs. JavaScript Usage",
       "headingLevel": 3,
-      "text": "RovixJS targets TypeScript with strict settings (`strict: true`, `exactOptionalPropertyTypes: true`, `erasableSyntaxOnly: true`). While plain Node.js ESM JavaScript can import built `.js` entry points from `@rovixjs-internal/*`, you lose compile-time `Token<T>` checking and validated context inference, and generator templates (`create-rovixjs`, `rovix generate`) emit `.ts` files exclusively."
+      "text": "RovixJS framework packages are compiled under strict settings (`strict: true`, `exactOptionalPropertyTypes: true`, `erasableSyntaxOnly: true`), and starter templates configure `\"strict\": true` with `\"module\": \"NodeNext\"` (you can also enable `\"erasableSyntaxOnly\": true` for native Node.js type stripping). While plain Node.js ESM JavaScript can import built `.js` entry points from `@rovixjs-internal/*`, you lose compile-time `Token<T>` checking and validated context inference, and generator templates (`create-rovixjs`, `rovix generate`) emit `.ts` files exclusively."
     },
     {
       "title": "Five Common Beginner Mistakes",

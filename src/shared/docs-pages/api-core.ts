@@ -512,7 +512,7 @@ const doc: DocItem = {
           [
             "[`compileFeatureRoutes`](#compilefeatureroutes)",
             "`function`",
-            "Public",
+            "Internal / Plumbing",
             "Compiles declarative FeatureRoutesMap tables from active features into frozen CompiledFeatureRoute descriptors bound to a DI container."
           ],
           [
@@ -973,7 +973,7 @@ const doc: DocItem = {
             "`createRequestScope`",
             "Required",
             "`() => RequestScopeContainer`",
-            "—"
+            "Creates an isolated child RequestScopeContainer for resolving request-scoped providers."
           ]
         ]
       }
@@ -1566,31 +1566,31 @@ const doc: DocItem = {
             "`initializationOrder`",
             "getter",
             "`readonly string[]`",
-            "—"
+            "Frozen topological list of initialized provider names/identifiers."
           ],
           [
             "`initialize`",
             "method",
             "`initialize(resources: ResourceManager): Promise<void>`",
-            "—"
+            "Initializes every singleton provider in dependency order and registers disposers onto ResourceManager."
           ],
           [
             "`has`",
             "method",
             "`has(token: ProviderToken): boolean`",
-            "—"
+            "Checks whether a provider token is registered in this compiled container graph."
           ],
           [
             "`get`",
             "method",
             "`get<T>(token: ProviderToken<T>): T`",
-            "—"
+            "Resolves an initialized singleton or transient provider synchronously by token."
           ],
           [
             "`createRequestScope`",
             "method",
             "`createRequestScope(): RequestScopeContainer`",
-            "—"
+            "Creates a disposable child RequestScopeContainer for request-scoped providers."
           ]
         ]
       }
@@ -1603,7 +1603,7 @@ const doc: DocItem = {
       "headingLevel": 3,
       "list": [
         "**Import:** `import { compileFeatureRoutes } from \"@rovixjs-internal/core\";`",
-        "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
+        "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Compiles declarative FeatureRoutesMap tables from active features into frozen CompiledFeatureRoute descriptors bound to a DI container.",
         "**Behavior & Lifecycle:** Skips features with undefined or function-form routes. Evaluates feature.context(container) and resolves routes.controller once per feature. Parses 'METHOD /path' keys, normalizes prefix + subpath, prepends feature.middleware before route middleware, binds controller methods to the controller instance, or wraps functional handlers via Object.create(base) with { context: featureContext } plus spread featureContext properties when featureContext is defined.",
         "**Returns:** Frozen readonly CompiledFeatureRoute[] array ready for router registration.",
@@ -1817,21 +1817,33 @@ const doc: DocItem = {
             "`get`",
             "method",
             "`get(): DeepReadonly<T>`",
-            "—"
+            "Returns the deeply frozen validated configuration value (DeepReadonly<T>)."
           ],
           [
             "`redacted`",
             "method",
             "`redacted(): unknown`",
-            "—"
+            "Returns a deep clone with configured secretPaths masked as \"[REDACTED]\"."
           ],
           [
             "`toJSON`",
             "method",
             "`toJSON(): unknown`",
-            "—"
+            "Delegates to redacted() so JSON.stringify(snapshot) never leaks configured secrets."
           ]
         ]
+      }
+    },
+    {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-core-code-19",
+        "language": "typescript",
+        "filename": "api-core-19.ts",
+        "content": "import { ConfigurationSnapshot } from \"@rovixjs-internal/core\";\n\nconst snapshot = new ConfigurationSnapshot(\n  { port: 3000, apiKey: \"secret-key\" },\n  [[\"apiKey\"]],\n);\nconst port = snapshot.get().port;\nconst safeJson = JSON.stringify(snapshot);",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
@@ -1848,9 +1860,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by createConfigurationSnapshot when definition.validate fails."
       ],
       "code": {
-        "id": "api-core-code-19",
+        "id": "api-core-code-20",
         "language": "typescript",
-        "filename": "api-core-19.ts",
+        "filename": "api-core-20.ts",
         "content": "export declare class ConfigurationValidationError extends RovixError {\n    constructor(cause: unknown);\n}",
         "executable": false,
         "verificationType": "none",
@@ -1891,9 +1903,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by ConfigurationSnapshot and createConfigurationSnapshot on forbidden keys, cycles, non-plain objects, accessors, unsupported primitives, or invalid secretPaths."
       ],
       "code": {
-        "id": "api-core-code-20",
+        "id": "api-core-code-21",
         "language": "typescript",
-        "filename": "api-core-20.ts",
+        "filename": "api-core-21.ts",
         "content": "export declare class ConfigurationValueError extends RovixError {\n    constructor(path: string, reason: string, cause?: unknown);\n}",
         "executable": false,
         "verificationType": "none",
@@ -1946,9 +1958,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** get() throws ProviderMissingError or ProviderScopeError when a token cannot be resolved in the current container."
       ],
       "code": {
-        "id": "api-core-code-21",
+        "id": "api-core-code-22",
         "language": "typescript",
-        "filename": "api-core-21.ts",
+        "filename": "api-core-22.ts",
         "content": "export interface Container {\n    get<T>(token: ProviderToken<T>): T;\n    has(token: ProviderToken): boolean;\n}",
         "executable": false,
         "verificationType": "none",
@@ -1970,13 +1982,13 @@ const doc: DocItem = {
             "`get`",
             "Required",
             "`<T>(token: ProviderToken<T>) => T`",
-            "—"
+            "Resolves the registered value or instance for the given ProviderToken."
           ],
           [
             "`has`",
             "Required",
             "`(token: ProviderToken) => boolean`",
-            "—"
+            "Returns true if a provider for token exists in this container."
           ]
         ]
       }
@@ -1995,9 +2007,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** initialize() rejects with LifecycleStateError if state is not created/initializing/ready, or ApplicationInitializationError on failure; shutdown() rejects with ApplicationShutdownError if any cleanup fails or times out."
       ],
       "code": {
-        "id": "api-core-code-22",
+        "id": "api-core-code-23",
         "language": "typescript",
-        "filename": "api-core-22.ts",
+        "filename": "api-core-23.ts",
         "content": "export interface CoreApplication<T> {\n    readonly configuration: ConfigurationSnapshot<T> | undefined;\n    readonly container: ApplicationContainer | undefined;\n    readonly failure: ApplicationInitializationError | ApplicationShutdownError | undefined;\n    readonly routes: readonly CompiledFeatureRoute[];\n    readonly state: ApplicationState;\n    initialize(): Promise<void>;\n    shutdown(): Promise<void>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2019,43 +2031,43 @@ const doc: DocItem = {
             "`configuration`",
             "Required",
             "`ConfigurationSnapshot<T> | undefined`",
-            "—"
+            "Initialized ConfigurationSnapshot<T> once initialize() configures settings, or undefined beforehand."
           ],
           [
             "`container`",
             "Required",
             "`ApplicationContainer | undefined`",
-            "—"
+            "Initialized ApplicationContainer once DI setup completes, or undefined."
           ],
           [
             "`failure`",
             "Required",
             "`ApplicationInitializationError | ApplicationShutdownError | undefined`",
-            "—"
+            "Captured ApplicationInitializationError or ApplicationShutdownError when lifecycle enters \"failed\"."
           ],
           [
             "`routes`",
             "Required",
             "`readonly CompiledFeatureRoute[]`",
-            "—"
+            "Frozen array of CompiledFeatureRoute definitions compiled during initialize()."
           ],
           [
             "`state`",
             "Required",
             "`ApplicationState`",
-            "—"
+            "Current transactional lifecycle state (created | initializing | ready | shuttingDown | stopped | failed)."
           ],
           [
             "`initialize`",
             "Required",
             "`() => Promise<void>`",
-            "—"
+            "Boots configuration, DI graph, feature routes, and initialize hook with rollback on failure."
           ],
           [
             "`shutdown`",
             "Required",
             "`() => Promise<void>`",
-            "—"
+            "Transitions to shuttingDown and disposes registered resources in strict reverse LIFO order."
           ]
         ]
       }
@@ -2073,9 +2085,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Shallow-copied and frozen before passing to CoreLogger methods."
       ],
       "code": {
-        "id": "api-core-code-23",
+        "id": "api-core-code-24",
         "language": "typescript",
-        "filename": "api-core-23.ts",
+        "filename": "api-core-24.ts",
         "content": "export interface CoreLogEvent {\n    readonly diagnostic?: RovixDiagnostic;\n    readonly event: string;\n    readonly resource?: string;\n    readonly state?: string;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2133,9 +2145,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Errors thrown by logger methods are caught and ignored so logging cannot alter lifecycle correctness."
       ],
       "code": {
-        "id": "api-core-code-24",
+        "id": "api-core-code-25",
         "language": "typescript",
-        "filename": "api-core-24.ts",
+        "filename": "api-core-25.ts",
         "content": "export interface CoreLogger {\n    debug?(event: CoreLogEvent): void;\n    error?(event: CoreLogEvent): void;\n    info?(event: CoreLogEvent): void;\n    warn?(event: CoreLogEvent): void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2195,9 +2207,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws RangeError synchronously if rollbackTimeoutMs or shutdownTimeoutMs is negative or non-finite."
       ],
       "code": {
-        "id": "api-core-code-25",
+        "id": "api-core-code-26",
         "language": "typescript",
-        "filename": "api-core-25.ts",
+        "filename": "api-core-26.ts",
         "content": "export declare function createApplication<T>(options: ApplicationOptions<T>): CoreApplication<T>;",
         "executable": false,
         "verificationType": "none",
@@ -2227,9 +2239,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-core-code-26",
+        "id": "api-core-code-27",
         "language": "typescript",
-        "filename": "api-core-26.ts",
+        "filename": "api-core-27.ts",
         "content": "import { createApplication, createToken, defineProvider, type ProviderDefinition } from \"@rovixjs-internal/core\";\n\nconst GREETING_TOKEN = createToken<string>(\"GREETING\");\nconst app = createApplication<{ readonly name: string }>({\n  configuration: { input: { name: \"Rovix\" }, validate: (raw) => raw as { readonly name: string } },\n  providers: [defineProvider<unknown>({ provide: GREETING_TOKEN, useValue: \"Hello\" }) as ProviderDefinition],\n});\n\nawait app.initialize();\nconsole.log(app.container?.get(GREETING_TOKEN), app.configuration?.get().name);\nawait app.shutdown();",
         "executable": true,
         "verificationType": "execute",
@@ -2251,9 +2263,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws ConfigurationValueError if defaults/input/validated/secretPaths contain unsafe structures or keys (wrapping non-ConfigurationValueError read/snapshot exceptions), and ConfigurationValidationError if definition.validate throws or rejects."
       ],
       "code": {
-        "id": "api-core-code-27",
+        "id": "api-core-code-28",
         "language": "typescript",
-        "filename": "api-core-27.ts",
+        "filename": "api-core-28.ts",
         "content": "export declare function createConfigurationSnapshot<T>(definition: ConfigurationDefinition<T>): Promise<ConfigurationSnapshot<T>>;",
         "executable": false,
         "verificationType": "none",
@@ -2283,9 +2295,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-core-code-28",
+        "id": "api-core-code-29",
         "language": "typescript",
-        "filename": "api-core-28.ts",
+        "filename": "api-core-29.ts",
         "content": "import { createConfigurationSnapshot } from \"@rovixjs-internal/core\";\n\nconst snapshot = await createConfigurationSnapshot({\n  defaults: { port: 3000 },\n  input: { port: 8080, apiKey: \"secret-key\" },\n  secretPaths: [[\"apiKey\"]],\n  validate: (v) => v as { readonly port: number; readonly apiKey: string },\n});\nconsole.log(snapshot.get().port, snapshot.redacted());",
         "executable": false,
         "verificationType": "compile",
@@ -2307,9 +2319,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError ('Token description must be a non-empty string.') if description is not a string or trims to empty."
       ],
       "code": {
-        "id": "api-core-code-29",
+        "id": "api-core-code-30",
         "language": "typescript",
-        "filename": "api-core-29.ts",
+        "filename": "api-core-30.ts",
         "content": "export declare function createToken<T>(description: string): Token<T>;",
         "executable": false,
         "verificationType": "none",
@@ -2339,9 +2351,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-core-code-30",
+        "id": "api-core-code-31",
         "language": "typescript",
-        "filename": "api-core-30.ts",
+        "filename": "api-core-31.ts",
         "content": "import { createToken, isToken, tokenName } from \"@rovixjs-internal/core\";\n\nexport interface Mailer { send(to: string): Promise<void>; }\nexport const MAILER_TOKEN = createToken<Mailer>(\"Mailer\");\nconsole.log(isToken(MAILER_TOKEN), tokenName(MAILER_TOKEN));",
         "executable": false,
         "verificationType": "compile",
@@ -2361,9 +2373,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Matches the runtime deep-freezing performed by ConfigurationSnapshot."
       ],
       "code": {
-        "id": "api-core-code-31",
+        "id": "api-core-code-32",
         "language": "typescript",
-        "filename": "api-core-31.ts",
+        "filename": "api-core-32.ts",
         "content": "export type DeepReadonly<T> = T extends (...arguments_: never[]) => unknown ? T : T extends readonly (infer Element)[] ? readonly DeepReadonly<Element>[] : T extends object ? {\n    readonly [Key in keyof T]: DeepReadonly<T[Key]>;\n} : T;",
         "executable": false,
         "verificationType": "none",
@@ -2384,9 +2396,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Produces an AliasProvider with kind: 'alias'."
       ],
       "code": {
-        "id": "api-core-code-32",
+        "id": "api-core-code-33",
         "language": "typescript",
-        "filename": "api-core-32.ts",
+        "filename": "api-core-33.ts",
         "content": "export interface DefineAliasProviderOptions<T> {\n    readonly final?: boolean;\n    readonly provide: ProviderToken<T>;\n    readonly useExisting: ProviderToken<T>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2438,9 +2450,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Produces a frozen ClassProvider."
       ],
       "code": {
-        "id": "api-core-code-33",
+        "id": "api-core-code-34",
         "language": "typescript",
-        "filename": "api-core-33.ts",
+        "filename": "api-core-34.ts",
         "content": "export interface DefineClassProviderOptions<T> extends ProviderLifecycle<T> {\n    readonly final?: boolean;\n    readonly inject?: readonly ProviderToken[];\n    readonly provide: ProviderToken<T>;\n    readonly scope?: ProviderScope;\n    readonly useClass: ClassConstructor<T>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2504,9 +2516,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Produces a frozen FactoryProvider."
       ],
       "code": {
-        "id": "api-core-code-34",
+        "id": "api-core-code-35",
         "language": "typescript",
-        "filename": "api-core-34.ts",
+        "filename": "api-core-35.ts",
         "content": "export interface DefineFactoryProviderOptions<T> extends ProviderLifecycle<T> {\n    readonly factory: (...dependencies: readonly unknown[]) => Promise<T> | T;\n    readonly final?: boolean;\n    readonly inject?: readonly ProviderToken[];\n    readonly provide: ProviderToken<T>;\n    readonly scope?: ProviderScope;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2572,9 +2584,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError if definition.name is not a non-empty trimmed string."
       ],
       "code": {
-        "id": "api-core-code-35",
+        "id": "api-core-code-36",
         "language": "typescript",
-        "filename": "api-core-35.ts",
+        "filename": "api-core-36.ts",
         "content": "export declare function defineFeature<TContext = unknown>(definition: FeatureDefinition<TContext>): FeatureDefinition<TContext>;",
         "executable": false,
         "verificationType": "none",
@@ -2604,9 +2616,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-core-code-36",
+        "id": "api-core-code-37",
         "language": "typescript",
-        "filename": "api-core-36.ts",
+        "filename": "api-core-37.ts",
         "content": "import { createToken, defineFeature, defineProvider, type ProviderDefinition } from \"@rovixjs-internal/core\";\n\nconst CLOCK_TOKEN = createToken<() => number>(\"Clock\");\nexport const clockFeature = defineFeature({\n  name: \"clock\",\n  providers: [\n    defineProvider<unknown>({ provide: CLOCK_TOKEN, useValue: () => Date.now() }) as ProviderDefinition,\n  ],\n  exports: [CLOCK_TOKEN],\n});",
         "executable": false,
         "verificationType": "compile",
@@ -2628,9 +2640,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws TypeError ('Invalid provider definition options.') if none of the four discriminant properties is present."
       ],
       "code": {
-        "id": "api-core-code-37",
+        "id": "api-core-code-38",
         "language": "typescript",
-        "filename": "api-core-37.ts",
+        "filename": "api-core-38.ts",
         "content": "export declare function defineProvider<T>(options: DefineProviderOptions<T>): ProviderDefinition<T>;",
         "executable": false,
         "verificationType": "none",
@@ -2660,9 +2672,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-core-code-38",
+        "id": "api-core-code-39",
         "language": "typescript",
-        "filename": "api-core-38.ts",
+        "filename": "api-core-39.ts",
         "content": "import { createToken, defineProvider, type ProviderDefinition } from \"@rovixjs-internal/core\";\n\nconst PORT_TOKEN = createToken<number>(\"Port\");\nconst LABEL_TOKEN = createToken<string>(\"Label\");\nexport const providers: ProviderDefinition[] = [\n  defineProvider<unknown>({ provide: PORT_TOKEN, useValue: 3000 }) as ProviderDefinition,\n  defineProvider<unknown>({\n    provide: LABEL_TOKEN,\n    inject: [PORT_TOKEN],\n    factory: (port) => `http://127.0.0.1:${String(port)}`,\n  }) as ProviderDefinition,\n];",
         "executable": false,
         "verificationType": "compile",
@@ -2682,9 +2694,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Unifies DefineAliasProviderOptions<T>, DefineClassProviderOptions<T>, DefineFactoryProviderOptions<T>, and DefineValueProviderOptions<T>."
       ],
       "code": {
-        "id": "api-core-code-39",
+        "id": "api-core-code-40",
         "language": "typescript",
-        "filename": "api-core-39.ts",
+        "filename": "api-core-40.ts",
         "content": "export type DefineProviderOptions<T = unknown> = DefineAliasProviderOptions<T> | DefineClassProviderOptions<T> | DefineFactoryProviderOptions<T> | DefineValueProviderOptions<T>;",
         "executable": false,
         "verificationType": "none",
@@ -2705,9 +2717,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Produces a frozen ValueProvider always scoped as 'singleton'."
       ],
       "code": {
-        "id": "api-core-code-40",
+        "id": "api-core-code-41",
         "language": "typescript",
-        "filename": "api-core-40.ts",
+        "filename": "api-core-41.ts",
         "content": "export interface DefineValueProviderOptions<T> extends ProviderLifecycle<T> {\n    readonly final?: boolean;\n    readonly provide: ProviderToken<T>;\n    readonly useValue: T;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2759,9 +2771,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Allows only boolean, number, string, or null to avoid leaking arbitrary objects."
       ],
       "code": {
-        "id": "api-core-code-41",
+        "id": "api-core-code-42",
         "language": "typescript",
-        "filename": "api-core-41.ts",
+        "filename": "api-core-42.ts",
         "content": "export type DiagnosticContextValue = boolean | number | string | null;",
         "executable": false,
         "verificationType": "none",
@@ -2783,9 +2795,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Invalid names or registration after cleanup begins throw ResourceRegistrationError; exceeding the deadline records ResourceCleanupTimeoutError."
       ],
       "code": {
-        "id": "api-core-code-42",
+        "id": "api-core-code-43",
         "language": "typescript",
-        "filename": "api-core-42.ts",
+        "filename": "api-core-43.ts",
         "content": "export interface DisposableResource {\n    readonly dispose: (signal: AbortSignal) => Promise<void> | void;\n    readonly name: string;\n}",
         "executable": false,
         "verificationType": "none",
@@ -2831,9 +2843,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Extends ProviderBase<T>. Singleton factories are awaited during CompiledProviderGraph.initialize(); transient and request-scoped factories execute synchronously inside get() without awaiting."
       ],
       "code": {
-        "id": "api-core-code-43",
+        "id": "api-core-code-44",
         "language": "typescript",
-        "filename": "api-core-43.ts",
+        "filename": "api-core-44.ts",
         "content": "export interface FactoryProvider<T = unknown> extends ProviderBase<T> {\n    readonly factory: (...dependencies: readonly unknown[]) => Promise<T> | T;\n    readonly kind: \"factory\";\n}",
         "executable": false,
         "verificationType": "none",
@@ -2880,9 +2892,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by compileFeatureRoutes when controller[action] is not a function."
       ],
       "code": {
-        "id": "api-core-code-44",
+        "id": "api-core-code-45",
         "language": "typescript",
-        "filename": "api-core-44.ts",
+        "filename": "api-core-45.ts",
         "content": "export declare class FeatureActionError extends RovixError {\n    constructor(message: string, context: Readonly<Record<string, DiagnosticContextValue>>);\n}",
         "executable": false,
         "verificationType": "none",
@@ -2929,9 +2941,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by ProviderGraphBuilder.build during feature dependency DFS traversal."
       ],
       "code": {
-        "id": "api-core-code-45",
+        "id": "api-core-code-46",
         "language": "typescript",
-        "filename": "api-core-45.ts",
+        "filename": "api-core-46.ts",
         "content": "export declare class FeatureCycleError extends RovixError {\n    constructor(message: string, context: Readonly<Record<string, DiagnosticContextValue>>);\n}",
         "executable": false,
         "verificationType": "none",
@@ -2977,9 +2989,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Feature hooks initialize and dispose run in active feature order on startup and reverse resource order on shutdown."
       ],
       "code": {
-        "id": "api-core-code-46",
+        "id": "api-core-code-47",
         "language": "typescript",
-        "filename": "api-core-46.ts",
+        "filename": "api-core-47.ts",
         "content": "export interface FeatureDefinition<TContext = unknown> {\n    readonly context?: (container: Container) => TContext;\n    readonly dependencies?: readonly FeatureDefinition[];\n    readonly dispose?: (container: Container, signal: AbortSignal) => Promise<void> | void;\n    readonly exports?: readonly ProviderToken[];\n    readonly global?: boolean;\n    readonly initialize?: (container: Container) => Promise<void> | void;\n    readonly middleware?: readonly unknown[];\n    readonly name: string;\n    readonly providers?: readonly (ClassConstructor | ProviderDefinition)[];\n    readonly routes?: FeatureRoutesDefinition;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3074,9 +3086,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by ProviderGraphBuilder.build after applying feature disable/replace overrides."
       ],
       "code": {
-        "id": "api-core-code-47",
+        "id": "api-core-code-48",
         "language": "typescript",
-        "filename": "api-core-47.ts",
+        "filename": "api-core-48.ts",
         "content": "export declare class FeatureDuplicateError extends RovixError {\n    constructor(message: string, context: Readonly<Record<string, DiagnosticContextValue>>);\n}",
         "executable": false,
         "verificationType": "none",
@@ -3122,9 +3134,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Matches the { context: featureContext } property added by compileFeatureRoutes when featureContext is defined."
       ],
       "code": {
-        "id": "api-core-code-48",
+        "id": "api-core-code-49",
         "language": "typescript",
-        "filename": "api-core-48.ts",
+        "filename": "api-core-49.ts",
         "content": "export type FeatureHandlerContext<TContext, TRoot = Record<string, unknown>> = TRoot & {\n    readonly context: TContext;\n};",
         "executable": false,
         "verificationType": "none",
@@ -3145,9 +3157,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Processed by ProviderGraphBuilder.build before validating the feature graph and registering providers; disabling drops the feature while replacing substitutes 'with' for the matching feature name."
       ],
       "code": {
-        "id": "api-core-code-49",
+        "id": "api-core-code-50",
         "language": "typescript",
-        "filename": "api-core-49.ts",
+        "filename": "api-core-50.ts",
         "content": "export type FeatureOverride = {\n    readonly action: \"disable\";\n    readonly feature: string;\n} | {\n    readonly action: \"replace\";\n    readonly feature: string;\n    readonly with: FeatureDefinition;\n};",
         "executable": false,
         "verificationType": "none",
@@ -3169,9 +3181,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** None thrown internally in core/src/; available for explicit feature override validation."
       ],
       "code": {
-        "id": "api-core-code-50",
+        "id": "api-core-code-51",
         "language": "typescript",
-        "filename": "api-core-50.ts",
+        "filename": "api-core-51.ts",
         "content": "export declare class FeatureOverrideError extends RovixError {\n    constructor(message: string, context: Readonly<Record<string, DiagnosticContextValue>>);\n}",
         "executable": false,
         "verificationType": "none",
@@ -3217,9 +3229,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Note that compileFeatureRoutes currently skips function-form routes and only compiles FeatureRoutesMap objects."
       ],
       "code": {
-        "id": "api-core-code-51",
+        "id": "api-core-code-52",
         "language": "typescript",
-        "filename": "api-core-51.ts",
+        "filename": "api-core-52.ts",
         "content": "export type FeatureRoutesDefinition = FeatureRoutesMap | ((routes: unknown) => void);",
         "executable": false,
         "verificationType": "none",
@@ -3240,9 +3252,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Compiled by compileFeatureRoutes during application initialization."
       ],
       "code": {
-        "id": "api-core-code-52",
+        "id": "api-core-code-53",
         "language": "typescript",
-        "filename": "api-core-52.ts",
+        "filename": "api-core-53.ts",
         "content": "export type FeatureRoutesMap = {\n    readonly controller?: ClassConstructor;\n    readonly prefix?: string;\n    readonly routes: Readonly<Record<string, unknown>>;\n};",
         "executable": false,
         "verificationType": "none",
@@ -3295,9 +3307,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by ProviderGraphBuilder.build when a provider depends on another feature's non-exported token or a non-global feature not listed in dependencies."
       ],
       "code": {
-        "id": "api-core-code-53",
+        "id": "api-core-code-54",
         "language": "typescript",
-        "filename": "api-core-53.ts",
+        "filename": "api-core-54.ts",
         "content": "export declare class FeatureVisibilityError extends RovixError {\n    constructor(message: string, context: Readonly<Record<string, DiagnosticContextValue>>);\n}",
         "executable": false,
         "verificationType": "none",
@@ -3343,9 +3355,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Defaults to empty arrays when omitted in ProviderGraphBuilder.build()."
       ],
       "code": {
-        "id": "api-core-code-54",
+        "id": "api-core-code-55",
         "language": "typescript",
-        "filename": "api-core-54.ts",
+        "filename": "api-core-55.ts",
         "content": "export interface GraphBuilderOptions {\n    readonly features?: readonly FeatureDefinition[] | undefined;\n    readonly overrides?: readonly ApplicationOverride[] | undefined;\n    readonly providers?: readonly (ClassConstructor | ProviderDefinition)[] | undefined;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3398,9 +3410,9 @@ const doc: DocItem = {
         "**Returns:** Boolean indicating whether the transition is allowed by the lifecycle state graph."
       ],
       "code": {
-        "id": "api-core-code-55",
+        "id": "api-core-code-56",
         "language": "typescript",
-        "filename": "api-core-55.ts",
+        "filename": "api-core-56.ts",
         "content": "export declare function isLifecycleTransitionAllowed(from: ApplicationState, to: ApplicationState): boolean;",
         "executable": false,
         "verificationType": "none",
@@ -3434,6 +3446,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-core-code-57",
+        "language": "typescript",
+        "filename": "api-core-57.ts",
+        "content": "import { isLifecycleTransitionAllowed } from \"@rovixjs-internal/core\";\n\nconst canBoot = isLifecycleTransitionAllowed(\"created\", \"initializing\");\nconst canRewind = isLifecycleTransitionAllowed(\"ready\", \"created\");",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`ApplicationState`](#applicationstate) · [`LifecycleStateError`](#lifecyclestateerror) · [`CoreApplication`](#coreapplication)"
     },
     {
@@ -3446,9 +3470,9 @@ const doc: DocItem = {
         "**Returns:** True when value is a non-null object carrying [Symbol.for('rovix.token')] === true."
       ],
       "code": {
-        "id": "api-core-code-56",
+        "id": "api-core-code-58",
         "language": "typescript",
-        "filename": "api-core-56.ts",
+        "filename": "api-core-58.ts",
         "content": "export declare function isToken(value: unknown): value is Token;",
         "executable": false,
         "verificationType": "none",
@@ -3476,6 +3500,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-core-code-59",
+        "language": "typescript",
+        "filename": "api-core-59.ts",
+        "content": "import { createToken, isToken } from \"@rovixjs-internal/core\";\n\nconst LOGGER = createToken<string>(\"Logger\");\nconst valid = isToken(LOGGER);",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`Token`](#token) · [`createToken`](#createtoken) · [`tokenName`](#tokenname)"
     },
     {
@@ -3489,9 +3525,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by CoreApplication.initialize() when state is not created/initializing/ready and by internal LifecycleMachine.transition()."
       ],
       "code": {
-        "id": "api-core-code-57",
+        "id": "api-core-code-60",
         "language": "typescript",
-        "filename": "api-core-57.ts",
+        "filename": "api-core-60.ts",
         "content": "export declare class LifecycleStateError extends RovixError {\n    constructor(operation: string, state: string);\n}",
         "executable": false,
         "verificationType": "none",
@@ -3537,9 +3573,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Extends ProviderLifecycle<T>."
       ],
       "code": {
-        "id": "api-core-code-58",
+        "id": "api-core-code-61",
         "language": "typescript",
-        "filename": "api-core-58.ts",
+        "filename": "api-core-61.ts",
         "content": "export interface ProviderBase<T> extends ProviderLifecycle<T> {\n    readonly final?: boolean;\n    readonly inject?: readonly ProviderToken[];\n    readonly scope?: ProviderScope;\n    readonly token: ProviderToken<T>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3598,9 +3634,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by ProviderGraphBuilder.build during topological sorting."
       ],
       "code": {
-        "id": "api-core-code-59",
+        "id": "api-core-code-62",
         "language": "typescript",
-        "filename": "api-core-59.ts",
+        "filename": "api-core-62.ts",
         "content": "export declare class ProviderCycleError extends RovixError {\n    constructor(message: string, context: Readonly<Record<string, DiagnosticContextValue>>);\n}",
         "executable": false,
         "verificationType": "none",
@@ -3646,9 +3682,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Unifies AliasProvider<T>, ClassProvider<T>, FactoryProvider<T>, and ValueProvider<T>."
       ],
       "code": {
-        "id": "api-core-code-60",
+        "id": "api-core-code-63",
         "language": "typescript",
-        "filename": "api-core-60.ts",
+        "filename": "api-core-63.ts",
         "content": "export type ProviderDefinition<T = unknown> = AliasProvider<T> | ClassProvider<T> | FactoryProvider<T> | ValueProvider<T>;",
         "executable": false,
         "verificationType": "none",
@@ -3670,9 +3706,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by ProviderGraphBuilder.build when registering root and feature providers."
       ],
       "code": {
-        "id": "api-core-code-61",
+        "id": "api-core-code-64",
         "language": "typescript",
-        "filename": "api-core-61.ts",
+        "filename": "api-core-64.ts",
         "content": "export declare class ProviderDuplicateError extends RovixError {\n    constructor(message: string, context: Readonly<Record<string, DiagnosticContextValue>>);\n}",
         "executable": false,
         "verificationType": "none",
@@ -3719,9 +3755,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Throws FeatureDuplicateError, FeatureCycleError, ProviderMetadataError, ProviderDuplicateError, ProviderOverrideError, FeatureVisibilityError, ProviderMissingError, ProviderCycleError, or ProviderScopeError."
       ],
       "code": {
-        "id": "api-core-code-62",
+        "id": "api-core-code-65",
         "language": "typescript",
-        "filename": "api-core-62.ts",
+        "filename": "api-core-65.ts",
         "content": "export declare class ProviderGraphBuilder {\n    #private;\n    build(options?: GraphBuilderOptions): {\n        features: readonly FeatureDefinition[];\n        graph: CompiledProviderGraph;\n    };\n}",
         "executable": false,
         "verificationType": "none",
@@ -3743,7 +3779,7 @@ const doc: DocItem = {
             "`build`",
             "method",
             "`build(options?: GraphBuilderOptions): { features: readonly FeatureDefinition[]; graph: CompiledProviderGraph; }`",
-            "—"
+            "Compiles features, providers, and overrides into an acyclic topologically ordered CompiledProviderGraph."
           ]
         ]
       }
@@ -3751,9 +3787,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-core-code-63",
+        "id": "api-core-code-66",
         "language": "typescript",
-        "filename": "api-core-63.ts",
+        "filename": "api-core-66.ts",
         "content": "import { createToken, defineProvider, ProviderGraphBuilder, type ProviderDefinition } from \"@rovixjs-internal/core\";\n\nconst TOKEN = createToken<string>(\"Greeting\");\nconst { graph } = new ProviderGraphBuilder().build({\n  providers: [defineProvider<unknown>({ provide: TOKEN, useValue: \"hi\" }) as ProviderDefinition],\n});\nvoid graph;",
         "executable": false,
         "verificationType": "compile",
@@ -3773,9 +3809,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Note that transient providers do not register lifecycle hooks."
       ],
       "code": {
-        "id": "api-core-code-64",
+        "id": "api-core-code-67",
         "language": "typescript",
-        "filename": "api-core-64.ts",
+        "filename": "api-core-67.ts",
         "content": "export interface ProviderLifecycle<T> {\n    readonly dispose?: (instance: T, signal: AbortSignal) => Promise<void> | void;\n    readonly initialize?: (instance: T) => Promise<void> | void;\n}",
         "executable": false,
         "verificationType": "none",
@@ -3822,9 +3858,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by ProviderGraphBuilder.build when a class has Function.length > 0 without static inject or explicit inject array."
       ],
       "code": {
-        "id": "api-core-code-65",
+        "id": "api-core-code-68",
         "language": "typescript",
-        "filename": "api-core-65.ts",
+        "filename": "api-core-68.ts",
         "content": "export declare class ProviderMetadataError extends RovixError {\n    constructor(message: string, context: Readonly<Record<string, DiagnosticContextValue>>);\n}",
         "executable": false,
         "verificationType": "none",
@@ -3871,9 +3907,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by ProviderGraphBuilder.build on missing dependencies and by CompiledProviderGraph.get / RequestScopeContainer.get before initialization, on unknown tokens, or on disposed request scopes."
       ],
       "code": {
-        "id": "api-core-code-66",
+        "id": "api-core-code-69",
         "language": "typescript",
-        "filename": "api-core-66.ts",
+        "filename": "api-core-69.ts",
         "content": "export declare class ProviderMissingError extends RovixError {\n    constructor(message: string, context: Readonly<Record<string, DiagnosticContextValue>>);\n}",
         "executable": false,
         "verificationType": "none",
@@ -3920,9 +3956,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Triggers ProviderOverrideError if the original provider is marked final: true."
       ],
       "code": {
-        "id": "api-core-code-67",
+        "id": "api-core-code-70",
         "language": "typescript",
-        "filename": "api-core-67.ts",
+        "filename": "api-core-70.ts",
         "content": "export type ProviderOverride = {\n    readonly action: \"replace\";\n    readonly inject?: readonly ProviderToken[];\n    readonly scope?: ProviderScope;\n    readonly token: ProviderToken;\n    readonly useClass: ClassConstructor;\n} | {\n    readonly action: \"replace\";\n    readonly factory: (...dependencies: readonly unknown[]) => unknown;\n    readonly inject?: readonly ProviderToken[];\n    readonly scope?: ProviderScope;\n    readonly token: ProviderToken;\n} | {\n    readonly action: \"replace\";\n    readonly token: ProviderToken;\n    readonly useValue: unknown;\n};",
         "executable": false,
         "verificationType": "none",
@@ -3944,9 +3980,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by ProviderGraphBuilder.build when an override targets a final provider."
       ],
       "code": {
-        "id": "api-core-code-68",
+        "id": "api-core-code-71",
         "language": "typescript",
-        "filename": "api-core-68.ts",
+        "filename": "api-core-71.ts",
         "content": "export declare class ProviderOverrideError extends RovixError {\n    constructor(message: string, context: Readonly<Record<string, DiagnosticContextValue>>);\n}",
         "executable": false,
         "verificationType": "none",
@@ -3992,9 +4028,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** 'singleton' is instantiated once at startup; 'transient' is constructed per resolution; 'request' is cached per RequestScopeContainer."
       ],
       "code": {
-        "id": "api-core-code-69",
+        "id": "api-core-code-72",
         "language": "typescript",
-        "filename": "api-core-69.ts",
+        "filename": "api-core-72.ts",
         "content": "export type ProviderScope = \"singleton\" | \"transient\" | \"request\";",
         "executable": false,
         "verificationType": "none",
@@ -4016,9 +4052,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by ProviderGraphBuilder.build when a singleton depends on a request-scoped provider, and by CompiledProviderGraph.get when resolving a request-scoped provider directly."
       ],
       "code": {
-        "id": "api-core-code-70",
+        "id": "api-core-code-73",
         "language": "typescript",
-        "filename": "api-core-70.ts",
+        "filename": "api-core-73.ts",
         "content": "export declare class ProviderScopeError extends RovixError {\n    constructor(message: string, context: Readonly<Record<string, DiagnosticContextValue>>);\n}",
         "executable": false,
         "verificationType": "none",
@@ -4064,9 +4100,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Accepts Token<T>, ClassConstructor<T>, string, or symbol."
       ],
       "code": {
-        "id": "api-core-code-71",
+        "id": "api-core-code-74",
         "language": "typescript",
-        "filename": "api-core-71.ts",
+        "filename": "api-core-74.ts",
         "content": "export type ProviderToken<T = unknown> = Token<T> | ClassConstructor<T> | string | symbol;",
         "executable": false,
         "verificationType": "none",
@@ -4088,9 +4124,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** get() throws ProviderMissingError if called after dispose() or for unregistered tokens; dispose() propagates errors thrown by provider dispose callbacks."
       ],
       "code": {
-        "id": "api-core-code-72",
+        "id": "api-core-code-75",
         "language": "typescript",
-        "filename": "api-core-72.ts",
+        "filename": "api-core-75.ts",
         "content": "export interface RequestScopeContainer extends Container {\n    dispose(signal?: AbortSignal): Promise<void>;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4112,7 +4148,7 @@ const doc: DocItem = {
             "`dispose`",
             "Required",
             "`(signal?: AbortSignal) => Promise<void>`",
-            "—"
+            "Disposes request-scoped instances and resources created within this request scope."
           ]
         ]
       }
@@ -4131,9 +4167,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Constructed by internal ResourceManager when remaining deadline reaches 0 or races past disposal."
       ],
       "code": {
-        "id": "api-core-code-73",
+        "id": "api-core-code-76",
         "language": "typescript",
-        "filename": "api-core-73.ts",
+        "filename": "api-core-76.ts",
         "content": "export declare class ResourceCleanupTimeoutError extends RovixError {\n    constructor(resource: string, timeoutMs: number);\n}",
         "executable": false,
         "verificationType": "none",
@@ -4180,9 +4216,9 @@ const doc: DocItem = {
         "**Errors & Edge Cases:** Thrown by internal ResourceManager.register (via ApplicationInitializationContext.registerResource) if closed or name length is outside 1-128 chars or contains ASCII control chars."
       ],
       "code": {
-        "id": "api-core-code-74",
+        "id": "api-core-code-77",
         "language": "typescript",
-        "filename": "api-core-74.ts",
+        "filename": "api-core-77.ts",
         "content": "export declare class ResourceRegistrationError extends RovixError {\n    constructor(message: string);\n}",
         "executable": false,
         "verificationType": "none",
@@ -4222,9 +4258,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Returned as a frozen object and attached to CoreLogEvent on initialization/shutdown failures."
       ],
       "code": {
-        "id": "api-core-code-75",
+        "id": "api-core-code-78",
         "language": "typescript",
-        "filename": "api-core-75.ts",
+        "filename": "api-core-78.ts",
         "content": "export interface RovixDiagnostic {\n    readonly category: RovixErrorCategory;\n    readonly code: string;\n    readonly context: Readonly<Record<string, DiagnosticContextValue>>;\n    readonly message: string;\n    readonly name: string;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4288,9 +4324,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Sets this.name = new.target.name, freezes this.context, forwards cause to Error, and implements toDiagnostic(), toJSON(), and [Symbol.for('nodejs.util.inspect.custom')]() returning frozen RovixDiagnostic records."
       ],
       "code": {
-        "id": "api-core-code-76",
+        "id": "api-core-code-79",
         "language": "typescript",
-        "filename": "api-core-76.ts",
+        "filename": "api-core-79.ts",
         "content": "export declare class RovixError extends Error {\n    readonly category: RovixErrorCategory;\n    readonly code: string;\n    readonly context: Readonly<Record<string, DiagnosticContextValue>>;\n    constructor(code: string, message: string, options: RovixErrorOptions);\n    toDiagnostic(): RovixDiagnostic;\n    toJSON(): RovixDiagnostic;\n    [nodeInspectSymbol](): RovixDiagnostic;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4343,7 +4379,7 @@ const doc: DocItem = {
             "`category`",
             "readonly property (required)",
             "`RovixErrorCategory`",
-            "—"
+            "Machine-readable RovixErrorCategory (lifecycle | container | feature | configuration | resource)."
           ],
           [
             "`code`",
@@ -4355,25 +4391,25 @@ const doc: DocItem = {
             "`context`",
             "readonly property (required)",
             "`Readonly<Record<string, DiagnosticContextValue>>`",
-            "—"
+            "Sanitized contextual key-value diagnostic metadata attached at throw time."
           ],
           [
             "`toDiagnostic`",
             "method",
             "`toDiagnostic(): RovixDiagnostic`",
-            "—"
+            "Serializes structured error code, category, message, and diagnostic context."
           ],
           [
             "`toJSON`",
             "method",
             "`toJSON(): RovixDiagnostic`",
-            "—"
+            "Delegates to toDiagnostic() for safe structured logging and JSON serialization."
           ],
           [
             "`[nodeInspectSymbol]`",
             "method",
             "`[nodeInspectSymbol](): RovixDiagnostic`",
-            "—"
+            "Custom Node.js util.inspect formatter returning structured diagnostic output."
           ]
         ]
       }
@@ -4381,9 +4417,9 @@ const doc: DocItem = {
     {
       "text": "**Example:**",
       "code": {
-        "id": "api-core-code-77",
+        "id": "api-core-code-80",
         "language": "typescript",
-        "filename": "api-core-77.ts",
+        "filename": "api-core-80.ts",
         "content": "import { RovixError } from \"@rovixjs-internal/core\";\n\nconst err = new RovixError(\"APP_CUSTOM_FAIL\", \"Missing required setting.\", {\n  category: \"configuration\",\n  context: { key: \"PORT\" },\n});\nconsole.log(err.toDiagnostic());",
         "executable": false,
         "verificationType": "compile",
@@ -4403,9 +4439,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Values are 'configuration' | 'feature' | 'lifecycle' | 'provider' | 'resource'."
       ],
       "code": {
-        "id": "api-core-code-78",
+        "id": "api-core-code-81",
         "language": "typescript",
-        "filename": "api-core-78.ts",
+        "filename": "api-core-81.ts",
         "content": "export type RovixErrorCategory = \"configuration\" | \"feature\" | \"lifecycle\" | \"provider\" | \"resource\";",
         "executable": false,
         "verificationType": "none",
@@ -4426,9 +4462,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Carries an internal symbol brand key (Symbol.for('rovix.token')) and optional phantom __type?: T."
       ],
       "code": {
-        "id": "api-core-code-79",
+        "id": "api-core-code-82",
         "language": "typescript",
-        "filename": "api-core-79.ts",
+        "filename": "api-core-82.ts",
         "content": "export interface Token<T = unknown> {\n    readonly [tokenBrand]: true;\n    readonly description: string;\n    readonly __type?: T;\n    toString(): string;\n}",
         "executable": false,
         "verificationType": "none",
@@ -4450,7 +4486,7 @@ const doc: DocItem = {
             "`[tokenBrand]`",
             "Required",
             "`true`",
-            "—"
+            "Nominal symbol brand identifying created Token<T> objects at compile and runtime."
           ],
           [
             "`description`",
@@ -4462,7 +4498,7 @@ const doc: DocItem = {
             "`__type`",
             "Optional",
             "`T`",
-            "—"
+            "Phantom TypeScript property carrying static value type T with zero runtime allocation."
           ],
           [
             "`toString`",
@@ -4486,9 +4522,9 @@ const doc: DocItem = {
         "**Returns:** String representation: string directly, 'Symbol(<desc>)' or 'Symbol()' for symbols, class name or '<anonymous class>' for functions, token.description for Token objects, or String(token)."
       ],
       "code": {
-        "id": "api-core-code-80",
+        "id": "api-core-code-83",
         "language": "typescript",
-        "filename": "api-core-80.ts",
+        "filename": "api-core-83.ts",
         "content": "export declare function tokenName(token: ProviderToken): string;",
         "executable": false,
         "verificationType": "none",
@@ -4516,6 +4552,18 @@ const doc: DocItem = {
       }
     },
     {
+      "text": "**Example:**",
+      "code": {
+        "id": "api-core-code-84",
+        "language": "typescript",
+        "filename": "api-core-84.ts",
+        "content": "import { createToken, tokenName } from \"@rovixjs-internal/core\";\n\nconst PORT = createToken<number>(\"Port\");\nconst label = tokenName(PORT);",
+        "executable": false,
+        "verificationType": "compile",
+        "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
+      }
+    },
+    {
       "text": "**Related APIs:** [`ProviderToken`](#providertoken) · [`Token`](#token) · [`createToken`](#createtoken) · [`isToken`](#istoken)"
     },
     {
@@ -4528,9 +4576,9 @@ const doc: DocItem = {
         "**Behavior & Lifecycle:** Extends ProviderLifecycle<T> and is always treated as 'singleton' scope."
       ],
       "code": {
-        "id": "api-core-code-81",
+        "id": "api-core-code-85",
         "language": "typescript",
-        "filename": "api-core-81.ts",
+        "filename": "api-core-85.ts",
         "content": "export interface ValueProvider<T = unknown> extends ProviderLifecycle<T> {\n    readonly final?: boolean;\n    readonly kind: \"value\";\n    readonly token: ProviderToken<T>;\n    readonly useValue: T;\n}",
         "executable": false,
         "verificationType": "none",

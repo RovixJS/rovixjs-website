@@ -436,7 +436,7 @@ Expected responses:
 | Calling `app.start()` fails TypeScript compilation | `app.start()` does not exist in RovixJS | Use `await app.listen(port, host)` or `await app.initialize()`. |
 | Writing `(req, ctx) => ...` or checking `app.state === "running"` | Handlers accept one `(ctx)` argument; `"running"` is not a Core state | Read `ctx.request` on the single `ctx` argument and check `app.state === "ready" && app.server.state === "listening"`. |
 | `LifecycleStateError` when adding a route | Calling `app.get(...)` after `await app.listen(...)` or `initialize()` | Register all routes and middleware before calling `listen()` or `initialize()`. |
-| `ctx.readJson()` throws or returns unexpected errors | Omitted `bodyParser: true`, missing `content-type: application/json`, or invalid JSON | Enable `bodyParser: true` in `createApplication` and send valid JSON with `content-type: application/json`. |
+| `ctx.readJson()` throws or `ctx.body` is undefined | `ctx.readJson()` fails on non-JSON `Content-Type`, invalid JSON, oversized payload, or wrapped `feature.context` routes; `ctx.body` stays `undefined` without `bodyParser: true` | Send `content-type: application/json` with valid JSON (`ctx.readJson()` reads the raw stream without `bodyParser: true`), use `readJsonBody(ctx.request)` in `feature.context` routes, or enable `bodyParser: true` when reading `ctx.body`. |
 | Node `ERR_MODULE_NOT_FOUND` on relative imports | Missing `.js` suffix on TypeScript ESM import (`"./greeting.routes"`) | Always append `.js` in relative TypeScript imports (`"./greeting.routes.js"`). |
 | `createApplication` complains `configuration` missing | Imported `createApplication` from `@rovixjs-internal/core` by mistake | Import `createApplication` from `@rovixjs-internal/node` for HTTP servers. |
 
@@ -462,21 +462,23 @@ Expected responses:
 | `src/server.ts` | Process bootstrap calling `await app.listen()` and registering `SIGINT`/`SIGTERM` shutdown hooks |
 | `src/features/health/` | `/health/live` and `/health/ready` endpoints plus isolated health tests |
 | `src/features/greeting/` | Starter `/api/greeting` feature demonstrating service injection + tests |
-| `vitest.config.ts`, `tsconfig.json` | Strict ESM TypeScript configuration (`NodeNext`, `strict: true`) and test runner defaults |
+| `vitest.config.ts`, `tsconfig.json` | Strict ESM TypeScript configuration (`NodeNext`, `strict: true`, `rootDir: "./"`) and test runner defaults |
 
 ### Using `--` When Forwarding Flags Through `npm create`
 
 With `npm`, flags meant for `create-rovixjs` require an explicit `--` separator; `pnpm` and `yarn` accept flags directly:
 
 ```bash
-npm create rovixjs@latest my-api -- --starter minimal --no-install
-pnpm create rovixjs my-api --starter minimal --no-install
-yarn create rovixjs my-api --starter minimal --no-install
+npm create rovixjs@latest my-api -- --starter minimal --skip-install
+pnpm create rovixjs my-api --starter minimal --skip-install
+yarn create rovixjs my-api --starter minimal --skip-install
 ```
+
+*(Note: `--no-install` is also accepted as an alias for `--skip-install`.)*
 
 ### TypeScript vs. JavaScript Usage
 
-RovixJS targets TypeScript with strict settings (`strict: true`, `exactOptionalPropertyTypes: true`, `erasableSyntaxOnly: true`). While plain Node.js ESM JavaScript can import built `.js` entry points from `@rovixjs-internal/*`, you lose compile-time `Token<T>` checking and validated context inference, and generator templates (`create-rovixjs`, `rovix generate`) emit `.ts` files exclusively.
+RovixJS framework packages are compiled under strict settings (`strict: true`, `exactOptionalPropertyTypes: true`, `erasableSyntaxOnly: true`), and starter templates configure `"strict": true` with `"module": "NodeNext"` (you can also enable `"erasableSyntaxOnly": true` for native Node.js type stripping). While plain Node.js ESM JavaScript can import built `.js` entry points from `@rovixjs-internal/*`, you lose compile-time `Token<T>` checking and validated context inference, and generator templates (`create-rovixjs`, `rovix generate`) emit `.ts` files exclusively.
 
 ### Five Common Beginner Mistakes
 

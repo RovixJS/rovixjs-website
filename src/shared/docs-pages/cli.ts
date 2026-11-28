@@ -552,7 +552,7 @@ const doc: DocItem = {
       "title": "7. Next Steps",
       "list": [
         "[CLI Code Generators (`rovix generate`)](/docs/cli-generators) — Compare all 8 functional vs. class code templates and work through 6 hands-on CLI tutorials.",
-        "[CLI Doctor Diagnostics (`rovix doctor`)](/docs/cli-doctor) — Inspect all 4 check categories, `--json` output schema, and CI checks.",
+        "[CLI Doctor Diagnostics (`rovix doctor`)](/docs/cli-doctor) — Inspect all 5 check categories, `--json` output schema, and CI checks.",
         "[Installation & Setup](/docs/installation) — Review local tarball linking and `npm create --` flag forwarding.",
         "[Testing Guide](/docs/testing) — Test generated controllers and services cleanly with Vitest."
       ]

@@ -175,6 +175,14 @@ export declare function isStandardSchema(value: unknown): value is StandardSchem
 | --- | --- | --- | --- |
 | `value` | Required | `unknown` | Candidate schema value. |
 
+**Example:**
+
+```ts
+import { isStandardSchema } from "@rovixjs-internal/validation";
+
+const check = isStandardSchema({ "~standard": { vendor: "custom", version: 1, validate: (v: unknown) => ({ value: v }) } });
+```
+
 **Related APIs:** [`StandardSchemaV1`](#standardschemav1) · [`compileValidator`](#compilevalidator)
 
 ### `RequestValidationOptions`
@@ -239,7 +247,7 @@ export interface StandardSchemaV1<TInput = unknown, TOutput = TInput> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `"~standard"` | Required | `{ readonly validate: (value: unknown) => Promise<StandardSchemaV1Result<TOutput>> \| StandardSchemaV1Result<TOutput>; readonly vendor: string; readonly version: 1; }` | — |
+| `"~standard"` | Required | `{ readonly validate: (value: unknown) => Promise<StandardSchemaV1Result<TOutput>> \| StandardSchemaV1Result<TOutput>; readonly vendor: string; readonly version: 1; }` | Standard Schema v1 contract descriptor containing version: 1, vendor name, and validate() method. |
 
 **Related APIs:** [`isStandardSchema`](#isstandardschema) · [`StandardSchemaV1Result`](#standardschemav1result) · [`StandardSchemaV1Issue`](#standardschemav1issue) · [`SchemaValidator`](#schemavalidator)
 
@@ -578,6 +586,14 @@ export declare function compileSecurityHeaders(options?: SecurityHeadersOptions)
 | --- | --- | --- | --- |
 | `options` | Optional | `SecurityHeadersOptions` | SecurityHeadersOptions = {}. |
 
+**Example:**
+
+```ts
+import { compileSecurityHeaders } from "@rovixjs-internal/security";
+
+const headers = compileSecurityHeaders({ xContentTypeOptions: "nosniff", frameOptions: "DENY" });
+```
+
 **Related APIs:** [`SecurityHeadersOptions`](#securityheadersoptions) · [`defaultSecurityHeaders`](#defaultsecurityheaders) · [`securityHeaders`](#securityheaders)
 
 ### `ContentSecurityPolicyOptions`
@@ -807,6 +823,14 @@ export declare const defaultSecurityHeaders: Readonly<Record<string, string>>;
 export declare function generateCsrfToken(): string;
 ```
 
+**Example:**
+
+```ts
+import { generateCsrfToken } from "@rovixjs-internal/security";
+
+const csrfToken = generateCsrfToken();
+```
+
 **Related APIs:** [`csrf`](#csrf) · [`CsrfOptions`](#csrfoptions)
 
 ### `MemoryRateLimitStore`
@@ -830,15 +854,25 @@ export declare class MemoryRateLimitStore implements RateLimitStore {
 
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
-| `cleanupIntervalMs` | Optional | `number` | Optional sweep interval in milliseconds (defaults to 60000). |
+| `cleanupIntervalMs` | Optional | `number` | Periodic sweep interval in milliseconds for expired keys (call dispose() when shutting down). |
 
 **Members:**
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `increment` | method | `increment(key: string, windowMs: number, maxRequests: number): RateLimitResult` | — |
-| `reset` | method | `reset(key: string): void` | — |
-| `dispose` | method | `dispose(): void` | — |
+| `increment` | method | `increment(key: string, windowMs: number, maxRequests: number): RateLimitResult` | Atomically increments request counter for key within windowMs and returns remaining quota & resetAt. |
+| `reset` | method | `reset(key: string): void` | Clears rate-limit counters for a single client/key. |
+| `dispose` | method | `dispose(): void` | Stops internal cleanup interval timers so tests and processes exit cleanly. |
+
+**Example:**
+
+```ts
+import { MemoryRateLimitStore } from "@rovixjs-internal/security";
+
+const store = new MemoryRateLimitStore();
+const decision = store.increment("127.0.0.1", 60_000, 100);
+store.dispose();
+```
 
 **Related APIs:** [`RateLimitStore`](#ratelimitstore) · [`RateLimitResult`](#ratelimitresult) · [`rateLimit`](#ratelimit)
 
@@ -1132,6 +1166,17 @@ export declare function resolveClientIp(request: HttpRequest, trustConfig?: Prox
 | `request` | Required | `HttpRequest` | HttpRequest (reads raw.socket.remoteAddress, defaulting to '127.0.0.1', and x-forwarded-for). |
 | `trustConfig` | Optional | `ProxyTrustConfig` | ProxyTrustConfig = false. |
 
+**Example:**
+
+```ts
+import { resolveClientIp, type ProxyTrustConfig } from "@rovixjs-internal/security";
+import type { HttpRequest } from "@rovixjs-internal/http";
+
+function getIp(req: HttpRequest, trust: ProxyTrustConfig): string {
+  return resolveClientIp(req, trust);
+}
+```
+
 **Related APIs:** [`ProxyTrustConfig`](#proxytrustconfig) · [`compileProxyTrust`](#compileproxytrust) · [`resolveClientProtocol`](#resolveclientprotocol) · [`rateLimit`](#ratelimit)
 
 ### `resolveClientProtocol`
@@ -1152,6 +1197,17 @@ export declare function resolveClientProtocol(request: HttpRequest, trustConfig?
 | --- | --- | --- | --- |
 | `request` | Required | `HttpRequest` | HttpRequest (reads x-forwarded-proto and raw.socket.encrypted). |
 | `trustConfig` | Optional | `ProxyTrustConfig` | ProxyTrustConfig = false. |
+
+**Example:**
+
+```ts
+import { resolveClientProtocol, type ProxyTrustConfig } from "@rovixjs-internal/security";
+import type { HttpRequest } from "@rovixjs-internal/http";
+
+function getScheme(req: HttpRequest, trust: ProxyTrustConfig): "http" | "https" {
+  return resolveClientProtocol(req, trust);
+}
+```
 
 **Related APIs:** [`ProxyTrustConfig`](#proxytrustconfig) · [`resolveClientIp`](#resolveclientip) · [`compileProxyTrust`](#compileproxytrust)
 

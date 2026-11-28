@@ -244,13 +244,13 @@ pnpm exec rovix doctor`,
     terminalOutput: {
       command: "pnpm exec rovix doctor",
       logs: [
-        "PASS [rovix.typescript] Strict tsconfig checks passed",
-        "PASS [rovix.dependencies] Installed @rovixjs-internal/* dependencies look valid",
-        "PASS [rovix.entrypoint] Found src/server.ts (isHealthy: true)",
+        "[PASS] TypeScript Strictness — 'strict': true",
+        "[PASS] Package Scope Consistency — \"@rovixjs-internal\"",
+        "[PASS] Application Entrypoint — Found src/server.ts",
       ],
       benchmarkResult: {
         method: "DOCTOR",
-        route: "18 pass / 1 info / 0 err",
+        route: "18 passed / 1 info / 0 err",
         status: 200,
         latency: "isHealthy: true",
       },

@@ -1118,6 +1118,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "lifecyclestateerror",
       "lifecyclestateerror when adding a route",
       "ctx.readjson()",
+      "ctx.body",
+      "ctx.readjson() throws or ctx.body is undefined",
       "err_module_not_found",
       "node err_module_not_found on relative imports",
       "src/config.ts",
@@ -1133,9 +1135,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "npm",
       "pnpm",
       "yarn",
+      "--no-install",
+      "--skip-install",
       "strict: true",
       "exactoptionalpropertytypes: true",
       "erasablesyntaxonly: true",
+      "\"strict\": true",
+      "\"module\": \"nodenext\"",
+      "\"erasablesyntaxonly\": true",
       "token<t>",
       "rovix generate",
       ".ts",
@@ -1317,9 +1324,12 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "With `npm`, flags meant for `create-rovixjs` require an explicit `--` separator; `pnpm` and `yarn` accept flags directly:"
       },
       {
+        "text": "*(Note: `--no-install` is also accepted as an alias for `--skip-install`.)*"
+      },
+      {
         "id": "typescript-vs-javascript-usage",
         "title": "TypeScript vs. JavaScript Usage",
-        "text": "RovixJS targets TypeScript with strict settings (`strict: true`, `exactOptionalPropertyTypes: true`, `erasableSyntaxOnly: true`). While plain Node.js ESM JavaScript can import built `.js` entry points from `@rovixjs-inte"
+        "text": "RovixJS framework packages are compiled under strict settings (`strict: true`, `exactOptionalPropertyTypes: true`, `erasableSyntaxOnly: true`), and starter templates configure `\"strict\": true` with `\"module\": \"NodeNext\"`"
       },
       {
         "id": "five-common-beginner-mistakes",
@@ -2523,7 +2533,6 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "new userscontroller(stubservice)",
       "controller -> service -> repository",
       "feature.routes.controller",
-      "user_repo_token",
       "providermetadataerror",
       "constructor(private readonly x: t)",
       "mycontroller as unknown as classconstructor",
@@ -5091,7 +5100,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "7-next-steps",
         "title": "7. Next Steps",
-        "text": "CLI Code Generators (`rovix generate`) — Compare all 8 functional vs. class code templates and work through 6 hands-on CLI tutorials. • CLI Doctor Diagnostics (`rovix doctor`) — Inspect all 4 check categories, `--json` o"
+        "text": "CLI Code Generators (`rovix generate`) — Compare all 8 functional vs. class code templates and work through 6 hands-on CLI tutorials. • CLI Doctor Diagnostics (`rovix doctor`) — Inspect all 5 check categories, `--json` o"
       }
     ]
   },
@@ -5762,7 +5771,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "pino",
       "src/",
       "npx tsc",
-      "node dist/...",
+      "node dist/src/...",
+      "\"rootdir\": \"./\"",
       "npx tsx src/...",
       "npm run verify:docs"
     ],
@@ -5792,7 +5802,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "Because workspace packages are currently pre-release (`@rovixjs-internal/*` at `0.0.0`, see Package Identity), `create-rovixjs` is **not published to public npm yet**. Run it from your local monorepo checkout (or tarball"
       },
       {
-        "text": "Then place each tutorial's files inside `src/`, compile with `npx tsc`, and run the emitted JavaScript (`node dist/...`, or use `npx tsx src/...` in development). Every runnable code block and multi-file tutorial is cont"
+        "text": "Then place each tutorial's files inside `src/`, compile with `npx tsc`, and run the emitted JavaScript (`node dist/src/...` with starter `\"rootDir\": \"./\"`, or `npx tsx src/...` directly in development). Every runnable co"
       }
     ]
   },
@@ -6538,11 +6548,15 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "route",
       "status_code",
       "maxcardinality",
-      "rovix generate guard --style class",
       "erasablesyntaxonly",
-      "packages/cli/src/generators/guard.ts",
-      "constructor(private readonly options: ...)",
-      "readonly #options",
+      "ts1294",
+      "constructor(private readonly options: myoptions)",
+      "\"erasablesyntaxonly\": true",
+      "node --experimental-strip-types",
+      "private readonly options: myoptions;",
+      "readonly #options: myoptions;",
+      "@rovixjs-internal/cli",
+      "rovix generate guard --style class",
       "eaddrinuse",
       "port: 3000",
       "aftereach",
@@ -6761,9 +6775,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Cause:** Using unbounded high-cardinality attributes (`userId`, full URL path with IDs, UUIDs) on `Counter` / `Histogram`. • **Solution:** Restrict attributes to bounded enums (`method`, `route` pattern, `status_code`)"
       },
       {
-        "id": "rovix-generate-guard-style-class-fails-erasablesyntaxonly-check",
-        "title": "`rovix generate guard --style class` Fails `erasableSyntaxOnly` Check",
-        "text": "**Cause:** The built-in class template emitted by `packages/cli/src/generators/guard.ts` currently writes `constructor(private readonly options: ...)`. • **Diagnosis:** Running `tsc --noEmit` flags TS1294 on the newly ge"
+        "id": "custom-classes-fail-erasablesyntaxonly-check-ts1294",
+        "title": "Custom Classes Fail `erasableSyntaxOnly` Check (`TS1294`)",
+        "text": "**Cause:** Writing TypeScript constructor parameter properties such as `constructor(private readonly options: MyOptions)` instead of explicit class field declarations. • **Diagnosis:** Running `tsc --noEmit` (with `\"eras"
       },
       {
         "id": "port-already-in-use-eaddrinuse-during-vitest-suites",
@@ -7348,7 +7362,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "compilefeatureroutes",
         "title": "`compileFeatureRoutes`",
-        "text": "**Import:** `import { compileFeatureRoutes } from \"@rovixjs-internal/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { compileFeatureRoutes } from \"@rovixjs-internal/core\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -7393,6 +7407,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Members:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `createConfigurationSnapshot` · `ConfigurationDefinition` · `ConfigurationPath` · `DeepReadonly` · `ConfigurationValueError`"
@@ -7744,6 +7761,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `ApplicationState` · `LifecycleStateError` · `CoreApplication`"
       },
       {
@@ -7753,6 +7773,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `Token` · `createToken` · `tokenName`"
@@ -7989,6 +8012,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `ProviderToken` · `Token` · `createToken` · `isToken`"
@@ -8525,6 +8551,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Constructor Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `HttpError` · `HttpErrorOptions`"
       },
       {
@@ -8588,6 +8617,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Constructor Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `HttpError` · `HttpErrorOptions`"
       },
       {
@@ -8597,6 +8629,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `bodyParser` · `BodyParserOptions` · `parseRequestBody`"
@@ -8691,6 +8726,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `emptyResponse` · `HttpResponse`"
       },
       {
@@ -8729,7 +8767,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getcachedbody",
         "title": "`getCachedBody`",
-        "text": "**Import:** `import { getCachedBody } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getCachedBody } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -8755,6 +8793,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `htmlResponse` · `HttpResponse`"
@@ -8794,6 +8835,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Members:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `HttpErrorOptions` · `createHttpErrorHandler` · `getStatusTitle`"
@@ -9050,6 +9094,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `jsonResponse` · `HttpResponse`"
       },
       {
@@ -9243,6 +9290,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `ParseBodyOptions` · `createBodyParserMiddleware` · `readJsonBody` · `readUrlEncodedBody` · `readTextBody` · `readMultipartBody`"
       },
       {
@@ -9287,6 +9337,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `JsonBodyOptions` · `isJsonMediaType` · `readTextBody`"
       },
       {
@@ -9296,6 +9349,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `MultipartBodyOptions` · `parseMultipartBuffer` · `validateMultipartBoundary` · `DEFAULT_MAX_MULTIPART_BYTES`"
@@ -9320,6 +9376,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `UrlEncodedBodyOptions` · `readTextBody` · `setCachedBody`"
       },
       {
@@ -9329,6 +9388,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `redirectResponse` · `HttpResponse`"
@@ -9381,6 +9443,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `MultipartFile` · `parseMultipartBuffer`"
       },
       {
@@ -9397,7 +9462,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "setcachedbody",
         "title": "`setCachedBody`",
-        "text": "**Import:** `import { setCachedBody } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { setCachedBody } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9412,6 +9477,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `textResponse` · `HttpResponse`"
@@ -9459,6 +9527,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Constructor Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `HttpError` · `HttpErrorOptions`"
@@ -9597,7 +9668,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaulthandlercontext",
         "title": "`DefaultHandlerContext`",
-        "text": "**Import:** `import { DefaultHandlerContext } from \"@rovixjs-internal/router\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DefaultHandlerContext } from \"@rovixjs-internal/router\";` • **Kind:** `class` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -10251,6 +10322,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `StandardSchemaV1` · `compileValidator`"
       },
       {
@@ -10418,6 +10492,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `SecurityHeadersOptions` · `defaultSecurityHeaders` · `securityHeaders`"
       },
       {
@@ -10522,6 +10599,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Import:** `import { generateCsrfToken } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `csrf` · `CsrfOptions`"
       },
       {
@@ -10534,6 +10614,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Members:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `RateLimitStore` · `RateLimitResult` · `rateLimit`"
@@ -10671,6 +10754,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `ProxyTrustConfig` · `compileProxyTrust` · `resolveClientProtocol` · `rateLimit`"
       },
       {
@@ -10680,6 +10766,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `ProxyTrustConfig` · `resolveClientIp` · `compileProxyTrust`"
@@ -11079,7 +11168,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "cleardatabasetokencache",
         "title": "`clearDatabaseTokenCache`",
-        "text": "**Import:** `import { clearDatabaseTokenCache } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { clearDatabaseTokenCache } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `getDatabaseToken` · `getDatabaseConnectionToken` · `createDatabaseToken`"
@@ -11091,6 +11180,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `CreateDatabaseConnectionOptions` · `createUnavailableConnection` · `DatabaseDisposalError`"
@@ -11115,6 +11207,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `defineDatabaseFeature` · `DatabaseFeatureOptions` · `DatabaseRegistry`"
       },
       {
@@ -11124,6 +11219,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `DatabaseHealthCheck` · `createDatabaseHealthChecker` · `DatabaseConnection`"
@@ -11181,7 +11279,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createunavailableconnection",
         "title": "`createUnavailableConnection`",
-        "text": "**Import:** `import { createUnavailableConnection } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createUnavailableConnection } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11192,7 +11290,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createunavailableconnectionoptions",
         "title": "`CreateUnavailableConnectionOptions`",
-        "text": "**Import:** `import type { CreateUnavailableConnectionOptions } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { CreateUnavailableConnectionOptions } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11401,6 +11499,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Members:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `createDatabaseRegistry` · `DatabaseRegistration` · `DatabaseDuplicateConnectionError`"
       },
       {
@@ -11453,6 +11554,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `getDatabaseConnectionToken` · `createDatabaseToken` · `clearDatabaseTokenCache`"
       },
       {
@@ -11499,7 +11603,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "normalizeconnectionname",
         "title": "`normalizeConnectionName`",
-        "text": "**Import:** `import { normalizeConnectionName } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { normalizeConnectionName } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11514,6 +11618,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `redactDatabaseSecrets` · `redactDatabaseUrl` · `DatabaseError`"
@@ -11539,6 +11646,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `redactDatabaseSecrets` · `DatabaseConnectionOptions`"
@@ -11612,7 +11722,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createunavailabledrizzleclient",
         "title": "`createUnavailableDrizzleClient`",
-        "text": "**Import:** `import { createUnavailableDrizzleClient } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createUnavailableDrizzleClient } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11708,6 +11818,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `isDrizzleClientAvailable` · `getDrizzleToken` · `createUnavailableDrizzleClient`"
       },
       {
@@ -11730,6 +11843,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `getDrizzleConnectionToken` · `getDatabaseToken` · `getDrizzleClient`"
       },
       {
@@ -11739,6 +11855,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `createUnavailableDrizzleClient` · `getDrizzleClient`"
@@ -11755,6 +11874,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `PrismaAdapterOptions` · `createPrismaFeature` · `createDatabaseConnection`"
@@ -11776,7 +11898,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createunavailableprismaclient",
         "title": "`createUnavailablePrismaClient`",
-        "text": "**Import:** `import { createUnavailablePrismaClient } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createUnavailablePrismaClient } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11801,6 +11923,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `isPrismaClientAvailable` · `getPrismaToken` · `createUnavailablePrismaClient`"
       },
       {
@@ -11823,6 +11948,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `getPrismaConnectionToken` · `getDatabaseToken` · `getPrismaClient`"
       },
       {
@@ -11832,6 +11960,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `createUnavailablePrismaClient` · `getPrismaClient`"
@@ -11918,6 +12049,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `MongooseAdapterOptions` · `createMongooseFeature` · `registerMongooseModels`"
       },
       {
@@ -11937,7 +12071,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createunavailablemongooseclient",
         "title": "`createUnavailableMongooseClient`",
-        "text": "**Import:** `import { createUnavailableMongooseClient } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createUnavailableMongooseClient } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11948,7 +12082,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createunavailablemongoosemodel",
         "title": "`createUnavailableMongooseModel`",
-        "text": "**Import:** `import { createUnavailableMongooseModel } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createUnavailableMongooseModel } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11995,6 +12129,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `isMongooseModelAvailable` · `getMongooseModelToken` · `createUnavailableMongooseModel`"
       },
       {
@@ -12015,6 +12152,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `getMongooseConnectionToken` · `getDatabaseToken` · `getMongooseClient`"
@@ -12160,6 +12300,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `registerMongooseModels` · `MongooseModelDefinition` · `getMongooseModel`"
@@ -12680,6 +12823,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `LOGGER_TOKEN` · `REQUEST_LOGGER_TOKEN` · `createLoggingFeature`"
       },
       {
@@ -12880,6 +13026,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `ResolvedRedaction` · `DEFAULT_REDACT_PATHS` · `DEFAULT_CENSOR`"
       },
       {
@@ -12896,7 +13045,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "setrequestlogger",
         "title": "`setRequestLogger`",
-        "text": "**Import:** `import { setRequestLogger } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { setRequestLogger } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12981,6 +13130,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Members:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `BatchSpanProcessorOptions` · `SimpleSpanProcessor` · `SpanProcessor` · `SpanExporter`"
       },
       {
@@ -13047,6 +13199,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `ObservabilityFeatureOptions` · `OBSERVABILITY_TOKEN` · `TRACER_TOKEN` · `METRICS_TOKEN` · `createObservabilityManager`"
       },
       {
@@ -13086,6 +13241,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `TraceContext` · `generateTraceId` · `generateSpanId` · `serializeTraceParent`"
       },
       {
@@ -13107,7 +13265,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "disableasynclocalstorage",
         "title": "`disableAsyncLocalStorage`",
-        "text": "**Import:** `import { disableAsyncLocalStorage } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { disableAsyncLocalStorage } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `enableAsyncLocalStorage` · `isAsyncLocalStorageEnabled` · `runWithSpan`"
@@ -13115,7 +13273,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "enableasynclocalstorage",
         "title": "`enableAsyncLocalStorage`",
-        "text": "**Import:** `import { enableAsyncLocalStorage } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { enableAsyncLocalStorage } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `disableAsyncLocalStorage` · `isAsyncLocalStorageEnabled` · `runWithSpan` · `getCurrentSpan`"
@@ -13127,6 +13285,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `createPrometheusMetricsHandler` · `MetricsRegistry` · `MetricSnapshot`"
@@ -13142,7 +13303,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generatespanid",
         "title": "`generateSpanId`",
-        "text": "**Import:** `import { generateSpanId } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { generateSpanId } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `generateTraceId` · `isValidSpanId` · `createRootTraceContext`"
@@ -13150,7 +13311,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generatetraceid",
         "title": "`generateTraceId`",
-        "text": "**Import:** `import { generateTraceId } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { generateTraceId } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `generateSpanId` · `isValidTraceId` · `createRootTraceContext`"
@@ -13162,6 +13323,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `setActiveSpan` · `hasActiveSpan` · `getCurrentSpan` · `getTraceContext`"
@@ -13279,12 +13443,15 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Members:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `SpanExporter` · `ConsoleSpanExporter` · `SimpleSpanProcessor` · `createObservabilityManager`"
       },
       {
         "id": "isasynclocalstorageenabled",
         "title": "`isAsyncLocalStorageEnabled`",
-        "text": "**Import:** `import { isAsyncLocalStorageEnabled } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { isAsyncLocalStorageEnabled } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `enableAsyncLocalStorage` · `disableAsyncLocalStorage` · `runWithSpan`"
@@ -13534,6 +13701,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `enableAsyncLocalStorage` · `getCurrentSpan` · `observability`"
       },
       {
@@ -13613,7 +13783,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "setactivespan",
         "title": "`setActiveSpan`",
-        "text": "**Import:** `import { setActiveSpan } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { setActiveSpan } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13624,7 +13794,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "setmetricsregistry",
         "title": "`setMetricsRegistry`",
-        "text": "**Import:** `import { setMetricsRegistry } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { setMetricsRegistry } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13635,7 +13805,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "settracecontext",
         "title": "`setTraceContext`",
-        "text": "**Import:** `import { setTraceContext } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { setTraceContext } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13806,6 +13976,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Members:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `ParentBasedSampler` · `Sampler` · `SamplingDecision`"
@@ -14213,7 +14386,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "findprojectroot",
         "title": "`findProjectRoot`",
-        "text": "**Import:** `import { findProjectRoot } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { findProjectRoot } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14228,6 +14401,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `GenerateOptions` · `GenerateResult` · `generateRoute` · `runGenerator`"
@@ -14252,6 +14428,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `GenerateOptions` · `GenerateResult` · `runGenerator`"
       },
       {
@@ -14261,6 +14440,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "**Parameters:**"
+      },
+      {
+        "text": "**Example:**"
       },
       {
         "text": "**Related APIs:** `generateMiddleware` · `GenerateOptions` · `GenerateResult` · `runGenerator`"
@@ -14345,7 +14527,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generatormap",
         "title": "`generatorMap`",
-        "text": "**Import:** `import { generatorMap } from \"@rovixjs-internal/cli\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { generatorMap } from \"@rovixjs-internal/cli\";` • **Kind:** `const` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `runGenerator` · `GeneratorType`"
@@ -14361,7 +14543,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getcliversion",
         "title": "`getCliVersion`",
-        "text": "**Import:** `import { getCliVersion } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getCliVersion } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `printCliVersion` · `runCli`"
@@ -14369,7 +14551,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "handledoctorcommand",
         "title": "`handleDoctorCommand`",
-        "text": "**Import:** `import { handleDoctorCommand } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { handleDoctorCommand } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14380,7 +14562,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "handlegeneratecommand",
         "title": "`handleGenerateCommand`",
-        "text": "**Import:** `import { handleGenerateCommand } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { handleGenerateCommand } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14391,7 +14573,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "printcliversion",
         "title": "`printCliVersion`",
-        "text": "**Import:** `import { printCliVersion } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { printCliVersion } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `getCliVersion` · `runCli`"
@@ -14399,7 +14581,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "printdoctorhelp",
         "title": "`printDoctorHelp`",
-        "text": "**Import:** `import { printDoctorHelp } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { printDoctorHelp } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `handleDoctorCommand` · `runDoctor`"
@@ -14407,7 +14589,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "printgeneratehelp",
         "title": "`printGenerateHelp`",
-        "text": "**Import:** `import { printGenerateHelp } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { printGenerateHelp } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `handleGenerateCommand` · `generatorMap`"
@@ -14415,7 +14597,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "printmainhelp",
         "title": "`printMainHelp`",
-        "text": "**Import:** `import { printMainHelp } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { printMainHelp } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `runCli` · `printGenerateHelp` · `printDoctorHelp`"
@@ -14442,7 +14624,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "resolveprojectcontext",
         "title": "`resolveProjectContext`",
-        "text": "**Import:** `import { resolveProjectContext } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { resolveProjectContext } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14536,6 +14718,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `getPackageScope` · `composeTemplateFiles` · `ProjectPlan`"
       },
       {
@@ -14547,12 +14732,15 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Parameters:**"
       },
       {
+        "text": "**Example:**"
+      },
+      {
         "text": "**Related APIs:** `TemplateFile` · `composePackageJson` · `renderTemplatesToDirectory` · `generateProject`"
       },
       {
         "id": "createstagingsession",
         "title": "`createStagingSession`",
-        "text": "**Import:** `import { createStagingSession } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createStagingSession } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14571,7 +14759,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "detectpackagemanager",
         "title": "`detectPackageManager`",
-        "text": "**Import:** `import { detectPackageManager } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { detectPackageManager } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `PackageManager` · `runPackageManagerInstall` · `compileProjectPlan`"
@@ -14590,7 +14778,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "evaluatedestinationdirectory",
         "title": "`evaluateDestinationDirectory`",
-        "text": "**Import:** `import { evaluateDestinationDirectory } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { evaluateDestinationDirectory } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14612,7 +14800,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getpackagescope",
         "title": "`getPackageScope`",
-        "text": "**Import:** `import { getPackageScope } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getPackageScope } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14634,7 +14822,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "initializegitrepository",
         "title": "`initializeGitRepository`",
-        "text": "**Import:** `import { initializeGitRepository } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { initializeGitRepository } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14678,7 +14866,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "printhelp",
         "title": "`printHelp`",
-        "text": "**Import:** `import { printHelp } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { printHelp } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `parseCliArguments` · `runCli`"
@@ -14686,7 +14874,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "printplansummary",
         "title": "`printPlanSummary`",
-        "text": "**Import:** `import { printPlanSummary } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { printPlanSummary } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14697,7 +14885,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "printsuccesssummary",
         "title": "`printSuccessSummary`",
-        "text": "**Import:** `import { printSuccessSummary } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { printSuccessSummary } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14708,7 +14896,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "printwelcomebanner",
         "title": "`printWelcomeBanner`",
-        "text": "**Import:** `import { printWelcomeBanner } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { printWelcomeBanner } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `runCli` · `printPlanSummary` · `printSuccessSummary`"
@@ -14738,7 +14926,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "rendertemplatestodirectory",
         "title": "`renderTemplatesToDirectory`",
-        "text": "**Import:** `import { renderTemplatesToDirectory } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { renderTemplatesToDirectory } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14749,7 +14937,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "resolveprojectpath",
         "title": "`resolveProjectPath`",
-        "text": "**Import:** `import { resolveProjectPath } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { resolveProjectPath } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14771,7 +14959,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "runinteractivewizard",
         "title": "`runInteractiveWizard`",
-        "text": "**Import:** `import { runInteractiveWizard } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { runInteractiveWizard } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14782,7 +14970,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "runpackagemanagerinstall",
         "title": "`runPackageManagerInstall`",
-        "text": "**Import:** `import { runPackageManagerInstall } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { runPackageManagerInstall } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14801,7 +14989,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "stagingsession",
         "title": "`StagingSession`",
-        "text": "**Import:** `import type { StagingSession } from \"create-rovixjs\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { StagingSession } from \"create-rovixjs\";` • **Kind:** `interface` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -14850,7 +15038,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "validatesymlinkboundary",
         "title": "`validateSymlinkBoundary`",
-        "text": "**Import:** `import { validateSymlinkBoundary } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { validateSymlinkBoundary } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14872,7 +15060,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "verifystagingintegrity",
         "title": "`verifyStagingIntegrity`",
-        "text": "**Import:** `import { verifyStagingIntegrity } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { verifyStagingIntegrity } from \"create-rovixjs\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"

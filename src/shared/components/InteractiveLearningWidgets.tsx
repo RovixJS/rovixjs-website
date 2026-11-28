@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { CodeBlock } from "./CodeBlock.js";
-import { BookOpenIcon, CheckIcon, LayersIcon, TerminalIcon } from "./Icons.js";
+import { ArrowRightIcon, BookOpenIcon, CheckIcon, LayersIcon, TerminalIcon } from "./Icons.js";
 
 /* ==========================================================================
    1. Documentation Landing Hub (/docs/overview)
@@ -113,8 +113,9 @@ export function DocsLandingHub() {
                 {card.description}
               </p>
             </div>
-            <span className="mt-4 inline-flex items-center text-base font-medium text-[var(--accent-primary)]">
-              {card.actionLabel} -&gt;
+            <span className="mt-4 inline-flex items-center gap-1.5 text-base font-medium text-[var(--accent-primary)]">
+              <span>{card.actionLabel}</span>
+              <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </span>
           </Link>
         ))}

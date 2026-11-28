@@ -67,7 +67,14 @@
     "purpose": "Engine-neutral application interface exposing lifecycle state, configuration snapshot, DI container, compiled feature routes, and initialize/shutdown controls.",
     "visibility": "public",
     "params": {
-      "T": "Validated configuration type parameter."
+      "T": "Validated configuration type parameter.",
+      "configuration": "Initialized ConfigurationSnapshot<T> once initialize() configures settings, or undefined beforehand.",
+      "container": "Initialized ApplicationContainer once DI setup completes, or undefined.",
+      "failure": "Captured ApplicationInitializationError or ApplicationShutdownError when lifecycle enters \"failed\".",
+      "routes": "Frozen array of CompiledFeatureRoute definitions compiled during initialize().",
+      "state": "Current transactional lifecycle state (created | initializing | ready | shuttingDown | stopped | failed).",
+      "initialize": "Boots configuration, DI graph, feature routes, and initialize hook with rollback on failure.",
+      "shutdown": "Transitions to shuttingDown and disposes registered resources in strict reverse LIFO order."
     },
     "behavior": "initialize() transitions created -> initializing -> ready (idempotent while initializing/ready) in order: config snapshot -> legacy internalProviders if present -> ProviderGraphBuilder.build -> graph.initialize -> compileFeatureRoutes -> feature initialize/dispose registration -> options.initialize. On error, disposes registered resources within rollbackTimeoutMs, sets failure, transitions to failed, and rethrows ApplicationInitializationError. shutdown() awaits in-flight initialization, skips disposal if already stopped or rolled back, transitions to shuttingDown, disposes resources within shutdownTimeoutMs, and transitions to stopped or failed.",
     "errors": "initialize() rejects with LifecycleStateError if state is not created/initializing/ready, or ApplicationInitializationError on failure; shutdown() rejects with ApplicationShutdownError if any cleanup fails or times out.",
@@ -83,7 +90,9 @@
   "@rovixjs-internal/core:ApplicationContainer": {
     "purpose": "Root dependency injection container interface extending Container with per-request scope creation.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "createRequestScope": "Creates an isolated child RequestScopeContainer for resolving request-scoped providers."
+    },
     "behavior": "Implemented by CompiledProviderGraph and exposed as CoreApplication.container after graph compilation.",
     "errors": "get() throws ProviderMissingError if uninitialized or unregistered, or ProviderScopeError for request-scoped tokens.",
     "related": [
@@ -95,7 +104,10 @@
   "@rovixjs-internal/core:Container": {
     "purpose": "Minimal dependency lookup contract for resolving and checking registered provider tokens.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "get": "Resolves the registered value or instance for the given ProviderToken.",
+      "has": "Returns true if a provider for token exists in this container."
+    },
     "behavior": "Used across feature context builders, initialize/dispose hooks, ApplicationContainer, and RequestScopeContainer.",
     "errors": "get() throws ProviderMissingError or ProviderScopeError when a token cannot be resolved in the current container.",
     "related": [
@@ -108,7 +120,9 @@
   "@rovixjs-internal/core:RequestScopeContainer": {
     "purpose": "Scoped container created per request that caches request-scoped instances and disposes them when finished.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "dispose": "Disposes request-scoped instances and resources created within this request scope."
+    },
     "behavior": "Delegates singleton lookups to the parent application container, caches request-scoped instances once per scope, constructs transient providers on every get(), and dispose(signal?) runs registered disposers in reverse order before clearing the cache (idempotent).",
     "errors": "get() throws ProviderMissingError if called after dispose() or for unregistered tokens; dispose() propagates errors thrown by provider dispose callbacks.",
     "related": [
@@ -123,7 +137,10 @@
     "params": {
       "T": "Configuration object/value type.",
       "value": "Validated configuration data containing only primitives (boolean, number, string, null, undefined), arrays, and plain objects without cycles or forbidden keys.",
-      "secretPaths": "Optional readonly ConfigurationPath[] (default []) specifying non-empty paths redacted to '[REDACTED]' by redacted() and toJSON()."
+      "secretPaths": "Optional readonly ConfigurationPath[] (default []) specifying non-empty paths redacted to '[REDACTED]' by redacted() and toJSON().",
+      "get": "Returns the deeply frozen validated configuration value (DeepReadonly<T>).",
+      "redacted": "Returns a deep clone with configured secretPaths masked as \"[REDACTED]\".",
+      "toJSON": "Delegates to redacted() so JSON.stringify(snapshot) never leaks configured secrets."
     },
     "behavior": "Constructor deep-clones value, deep-freezes the clone, validates/freezes secretPaths, and freezes the snapshot instance. get() returns DeepReadonly<T>; redacted() returns a frozen deep clone with existing secretPaths overwritten to '[REDACTED]'; toJSON() calls redacted().",
     "errors": "Throws ConfigurationValueError on cycles, non-plain objects, non-data properties (getters/setters), functions/symbols/bigints, forbidden keys ('__proto__', 'constructor', 'prototype'), empty secret paths, or invalid path segments.",
@@ -133,7 +150,8 @@
       "ConfigurationPath",
       "DeepReadonly",
       "ConfigurationValueError"
-    ]
+    ],
+    "example": "import { ConfigurationSnapshot } from \"@rovixjs-internal/core\";\n\nconst snapshot = new ConfigurationSnapshot(\n  { port: 3000, apiKey: \"secret-key\" },\n  [[\"apiKey\"]],\n);\nconst port = snapshot.get().port;\nconst safeJson = JSON.stringify(snapshot);"
   },
   "@rovixjs-internal/core:createConfigurationSnapshot": {
     "purpose": "Merges defaults with input, runs async or sync validation, and wraps the result in a frozen ConfigurationSnapshot.",
@@ -497,7 +515,12 @@
     "params": {
       "code": "Stable string diagnostic error code.",
       "message": "Metadata-safe human-readable error message.",
-      "options": "Internal RovixErrorOptions object with required category and optional cause and context."
+      "options": "Internal RovixErrorOptions object with required category and optional cause and context.",
+      "category": "Machine-readable RovixErrorCategory (lifecycle | container | feature | configuration | resource).",
+      "context": "Sanitized contextual key-value diagnostic metadata attached at throw time.",
+      "toDiagnostic": "Serializes structured error code, category, message, and diagnostic context.",
+      "toJSON": "Delegates to toDiagnostic() for safe structured logging and JSON serialization.",
+      "[nodeInspectSymbol]": "Custom Node.js util.inspect formatter returning structured diagnostic output."
     },
     "behavior": "Sets this.name = new.target.name, freezes this.context, forwards cause to Error, and implements toDiagnostic(), toJSON(), and [Symbol.for('nodejs.util.inspect.custom')]() returning frozen RovixDiagnostic records.",
     "related": [
@@ -563,7 +586,7 @@
   },
   "@rovixjs-internal/core:compileFeatureRoutes": {
     "purpose": "Compiles declarative FeatureRoutesMap tables from active features into frozen CompiledFeatureRoute descriptors bound to a DI container.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "features": "Readonly array of FeatureDefinition instances.",
       "container": "Container used to evaluate feature.context and resolve route controllers."
@@ -720,7 +743,12 @@
     "visibility": "public",
     "params": {
       "definitions": "ReadonlyMap<ProviderToken, ProviderDefinition> of compiled providers.",
-      "order": "Topologically sorted readonly ProviderToken[] initialization order."
+      "order": "Topologically sorted readonly ProviderToken[] initialization order.",
+      "initializationOrder": "Frozen topological list of initialized provider names/identifiers.",
+      "initialize": "Initializes every singleton provider in dependency order and registers disposers onto ResourceManager.",
+      "has": "Checks whether a provider token is registered in this compiled container graph.",
+      "get": "Resolves an initialized singleton or transient provider synchronously by token.",
+      "createRequestScope": "Creates a disposable child RequestScopeContainer for request-scoped providers."
     },
     "behavior": "Implements ApplicationContainer. initialize(resources) takes the internal ResourceManager class (not exported from index.ts), awaits async singleton factories and initialize hooks in topological order, registers singleton dispose hooks on resources, and is idempotent. get() resolves cached singletons or constructs transients synchronously; createRequestScope() returns an isolated RequestScopeContainer whose get() constructs request-scoped providers synchronously.",
     "errors": "Throws ProviderMissingError if initialize() encounters a missing definition, if get() is called before initialization completes or for an unknown token, or if RequestScopeContainer.get() is called after disposal; throws ProviderScopeError if resolving a request-scoped token from the root container.",
@@ -735,7 +763,9 @@
   "@rovixjs-internal/core:ProviderGraphBuilder": {
     "purpose": "Validates features, providers, overrides, visibility boundaries, cycles, and scope rules, producing a CompiledProviderGraph.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "build": "Compiles features, providers, and overrides into an acyclic topologically ordered CompiledProviderGraph."
+    },
     "behavior": "build(options: GraphBuilderOptions = {}) applies feature/provider overrides, rejects duplicate feature names and feature cycles, normalizes bare classes (requiring static inject when Function.length > 0) and providers, enforces final provider protections and cross-feature visibility (exports + dependencies or global: true), topologically sorts tokens, and verifies singletons never depend transitively on request-scoped providers.",
     "errors": "Throws FeatureDuplicateError, FeatureCycleError, ProviderMetadataError, ProviderDuplicateError, ProviderOverrideError, FeatureVisibilityError, ProviderMissingError, ProviderCycleError, or ProviderScopeError.",
     "related": [
@@ -774,7 +804,8 @@
       "ApplicationState",
       "LifecycleStateError",
       "CoreApplication"
-    ]
+    ],
+    "example": "import { isLifecycleTransitionAllowed } from \"@rovixjs-internal/core\";\n\nconst canBoot = isLifecycleTransitionAllowed(\"created\", \"initializing\");\nconst canRewind = isLifecycleTransitionAllowed(\"ready\", \"created\");"
   },
   "@rovixjs-internal/core:ApplicationState": {
     "purpose": "Union of valid states in the RovixJS core application lifecycle state machine.",
@@ -1093,7 +1124,8 @@
       "Token",
       "createToken",
       "tokenName"
-    ]
+    ],
+    "example": "import { createToken, isToken } from \"@rovixjs-internal/core\";\n\nconst LOGGER = createToken<string>(\"Logger\");\nconst valid = isToken(LOGGER);"
   },
   "@rovixjs-internal/core:tokenName": {
     "purpose": "Formats any ProviderToken into a readable string for logs and diagnostic errors.",
@@ -1107,7 +1139,8 @@
       "Token",
       "createToken",
       "isToken"
-    ]
+    ],
+    "example": "import { createToken, tokenName } from \"@rovixjs-internal/core\";\n\nconst PORT = createToken<number>(\"Port\");\nconst label = tokenName(PORT);"
   },
   "@rovixjs-internal/core:ClassConstructor": {
     "purpose": "Constructor type representing a class usable both as a DI token and instantiable target.",
@@ -1143,7 +1176,9 @@
     "params": {
       "T": "Associated dependency type.",
       "description": "Human-readable token label.",
-      "toString": "Method returning 'Token(<description>)'."
+      "toString": "Method returning 'Token(<description>)'.",
+      "[tokenBrand]": "Nominal symbol brand identifying created Token<T> objects at compile and runtime.",
+      "__type": "Phantom TypeScript property carrying static value type T with zero runtime allocation."
     },
     "behavior": "Carries an internal symbol brand key (Symbol.for('rovix.token')) and optional phantom __type?: T.",
     "related": [
@@ -1181,7 +1216,8 @@
     "related": [
       "StandardSchemaV1",
       "compileValidator"
-    ]
+    ],
+    "example": "import { isStandardSchema } from \"@rovixjs-internal/validation\";\n\nconst check = isStandardSchema({ \"~standard\": { vendor: \"custom\", version: 1, validate: (v: unknown) => ({ value: v }) } });"
   },
   "@rovixjs-internal/validation:SchemaValidator": {
     "purpose": "Union of all schema and validator representations accepted across @rovixjs-internal/validation.",
@@ -1204,7 +1240,8 @@
     "params": {
       "TInput": "Input type (defaults to unknown).",
       "TOutput": "Output type (defaults to TInput).",
-      "~standard": "Metadata record containing version: 1, vendor string, and validate(value) returning StandardSchemaV1Result<TOutput> synchronously or as a Promise."
+      "~standard": "Metadata record containing version: 1, vendor string, and validate(value) returning StandardSchemaV1Result<TOutput> synchronously or as a Promise.",
+      "\"~standard\"": "Standard Schema v1 contract descriptor containing version: 1, vendor name, and validate() method."
     },
     "behavior": "Recognized at runtime via isStandardSchema().",
     "related": [
@@ -1473,7 +1510,8 @@
     "related": [
       "csrf",
       "CsrfOptions"
-    ]
+    ],
+    "example": "import { generateCsrfToken } from \"@rovixjs-internal/security\";\n\nconst csrfToken = generateCsrfToken();"
   },
   "@rovixjs-internal/security:CsrfCookieOptions": {
     "purpose": "Cookie attribute configuration for the CSRF token cookie issued by csrf().",
@@ -1518,7 +1556,8 @@
       "SecurityHeadersOptions",
       "defaultSecurityHeaders",
       "securityHeaders"
-    ]
+    ],
+    "example": "import { compileSecurityHeaders } from \"@rovixjs-internal/security\";\n\nconst headers = compileSecurityHeaders({ xContentTypeOptions: \"nosniff\", frameOptions: \"DENY\" });"
   },
   "@rovixjs-internal/security:defaultSecurityHeaders": {
     "purpose": "Precomputed frozen header record returned by compileSecurityHeaders({}).",
@@ -1753,7 +1792,8 @@
       "compileProxyTrust",
       "resolveClientProtocol",
       "rateLimit"
-    ]
+    ],
+    "example": "import { resolveClientIp, type ProxyTrustConfig } from \"@rovixjs-internal/security\";\nimport type { HttpRequest } from \"@rovixjs-internal/http\";\n\nfunction getIp(req: HttpRequest, trust: ProxyTrustConfig): string {\n  return resolveClientIp(req, trust);\n}"
   },
   "@rovixjs-internal/security:resolveClientProtocol": {
     "purpose": "Resolves the client protocol ('http' or 'https') from X-Forwarded-Proto when trusted or socket encryption state.",
@@ -1768,7 +1808,8 @@
       "ProxyTrustConfig",
       "resolveClientIp",
       "compileProxyTrust"
-    ]
+    ],
+    "example": "import { resolveClientProtocol, type ProxyTrustConfig } from \"@rovixjs-internal/security\";\nimport type { HttpRequest } from \"@rovixjs-internal/http\";\n\nfunction getScheme(req: HttpRequest, trust: ProxyTrustConfig): \"http\" | \"https\" {\n  return resolveClientProtocol(req, trust);\n}"
   },
   "@rovixjs-internal/security:ProxyTrustConfig": {
     "purpose": "Policy type defining how upstream reverse proxies are trusted for client IP and protocol extraction.",
@@ -1798,14 +1839,18 @@
     "purpose": "In-memory fixed-window RateLimitStore implementation with periodic unref'd expiration sweeps.",
     "visibility": "public",
     "params": {
-      "cleanupIntervalMs": "Optional sweep interval in milliseconds (defaults to 60000)."
+      "cleanupIntervalMs": "Periodic sweep interval in milliseconds for expired keys (call dispose() when shutting down).",
+      "increment": "Atomically increments request counter for key within windowMs and returns remaining quota & resetAt.",
+      "reset": "Clears rate-limit counters for a single client/key.",
+      "dispose": "Stops internal cleanup interval timers so tests and processes exit cleanly."
     },
     "behavior": "Tracks per-key { count, resetTime } buckets reset when Date.now() >= resetTime. increment() computes isLimited = count > maxRequests and remaining = max(0, maxRequests - count); reset(key) deletes a bucket; dispose() clears the unref'd sweep timer and clears all buckets.",
     "related": [
       "RateLimitStore",
       "RateLimitResult",
       "rateLimit"
-    ]
+    ],
+    "example": "import { MemoryRateLimitStore } from \"@rovixjs-internal/security\";\n\nconst store = new MemoryRateLimitStore();\nconst decision = store.increment(\"127.0.0.1\", 60_000, 100);\nstore.dispose();"
   },
   "@rovixjs-internal/security:rateLimit": {
     "purpose": "Creates rate-limiting middleware tracking request counts per key and emitting standard RateLimit-* headers.",
@@ -1905,7 +1950,13 @@
   "@rovixjs-internal/http:HttpRequest": {
     "purpose": "Transport-neutral read-only HTTP request contract exposing a streaming body, headers, method, abort signal, and URL.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "body": "Readable byte-chunk stream implementing AsyncIterable<Uint8Array>.",
+      "headers": "Normalized request headers dictionary mapped by lowercase header name.",
+      "method": "HTTP method verb string (GET, POST, PUT, DELETE, etc.).",
+      "signal": "AbortSignal aborted when client closes or request times out.",
+      "url": "Raw request URL target string including pathname and query string."
+    },
     "returns": "",
     "behavior": "Models body as AsyncIterable<Uint8Array> and cancellation via AbortSignal without importing node:http types.",
     "errors": "None (compile-time TypeScript interface).",
@@ -1934,7 +1985,10 @@
   "@rovixjs-internal/http:HttpResponseInit": {
     "purpose": "Optional configuration object passed to response builder helpers to override statusCode and custom headers.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "headers": "Custom HTTP response headers validated against CR/LF header injection.",
+      "statusCode": "HTTP numeric status code (defaults vary per helper, typically 200 or 204)."
+    },
     "returns": "",
     "behavior": "Supports both readonly and mutable header record types; each field is optional.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2037,7 +2091,8 @@
     "related": [
       "emptyResponse",
       "HttpResponse"
-    ]
+    ],
+    "example": "import { empty } from \"@rovixjs-internal/http\";\n\nconst res = empty(204);"
   },
   "@rovixjs-internal/http:html": {
     "purpose": "Direct named alias export of htmlResponse.",
@@ -2052,7 +2107,8 @@
     "related": [
       "htmlResponse",
       "HttpResponse"
-    ]
+    ],
+    "example": "import { html } from \"@rovixjs-internal/http\";\n\nconst res = html(\"<h1>RovixJS Service</h1>\", 200);"
   },
   "@rovixjs-internal/http:json": {
     "purpose": "Direct named alias export of jsonResponse.",
@@ -2067,7 +2123,8 @@
     "related": [
       "jsonResponse",
       "HttpResponse"
-    ]
+    ],
+    "example": "import { json } from \"@rovixjs-internal/http\";\n\nconst res = json({ created: true, id: \"ord-1\" }, 201);"
   },
   "@rovixjs-internal/http:redirect": {
     "purpose": "Direct named alias export of redirectResponse.",
@@ -2082,7 +2139,8 @@
     "related": [
       "redirectResponse",
       "HttpResponse"
-    ]
+    ],
+    "example": "import { redirect } from \"@rovixjs-internal/http\";\n\nconst res = redirect(\"/docs/overview\", 302);"
   },
   "@rovixjs-internal/http:text": {
     "purpose": "Direct named alias export of textResponse.",
@@ -2097,7 +2155,8 @@
     "related": [
       "textResponse",
       "HttpResponse"
-    ]
+    ],
+    "example": "import { text } from \"@rovixjs-internal/http\";\n\nconst res = text(\"healthy\", 200);"
   },
   "@rovixjs-internal/http:parseQueryString": {
     "purpose": "Parses a URL query string into a frozen null-prototype dictionary with prototype-pollution protection.",
@@ -2203,7 +2262,8 @@
     "purpose": "Error thrown when a middleware invokes next() more than once or after the middleware has already completed.",
     "visibility": "public",
     "params": {
-      "failure": "'inactive' or 'repeated' continuation failure reason."
+      "failure": "'inactive' or 'repeated' continuation failure reason.",
+      "code": "Diagnostic error code identifying duplicate or invalid next() invocation."
     },
     "returns": "MiddlewareContinuationError instance extending Error.",
     "behavior": "Sets code to 'ROVIX_HTTP_MIDDLEWARE_NEXT_REPEATED' for 'repeated' or 'ROVIX_HTTP_MIDDLEWARE_NEXT_INACTIVE' for 'inactive'.",
@@ -2235,7 +2295,10 @@
   "@rovixjs-internal/http:HttpServerConfiguration": {
     "purpose": "Resolved, non-optional server bind configuration interface containing host and port.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "host": "Hostname or IP interface string the server binds to.",
+      "port": "TCP port number configured for the HTTP server."
+    },
     "returns": "",
     "behavior": "Returned as a frozen object by resolveHttpServerConfiguration and exposed on HttpServerAdapter.configuration.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2248,7 +2311,10 @@
   "@rovixjs-internal/http:HttpServerConfigurationInput": {
     "purpose": "Optional input configuration interface for specifying server host and port.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "host": "Optional bind interface overriding default \"127.0.0.1\".",
+      "port": "Optional TCP port overriding default 3000 (pass 0 for OS ephemeral port)."
+    },
     "returns": "",
     "behavior": "Passed to resolveHttpServerConfiguration, NodeHttpServerOptions, and NodeHttpServerAdapter.listen.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2260,7 +2326,11 @@
   "@rovixjs-internal/http:HttpServerAddress": {
     "purpose": "Resolved bound TCP socket address interface exposing family, host, and port.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "family": "Socket address family reported by OS (for example \"IPv4\" or \"IPv6\").",
+      "host": "Resolved bound IP address or hostname string.",
+      "port": "Actual bound TCP port number (useful when passing 0 for ephemeral allocation)."
+    },
     "returns": "",
     "behavior": "Resolved asynchronously by HttpServerAdapter.listen() and exposed on HttpServerAdapter.address.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2284,7 +2354,13 @@
   "@rovixjs-internal/http:HttpServerAdapter": {
     "purpose": "Transport-agnostic server adapter interface for observing address, configuration, and state and controlling listen/close lifecycle.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "address": "Bound HttpServerAddress (host, port, family) once listening, or undefined.",
+      "configuration": "Resolved HttpServerConfiguration host and port settings.",
+      "state": "Server lifecycle state (idle | starting | listening | closing | closed | failed).",
+      "close": "Gracefully drains active connections and closes the underlying transport server.",
+      "listen": "Starts accepting connections and resolves with the bound HttpServerAddress."
+    },
     "returns": "",
     "behavior": "Implemented by NodeHttpServerAdapter in @rovixjs-internal/node.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2432,7 +2508,13 @@
   "@rovixjs-internal/http:HttpErrorOptions": {
     "purpose": "Options object for customizing HttpError cause, machine code, exposure flag, response headers, and Problem Details title.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "cause": "Underlying Error or unknown cause preserved on Error.cause for logging.",
+      "code": "Application-specific error code surfaced in RFC 7807 ProblemDetails.code.",
+      "expose": "Override whether details are exposed in production responses.",
+      "headers": "Custom HTTP response headers (validated against CRLF injection).",
+      "title": "Custom RFC 7807 title overriding getStatusTitle(statusCode)."
+    },
     "returns": "",
     "behavior": "Accepted by HttpError constructor and narrowed variants by subclasses.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2447,7 +2529,12 @@
     "params": {
       "statusCode": "HTTP status code (e.g. 400, 500).",
       "message": "Optional error message (defaults to getStatusTitle(statusCode)).",
-      "options": "Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_<statusCode>', expose defaults to statusCode < 500, title defaults to getStatusTitle(statusCode))."
+      "options": "Optional HttpErrorOptions (code defaults to 'ROVIX_HTTP_<statusCode>', expose defaults to statusCode < 500, title defaults to getStatusTitle(statusCode)).",
+      "code": "Stable uppercase RovixJS or domain error code (for example ROVIX_HTTP_BAD_REQUEST).",
+      "expose": "Controls whether message and diagnostic details are exposed to clients in production.",
+      "headers": "Optional HTTP headers merged into the Problem Details response.",
+      "title": "Standard short RFC 7807 summary title for the HTTP status code.",
+      "withHeaders": "Returns a new HttpError clone (or mutates safe clone headers) carrying additional response headers."
     },
     "returns": "HttpError instance extending Error.",
     "behavior": "Provides chainable withHeaders(newHeaders) which merges into a frozen headers record on the instance and returns this.",
@@ -2456,7 +2543,8 @@
       "HttpErrorOptions",
       "createHttpErrorHandler",
       "getStatusTitle"
-    ]
+    ],
+    "example": "import { HttpError } from \"@rovixjs-internal/http\";\n\nconst err = new HttpError(402, \"Account balance insufficient\", {\n  code: \"PAYMENT_REQUIRED\",\n  expose: true,\n});"
   },
   "@rovixjs-internal/http:BadRequestError": {
     "purpose": "HttpError subclass representing HTTP 400 Bad Request.",
@@ -2471,7 +2559,8 @@
     "related": [
       "HttpError",
       "HttpErrorOptions"
-    ]
+    ],
+    "example": "import { BadRequestError } from \"@rovixjs-internal/http\";\n\nfunction requirePositiveLimit(limit: number): number {\n  if (!Number.isInteger(limit) || limit <= 0) {\n    throw new BadRequestError(\"Query parameter 'limit' must be a positive integer.\");\n  }\n  return limit;\n}"
   },
   "@rovixjs-internal/http:UnauthorizedError": {
     "purpose": "HttpError subclass representing HTTP 401 Unauthorized.",
@@ -2486,7 +2575,8 @@
     "related": [
       "HttpError",
       "HttpErrorOptions"
-    ]
+    ],
+    "example": "import { UnauthorizedError } from \"@rovixjs-internal/http\";\n\nfunction assertBearerHeader(authHeader: string | undefined): string {\n  if (!authHeader || !authHeader.startsWith(\"Bearer \")) {\n    throw new UnauthorizedError(\"Bearer token is required.\");\n  }\n  return authHeader.slice(7);\n}"
   },
   "@rovixjs-internal/http:ForbiddenError": {
     "purpose": "HttpError subclass representing HTTP 403 Forbidden.",
@@ -2562,7 +2652,8 @@
     "related": [
       "HttpError",
       "HttpErrorOptions"
-    ]
+    ],
+    "example": "import { ConflictError } from \"@rovixjs-internal/http\";\n\nfunction assertEmailAvailable(taken: boolean, email: string): void {\n  if (taken) {\n    throw new ConflictError(`Email \"${email}\" is already registered.`, { code: \"EMAIL_TAKEN\" });\n  }\n}"
   },
   "@rovixjs-internal/http:PayloadTooLargeError": {
     "purpose": "HttpError subclass representing HTTP 413 Payload Too Large.",
@@ -2660,7 +2751,19 @@
   "@rovixjs-internal/http:ProblemDetails": {
     "purpose": "RFC 7807 Problem Details JSON response schema produced by createHttpErrorHandler.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "code": "Stable RovixJS or domain error code string.",
+      "correlationId": "Request correlation identifier for cross-referencing logs.",
+      "detail": "Human-readable explanation specific to this error occurrence.",
+      "diagnostics": "Structured internal diagnostic object emitted only in non-production environments.",
+      "instance": "Request pathname URI identifying the failing endpoint.",
+      "invalidParams": "Array of field-level ValidationIssue entries emitted on validation failures.",
+      "stack": "Error stack trace included in non-production environments when configured.",
+      "status": "HTTP numeric status code matching the response status.",
+      "title": "Short standardized RFC 7807 summary title.",
+      "type": "RFC 7807 problem type URI (for example https://rovixjs.dev/errors/400).",
+      "[index]": "Allows additional RFC 7807 extension members on problem detail payloads."
+    },
     "returns": "",
     "behavior": "Requires status, title, and type; optionally carries code, correlationId, detail, diagnostics, instance, invalidParams, stack, and extension members.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2672,7 +2775,13 @@
   "@rovixjs-internal/http:ErrorLogEvent": {
     "purpose": "Structured error log payload passed to the logger callback configured in createHttpErrorHandler.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "correlationId": "Resolved correlation identifier included in both logs and Problem Details responses.",
+      "error": "Original thrown error or rejection value captured during request dispatch.",
+      "level": "Severity assigned by error handler (\"error\" for 5xx/unknown, \"warn\" for handled 4xx where logged).",
+      "message": "Diagnostic error message string safe for internal server logs.",
+      "request": "Incoming HttpRequest triggering the failed request."
+    },
     "returns": "",
     "behavior": "Includes correlationId, raw error, level ('error' for >= 500, 'warn' for < 500), message, and request.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2684,7 +2793,13 @@
   "@rovixjs-internal/http:CreateHttpErrorHandlerOptions": {
     "purpose": "Configuration options for createHttpErrorHandler controlling correlation header, default message, headers, environment, and logger hook.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "correlationIdHeader": "Incoming header name read to preserve request correlation IDs (default \"x-correlation-id\").",
+      "defaultErrorMessage": "Fallback client detail message used for redacted 5xx errors in production.",
+      "defaultHeaders": "Extra response headers merged onto emitted Problem Details responses.",
+      "environment": "Runtime mode (\"development\" | \"production\" | \"test\"); \"production\" hides non-exposed 5xx stacks and diagnostics.",
+      "logger": "Callback receiving ErrorLogEvent records for 5xx or internal request failures."
+    },
     "returns": "",
     "behavior": "All fields optional; environment falls back to NODE_ENV === 'production' check.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2713,7 +2828,11 @@
   "@rovixjs-internal/http:ParsedMediaType": {
     "purpose": "Structured representation of a parsed Content-Type header exposing essence, type, and lowercased parameters.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "essence": "Normalized lowercase media type without parameters (for example \"application/json\").",
+      "parameters": "Parsed lowercase parameter map from the Content-Type header (charset, boundary, etc.).",
+      "type": "Primary top-level media type segment before '/' (for example \"application\" or \"text\")."
+    },
     "returns": "",
     "behavior": "Both essence and type contain the lowercased 'type/subtype' string; parameters is a frozen null-prototype record.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2801,7 +2920,14 @@
   "@rovixjs-internal/http:MultipartFile": {
     "purpose": "Metadata and owned Buffer payload for an uploaded file part extracted from a multipart/form-data request.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "contentType": "Declared MIME type from the uploaded part header (default application/octet-stream).",
+      "data": "Raw uploaded file bytes stored in a Node.js Buffer.",
+      "filename": "Directory-traversal-stripped basename produced by sanitizeFilename().",
+      "headers": "Lowercased headers associated with this individual multipart file part.",
+      "name": "Form field name declared in Content-Disposition.",
+      "size": "Byte length of the uploaded file Buffer."
+    },
     "returns": "",
     "behavior": "Frozen object holding contentType (defaults to 'application/octet-stream'), Buffer copy data, sanitized filename, frozen null-prototype part headers, field name, and byte size.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2814,7 +2940,10 @@
   "@rovixjs-internal/http:MultipartData": {
     "purpose": "Parsed multipart/form-data result containing frozen form fields and an array of MultipartFile objects.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "fields": "Null-prototype record of parsed text form fields mapped to single strings or string arrays.",
+      "files": "Array of buffered MultipartFile records containing sanitized filenames and content."
+    },
     "returns": "",
     "behavior": "Repeated field names are stored as frozen string arrays.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2827,7 +2956,13 @@
   "@rovixjs-internal/http:MultipartOptions": {
     "purpose": "Limits configuration for multipart parsing (field count, cumulative field bytes, individual file size, file count, and total body bytes).",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "maxFields": "Maximum allowed non-file text fields per request (default DEFAULT_MAX_FIELDS).",
+      "maxFieldsSize": "Maximum aggregate byte size across text form fields (default DEFAULT_MAX_FIELDS_SIZE).",
+      "maxFileSize": "Maximum size in bytes permitted per individual uploaded file part.",
+      "maxFiles": "Maximum number of file parts permitted per request (default DEFAULT_MAX_FILES).",
+      "maxTotalBytes": "Combined streaming byte limit across fields, files, and multipart boundaries."
+    },
     "returns": "",
     "behavior": "maxTotalBytes is enforced by readMultipartBody before invoking parseMultipartBuffer; the remaining four limits are enforced in parseMultipartBuffer.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2923,7 +3058,8 @@
     "related": [
       "MultipartFile",
       "parseMultipartBuffer"
-    ]
+    ],
+    "example": "import { sanitizeFilename } from \"@rovixjs-internal/http\";\n\nconst safe = sanitizeFilename(\"../../etc/passwd\");"
   },
   "@rovixjs-internal/http:parseMultipartBuffer": {
     "purpose": "Parses a buffered multipart/form-data payload into frozen fields and MultipartFile entries with strict limits and header sanitization.",
@@ -2947,7 +3083,9 @@
   "@rovixjs-internal/http:BodyReaderOptions": {
     "purpose": "Base options interface for body readers specifying the maximum permitted byte limit.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "maxBytes": "Maximum allowed request payload bytes before throwing PayloadTooLargeError (413)."
+    },
     "returns": "",
     "behavior": "Extended by JsonBodyOptions, TextBodyOptions, UrlEncodedBodyOptions, MultipartBodyOptions, and ParseBodyOptions.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2959,7 +3097,10 @@
   "@rovixjs-internal/http:JsonBodyOptions": {
     "purpose": "Options extending BodyReaderOptions for readJsonBody supporting empty bodies and strict JSON media-type checking.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "allowEmpty": "When true, permits zero-byte request bodies without throwing ROVIX_BODY_EMPTY.",
+      "strictMediaType": "Enforces application/json or *+json Content-Type when true (default true)."
+    },
     "returns": "",
     "behavior": "allowEmpty returns undefined on blank bodies; strictMediaType enforces JSON Content-Type.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2971,7 +3112,9 @@
   "@rovixjs-internal/http:TextBodyOptions": {
     "purpose": "Options extending BodyReaderOptions for readTextBody to force a BufferEncoding.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "encoding": "Explicit Node.js BufferEncoding overriding Content-Type charset decoding."
+    },
     "returns": "",
     "behavior": "When encoding is omitted, readTextBody checks Content-Type charset and falls back to 'utf8'.",
     "errors": "None (compile-time TypeScript interface).",
@@ -2983,7 +3126,9 @@
   "@rovixjs-internal/http:UrlEncodedBodyOptions": {
     "purpose": "Options extending BodyReaderOptions for readUrlEncodedBody to cap maximum key-value pairs.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "maxKeys": "Maximum form field pairs accepted per payload to bound parser CPU work."
+    },
     "returns": "",
     "behavior": "maxKeys defaults to 1000 inside readUrlEncodedBody.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3008,7 +3153,15 @@
   "@rovixjs-internal/http:ParseBodyOptions": {
     "purpose": "Options extending BodyReaderOptions for parseRequestBody automatic content-type negotiation.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "allowEmpty": "Allow empty request bodies to return undefined instead of throwing.",
+      "allowMissingContentType": "Allow non-empty bodies without a Content-Type header to fall back cleanly.",
+      "defaultEncoding": "Fallback BufferEncoding used when Content-Type lacks a charset parameter.",
+      "maxFields": "Maximum allowed multipart non-file fields.",
+      "maxFieldsSize": "Maximum combined size in bytes for multipart text fields.",
+      "maxFileSize": "Maximum size in bytes per uploaded multipart file.",
+      "maxFiles": "Maximum uploaded file count permitted in a multipart request."
+    },
     "returns": "",
     "behavior": "Includes allowEmpty, allowMissingContentType, multipart limit options, and an unused defaultEncoding field declared on the interface.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3020,7 +3173,9 @@
   "@rovixjs-internal/http:BodyParserOptions": {
     "purpose": "Options extending ParseBodyOptions for bodyParser/createBodyParserMiddleware adding a limit alias for maxBytes.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "limit": "Maximum request body size in bytes (alias of maxBytes; defaults to DEFAULT_MAX_BODY_BYTES)."
+    },
     "returns": "",
     "behavior": "limit takes precedence over maxBytes when passed to createBodyParserMiddleware.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3044,7 +3199,7 @@
   },
   "@rovixjs-internal/http:getCachedBody": {
     "purpose": "Retrieves any previously parsed body stored for an HttpRequest in the internal WeakMap cache.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "request": "HttpRequest instance used as the WeakMap key."
     },
@@ -3059,7 +3214,7 @@
   },
   "@rovixjs-internal/http:setCachedBody": {
     "purpose": "Stores a parsed body value (and optional parser type tag) in the WeakMap cache associated with an HttpRequest.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "request": "HttpRequest instance used as the WeakMap key.",
       "body": "Parsed body value to store.",
@@ -3120,7 +3275,8 @@
       "JsonBodyOptions",
       "isJsonMediaType",
       "readTextBody"
-    ]
+    ],
+    "example": "import { readJsonBody, type HttpRequest } from \"@rovixjs-internal/http\";\n\nasync function parseOrderPayload(request: HttpRequest) {\n  return readJsonBody<{ sku: string; quantity: number }>(request, { maxBytes: 16_384 });\n}"
   },
   "@rovixjs-internal/http:readUrlEncodedBody": {
     "purpose": "Parses an application/x-www-form-urlencoded body into a frozen null-prototype dictionary with key-count and prototype-pollution guards.",
@@ -3136,7 +3292,8 @@
       "UrlEncodedBodyOptions",
       "readTextBody",
       "setCachedBody"
-    ]
+    ],
+    "example": "import { readUrlEncodedBody, type HttpRequest } from \"@rovixjs-internal/http\";\n\nasync function handleFormSubmit(request: HttpRequest) {\n  return readUrlEncodedBody<{ username?: string }>(request, { maxKeys: 50 });\n}"
   },
   "@rovixjs-internal/http:readMultipartBody": {
     "purpose": "Validates multipart/form-data Content-Type and boundary, buffers up to the multipart byte limit, parses fields/files, and caches the result.",
@@ -3153,7 +3310,8 @@
       "parseMultipartBuffer",
       "validateMultipartBoundary",
       "DEFAULT_MAX_MULTIPART_BYTES"
-    ]
+    ],
+    "example": "import { readMultipartBody, type HttpRequest } from \"@rovixjs-internal/http\";\n\nasync function handleAvatarUpload(request: HttpRequest) {\n  return readMultipartBody(request, { maxFiles: 1, maxFileSize: 2 * 1024 * 1024 });\n}"
   },
   "@rovixjs-internal/http:parseRequestBody": {
     "purpose": "Automatically selects and runs the appropriate body parser based on the request's Content-Type header, returning any cached parsed body immediately.",
@@ -3172,7 +3330,8 @@
       "readUrlEncodedBody",
       "readTextBody",
       "readMultipartBody"
-    ]
+    ],
+    "example": "import { parseRequestBody, type HttpRequest } from \"@rovixjs-internal/http\";\n\nasync function readWebhookPayload(request: HttpRequest) {\n  return parseRequestBody(request, { allowMissingContentType: false });\n}"
   },
   "@rovixjs-internal/http:createBodyParserMiddleware": {
     "purpose": "Creates an HttpMiddleware that automatically parses non-GET/HEAD/OPTIONS request bodies and assigns context.body before calling next().",
@@ -3187,7 +3346,8 @@
       "bodyParser",
       "BodyParserOptions",
       "parseRequestBody"
-    ]
+    ],
+    "example": "import { createBodyParserMiddleware, type HttpRequest } from \"@rovixjs-internal/http\";\n\nconst parser = createBodyParserMiddleware<{ body?: unknown; readonly method: string; readonly request: HttpRequest }>({\n  maxBytes: 262_144,\n});"
   },
   "@rovixjs-internal/http:bodyParser": {
     "purpose": "Primary alias export for createBodyParserMiddleware.",
@@ -3279,7 +3439,9 @@
   "@rovixjs-internal/router:RouteMetadata": {
     "purpose": "Readonly arbitrary key-value metadata record attached to registered routes.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "[index]": "Arbitrary structured metadata attributes attached at route registration time."
+    },
     "returns": "",
     "behavior": "Shallow-cloned and frozen onto RouteInfo.metadata during route registration.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3291,7 +3453,12 @@
   "@rovixjs-internal/router:RouteInfo": {
     "purpose": "Immutable descriptor of a compiled route exposing id, metadata, normalized methods, and normalized path.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "id": "Unique route identifier string for tracing, logging, and diagnostics.",
+      "metadata": "Frozen RouteMetadata record attached during route definition.",
+      "methods": "HTTP methods handled by this route entry.",
+      "path": "Normalized full route pattern string (for example \"/api/users/:id\")."
+    },
     "returns": "",
     "behavior": "Exposed via HttpRouter.routes, RouteMatch.route, and RouteContext.route.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3304,7 +3471,12 @@
   "@rovixjs-internal/router:RouteMatch": {
     "purpose": "Result shape returned by HttpRouter.match() containing extracted params, normalized pathname, raw queryString, and matched RouteInfo.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "params": "Decoded dynamic parameter record extracted from URL segments.",
+      "pathname": "Normalized request URL pathname.",
+      "queryString": "Raw query string segment without leading '?'.",
+      "route": "Descriptor metadata for the matched compiled route."
+    },
     "returns": "",
     "behavior": "Returned as a frozen object from router.match() when a route matches.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3317,7 +3489,43 @@
   "@rovixjs-internal/router:RouteContext": {
     "purpose": "Per-request handler and middleware context interface exposing request data, route params/query, response builders, body readers, and optional DI/observability fields.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "allowedMethods": "Matched allowed HTTP methods when invoking custom 405 Method Not Allowed handlers.",
+      "body": "Cached pre-parsed request body populated by bodyParser middleware or body reader methods.",
+      "container": "Active ApplicationContainer (or RequestScopeContainer) attached to this request context.",
+      "headers": "Lowercased incoming HTTP request headers record.",
+      "logger": "Request-scoped logger attached by logger middleware when registered.",
+      "metadata": "Merged static metadata object attached on route registration.",
+      "method": "Normalized uppercase HTTP request method string (GET, POST, etc.).",
+      "metrics": "Active MetricsRegistry reference attached by observability middleware when configured.",
+      "params": "Matched dynamic route parameters extracted from the URL path.",
+      "pathname": "Decoded request URL pathname excluding query string.",
+      "query": "Parsed URL query parameters with string values or string arrays for repeated keys.",
+      "queryString": "Raw request query string without leading '?'.",
+      "raw": "Underlying transport request object (for example IncomingMessage in @rovixjs-internal/node).",
+      "request": "Underlying HTTP request object implementing HttpRequest.",
+      "route": "Matched RouteInfo metadata descriptor when dispatched by HttpRouter.",
+      "signal": "AbortSignal propagated from request teardown and client disconnects.",
+      "span": "Active observability Span attached to this request when tracing is enabled.",
+      "state": "Mutable per-request state map shared between middleware and the final route handler.",
+      "trace": "Active W3C TraceContext associated with the incoming request.",
+      "url": "Raw incoming request URL target string including query string.",
+      "empty": "Creates a bodyless HttpResponse (204 No Content by default).",
+      "getHeader": "Returns a normalized single string value for a header name (case-insensitive).",
+      "getParam": "Returns a dynamic route parameter value by name or undefined.",
+      "getQuery": "Returns the first query parameter value for key, or undefined if missing.",
+      "getQueryAll": "Returns all query values for key as an array (empty array if absent).",
+      "html": "Creates an HTML HttpResponse (200 by default) with content-type text/html; charset=utf-8.",
+      "json": "Creates a JSON-serialized HttpResponse (200 by default) with content-type application/json.",
+      "parseBody": "Negotiates Content-Type and parses JSON, URL-encoded, text, or multipart request bodies.",
+      "readBody": "Reads the bounded raw request body into a Buffer enforcing BodyReaderOptions.maxBytes.",
+      "readJson": "Streams, enforces size limits, parses JSON, and strips prototype-pollution keys.",
+      "readMultipart": "Streams and parses multipart/form-data fields and uploaded files into MultipartData.",
+      "readText": "Reads and decodes a text/* payload using header charset or UTF-8 fallback.",
+      "readUrlEncoded": "Reads and parses application/x-www-form-urlencoded form fields safely.",
+      "redirect": "Creates an HTTP redirect response (302 by default) setting the Location header.",
+      "text": "Creates a plain-text HttpResponse (200 by default) with content-type text/plain."
+    },
     "returns": "",
     "behavior": "Implemented by DefaultHandlerContext; passed to route handlers, middleware, notFound, and methodNotAllowed handlers.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3372,7 +3580,11 @@
   "@rovixjs-internal/router:RouteRegistrationOptions": {
     "purpose": "Optional per-route registration configuration specifying custom id, metadata, and route-level middleware.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "id": "Optional unique identifier overriding generated route IDs.",
+      "metadata": "Static route metadata surfaced via ctx.metadata and ctx.route?.metadata.",
+      "middleware": "Ordered route-specific middleware chain executed before the route handler."
+    },
     "returns": "",
     "behavior": "If id is omitted, defaults to '<SORTED_METHODS.join(\"|\")> <normalizedPath>'.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3385,7 +3597,9 @@
   "@rovixjs-internal/router:RouteGroupOptions": {
     "purpose": "Options interface for RouteRegistry.group() allowing group-scoped middleware.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "middleware": "Middleware chain prepended to all routes registered within this app.group(...) block."
+    },
     "returns": "",
     "behavior": "Group middleware applies to routes registered inside the group and any nested child groups.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3412,7 +3626,15 @@
   "@rovixjs-internal/router:RouterOptions": {
     "purpose": "Configuration options interface for createRouter controlling trailing slashes, autoHead, autoOptions, methodNotAllowed, notFound, container, and logger.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "autoHead": "Automatically responds to HEAD requests using matching GET handlers with empty body (default true).",
+      "autoOptions": "Automatically responds to OPTIONS requests with an Allow header when explicit handler is absent.",
+      "container": "Optional DI container instance passed to controller instantiation.",
+      "logger": "Optional logger propagated onto RouteContext.logger.",
+      "methodNotAllowed": "Enables 405 Method Not Allowed responses (boolean) or supplies a custom 405 handler.",
+      "notFound": "Custom fallback handler invoked when no route matches the request pathname.",
+      "trailingSlash": "Route matching mode: \"ignore\" normalizes trailing slashes; \"strict\" treats /a and /a/ as distinct."
+    },
     "returns": "",
     "behavior": "createRouter defaults trailingSlash='ignore' and leaves autoHead/autoOptions/methodNotAllowed disabled unless enabled; createNodeHttpApplication defaults autoHead to true.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3437,7 +3659,13 @@
   "@rovixjs-internal/router:ControllerActionOptions": {
     "purpose": "Detailed controller route entry configuring either an action method name or inline handler, plus optional id, metadata, and middleware.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "action": "Method name invoked on the resolved class controller instance.",
+      "handler": "Standalone handler function used when overriding or omitting a class method name.",
+      "id": "Explicit unique route identifier exposed on RouteInfo.id.",
+      "metadata": "Custom metadata record attached to this controller route.",
+      "middleware": "Middleware array executed before the controller action runs."
+    },
     "returns": "",
     "behavior": "action takes precedence over handler if both are defined inside registerController.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3475,7 +3703,12 @@
   "@rovixjs-internal/router:ControllerOptions": {
     "purpose": "Options passed when registering a controller with registerController or routes.controller().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "container": "Explicit ApplicationContainer used to resolve controller class tokens when omitted on router.",
+      "middleware": "Additional middleware mounted around this controller registration call.",
+      "prefix": "Path prefix override prepended onto the controller's own prefix.",
+      "routes": "Inline route action map or RouteRegistry callback when registering raw classes or objects."
+    },
     "returns": "",
     "behavior": "Allows overriding or supplying DI container, middleware, prefix, and routes.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3501,7 +3734,13 @@
   "@rovixjs-internal/router:ControllerDefinition": {
     "purpose": "Interface representing a defined controller with optional brand, prefix, name, middleware, and a register(routes, container?) method.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "[CONTROLLER_DEFINITION_BRAND]": "Internal symbol brand marking objects constructed via defineController().",
+      "middleware": "Controller-wide middleware applied before every route in this controller.",
+      "name": "Optional logical controller name used for diagnostics.",
+      "prefix": "Default path prefix mounted when registered onto RouteRegistry.",
+      "register": "Internal binder called by router/app to attach routes with container DI resolution."
+    },
     "returns": "",
     "behavior": "Produced by defineController and consumed by registerController.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3514,7 +3753,21 @@
   "@rovixjs-internal/router:RouteRegistry": {
     "purpose": "Mutable registration interface passed to the createRouter configure callback for declaring middleware, routes, groups, and controllers.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "all": "Registers a handler matching every standard HTTP method on the given path pattern.",
+      "controller": "Mounts a class controller definition or route callback with shared prefix and middleware.",
+      "delete": "Registers an HTTP DELETE route handler with optional per-route middleware and metadata.",
+      "get": "Registers an HTTP GET route handler with optional per-route middleware and metadata.",
+      "group": "Creates a nested route prefix scope sharing common route middleware.",
+      "head": "Registers an HTTP HEAD route handler explicitly.",
+      "on": "Registers a handler for one or more explicit HTTP method names.",
+      "options": "Registers an HTTP OPTIONS route handler explicitly.",
+      "patch": "Registers an HTTP PATCH route handler with optional per-route middleware and metadata.",
+      "post": "Registers an HTTP POST route handler with optional per-route middleware and metadata.",
+      "put": "Registers an HTTP PUT route handler with optional per-route middleware and metadata.",
+      "registerController": "Registers a ControllerDefinition or controller class directly (equivalent to controller()).",
+      "use": "Attaches one or more middleware functions across all routes registered in this scope."
+    },
     "returns": "",
     "behavior": "Becomes closed as soon as createRouter's configure callback finishes; subsequent calls throw RouteDefinitionError.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3527,7 +3780,12 @@
   "@rovixjs-internal/router:HttpRouter": {
     "purpose": "Compiled immutable router interface exposing routes, match(), findAllowedMethods(), and HttpHandler-compatible handle().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "findAllowedMethods": "Returns all registered HTTP methods matching url for Allow header and 405 responses.",
+      "handle": "Matches and executes middleware + handler pipeline returning a frozen HttpResponse.",
+      "routes": "Frozen catalog of all compiled RouteInfo descriptors registered on the router.",
+      "match": "Performs pure O(1)/radix route lookup returning matched RouteMatch or undefined without running handlers."
+    },
     "returns": "",
     "behavior": "Returned as a frozen object by createRouter.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3603,15 +3861,44 @@
   },
   "@rovixjs-internal/router:DefaultHandlerContext": {
     "purpose": "Default concrete class implementing RouteContext / HandlerContext with lazy query parsing, null-prototype state, response builders, and cached body readers.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
-      "request": "Incoming request extending HttpRequest.",
-      "pathname": "Normalized matched pathname.",
-      "queryString": "Raw query string without leading '?'.",
-      "params": "Extracted route parameters record.",
-      "route": "Optional matched RouteInfo.",
-      "allowedMethods": "Optional allowed HTTP methods (for autoOptions/methodNotAllowed).",
-      "extra": "Optional { container?, logger? } fallback bindings."
+      "request": "Underlying HTTP request object implementing HttpRequest.",
+      "pathname": "Decoded request URL pathname excluding query string.",
+      "queryString": "Raw request query string without leading '?'.",
+      "params": "Matched dynamic route parameters extracted from the URL path.",
+      "route": "Matched RouteInfo metadata descriptor when dispatched by HttpRouter.",
+      "allowedMethods": "Matched allowed HTTP methods when invoking custom 405 Method Not Allowed handlers.",
+      "extra": "Optional { container?, logger? } fallback bindings.",
+      "body": "Cached pre-parsed request body populated by bodyParser middleware or body reader methods.",
+      "container": "Active ApplicationContainer (or RequestScopeContainer) attached to this request context.",
+      "headers": "Lowercased incoming HTTP request headers record.",
+      "logger": "Request-scoped logger attached by logger middleware when registered.",
+      "metadata": "Merged static metadata object attached on route registration.",
+      "method": "Normalized uppercase HTTP request method string (GET, POST, etc.).",
+      "metrics": "Active MetricsRegistry reference attached by observability middleware when configured.",
+      "query": "Parsed URL query parameters with string values or string arrays for repeated keys.",
+      "raw": "Underlying transport request object (for example IncomingMessage in @rovixjs-internal/node).",
+      "signal": "AbortSignal propagated from request teardown and client disconnects.",
+      "span": "Active observability Span attached to this request when tracing is enabled.",
+      "state": "Mutable per-request state map shared between middleware and the final route handler.",
+      "trace": "Active W3C TraceContext associated with the incoming request.",
+      "url": "Raw incoming request URL target string including query string.",
+      "empty": "Creates a bodyless HttpResponse (204 No Content by default).",
+      "getHeader": "Returns a normalized single string value for a header name (case-insensitive).",
+      "getParam": "Returns a dynamic route parameter value by name or undefined.",
+      "getQuery": "Returns the first query parameter value for key, or undefined if missing.",
+      "getQueryAll": "Returns all query values for key as an array (empty array if absent).",
+      "html": "Creates an HTML HttpResponse (200 by default) with content-type text/html; charset=utf-8.",
+      "json": "Creates a JSON-serialized HttpResponse (200 by default) with content-type application/json.",
+      "parseBody": "Negotiates Content-Type and parses JSON, URL-encoded, text, or multipart request bodies.",
+      "readBody": "Reads the bounded raw request body into a Buffer enforcing BodyReaderOptions.maxBytes.",
+      "readJson": "Streams, enforces size limits, parses JSON, and strips prototype-pollution keys.",
+      "readMultipart": "Streams and parses multipart/form-data fields and uploaded files into MultipartData.",
+      "readText": "Reads and decodes a text/* payload using header charset or UTF-8 fallback.",
+      "readUrlEncoded": "Reads and parses application/x-www-form-urlencoded form fields safely.",
+      "redirect": "Creates an HTTP redirect response (302 by default) setting the Location header.",
+      "text": "Creates a plain-text HttpResponse (200 by default) with content-type text/plain."
     },
     "returns": "DefaultHandlerContext<TRequest, TParams> instance.",
     "behavior": "Lazily parses query via parseQueryString and lazily allocates null-prototype state. Syncs body getter/setter with WeakMap cache; readText/readJson/readUrlEncoded/readMultipart/parseBody cache into this.body, whereas readBody returns Buffer without setting this.body. Uses ES private # fields (#body, #query, #state, #extra), so Object.create(ctx) wrappers fail if accessing those fields.",
@@ -3679,7 +3966,9 @@
   "@rovixjs-internal/node:NodeHttpRequest": {
     "purpose": "HttpRequest extension for Node.js that exposes the underlying IncomingMessage as raw.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "raw": "Native Node.js http.IncomingMessage stream backing this request."
+    },
     "returns": "",
     "behavior": "Constructed as a frozen object per incoming request inside NodeHttpServerImplementation.#serve.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3718,7 +4007,11 @@
   "@rovixjs-internal/node:NodeHttpServerOptions": {
     "purpose": "Options interface extending HttpServerConfigurationInput for configuring createNodeHttpServer.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "handleRequestError": "Structured error handler translating uncaught request errors into HttpResponse payloads.",
+      "handler": "Required NodeHttpHandler processing each normalized NodeHttpRequest.",
+      "onError": "Transport-level fallback error observer invoked on unexpected socket or serialization errors."
+    },
     "returns": "",
     "behavior": "Requires handler; optionally sets host, port, handleRequestError, and onError diagnostic hook.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3731,7 +4024,10 @@
   "@rovixjs-internal/node:NodeHttpServerAdapter": {
     "purpose": "HttpServerAdapter extension for Node.js exposing nativeServer (node:http Server) and listen(override?).",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "nativeServer": "Underlying Node.js http.Server instance created for this adapter.",
+      "listen": "Starts the Node HTTP server with optional host/port overrides and resolves bound HttpServerAddress."
+    },
     "returns": "",
     "behavior": "Returned by createNodeHttpServer and exposed at app.server.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3744,7 +4040,10 @@
   "@rovixjs-internal/node:NodeHttpApplicationHttpOptions": {
     "purpose": "HTTP server sub-options interface accepted at NodeHttpApplicationOptions.http.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "handleRequestError": "Custom RFC 7807 HTTP error handler created with createHttpErrorHandler.",
+      "onError": "Low-level fallback error callback invoked if request error formatting itself throws."
+    },
     "returns": "",
     "behavior": "Configures host, port, handleRequestError (defaults to createHttpErrorHandler), and onError.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3756,7 +4055,22 @@
   "@rovixjs-internal/node:NodeHttpApplicationOptions": {
     "purpose": "Top-level configuration interface for createNodeHttpApplication / createApplication uniting Core lifecycle, DI/features, routing, body parsing, observability, and Node HTTP server options.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "bodyParser": "Enables automatic pre-parsing middleware globally (boolean or BodyParserOptions).",
+      "configuration": "Optional startup ConfigurationDefinition validated and frozen before sockets open.",
+      "features": "Ordered array of FeatureDefinition modules registered into the DI container and router.",
+      "handler": "Optional custom low-level NodeHttpHandler replacing built-in router dispatch.",
+      "http": "Error handling options applied to incoming Node HTTP requests.",
+      "initialize": "Async/sync hook running during initialize() with container access and resource registration.",
+      "logger": "CoreLogger instance reporting container, feature, and lifecycle events.",
+      "observability": "Telemetry middleware mounted around requests (e.g. observability(manager)).",
+      "overrides": "Test or runtime ApplicationOverride entries replacing tokens or disabling features.",
+      "providers": "Top-level class constructors or ProviderDefinition items registered into DI.",
+      "rollbackTimeoutMs": "Maximum milliseconds awaited during startup failure rollback (default 10_000).",
+      "router": "RouterOptions forwarded to createRouter() when constructing built-in router dispatch.",
+      "routes": "Callback registering top-level routes cleanly at application creation time.",
+      "shutdownTimeoutMs": "Maximum milliseconds awaited during graceful shutdown disposal (default 10_000)."
+    },
     "returns": "",
     "behavior": "All fields optional; providing handler bypasses internal router compilation during request dispatch; observability expects an HttpMiddleware function (not a boolean); bodyParser accepts boolean or BodyParserOptions.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3769,7 +4083,27 @@
   "@rovixjs-internal/node:NodeHttpApplication": {
     "purpose": "Full-stack Node.js application interface extending CoreApplication with server access, compiled router, handle(), listen(), close(), and fluent route/middleware registration.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "all": "Registers a handler matching every standard HTTP method on the given path pattern.",
+      "controller": "Mounts a class controller definition or route callback with shared prefix and middleware.",
+      "delete": "Registers an HTTP DELETE route handler with optional per-route middleware and metadata.",
+      "get": "Registers an HTTP GET route handler with optional per-route middleware and metadata.",
+      "group": "Creates a nested route prefix scope sharing common route middleware.",
+      "head": "Registers an HTTP HEAD route handler explicitly.",
+      "on": "Registers a handler for one or more explicit HTTP method names.",
+      "options": "Registers an HTTP OPTIONS route handler explicitly.",
+      "patch": "Registers an HTTP PATCH route handler with optional per-route middleware and metadata.",
+      "post": "Registers an HTTP POST route handler with optional per-route middleware and metadata.",
+      "put": "Registers an HTTP PUT route handler with optional per-route middleware and metadata.",
+      "registerController": "Registers a ControllerDefinition or controller class directly (equivalent to controller()).",
+      "use": "Attaches one or more middleware functions across all routes registered in this scope.",
+      "address": "Current bound HttpServerAddress once listening, or undefined before listen()/initialize().",
+      "router": "Underlying compiled HttpRouter instance used for route dispatch and testing.",
+      "server": "Managed NodeHttpServerAdapter wrapping Node's native http.Server.",
+      "close": "Gracefully drains connections and disposes Core lifecycle resources.",
+      "handle": "Executes an in-memory NodeHttpRequest through middleware and router without opening TCP sockets.",
+      "listen": "Initializes the Core application, binds Node HTTP server on (port, host), and resolves address."
+    },
     "returns": "",
     "behavior": "Fluent methods (use, all, get, post, put, patch, delete, head, options, on, group, controller, registerController) return this and mutate registration queues only while state === 'created'.",
     "errors": "None (compile-time TypeScript interface).",
@@ -3834,7 +4168,11 @@
   "@rovixjs-internal/database:DatabaseAdapter": {
     "purpose": "Defines the contract for ORM/driver adapters that establish typed DatabaseConnection instances.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "kind": "Engine/ORM adapter kind identifier.",
+      "name": "Adapter identifier label used in logs and health checks.",
+      "connect": "Asynchronous factory establishing and returning an active DatabaseConnection."
+    },
     "behavior": "Exposes readonly kind ('sql' | 'mongodb' | 'custom') and name, plus connect(options, signal?) returning Promise<DatabaseConnection<TClient>>.",
     "errors": "Implementations typically throw DatabaseConnectionError or DatabaseInitializationError on startup failure or signal abort.",
     "related": [
@@ -3846,7 +4184,14 @@
   "@rovixjs-internal/database:DatabaseConnection": {
     "purpose": "Represents an active or degraded database connection wrapping a native ORM/driver client with lifecycle controls.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "client": "Native database or ORM client instance.",
+      "kind": "Adapter kind classification.",
+      "name": "Normalized connection name.",
+      "state": "Current DatabaseLifecycleState (connecting | connected | degraded | closing | closed | error).",
+      "close": "Closes the database connection/pool cleanly with optional AbortSignal timeout.",
+      "ping": "Runs a live readiness health probe returning DatabaseHealthStatus."
+    },
     "behavior": "Exposes client, kind, name, state ('disconnected' | 'connecting' | 'connected' | 'disconnecting' | 'failed'), close(signal?), and ping(signal?).",
     "errors": "close(signal?) throws DatabaseDisposalError on teardown failure when implemented via createDatabaseConnection.",
     "related": [
@@ -3858,7 +4203,13 @@
   "@rovixjs-internal/database:DatabaseConnectionOptions": {
     "purpose": "Base connection configuration contract shared across database adapters and feature helpers.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "connectTimeoutMs": "Timeout in milliseconds applied while establishing the initial connection.",
+      "disconnectTimeoutMs": "Timeout in milliseconds enforced during graceful shutdown teardown.",
+      "name": "Logical connection identifier (defaults to \"default\").",
+      "optional": "When true, startup failure creates a degraded connection instead of aborting boot.",
+      "url": "Optional database connection string (automatically redacted in errors/diagnostics)."
+    },
     "behavior": "Supports optional name, url, optional degraded-startup flag, connectTimeoutMs, and disconnectTimeoutMs; core adapters do not internally enforce timeout timers beyond AbortSignal.",
     "errors": "Invalid name values fail when passed through normalizeConnectionName.",
     "related": [
@@ -3870,7 +4221,10 @@
   "@rovixjs-internal/database:DatabaseHealthCheck": {
     "purpose": "Single-connection health probe interface compatible with application health aggregation.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "name": "Normalized connection name reported by this health check.",
+      "check": "Executes connection.ping() with timing and error normalization."
+    },
     "behavior": "Exposes readonly name and check(signal?) returning Promise<DatabaseHealthStatus>.",
     "errors": "None defined on the interface; createDatabaseHealthCheck delegates to connection.ping(signal).",
     "related": [
@@ -3882,7 +4236,15 @@
   "@rovixjs-internal/database:DatabaseHealthStatus": {
     "purpose": "Structured immutable health report returned by connection.ping() and health checkers.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "details": "Optional sanitized metadata returned by the adapter ping probe.",
+      "error": "Redacted error summary string when status is \"down\" or \"degraded\".",
+      "latencyMs": "Elapsed readiness probe latency in milliseconds.",
+      "message": "Optional status description string.",
+      "name": "Normalized connection name evaluated.",
+      "status": "Computed connection health (\"up\" | \"degraded\" | \"down\").",
+      "timestamp": "Unix epoch timestamp in milliseconds when check completed."
+    },
     "behavior": "Contains name, status, latencyMs, timestamp, and optional details, error, and message fields.",
     "errors": "Message strings returned through createDatabaseConnection.ping() are passed through redactDatabaseSecrets.",
     "related": [
@@ -3930,7 +4292,9 @@
   "@rovixjs-internal/database:DatabaseTransactionContext": {
     "purpose": "Contract describing an object holding an active native transaction client.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "transaction": "Active transaction-scoped database/ORM client instance."
+    },
     "behavior": "Exposes readonly transaction: TTransactionClient without imposing query wrappers per ADR-017.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -3942,7 +4306,9 @@
   "@rovixjs-internal/database:DatabaseTransactional": {
     "purpose": "Optional capability interface for clients or services supporting scoped async transactions.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "transaction": "Executes an async unit-of-work callback with a scoped transactional client."
+    },
     "behavior": "Defines transaction<R>(handler, options?); note that official ORM adapters expose native client transactions directly rather than wrapping them with this interface.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -3965,7 +4331,12 @@
   "@rovixjs-internal/database:TransactionOptions": {
     "purpose": "Configuration options contract for executing a database transaction.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "isolationLevel": "Requested SQL isolation level (read uncommitted | read committed | repeatable read | serializable).",
+      "maxWaitMs": "Maximum wait time in milliseconds to acquire a transaction connection.",
+      "readOnly": "Requests a read-only transaction when supported by the underlying engine.",
+      "timeoutMs": "Maximum transaction execution duration in milliseconds."
+    },
     "behavior": "Accepts optional isolationLevel, maxWaitMs, readOnly, and timeoutMs.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -3979,7 +4350,11 @@
     "visibility": "public",
     "params": {
       "message": "Error message string; redacted immediately via redactDatabaseSecrets before calling Error constructor.",
-      "options": "Optional DatabaseErrorOptions with cause, code (defaults to 'DATABASE_ERROR'), connectionName, and diagnostic record."
+      "options": "Optional DatabaseErrorOptions with cause, code (defaults to 'DATABASE_ERROR'), connectionName, and diagnostic record.",
+      "code": "Structured database error code (for example ROVIX_DB_CONNECTION_FAILED).",
+      "connectionName": "Normalized connection name associated with the error when known.",
+      "diagnostic": "Redacted diagnostic metadata safe to inspect in structured logs.",
+      "toDiagnostic": "Returns sanitized diagnostic object with connection credentials stripped."
     },
     "behavior": "Sets this.name = new.target.name, forwards { cause } only when options.cause !== undefined, freezes a shallow copy of options.diagnostic (diagnostic keys/values are NOT auto-redacted), and provides toDiagnostic().",
     "errors": "Base Error subclass; if message is non-string at runtime redactDatabaseSecrets coerces it to empty string.",
@@ -4064,7 +4439,12 @@
   "@rovixjs-internal/database:DatabaseErrorOptions": {
     "purpose": "Constructor options interface for DatabaseError.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "cause": "Original underlying database driver or connection error.",
+      "code": "Optional machine-readable database error code override.",
+      "connectionName": "Logical connection name associated with the failure.",
+      "diagnostic": "Additional redacted diagnostic properties."
+    },
     "behavior": "Allows cause, code, connectionName, and diagnostic metadata object.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4086,7 +4466,8 @@
       "redactDatabaseSecrets",
       "redactDatabaseUrl",
       "DatabaseError"
-    ]
+    ],
+    "example": "import { redactDatabaseError } from \"@rovixjs-internal/database\";\n\nconst safeMessage = redactDatabaseError(new Error(\"connect postgres://user:pass@db:5432/app failed\"));"
   },
   "@rovixjs-internal/database:redactDatabaseSecrets": {
     "purpose": "Scrubs inline URI passwords, sensitive query parameters, and key=value credential pairs from text.",
@@ -4116,11 +4497,12 @@
     "related": [
       "redactDatabaseSecrets",
       "DatabaseConnectionOptions"
-    ]
+    ],
+    "example": "import { redactDatabaseUrl } from \"@rovixjs-internal/database\";\n\nconst safe = redactDatabaseUrl(\"postgresql://admin:s3cret@localhost:5432/app\");"
   },
   "@rovixjs-internal/database:clearDatabaseTokenCache": {
     "purpose": "Clears the module-level client and connection DI token caches.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "void",
     "behavior": "Calls clear() on both clientTokenCache and connectionTokenCache Maps so subsequent getDatabaseToken/getDatabaseConnectionToken calls mint fresh Token instances.",
@@ -4174,11 +4556,12 @@
       "getDatabaseConnectionToken",
       "createDatabaseToken",
       "clearDatabaseTokenCache"
-    ]
+    ],
+    "example": "import { getDatabaseToken } from \"@rovixjs-internal/database\";\n\nconst DB_TOKEN = getDatabaseToken<{ query(sql: string): Promise<unknown> }>(\"primary\");"
   },
   "@rovixjs-internal/database:normalizeConnectionName": {
     "purpose": "Validates and normalizes a database connection identifier.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "name": "Connection name string (defaults to 'default')."
     },
@@ -4204,11 +4587,12 @@
       "CreateDatabaseConnectionOptions",
       "createUnavailableConnection",
       "DatabaseDisposalError"
-    ]
+    ],
+    "example": "import { createDatabaseConnection } from \"@rovixjs-internal/database\";\n\nconst conn = createDatabaseConnection({\n  client: { ok: true },\n  kind: \"custom\",\n  name: \"cache\",\n  close: () => undefined,\n});"
   },
   "@rovixjs-internal/database:createUnavailableConnection": {
     "purpose": "Creates a frozen degraded-mode DatabaseConnection placeholder when an optional connection fails startup.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "options": "CreateUnavailableConnectionOptions specifying kind, name, optional cause, and optional unused adapterName."
     },
@@ -4224,7 +4608,14 @@
   "@rovixjs-internal/database:CreateDatabaseConnectionOptions": {
     "purpose": "Configuration interface passed to createDatabaseConnection.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "client": "Underlying native client/pool instance exposed via DI.",
+      "close": "Teardown callback invoked during application shutdown to close connections or pools.",
+      "initialState": "Optional initial lifecycle state overriding \"connected\".",
+      "kind": "Normalized DatabaseKind identifier (\"prisma\" | \"drizzle\" | \"mongoose\" | \"custom\" | etc.).",
+      "name": "Unique connection identifier (normalized lowercase, e.g. \"default\").",
+      "ping": "Optional readiness probe callback executed by DatabaseHealthChecker."
+    },
     "behavior": "Requires client, close callback, kind, and name; supports optional initialState and ping callback.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4235,8 +4626,13 @@
   },
   "@rovixjs-internal/database:CreateUnavailableConnectionOptions": {
     "purpose": "Configuration interface passed to createUnavailableConnection.",
-    "visibility": "public",
-    "params": {},
+    "visibility": "internal",
+    "params": {
+      "adapterName": "Adapter package identifier displayed in unavailable error diagnostics.",
+      "cause": "Original initialization error stored internally and sanitized on diagnostics.",
+      "kind": "DatabaseKind classification of the failed optional connection.",
+      "name": "Normalized connection name for which a degraded fallback proxy was created."
+    },
     "behavior": "Requires kind and name, with optional cause and adapterName (adapterName is currently ignored in implementation).",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4257,7 +4653,8 @@
       "DatabaseHealthCheck",
       "createDatabaseHealthChecker",
       "DatabaseConnection"
-    ]
+    ],
+    "example": "import { createDatabaseConnection, createDatabaseHealthCheck } from \"@rovixjs-internal/database\";\n\nconst conn = createDatabaseConnection({ client: {}, kind: \"custom\", name: \"default\", close: () => {} });\nconst check = createDatabaseHealthCheck(conn);"
   },
   "@rovixjs-internal/database:createDatabaseHealthChecker": {
     "purpose": "Builds a multi-connection health aggregator supporting single-connection check() and parallel checkAll().",
@@ -4278,7 +4675,13 @@
   "@rovixjs-internal/database:AggregateDatabaseHealth": {
     "purpose": "Frozen summary shape returned by DatabaseHealthChecker.checkAll().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "connections": "Individual DatabaseHealthStatus snapshots for each checked connection.",
+      "healthyConnections": "Count of connections reporting healthy status.",
+      "status": "Overall aggregated health (up | degraded | down).",
+      "timestamp": "Unix epoch timestamp in milliseconds when aggregation completed.",
+      "totalConnections": "Total registered database connections evaluated."
+    },
     "behavior": "Contains frozen connections array, healthyConnections count, overall status, timestamp, and totalConnections.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4290,7 +4693,10 @@
   "@rovixjs-internal/database:DatabaseHealthChecker": {
     "purpose": "Interface for checking individual named database connections or all connections together.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "check": "Runs a single named connection health check (defaults to \"default\").",
+      "checkAll": "Runs health checks across all registered connections and computes AggregateDatabaseHealth."
+    },
     "behavior": "Defines check(name?, signal?) and checkAll(signal?).",
     "errors": "Implementations may throw DatabaseNotFoundError when check() targets an unknown name.",
     "related": [
@@ -4312,7 +4718,8 @@
       "defineDatabaseFeature",
       "DatabaseFeatureOptions",
       "DatabaseRegistry"
-    ]
+    ],
+    "example": "import { createDatabaseFeature, createMockDatabaseAdapter } from \"@rovixjs-internal/database\";\n\nconst feature = createDatabaseFeature({\n  adapter: createMockDatabaseAdapter({ name: \"notes\" }),\n  name: \"notes\",\n  options: { url: \"postgres://localhost:5432/notes\" },\n});"
   },
   "@rovixjs-internal/database:defineDatabaseFeature": {
     "purpose": "Reference alias for createDatabaseFeature matching Core's define* naming convention.",
@@ -4346,7 +4753,15 @@
   "@rovixjs-internal/database:DatabaseFeatureOptions": {
     "purpose": "Configuration interface for createDatabaseFeature and defineDatabaseFeature.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "adapter": "DatabaseAdapter implementation handling connect, ping, and close.",
+      "connectionToken": "Optional override token receiving the full DatabaseConnection wrapper.",
+      "global": "Exposes database client and connection tokens globally to all features when true.",
+      "name": "Logical connection name and feature suffix (defaults to \"default\").",
+      "optional": "Marks this connection non-fatal during startup initialization when true.",
+      "options": "Driver/adapter-specific connection options forwarded to adapter.connect().",
+      "token": "Optional override DI token receiving the raw client directly."
+    },
     "behavior": "Accepts adapter, options, optional name, optional flag, global (defaults true), token, and connectionToken.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4358,7 +4773,13 @@
   "@rovixjs-internal/database:RegisterDatabaseConnectionOptions": {
     "purpose": "Configuration interface for imperative registerDatabaseConnection().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "adapter": "DatabaseAdapter used to open the managed connection.",
+      "name": "Optional connection name override.",
+      "optional": "Allows degraded placeholder connection on startup error when true.",
+      "options": "Connection options passed to adapter.connect().",
+      "registerResource": "Lifecycle hook callback accepting the connection's close disposer."
+    },
     "behavior": "Accepts adapter, options, registerResource callback, optional name, and optional degraded-startup flag.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4382,19 +4803,34 @@
   "@rovixjs-internal/database:DatabaseRegistry": {
     "purpose": "Isolated registry for composing multiple named DatabaseAdapter registrations into a single Core FeatureDefinition.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "register": "Registers a named DatabaseRegistration entry fluently and validates uniqueness.",
+      "has": "Checks whether a normalized connection name is registered.",
+      "get": "Retrieves a registered DatabaseRegistration by name or throws DatabaseNotFoundError.",
+      "getNames": "Returns a frozen list of all registered connection names.",
+      "clear": "Removes all registrations from the registry instance.",
+      "toFeature": "Compiles all registered connections into a single Core FeatureDefinition."
+    },
     "behavior": "Stores registrations in a private Map keyed by normalized name; exposes fluent register(), has(), get(), getNames() (frozen), clear(), and toFeature({ global?, name? }) (defaults global: true, name: 'database:registry'). Each registered entry compiles to singleton connection and client providers with dispose hooks and optional degraded fallback via createUnavailableConnection.",
     "errors": "register() throws DatabaseDuplicateConnectionError on duplicate normalized names; get() throws DatabaseNotFoundError when missing; register/has/get throw TypeError or DatabaseError on invalid connection names; connection initialization throws DatabaseInitializationError when non-optional.",
     "related": [
       "createDatabaseRegistry",
       "DatabaseRegistration",
       "DatabaseDuplicateConnectionError"
-    ]
+    ],
+    "example": "import { DatabaseRegistry, createMockDatabaseAdapter, MockDatabaseClient } from \"@rovixjs-internal/database\";\n\nconst registry = new DatabaseRegistry().register({\n  adapter: createMockDatabaseAdapter<MockDatabaseClient>({ name: \"mock\" }),\n  name: \"primary\",\n  options: { url: \"postgres://localhost:5432/app\" },\n});\nconst dbFeature = registry.toFeature({ global: true });"
   },
   "@rovixjs-internal/database:DatabaseRegistration": {
     "purpose": "Entry specification passed to DatabaseRegistry.register().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "adapter": "DatabaseAdapter registered for this named connection.",
+      "connectionToken": "Optional explicit token binding for the DatabaseConnection wrapper.",
+      "name": "Optional connection name overriding options.name (defaults to \"default\").",
+      "optional": "Allows application boot to continue in degraded state if connecting fails.",
+      "options": "Connection options passed to adapter.connect().",
+      "token": "Optional explicit DI token binding for the native client."
+    },
     "behavior": "Pairs an adapter and options with optional name, optional flag, and custom client/connection DI tokens.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4421,7 +4857,12 @@
   "@rovixjs-internal/database:MockDatabaseAdapter": {
     "purpose": "Extended DatabaseAdapter interface exposing test inspection getters for connection, close, and ping invocations.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "closeCalls": "Recorded count of close() calls triggered during shutdown tests.",
+      "connectCalls": "Recorded count of connect() calls triggered during boot tests.",
+      "lastConnectedOptions": "Most recent connection options received by connect().",
+      "pingCalls": "Recorded count of readiness ping() calls during health check tests."
+    },
     "behavior": "Exposes readonly closeCalls, connectCalls, pingCalls, and lastConnectedOptions alongside DatabaseAdapter members.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4433,7 +4874,19 @@
   "@rovixjs-internal/database:MockDatabaseAdapterOptions": {
     "purpose": "Configuration and fault-injection options for createMockDatabaseAdapter().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "client": "Optional custom mock client object returned when connect() resolves.",
+      "closeError": "Custom Error thrown on close() when simulating teardown failure.",
+      "connectDelayMs": "Simulated async connection latency in milliseconds.",
+      "connectError": "Custom Error thrown on connect() when testing startup rollback.",
+      "kind": "Custom DatabaseKind label reported by the mock adapter.",
+      "name": "Mock adapter name (default \"mock\").",
+      "pingDelayMs": "Simulated health probe latency in milliseconds.",
+      "pingError": "Custom Error thrown on ping() to test degraded readiness states.",
+      "shouldFailClose": "When true, makes close() reject automatically.",
+      "shouldFailConnect": "When true, makes connect() reject automatically.",
+      "shouldFailPing": "When true, makes ping() report down/reject automatically."
+    },
     "behavior": "Allows overriding client, name, kind, artificial connectDelayMs/pingDelayMs delays, and shouldFailConnect/shouldFailClose/shouldFailPing flags with custom Error objects.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4444,7 +4897,12 @@
   "@rovixjs-internal/database:MockDatabaseClient": {
     "purpose": "Default in-memory mock SQL client shape produced by createMockDatabaseAdapter.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "isMock": "Literal true discriminant identifying MockDatabaseClient test doubles.",
+      "name": "Logical connection name bound to this mock client.",
+      "queries": "Ordered log of SQL/command strings executed against query().",
+      "query": "Records sql and returns an empty rows/rowCount result for deterministic tests."
+    },
     "behavior": "Exposes isMock: true, name, frozen queries history getter, and query(sql) returning Promise<{ rows, rowCount }>.",
     "errors": "Never rejects on default mock client.",
     "related": [
@@ -4455,7 +4913,14 @@
   "@rovixjs-internal/db-drizzle:DrizzleAdapterOptions": {
     "purpose": "Configuration interface for createDrizzleAdapter().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "client": "Optional underlying SQL driver pool (used for auto-cleanup if descriptor omits close).",
+      "close": "Explicit pool teardown callback invoked at application shutdown.",
+      "db": "Drizzle database instance, DrizzleInstanceDescriptor Descriptor, or lazy factory function.",
+      "kind": "Custom DatabaseKind override (default \"drizzle\").",
+      "name": "Logical connection name (default \"default\").",
+      "ping": "Custom readiness probe executed against the resolved Drizzle instance."
+    },
     "behavior": "Accepts db (DrizzleSource), optional raw driver client, close hook, custom ping hook, kind (defaults 'sql'), and name (defaults 'drizzle').",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4467,7 +4932,11 @@
   "@rovixjs-internal/db-drizzle:DrizzleConnectionOptions": {
     "purpose": "Connection options passed when connecting a Drizzle adapter or initializing a Drizzle feature.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "datasourceUrl": "Optional connection URL string passed through connection options cleanly.",
+      "options": "Arbitrary adapter/pool configuration metadata.",
+      "schema": "Optional Drizzle schema module object used when constructing Drizzle instances."
+    },
     "behavior": "Extends DatabaseConnectionOptions with datasourceUrl, driver options map, and schema.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4494,7 +4963,11 @@
   "@rovixjs-internal/db-drizzle:DrizzleDatabaseLike": {
     "purpose": "Structural interface representing a native Drizzle ORM database instance without importing drizzle-orm types.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "$client": "Optional reference to underlying database driver pool exposed by Drizzle.",
+      "execute": "Optional raw SQL execution method used for default readiness probes.",
+      "transaction": "Optional Drizzle transaction helper method."
+    },
     "behavior": "Optionally exposes $client, execute(query), and transaction(...args).",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4506,7 +4979,19 @@
   "@rovixjs-internal/db-drizzle:DrizzleFeatureOptions": {
     "purpose": "Configuration options for createDrizzleFeature() and defineDrizzleFeature().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "client": "Optional underlying pool/driver reference for cleanup.",
+      "close": "Teardown callback executed when shutting down the Drizzle pool.",
+      "connectionToken": "Optional explicit DI token binding the full DatabaseConnection.",
+      "db": "Drizzle client instance, factory, or { db, client?, close? } descriptor.",
+      "global": "Exposes Drizzle tokens globally to all features when true (default true).",
+      "kind": "Optional DatabaseKind override.",
+      "name": "Logical connection name (default \"default\").",
+      "optional": "Allows startup with a degraded proxy when Drizzle connection fails.",
+      "options": "Optional DrizzleConnectionOptions forwarded during initialization.",
+      "ping": "Optional readiness probe callback.",
+      "token": "Optional explicit DI token overriding getDrizzleToken(name)."
+    },
     "behavior": "Combines DrizzleAdapterOptions fields with feature DI settings (global default true, optional, options, token, connectionToken).",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4518,7 +5003,11 @@
   "@rovixjs-internal/db-drizzle:DrizzleInstanceDescriptor": {
     "purpose": "Descriptor object pairing a Drizzle database instance with its underlying driver client and close callback.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "client": "Optional underlying driver pool handle associated with db.",
+      "close": "Cleanup function closing the underlying connection pool cleanly.",
+      "db": "Constructed Drizzle ORM database instance."
+    },
     "behavior": "Exposes db plus optional client and close(signal?) overrides used by createDrizzleAdapter teardown and ping fallback.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4553,7 +5042,7 @@
       "createDrizzleFeature",
       "createDatabaseConnection"
     ],
-    "example": "import { createDrizzleAdapter } from \"@rovixjs-internal/db-drizzle\";\n\nconst adapter = createDrizzleAdapter({ db: { execute: async () => [] }, close: async () => {} });\nconst conn = await adapter.connect({});\nconsole.log(await conn.ping());\nawait conn.close();"
+    "example": "import { createDrizzleAdapter } from \"@rovixjs-internal/db-drizzle\";\n\nconst adapter = createDrizzleAdapter({\n  name: \"default\",\n  db: () => ({ execute: async () => ({ rows: [] }), close: async () => undefined }),\n});"
   },
   "@rovixjs-internal/db-drizzle:createDrizzleFeature": {
     "purpose": "Builds a Core FeatureDefinition that wires a Drizzle adapter into DI with optional degraded-client fallback.",
@@ -4573,7 +5062,7 @@
   },
   "@rovixjs-internal/db-drizzle:createUnavailableDrizzleClient": {
     "purpose": "Creates a Proxy placeholder representing an unavailable Drizzle client when an optional connection fails startup.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "name": "Connection name included in error messages and JSON metadata.",
       "cause": "Optional initialization error redacted into thrown DatabaseConnectionError messages."
@@ -4615,7 +5104,8 @@
       "isDrizzleClientAvailable",
       "getDrizzleToken",
       "createUnavailableDrizzleClient"
-    ]
+    ],
+    "example": "import { getDrizzleClient, type DrizzleDatabaseLike } from \"@rovixjs-internal/db-drizzle\";\nimport type { Container } from \"@rovixjs-internal/core\";\n\nfunction resolveDb(container: Container) {\n  return getDrizzleClient<DrizzleDatabaseLike>(container, \"default\");\n}"
   },
   "@rovixjs-internal/db-drizzle:isDrizzleClientAvailable": {
     "purpose": "Type/availability guard checking whether a resolved Drizzle client is usable rather than nullish or an unavailable proxy.",
@@ -4629,7 +5119,8 @@
     "related": [
       "createUnavailableDrizzleClient",
       "getDrizzleClient"
-    ]
+    ],
+    "example": "import { isDrizzleClientAvailable } from \"@rovixjs-internal/db-drizzle\";\n\nconst ready = isDrizzleClientAvailable({ execute: async () => [] });"
   },
   "@rovixjs-internal/db-drizzle:getDrizzleConnectionToken": {
     "purpose": "Returns the shared memoized DI Token for a named Drizzle DatabaseConnection.",
@@ -4658,12 +5149,18 @@
       "getDrizzleConnectionToken",
       "getDatabaseToken",
       "getDrizzleClient"
-    ]
+    ],
+    "example": "import { getDrizzleToken, type DrizzleDatabaseLike } from \"@rovixjs-internal/db-drizzle\";\n\nconst DRIZZLE_DB = getDrizzleToken<DrizzleDatabaseLike>(\"default\");"
   },
   "@rovixjs-internal/db-prisma:PrismaAdapterOptions": {
     "purpose": "Configuration options for createPrismaAdapter().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "client": "PrismaClient instance or factory callback (optionally receiving PrismaConnectionOptions).",
+      "kind": "Custom DatabaseKind override (default \"prisma\").",
+      "name": "Logical connection name (default \"default\").",
+      "ping": "Custom readiness probe function replacing default $queryRawUnsafe SELECT 1 / $runCommandRaw."
+    },
     "behavior": "Accepts client (PrismaClientSource), optional kind (defaults 'sql'), optional name (defaults 'prisma'), and optional ping callback.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4705,7 +5202,14 @@
   "@rovixjs-internal/db-prisma:PrismaClientLike": {
     "purpose": "Structural interface matching @prisma/client without requiring it as a hard runtime dependency.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "$connect": "Connects the Prisma client engine cleanly on startup.",
+      "$disconnect": "Disconnects the Prisma client engine cleanly on shutdown.",
+      "$executeRawUnsafe": "Optional raw SQL mutation helper supported by relational Prisma clients.",
+      "$queryRawUnsafe": "Optional raw SQL query method used by default health check probes.",
+      "$runCommandRaw": "Optional MongoDB raw command helper supported on Prisma MongoDB clients.",
+      "$transaction": "Optional interactive or batch transaction helper exposed by PrismaClient."
+    },
     "behavior": "Requires $connect() and $disconnect(), with optional $executeRawUnsafe, $queryRawUnsafe, $runCommandRaw, and $transaction.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4729,7 +5233,11 @@
   "@rovixjs-internal/db-prisma:PrismaConnectionOptions": {
     "purpose": "Connection configuration options passed to Prisma client constructors/factories and adapter.connect().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "datasourceUrl": "Optional datasource connection URL passed into client factory callbacks.",
+      "log": "Optional Prisma query/info/warn/error logging configuration array.",
+      "options": "Extra driver/client configuration options object."
+    },
     "behavior": "Extends DatabaseConnectionOptions with datasourceUrl, log levels ('error' | 'info' | 'query' | 'warn'), and extra client options; url overrides datasourceUrl if both are provided.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4741,7 +5249,17 @@
   "@rovixjs-internal/db-prisma:PrismaFeatureOptions": {
     "purpose": "Configuration options for createPrismaFeature() and definePrismaFeature().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "client": "PrismaClient instance or async/sync factory function.",
+      "connectionToken": "Optional explicit DI token binding the DatabaseConnection wrapper.",
+      "global": "Exposes Prisma tokens across all features when true (default true).",
+      "kind": "Optional DatabaseKind override.",
+      "name": "Logical connection name (default \"default\").",
+      "optional": "Allows degraded fallback when database startup fails.",
+      "options": "Optional PrismaConnectionOptions passed into client factory.",
+      "ping": "Optional custom health probe callback.",
+      "token": "Optional explicit DI token overriding getPrismaToken(name)."
+    },
     "behavior": "Combines PrismaAdapterOptions with feature DI settings (global default true, optional, options, token, connectionToken).",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4763,7 +5281,8 @@
       "PrismaAdapterOptions",
       "createPrismaFeature",
       "createDatabaseConnection"
-    ]
+    ],
+    "example": "import { createPrismaAdapter } from \"@rovixjs-internal/db-prisma\";\n\nconst adapter = createPrismaAdapter({\n  name: \"default\",\n  client: () => ({ $connect: async () => {}, $disconnect: async () => {} }),\n});"
   },
   "@rovixjs-internal/db-prisma:createPrismaFeature": {
     "purpose": "Builds a Core FeatureDefinition wiring Prisma connection and client providers into DI with optional fallback.",
@@ -4783,7 +5302,7 @@
   },
   "@rovixjs-internal/db-prisma:createUnavailablePrismaClient": {
     "purpose": "Creates a Proxy placeholder representing an unavailable Prisma client when an optional connection fails startup.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "name": "Connection name included in error messages and JSON metadata.",
       "cause": "Optional initialization error redacted into thrown DatabaseConnectionError messages."
@@ -4825,7 +5344,8 @@
       "isPrismaClientAvailable",
       "getPrismaToken",
       "createUnavailablePrismaClient"
-    ]
+    ],
+    "example": "import { getPrismaClient, type PrismaClientLike } from \"@rovixjs-internal/db-prisma\";\nimport type { Container } from \"@rovixjs-internal/core\";\n\nfunction resolvePrisma(container: Container) {\n  return getPrismaClient<PrismaClientLike>(container, \"default\");\n}"
   },
   "@rovixjs-internal/db-prisma:isPrismaClientAvailable": {
     "purpose": "Checks whether a resolved Prisma client is usable rather than nullish or an unavailable proxy.",
@@ -4839,7 +5359,8 @@
     "related": [
       "createUnavailablePrismaClient",
       "getPrismaClient"
-    ]
+    ],
+    "example": "import { isPrismaClientAvailable } from \"@rovixjs-internal/db-prisma\";\n\nconst ok = isPrismaClientAvailable({ $connect: async () => {}, $disconnect: async () => {} });"
   },
   "@rovixjs-internal/db-prisma:getPrismaConnectionToken": {
     "purpose": "Returns the shared memoized DI Token for a named Prisma DatabaseConnection.",
@@ -4868,12 +5389,22 @@
       "getPrismaConnectionToken",
       "getDatabaseToken",
       "getPrismaClient"
-    ]
+    ],
+    "example": "import { getPrismaToken, type PrismaClientLike } from \"@rovixjs-internal/db-prisma\";\n\nconst prismaToken = getPrismaToken<PrismaClientLike>(\"default\");"
   },
   "@rovixjs-internal/db-mongoose:MongooseAdapterOptions": {
     "purpose": "Configuration options for createMongooseAdapter().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "connection": "Existing Mongoose connection instance or MongooseInstanceDescriptor/factory.",
+      "kind": "Custom DatabaseKind override (default \"mongoose\").",
+      "manageConnection": "Controls whether close() automatically disconnects this Mongoose connection.",
+      "models": "Pre-registered MongooseModelDefinition entries bound onto this connection with rollback.",
+      "name": "Logical connection name (default \"default\").",
+      "options": "Mongoose connect options passed to mongoose.createConnection().",
+      "ping": "Optional custom readiness check replacing default db.admin().ping() check.",
+      "uri": "Optional MongoDB connection URI used when creating a managed connection."
+    },
     "behavior": "Accepts connection (MongooseSource), uri, options, models, manageConnection flag, ping hook, kind (defaults 'mongodb'), and name (defaults 'mongoose').",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4885,7 +5416,13 @@
   "@rovixjs-internal/db-mongoose:MongooseClientSessionLike": {
     "purpose": "Structural interface matching a Mongoose ClientSession for transaction operations.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "abortTransaction": "Aborts the active MongoDB transaction session.",
+      "commitTransaction": "Commits changes performed inside the transaction session.",
+      "endSession": "Releases session resources cleanly after completion.",
+      "startTransaction": "Begins a multi-document transaction on this session.",
+      "withTransaction": "Executes an async callback inside a retryable MongoDB transaction."
+    },
     "behavior": "Defines optional startTransaction, commitTransaction, abortTransaction, endSession, and withTransaction.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4910,7 +5447,19 @@
   "@rovixjs-internal/db-mongoose:MongooseConnectionLike": {
     "purpose": "Structural interface representing an isolated Mongoose Connection instance without importing mongoose types.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "asPromise": "Optional Mongoose 6+/8+ promise resolving when initial connection finishes.",
+      "close": "Closes this isolated connection cleanly on shutdown.",
+      "db": "Optional underlying MongoDB Db handle exposing admin().ping() or command().",
+      "destroy": "Optional forceful connection teardown fallback.",
+      "model": "Registers or retrieves a Mongoose model scoped to this connection.",
+      "models": "Map of currently compiled model instances bound on this connection.",
+      "on": "Subscribes an event listener on the connection EventEmitter.",
+      "once": "Subscribes a one-shot event listener on the connection.",
+      "readyState": "Numeric Mongoose connection state (0 disconnected, 1 connected, 2 connecting, 3 disconnecting).",
+      "startSession": "Starts a MongoDB ClientSession for ACID replica-set transactions.",
+      "[index]": "Permits additional native Mongoose Connection properties."
+    },
     "behavior": "Requires close(force?), model(name, schema?, collection?), models map, and readyState; optionally exposes asPromise(), db, destroy(), on(), once(), and startSession().",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4922,7 +5471,20 @@
   "@rovixjs-internal/db-mongoose:MongooseConnectionOptions": {
     "purpose": "Connection configuration interface extending DatabaseConnectionOptions with MongoDB/Mongoose driver settings.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "authSource": "Authentication database name used with SCRAM credentials.",
+      "autoIndex": "Controls automatic index builds by Mongoose on startup.",
+      "connectTimeoutMS": "TCP socket connection timeout in milliseconds.",
+      "dbName": "Override MongoDB database name selected on the connection.",
+      "maxPoolSize": "Maximum socket pool size opened per Node worker.",
+      "minPoolSize": "Minimum idle connections retained in the pool.",
+      "pass": "Database authentication password (redacted from error diagnostics).",
+      "serverSelectionTimeoutMS": "Server selection timeout in milliseconds before failing.",
+      "socketTimeoutMS": "Inactivity socket read/write timeout in milliseconds.",
+      "uri": "MongoDB connection string (redacted automatically in diagnostics).",
+      "user": "Database authentication username.",
+      "[index]": "Additional driver-supported Mongoose ConnectOptions keys."
+    },
     "behavior": "Adds uri, dbName, user, pass, authSource, autoIndex, pool size limits, timeout fields, and an index signature for extra Mongoose options.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4933,7 +5495,12 @@
   "@rovixjs-internal/db-mongoose:MongooseFeatureOptions": {
     "purpose": "Configuration options for createMongooseFeature() and defineMongooseFeature().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "connectionToken": "Optional explicit DI token binding the DatabaseConnection wrapper.",
+      "global": "Exposes connection and model tokens globally across features when true (default true).",
+      "optional": "Allows degraded startup placeholder when MongoDB is unreachable.",
+      "token": "Optional explicit DI token overriding getMongooseToken(name)."
+    },
     "behavior": "Extends MongooseAdapterOptions with global (defaults true), optional degraded-startup flag, token, and connectionToken.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4945,7 +5512,11 @@
   "@rovixjs-internal/db-mongoose:MongooseInstanceDescriptor": {
     "purpose": "Descriptor object pairing a Mongoose connection with an optional close hook and manageConnection ownership flag.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "close": "Custom cleanup callback invoked during shutdown.",
+      "connection": "Constructed isolated Mongoose connection object.",
+      "manageConnection": "Overrides whether RovixJS closes this connection at shutdown."
+    },
     "behavior": "Lets callers control whether adapter.close() closes the underlying connection (manageConnection) or delegates to a custom close callback.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4957,7 +5528,12 @@
   "@rovixjs-internal/db-mongoose:MongooseModelDefinition": {
     "purpose": "Model registration metadata pairing a model name and schema with optional collection name and custom DI token.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "collection": "Optional explicit MongoDB collection name overriding pluralized model name.",
+      "name": "Registered Mongoose model name.",
+      "schema": "Mongoose Schema instance passed to connection.model().",
+      "token": "Optional custom DI token bound to the compiled model instance."
+    },
     "behavior": "Consumed by registerMongooseModel(), registerMongooseModels(), and createMongooseFeature() to register models and export model DI tokens.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -4969,7 +5545,21 @@
   "@rovixjs-internal/db-mongoose:MongooseModelLike": {
     "purpose": "Structural interface matching a compiled Mongoose Model.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "aggregate": "Executes a MongoDB aggregation pipeline on this model's collection.",
+      "countDocuments": "Counts matching documents in the collection.",
+      "create": "Inserts one or more documents and runs schema validation.",
+      "deleteMany": "Deletes all documents matching filter.",
+      "deleteOne": "Deletes the first document matching filter.",
+      "find": "Queries matching documents returning a query cursor or array.",
+      "findById": "Finds a single document by primary _id.",
+      "findOne": "Finds the first document matching filter.",
+      "modelName": "Registered Mongoose model name string.",
+      "schema": "Associated Mongoose schema object.",
+      "updateMany": "Updates all documents matching filter.",
+      "updateOne": "Updates the first document matching filter.",
+      "[index]": "Additional custom static methods or properties defined on the Mongoose model."
+    },
     "behavior": "Requires readonly modelName and optionally defines schema and common query/write methods (find, findOne, findById, create, updateOne, updateMany, deleteOne, deleteMany, countDocuments, aggregate).",
     "errors": "None (compile-time interface).",
     "related": [
@@ -5014,7 +5604,8 @@
       "MongooseAdapterOptions",
       "createMongooseFeature",
       "registerMongooseModels"
-    ]
+    ],
+    "example": "import { createMongooseAdapter } from \"@rovixjs-internal/db-mongoose\";\n\nconst adapter = createMongooseAdapter({\n  name: \"default\",\n  uri: \"mongodb://127.0.0.1:27017/app\",\n});"
   },
   "@rovixjs-internal/db-mongoose:registerMongooseModel": {
     "purpose": "Idempotently retrieves or registers a single Mongoose model on an isolated connection.",
@@ -5030,7 +5621,8 @@
       "registerMongooseModels",
       "MongooseModelDefinition",
       "getMongooseModel"
-    ]
+    ],
+    "example": "import { registerMongooseModel, type MongooseConnectionLike } from \"@rovixjs-internal/db-mongoose\";\n\nfunction bindUserModel(conn: MongooseConnectionLike) {\n  return registerMongooseModel(conn, { name: \"User\", schema: { fields: [\"email\"] } });\n}"
   },
   "@rovixjs-internal/db-mongoose:registerMongooseModels": {
     "purpose": "Batch-registers an array of MongooseModelDefinition entries onto a Mongoose connection.",
@@ -5065,7 +5657,7 @@
   },
   "@rovixjs-internal/db-mongoose:createUnavailableMongooseClient": {
     "purpose": "Creates a Proxy placeholder representing an unavailable Mongoose connection when an optional connection fails startup.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "name": "Connection name included in errors and JSON output.",
       "cause": "Optional initialization error redacted into thrown DatabaseConnectionError messages."
@@ -5081,7 +5673,7 @@
   },
   "@rovixjs-internal/db-mongoose:createUnavailableMongooseModel": {
     "purpose": "Creates a Proxy placeholder representing an unavailable Mongoose model when its optional parent connection fails startup.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "modelName": "Registered Mongoose model name.",
       "connectionName": "Parent connection name.",
@@ -5141,7 +5733,8 @@
       "isMongooseModelAvailable",
       "getMongooseModelToken",
       "createUnavailableMongooseModel"
-    ]
+    ],
+    "example": "import { getMongooseModel, type MongooseModelLike } from \"@rovixjs-internal/db-mongoose\";\nimport type { Container } from \"@rovixjs-internal/core\";\n\nfunction resolveUserModel(container: Container): MongooseModelLike {\n  return getMongooseModel(container, \"User\", \"default\");\n}"
   },
   "@rovixjs-internal/db-mongoose:isMongooseClientAvailable": {
     "purpose": "Checks whether a resolved Mongoose connection client is usable rather than nullish or an unavailable proxy.",
@@ -5214,12 +5807,17 @@
       "getMongooseConnectionToken",
       "getDatabaseToken",
       "getMongooseClient"
-    ]
+    ],
+    "example": "import { getMongooseToken } from \"@rovixjs-internal/db-mongoose\";\n\nconst MONGO_CONN = getMongooseToken(\"default\");"
   },
   "@rovixjs-internal/logger-pino:ChildLoggerOptions": {
     "purpose": "Configuration options accepted by Logger.child() to customize a child logger.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "level": "Optional log level override scoped only to this child logger.",
+      "redact": "Additional secret key paths or RedactionOptions applied to child logs.",
+      "serializers": "Custom field serializers merged onto this child logger."
+    },
     "behavior": "Supports overriding level, serializers, and redact rules (merged with defaults via resolveRedaction when provided).",
     "errors": "None (compile-time interface).",
     "related": [
@@ -5244,7 +5842,8 @@
     "visibility": "public",
     "params": {
       "first": "Log message string or structured metadata object (or Error at runtime in RovixLogger).",
-      "args": "Optional message string (when first is object) and interpolation/formatting arguments."
+      "args": "Optional message string (when first is object) and interpolation/formatting arguments.",
+      "(call)": "Structured log call accepting either (message, ...args) or (mergingObject, message?, ...args)."
     },
     "returns": "void",
     "behavior": "Implemented in RovixLogger to redact string messages via redactSecrets() and normalize leading Error arguments to { err }.",
@@ -5285,7 +5884,19 @@
   "@rovixjs-internal/logger-pino:Logger": {
     "purpose": "Framework structured logger interface wrapping Pino with child loggers, flushing, and CoreLogger interop.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "level": "Current active log threshold level (trace | debug | info | warn | error | fatal | silent).",
+      "raw": "Underlying Pino instance (or internal fallback logger object when pino is absent).",
+      "trace": "Emits trace-level structured log entries.",
+      "debug": "Emits debug-level structured log entries.",
+      "info": "Emits info-level structured log entries.",
+      "warn": "Emits warn-level structured log entries.",
+      "error": "Emits error-level structured log entries.",
+      "fatal": "Emits fatal-level structured log entries.",
+      "child": "Creates a child Logger binding static fields (such as requestId) to every subsequent log.",
+      "flush": "Flushes buffered log destinations asynchronously during graceful shutdown.",
+      "asCoreLogger": "Adapts this Logger into a CoreLogger compatible with createApplication({ logger })."
+    },
     "behavior": "Exposes level, raw underlying Pino instance, trace/debug/info/warn/error/fatal LogFn methods, child(), flush(), and asCoreLogger().",
     "errors": "Setting an invalid level or creating a child with an invalid level throws RangeError in RovixLogger.",
     "related": [
@@ -5297,7 +5908,20 @@
   "@rovixjs-internal/logger-pino:LoggerOptions": {
     "purpose": "Configuration interface for createLogger().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "base": "Static base bindings included on every log line (pass null to omit pid/hostname).",
+      "destination": "Custom Pino destination stream or file descriptor.",
+      "enabled": "Toggles log output emission globally (default true).",
+      "formatters": "Custom Pino level/bindings/log formatter hooks.",
+      "level": "Minimum log severity emitted (default \"info\" or NODE_ENV-aware).",
+      "messageKey": "JSON key used for log message strings (default \"msg\").",
+      "name": "Service or logger name recorded in log entries.",
+      "pinoInstance": "Existing pre-configured Pino logger instance to wrap cleanly.",
+      "pretty": "Enables development pretty formatting when true or PrettyOptions object.",
+      "redact": "Array of dot/bracket paths or RedactionOptions layered onto DEFAULT_REDACT_PATHS.",
+      "serializers": "Custom field serializer functions (defaults include req, res, err).",
+      "timestamp": "Boolean or custom timestamp string producer included on each record."
+    },
     "behavior": "Supports base, destination, enabled, formatters, level, messageKey, name, pinoInstance bypass, pretty (boolean or PrettyOptions), redact, serializers, and timestamp.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -5309,7 +5933,12 @@
   "@rovixjs-internal/logger-pino:LoggingFeatureOptions": {
     "purpose": "Configuration options for createLoggingFeature().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "global": "Exposes LOGGER_TOKEN globally across features when true.",
+      "logger": "Optional pre-constructed Logger instance reusing existing config.",
+      "name": "Feature identifier or named logger token key (default \"default\").",
+      "options": "LoggerOptions used when constructing a new Logger inside the feature."
+    },
     "behavior": "Allows global (defaults true), prebuilt logger instance, feature name (defaults 'logging'), and options (LoggerOptions).",
     "errors": "None (compile-time interface).",
     "related": [
@@ -5321,7 +5950,16 @@
   "@rovixjs-internal/logger-pino:PrettyOptions": {
     "purpose": "Transport formatting options forwarded to pino-pretty when pretty logging is enabled.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "colorize": "Colorize terminal output with ANSI escape codes when TTY is active.",
+      "errorLikeObjectKeys": "Object keys formatted like Error instances (e.g. [\"err\", \"error\"]).",
+      "hideObject": "Omits structured payload JSON fields leaving only formatted timestamp, level, and msg.",
+      "ignore": "Comma-separated keys excluded from pretty-printed lines (for example \"pid,hostname\").",
+      "minimumLevel": "Minimum LogLevel printed in pretty mode.",
+      "singleLine": "Renders each structured log payload on one compact line.",
+      "sync": "Writes synchronously (useful in local CLI tools or crash handlers).",
+      "translateTime": "Boolean or date format string used for human-readable timestamps."
+    },
     "behavior": "Configures colorize (defaults true in buildPrettyTransport), errorLikeObjectKeys, hideObject, ignore, minimumLevel, singleLine, sync, and translateTime.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -5332,7 +5970,11 @@
   "@rovixjs-internal/logger-pino:RedactionOptions": {
     "purpose": "Structured Pino redaction configuration merged with DEFAULT_REDACT_PATHS by resolveRedaction().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "censor": "Replacement string (default \"[REDACTED]\") or custom masker function.",
+      "paths": "Key path patterns redacted recursively in emitted logs.",
+      "remove": "When true, deletes matched sensitive keys completely instead of replacing them."
+    },
     "behavior": "Supports censor string or callback, additional paths array, and remove boolean.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -5344,7 +5986,16 @@
   "@rovixjs-internal/logger-pino:RequestLoggerOptions": {
     "purpose": "Configuration options for the requestLogger() HTTP middleware.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "customErrorMessage": "Callback producing custom log messages on request errors.",
+      "customLogLevel": "Callback dynamically choosing LogLevel from status, duration, or error.",
+      "customProps": "Callback attaching extra request-scoped fields onto HTTP access logs.",
+      "customSuccessMessage": "Callback producing custom log messages on completed responses.",
+      "generateRequestId": "Custom correlation ID generator replacing default incoming header/UUID fallback.",
+      "headerName": "HTTP header propagated for request correlation IDs (default \"x-request-id\").",
+      "includeResponseHeaders": "Includes serialized response headers on completion logs when true.",
+      "logger": "Explicit Logger instance used instead of resolving LOGGER_TOKEN from container."
+    },
     "behavior": "Supports custom logger, headerName (defaults 'x-request-id'), generateRequestId, includeResponseHeaders (defaults true), and customLogLevel/customSuccessMessage/customErrorMessage/customProps hooks.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -5421,12 +6072,17 @@
       "ResolvedRedaction",
       "DEFAULT_REDACT_PATHS",
       "DEFAULT_CENSOR"
-    ]
+    ],
+    "example": "import { resolveRedaction } from \"@rovixjs-internal/logger-pino\";\n\nconst cfg = resolveRedaction([\"req.headers.x-api-key\", \"body.ssn\"]);"
   },
   "@rovixjs-internal/logger-pino:ResolvedRedaction": {
     "purpose": "Normalized frozen redaction configuration produced by resolveRedaction().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "censor": "Normalized censor value or callback applied to matched fields.",
+      "paths": "Merged deduplicated list of DEFAULT_REDACT_PATHS and user-supplied secret paths.",
+      "remove": "Whether matched keys are removed outright instead of censored."
+    },
     "behavior": "Contains censor, frozen paths array, and remove boolean.",
     "errors": "None (compile-time interface).",
     "related": [
@@ -5540,7 +6196,7 @@
   },
   "@rovixjs-internal/logger-pino:setRequestLogger": {
     "purpose": "Associates a request-scoped Logger with a context object in an internal WeakMap and optionally defines a 'logger' property.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "context": "Target context or request object.",
       "logger": "Logger instance to bind."
@@ -5567,7 +6223,8 @@
       "LOGGER_TOKEN",
       "REQUEST_LOGGER_TOKEN",
       "createLoggingFeature"
-    ]
+    ],
+    "example": "import { getLoggerToken } from \"@rovixjs-internal/logger-pino\";\n\nconst AUDIT_LOGGER = getLoggerToken(\"audit\");"
   },
   "@rovixjs-internal/logger-pino:LOGGER_TOKEN": {
     "purpose": "Default singleton DI Token for the primary Logger ('default').",
@@ -5612,7 +6269,12 @@
   "@rovixjs-internal/observability:Counter": {
     "purpose": "Monotonically increasing numeric metric instrument contract for cumulative event or request counts.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "name": "Metric instrument identifier string.",
+      "description": "Human-readable description included in Prometheus HELP lines.",
+      "unit": "Optional measurement unit label (for example \"requests\" or \"bytes\").",
+      "add": "Adds a non-negative increment to the counter for the specified attribute set."
+    },
     "returns": "",
     "behavior": "Created via MetricsRegistry.createCounter(); tracks distinct attribute-set time series up to maxCardinality and collapses excess label combinations into { overflow: \"true\" }.",
     "errors": "Implementations (CounterImpl.add) throw an Error if a negative value is passed to add().",
@@ -5626,7 +6288,10 @@
   "@rovixjs-internal/observability:CounterValueSnapshot": {
     "purpose": "Immutable point-in-time snapshot of a single Counter or Gauge label series and its numeric value.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "attributes": "Normalized metric dimension label key-value pairs.",
+      "value": "Accumulated numeric value for this label series."
+    },
     "returns": "",
     "behavior": "Produced inside MetricSnapshot.values by CounterImpl.getSnapshot() and UpDownCounterImpl.getSnapshot().",
     "errors": "Type-only contract; throws no runtime errors.",
@@ -5653,7 +6318,13 @@
   "@rovixjs-internal/observability:Histogram": {
     "purpose": "Numeric distribution metric instrument that records observations into sorted cumulative upper-bound buckets.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "name": "Metric instrument identifier string.",
+      "description": "Human-readable description included in Prometheus HELP output.",
+      "unit": "Optional unit (such as \"ms\" or \"bytes\").",
+      "boundaries": "Sorted numeric upper-bound bucket thresholds.",
+      "record": "Records an observed measurement value into matching buckets."
+    },
     "returns": "",
     "behavior": "Created via MetricsRegistry.createHistogram(); tracks count, sum, min, max, and cumulative bucket counts across sorted boundaries (defaulting to [0.005..10]) with overflow-bucket cardinality protection.",
     "errors": "No explicit validation error thrown on record(); NaN values will not match value <= boundary and corrupt sum.",
@@ -5667,7 +6338,10 @@
   "@rovixjs-internal/observability:HistogramBucketSnapshot": {
     "purpose": "Snapshot entry representing a single upper-bound threshold and cumulative observation count in a histogram.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "boundary": "Bucket upper threshold boundary.",
+      "count": "Cumulative count of observations <= boundary."
+    },
     "returns": "",
     "behavior": "Populated in HistogramValueSnapshot.buckets in ascending boundary order; counts include all values <= boundary.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -5680,7 +6354,9 @@
   "@rovixjs-internal/observability:HistogramOptions": {
     "purpose": "Configuration options extending MetricOptions with optional explicit histogram bucket boundaries.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "boundaries": "Custom sorted numeric histogram bucket edges overriding default latency buckets."
+    },
     "returns": "",
     "behavior": "Passed to MetricsRegistry.createHistogram(); boundaries are copied and sorted ascending, defaulting to [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10].",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -5693,7 +6369,14 @@
   "@rovixjs-internal/observability:HistogramValueSnapshot": {
     "purpose": "Snapshot of a single histogram label series including count, sum, min, max, and cumulative bucket counts.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "attributes": "Normalized label dimensions associated with this distribution.",
+      "count": "Total observation count recorded.",
+      "sum": "Sum of all recorded numeric observations.",
+      "min": "Smallest observed sample value.",
+      "max": "Largest observed sample value.",
+      "buckets": "Bucket boundary counts along the configured thresholds."
+    },
     "returns": "",
     "behavior": "Emitted in MetricSnapshot.values for histogram instruments; min and max normalize to 0 when count is 0.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -5732,7 +6415,11 @@
   "@rovixjs-internal/observability:MetricExporter": {
     "purpose": "Contract for exporting collected MetricSnapshot batches with flush and shutdown lifecycle hooks.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "export": "Persists or transmits a batch of MetricSnapshot records.",
+      "shutdown": "Releases exporter connections or timers gracefully.",
+      "forceFlush": "Flushes pending metric exports synchronously or asynchronously."
+    },
     "returns": "",
     "behavior": "Invoked by MetricsRegistry.flush() and shutdown(); export/forceFlush/shutdown may return void or Promise<void>.",
     "errors": "MetricsRegistry catches and suppresses exporter errors during flush() and shutdown().",
@@ -5746,7 +6433,10 @@
   "@rovixjs-internal/observability:MetricOptions": {
     "purpose": "Metadata options specifying an optional human description and measurement unit for a metric instrument.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "description": "Optional human-readable metric summary string.",
+      "unit": "Optional measurement unit label."
+    },
     "returns": "",
     "behavior": "Used when creating counters and gauges; description is emitted as # HELP in formatPrometheus() when non-empty.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -5760,7 +6450,13 @@
   "@rovixjs-internal/observability:MetricSnapshot": {
     "purpose": "Immutable snapshot of a single named metric instrument containing its type, metadata, and all recorded label series.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "name": "Metric series name.",
+      "type": "Instrument kind (counter | up_down_counter | gauge | histogram).",
+      "description": "Optional instrument description.",
+      "unit": "Optional measurement unit.",
+      "values": "Point-in-time CounterValueSnapshot or HistogramValueSnapshot entries."
+    },
     "returns": "",
     "behavior": "Returned by MetricsRegistry.getMetrics() and consumed by MetricExporter.export() and formatPrometheus().",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -5786,7 +6482,20 @@
   "@rovixjs-internal/observability:ObservabilityOptions": {
     "purpose": "Configuration object accepted by createObservabilityManager(), observability(), attachObservability(), and createObservabilityFeature().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "serviceName": "Service name attribute attached to emitted spans and metrics.",
+      "sampler": "Trace sampling strategy (defaults to ParentBasedSampler).",
+      "spanProcessors": "Explicit SpanProcessor instances receiving span lifecycle events.",
+      "spanExporters": "SpanExporter targets automatically wrapped in Simple/Batch processors.",
+      "metricExporters": "MetricExporter targets attached to MetricsRegistry.",
+      "propagateResponseHeaders": "Writes W3C traceparent/tracestate headers onto HTTP responses when true.",
+      "redactHeaders": "Sensitive request headers omitted from captured span attributes.",
+      "redactQueryKeys": "Query parameter keys redacted in span URL attributes.",
+      "recordRequestSize": "Records request size metric bytes when Content-Length is available.",
+      "recordResponseSize": "Records response size metric bytes for emitted bodies.",
+      "maxMetricCardinality": "Cardinality cap forwarded to MetricsRegistryOptions.",
+      "asyncLocalStorage": "Enables AsyncLocalStorage active span tracking during requests."
+    },
     "returns": "",
     "behavior": "Configures serviceName, sampler, spanProcessors, spanExporters, metricExporters, propagateResponseHeaders, redactQueryKeys, and maxMetricCardinality. Note: redactHeaders, recordRequestSize, recordResponseSize, and asyncLocalStorage are declared on this interface in contracts.ts but are not read by middleware.ts.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -5800,7 +6509,19 @@
   "@rovixjs-internal/observability:ReadableSpan": {
     "purpose": "Read-only view of a span exposed to processors and exporters when a span completes.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "name": "Span operation name.",
+      "kind": "SpanKind role (INTERNAL | SERVER | CLIENT | PRODUCER | CONSUMER).",
+      "spanContext": "W3C TraceContext holding traceId, spanId, and flags.",
+      "parentSpanId": "Parent span ID string when created inside an active parent trace.",
+      "startTime": "High-resolution start timestamp in milliseconds.",
+      "endTime": "End timestamp in milliseconds once end() is called.",
+      "durationMs": "Computed span execution duration in milliseconds once ended.",
+      "status": "Final SpanStatus code and optional error message.",
+      "attributes": "Frozen key-value SpanAttributes map attached to the span.",
+      "events": "Chronological SpanEvent annotations recorded during span lifetime.",
+      "ended": "True once end() has finalized this span."
+    },
     "returns": "",
     "behavior": "Passed to SpanProcessor.onEnd() and SpanExporter.export() containing timing, status, attributes, events, and spanContext.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -5814,7 +6535,9 @@
   "@rovixjs-internal/observability:Sampler": {
     "purpose": "Contract for deciding whether a new span should be dropped, recorded only, or recorded and sampled.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "shouldSample": "Decides whether a span should be dropped or recorded based on parent context and attributes."
+    },
     "returns": "",
     "behavior": "Called by Tracer.startSpan() via shouldSample(parentContext, traceId, spanName, spanKind, attributes) returning a SamplingResult.",
     "errors": "Type-only interface; exceptions from custom samplers propagate out of Tracer.startSpan().",
@@ -5830,7 +6553,10 @@
   "@rovixjs-internal/observability:SamplingResult": {
     "purpose": "Output returned by Sampler.shouldSample() specifying the SamplingDecision and optional extra span attributes.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "decision": "SamplingDecision enum outcome (DROP | RECORD_ONLY | RECORD_AND_SAMPLE).",
+      "attributes": "Optional static attributes appended automatically onto sampled spans."
+    },
     "returns": "",
     "behavior": "Tracer merges SamplingResult.attributes over SpanOptions.attributes when creating SpanImpl.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -5843,7 +6569,16 @@
   "@rovixjs-internal/observability:Span": {
     "purpose": "Mutable span interface extending ReadableSpan with methods to annotate attributes, events, exceptions, status, and end timing.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "updateName": "Updates the span name dynamically while still recording.",
+      "setAttribute": "Sets a single typed attribute key-value pair on the span.",
+      "setAttributes": "Merges multiple typed attributes onto the span.",
+      "setStatus": "Sets final SpanStatus code (OK/ERROR) and optional message.",
+      "recordException": "Captures exception details and stack event without halting execution.",
+      "addEvent": "Appends a named point-in-time event annotation onto the span.",
+      "end": "Marks the span complete, computes duration, and triggers processors.",
+      "isRecording": "Returns true if this span is sampled and has not ended."
+    },
     "returns": "",
     "behavior": "Returned by Tracer.startSpan() and passed to startActiveSpan() callbacks; mutators return this for chaining.",
     "errors": "Type-only interface; implemented by SpanImpl.",
@@ -5882,7 +6617,11 @@
   "@rovixjs-internal/observability:SpanEvent": {
     "purpose": "Timestamped named event entry attached to a span with optional event attributes.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "name": "Event name (for example \"exception\" or \"cache.miss\").",
+      "time": "Event timestamp in milliseconds.",
+      "attributes": "Optional structured attributes describing the event."
+    },
     "returns": "",
     "behavior": "Created via Span.addEvent() and Span.recordException() (using event name \"exception\") with performance.now() default timestamps.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -5895,7 +6634,11 @@
   "@rovixjs-internal/observability:SpanExporter": {
     "purpose": "Contract for exporting batches of completed ReadableSpan records to a destination sink.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "export": "Delivers finished ReadableSpan batches to console, memory, or telemetry backends.",
+      "shutdown": "Closes exporter resources gracefully.",
+      "forceFlush": "Exports any buffered spans immediately."
+    },
     "returns": "",
     "behavior": "Driven by SimpleSpanProcessor or BatchSpanProcessor through export(), forceFlush(), and shutdown().",
     "errors": "Built-in SimpleSpanProcessor and BatchSpanProcessor catch and ignore exporter errors.",
@@ -5909,7 +6652,12 @@
   "@rovixjs-internal/observability:SpanOptions": {
     "purpose": "Optional settings for starting a new span including SpanKind, initial attributes, explicit startTime, and parent TraceContext.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "kind": "SpanKind assigned to the new span (default INTERNAL).",
+      "attributes": "Initial SpanAttributes recorded at span creation.",
+      "startTime": "Explicit start timestamp override in milliseconds.",
+      "parent": "Explicit parent TraceContext overriding active async context."
+    },
     "returns": "",
     "behavior": "Passed to Tracer.startSpan() and Tracer.startActiveSpan(); options.parent takes precedence over the explicit parentContext argument.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -5922,7 +6670,12 @@
   "@rovixjs-internal/observability:SpanProcessor": {
     "purpose": "Lifecycle hook contract receiving span start and end notifications and coordinating flushing and shutdown.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "onStart": "Called synchronously when Tracer creates a new Span.",
+      "onEnd": "Called synchronously when Span.end() finishes a span.",
+      "shutdown": "Flushes and tears down processor resources on application stop.",
+      "forceFlush": "Flushes buffered spans immediately."
+    },
     "returns": "",
     "behavior": "Tracer calls onStart(span, parent) for every started span and onEnd(endedSpan) when span.end() is called.",
     "errors": "Type-only interface; built-in processors never throw from onStart/onEnd/forceFlush/shutdown.",
@@ -5936,7 +6689,10 @@
   "@rovixjs-internal/observability:SpanStatus": {
     "purpose": "Status object containing a SpanStatusCode and optional diagnostic message.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "code": "SpanStatusCode (UNSET | OK | ERROR).",
+      "message": "Optional status message explaining ERROR states."
+    },
     "returns": "",
     "behavior": "Defaults to { code: SpanStatusCode.UNSET }; once set to ERROR on SpanImpl, non-ERROR updates are ignored.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -5949,7 +6705,13 @@
   "@rovixjs-internal/observability:TraceContext": {
     "purpose": "Immutable W3C trace context carrier holding traceId, spanId, traceFlags, optional traceState, and optional isRemote flag.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "traceId": "32-character lowercase hex W3C trace identifier.",
+      "spanId": "16-character lowercase hex W3C span identifier.",
+      "traceFlags": "Numeric W3C flags byte (TRACE_FLAGS_SAMPLED = 1, TRACE_FLAGS_NONE = 0).",
+      "traceState": "Optional serialized W3C tracestate vendor header.",
+      "isRemote": "True when parsed from an incoming remote request header."
+    },
     "returns": "",
     "behavior": "Produced by parseTraceParent(), createRootTraceContext(), and Tracer.startSpan() and serialized via serializeTraceParent().",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -5963,7 +6725,13 @@
   "@rovixjs-internal/observability:UpDownCounter": {
     "purpose": "Numeric metric instrument supporting both additive deltas (positive or negative) and direct value assignment.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "name": "Metric instrument identifier string.",
+      "description": "Human-readable HELP summary text.",
+      "unit": "Optional measurement unit.",
+      "add": "Adds a positive or negative delta to the gauge/counter.",
+      "set": "Records an explicit point-in-time numeric value."
+    },
     "returns": "",
     "behavior": "Implemented by UpDownCounterImpl (used for Gauge via createGauge()); enforces maxCardinality with { overflow: \"true\" } fallback on both add() and set().",
     "errors": "Accepts negative deltas without throwing.",
@@ -6054,11 +6822,12 @@
       "generateTraceId",
       "generateSpanId",
       "serializeTraceParent"
-    ]
+    ],
+    "example": "import { createRootTraceContext } from \"@rovixjs-internal/observability\";\n\nconst traceCtx = createRootTraceContext(true);"
   },
   "@rovixjs-internal/observability:generateSpanId": {
     "purpose": "Generates a cryptographically random non-zero 8-byte (16 lowercase hex character) W3C span ID.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "A 16-character lowercase hexadecimal string guaranteed not to be all zeros.",
     "behavior": "Loops with crypto.randomBytes(8).toString(\"hex\") until the result is not \"0000000000000000\".",
@@ -6071,7 +6840,7 @@
   },
   "@rovixjs-internal/observability:generateTraceId": {
     "purpose": "Generates a cryptographically random non-zero 16-byte (32 lowercase hex character) W3C trace ID.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "A 32-character lowercase hexadecimal string guaranteed not to be all zeros.",
     "behavior": "Loops with crypto.randomBytes(16).toString(\"hex\") until the result is not 32 zeros.",
@@ -6277,7 +7046,9 @@
   "@rovixjs-internal/observability:AlwaysOffSampler": {
     "purpose": "Sampler implementation that never records or samples any span.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "shouldSample": "Always returns SamplingDecision.DROP."
+    },
     "returns": "",
     "behavior": "shouldSample() ignores all arguments and returns a frozen SamplingResult with SamplingDecision.NOT_RECORD.",
     "errors": "Throws no runtime errors.",
@@ -6291,7 +7062,9 @@
   "@rovixjs-internal/observability:AlwaysOnSampler": {
     "purpose": "Sampler implementation that always records and samples every span.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "shouldSample": "Always returns SamplingDecision.RECORD_AND_SAMPLE."
+    },
     "returns": "",
     "behavior": "shouldSample() ignores all arguments and returns a frozen SamplingResult with SamplingDecision.RECORD_AND_SAMPLE.",
     "errors": "Throws no runtime errors.",
@@ -6320,7 +7093,8 @@
     "purpose": "Sampler that propagates a parent TraceContext's sampled bit when present, or delegates root spans to a fallback sampler.",
     "visibility": "public",
     "params": {
-      "options": "Optional configuration object containing root?: Sampler (defaults to new AlwaysOnSampler())."
+      "options": "Optional configuration object containing root?: Sampler (defaults to new AlwaysOnSampler()).",
+      "shouldSample": "Respects incoming sampled parent TraceContext, falling back to rootSampler otherwise."
     },
     "returns": "",
     "behavior": "When parentContext is defined, samples if (parentContext.traceFlags & 0x01) === 0x01 and drops otherwise without distinguishing remote vs local parents; when undefined, calls root.shouldSample().",
@@ -6336,7 +7110,8 @@
     "purpose": "Deterministic sampler that samples a configured fraction of traces based on the first 64 bits of traceId.",
     "visibility": "public",
     "params": {
-      "ratio": "Target sampling probability clamped into [0, 1]."
+      "ratio": "Target sampling probability clamped into [0, 1].",
+      "shouldSample": "Deterministically samples traces proportionally to configured ratio using traceId hash."
     },
     "returns": "",
     "behavior": "Exposes get ratio(): number; computes 64-bit threshold via BigInt(Math.floor(clamped * Number(0xffffffffffffffffn))) and samples when BigInt(\"0x\" + traceId.slice(0, 16)) < threshold (note JS Number loses precision above 53 bits). Ignores parentContext.",
@@ -6345,12 +7120,17 @@
       "ParentBasedSampler",
       "Sampler",
       "SamplingDecision"
-    ]
+    ],
+    "example": "import { TraceIdRatioBasedSampler } from \"@rovixjs-internal/observability\";\n\nconst sampler = new TraceIdRatioBasedSampler(0.25);"
   },
   "@rovixjs-internal/observability:ConsoleMetricExporter": {
     "purpose": "MetricExporter that writes formatted metric snapshot lines to process.stdout for local development.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "export": "Writes serialized metric snapshots to stdout.",
+      "shutdown": "No-op shutdown hook satisfying MetricExporter.",
+      "forceFlush": "No-op flush hook satisfying MetricExporter."
+    },
     "returns": "",
     "behavior": "export() prints \"[METRIC] <name> (<type>): <JSON values>\\n\" for each MetricSnapshot; becomes a no-op after shutdown(); forceFlush() is a no-op.",
     "errors": "Throws if JSON.stringify fails on non-serializable values; ignores exports after shutdown.",
@@ -6363,7 +7143,11 @@
   "@rovixjs-internal/observability:ConsoleSpanExporter": {
     "purpose": "SpanExporter that writes JSON-serialized finished span summaries to process.stdout for local development.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "export": "Prints finished ReadableSpan summaries to stdout for local trace debugging.",
+      "shutdown": "No-op shutdown hook satisfying SpanExporter.",
+      "forceFlush": "No-op flush hook satisfying SpanExporter."
+    },
     "returns": "",
     "behavior": "export() prints \"[TRACE] <JSON>\\n\" containing attributes, durationMs, events, name, spanId, status, and traceId; becomes a no-op after shutdown(); forceFlush() is a no-op.",
     "errors": "Throws if JSON.stringify fails on span data (e.g. BigInt in event attributes); ignores exports after shutdown.",
@@ -6377,7 +7161,13 @@
   "@rovixjs-internal/observability:InMemoryMetricExporter": {
     "purpose": "In-memory MetricExporter that stores exported MetricSnapshot records for tests and diagnostics.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "getExportedMetrics": "Returns all MetricSnapshot batches captured since construction or last reset().",
+      "export": "Appends metric snapshots into memory for assertion in tests.",
+      "reset": "Clears all captured metric snapshots.",
+      "shutdown": "Clears internal export state cleanly.",
+      "forceFlush": "No-op flush satisfying MetricExporter."
+    },
     "returns": "",
     "behavior": "Appends exported snapshots while active; getExportedMetrics() returns a frozen shallow copy; reset() clears stored snapshots; shutdown() marks shut down and calls reset().",
     "errors": "Throws no runtime errors; silently ignores export() calls after shutdown().",
@@ -6390,7 +7180,13 @@
   "@rovixjs-internal/observability:InMemorySpanExporter": {
     "purpose": "In-memory SpanExporter that buffers finished ReadableSpan instances for tests and local inspection.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "getFinishedSpans": "Returns all finished ReadableSpan records captured in memory.",
+      "export": "Stores completed spans in memory for automated test verification.",
+      "reset": "Clears all stored finished spans.",
+      "shutdown": "Resets buffered spans cleanly.",
+      "forceFlush": "No-op flush satisfying SpanExporter."
+    },
     "returns": "",
     "behavior": "Default exporter instantiated by createObservabilityManager() when no spanProcessors or spanExporters are configured; getFinishedSpans() returns a frozen copy; reset() clears stored spans; shutdown() disables export and resets.",
     "errors": "Throws no runtime errors; silently ignores export() calls after shutdown().",
@@ -6399,14 +7195,19 @@
       "ConsoleSpanExporter",
       "SimpleSpanProcessor",
       "createObservabilityManager"
-    ]
+    ],
+    "example": "import { InMemorySpanExporter, SimpleSpanProcessor, Tracer } from \"@rovixjs-internal/observability\";\n\nconst exporter = new InMemorySpanExporter();\nconst tracer = new Tracer(\"orders-api\", undefined, { processors: [new SimpleSpanProcessor(exporter)] });"
   },
   "@rovixjs-internal/observability:BatchSpanProcessor": {
     "purpose": "Buffered SpanProcessor that queues ended spans and flushes them in bounded batches on a timer or batch threshold.",
     "visibility": "public",
     "params": {
-      "exporter": "SpanExporter receiving flushed batches.",
-      "options": "Optional BatchSpanProcessorOptions configuring maxQueueSize (default 2048), scheduledDelayMillis (default 5000), and maxExportBatchSize (default 512)."
+      "exporter": "SpanExporter receiving flushed batches of completed spans.",
+      "options": "Batch queue capacity, batch size, and flush schedule options.",
+      "onStart": "Invoked when a span starts.",
+      "onEnd": "Queues finished spans into the internal batch buffer and flushes when full.",
+      "forceFlush": "Immediately exports all queued spans via the configured SpanExporter.",
+      "shutdown": "Stops timers, flushes remaining spans, and shuts down the exporter."
     },
     "returns": "",
     "behavior": "Starts an unref()ed setInterval timer; onEnd() silently drops new spans when queue.length >= maxQueueSize or shut down, and triggers async batch flush when queue reaches maxExportBatchSize; forceFlush() drains the queue sequentially; shutdown() stops the timer, flushes, and shuts down the exporter.",
@@ -6416,13 +7217,18 @@
       "SimpleSpanProcessor",
       "SpanProcessor",
       "SpanExporter"
-    ]
+    ],
+    "example": "import { BatchSpanProcessor, InMemorySpanExporter } from \"@rovixjs-internal/observability\";\n\nconst processor = new BatchSpanProcessor(new InMemorySpanExporter(), { maxExportBatchSize: 64 });"
   },
   "@rovixjs-internal/observability:SimpleSpanProcessor": {
     "purpose": "SpanProcessor that immediately forwards each completed span to its configured SpanExporter on span end.",
     "visibility": "public",
     "params": {
-      "exporter": "SpanExporter receiving single-element [span] arrays upon span end."
+      "exporter": "SpanExporter receiving single-element [span] arrays upon span end.",
+      "onStart": "No-op onStart lifecycle callback.",
+      "onEnd": "Exports each completed span immediately on end().",
+      "shutdown": "Shuts down the underlying SpanExporter cleanly.",
+      "forceFlush": "Forces flush on the underlying SpanExporter."
     },
     "returns": "",
     "behavior": "Default processor wrapper used by createObservabilityManager() for spanExporters; onStart() is a no-op, onEnd() invokes exporter.export([span]) without awaiting, and shutdown()/forceFlush() forward to the exporter idempotently.",
@@ -6437,7 +7243,11 @@
   "@rovixjs-internal/observability:BatchSpanProcessorOptions": {
     "purpose": "Configuration options controlling queue capacity, flush interval, and batch size for BatchSpanProcessor.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "maxQueueSize": "Maximum spans buffered in memory before dropping oldest items.",
+      "scheduledDelayMillis": "Interval in milliseconds between automatic background batch flushes.",
+      "maxExportBatchSize": "Maximum number of spans exported in a single batch call."
+    },
     "returns": "",
     "behavior": "Passed as the optional second constructor parameter to BatchSpanProcessor.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -6452,7 +7262,24 @@
     "params": {
       "name": "Initial span name.",
       "spanContext": "Immutable TraceContext assigned to this span.",
-      "options": "Span construction options including optional parentSpanId, kind (default INTERNAL), startTime (default performance.now()), recording (default true), attributes, and required onEnd callback."
+      "options": "Span construction options including optional parentSpanId, kind (default INTERNAL), startTime (default performance.now()), recording (default true), attributes, and required onEnd callback.",
+      "updateName": "Updates the span name while recording.",
+      "kind": "SpanKind role assigned to this span.",
+      "parentSpanId": "Parent span ID if created under a parent trace.",
+      "startTime": "Span start timestamp in milliseconds.",
+      "endTime": "Span completion timestamp once ended.",
+      "durationMs": "Elapsed span duration in milliseconds.",
+      "status": "Current SpanStatus record.",
+      "attributes": "Captured attributes map.",
+      "events": "Captured chronological events array.",
+      "ended": "True once end() has been called.",
+      "isRecording": "True if sampled and open for mutation.",
+      "setAttribute": "Sets a single span attribute.",
+      "setAttributes": "Sets multiple span attributes.",
+      "setStatus": "Sets the span status.",
+      "recordException": "Records an exception event onto the span.",
+      "addEvent": "Appends a named timestamped event.",
+      "end": "Ends the span and invokes registered processors."
     },
     "returns": "",
     "behavior": "Mutators (except updateName, which only checks !ended) no-op when ended or not recording; setStatus refuses to overwrite ERROR with non-ERROR; recordException redacts secrets in message/stacktrace, adds an \"exception\" event, and sets ERROR; end() is idempotent, rounds durationMs to 2 decimals, and invokes onEnd(this).",
@@ -6470,7 +7297,9 @@
     "params": {
       "name": "Instrumentation scope or service name exposed via tracer.name.",
       "version": "Optional instrumentation/service version exposed via tracer.version.",
-      "options": "Optional TracerOptions configuring sampler (default PARENT_BASED) and processors (default [])."
+      "options": "Optional TracerOptions configuring sampler (default PARENT_BASED) and processors (default []).",
+      "startSpan": "Creates a new manually ended Span with optional options and parent context.",
+      "startActiveSpan": "Runs fn inside an active span lifecycle, recording errors and calling span.end() automatically."
     },
     "returns": "",
     "behavior": "startSpan() resolves parent via options.parent ?? parentContext, reuses traceId or generates a new one, runs sampler.shouldSample(), merges SamplingResult.attributes over options.attributes, notifies all processor.onStart() hooks, and hooks end() to processor.onEnd(). startActiveSpan() wraps async/sync fn, sets status OK if UNSET, records/rethrows errors, and ends the span (does not bind ALS automatically).",
@@ -6487,7 +7316,10 @@
   "@rovixjs-internal/observability:TracerOptions": {
     "purpose": "Configuration options for Tracer specifying a Sampler and readonly array of SpanProcessor instances.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "sampler": "Sampling policy applied to root and child spans.",
+      "processors": "Ordered SpanProcessor list notified on span start and completion."
+    },
     "returns": "",
     "behavior": "Passed as the optional third argument to new Tracer().",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -6501,7 +7333,14 @@
     "purpose": "Registry creating and caching Counter, Gauge (UpDownCounter), and Histogram instruments with cardinality protection and exporter flushing.",
     "visibility": "public",
     "params": {
-      "options": "Optional MetricsRegistryOptions specifying maxCardinality (default 1000) and exporters (default [])."
+      "options": "Optional MetricsRegistryOptions specifying maxCardinality (default 1000) and exporters (default []).",
+      "createCounter": "Creates or returns a monotonic Counter instrument.",
+      "createGauge": "Creates or returns an UpDownCounter / gauge tracking reversible values.",
+      "createHistogram": "Creates or returns a bucketed Histogram distribution instrument.",
+      "getMetrics": "Captures a frozen array of MetricSnapshot records across all instruments.",
+      "flush": "Exports current metric snapshots through configured MetricExporter targets.",
+      "reset": "Clears recorded series values across registered metrics.",
+      "shutdown": "Flushes final metrics and shuts down all attached exporters."
     },
     "returns": "",
     "behavior": "Caches instruments per type by name (returning existing instances on repeat create* calls without updating options), enforces maxCardinality per instrument using an overflow bucket ({ overflow: \"true\" }), exposes frozen MetricSnapshot lists via getMetrics(), resets series via reset(), and exports via flush()/shutdown().",
@@ -6518,7 +7357,10 @@
   "@rovixjs-internal/observability:MetricsRegistryOptions": {
     "purpose": "Configuration options for MetricsRegistry controlling per-instrument label cardinality limits and MetricExporter targets.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "maxCardinality": "Unique label series limit per metric before collapsing overflow attributes.",
+      "exporters": "MetricExporter targets invoked on flush() / shutdown()."
+    },
     "returns": "",
     "behavior": "Passed to new MetricsRegistry(); defaults maxCardinality to 1000 and exporters to [].",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -6555,11 +7397,12 @@
       "createPrometheusMetricsHandler",
       "MetricsRegistry",
       "MetricSnapshot"
-    ]
+    ],
+    "example": "import { formatPrometheus, MetricsRegistry } from \"@rovixjs-internal/observability\";\n\nconst metrics = new MetricsRegistry();\nmetrics.createCounter(\"jobs_total\").add(1);\nconst exposition = formatPrometheus(metrics);"
   },
   "@rovixjs-internal/observability:disableAsyncLocalStorage": {
     "purpose": "Disables global AsyncLocalStorage span propagation by clearing the singleton AsyncLocalStorage instance.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "void.",
     "behavior": "Sets the module-level AsyncLocalStorage instance to undefined so runWithSpan() executes directly and getCurrentSpan()/getCurrentTraceContext() return undefined.",
@@ -6572,7 +7415,7 @@
   },
   "@rovixjs-internal/observability:enableAsyncLocalStorage": {
     "purpose": "Opts in to global Node.js AsyncLocalStorage tracking for active spans across async call chains.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "void.",
     "behavior": "Lazily allocates a singleton AsyncLocalStorage<Span> if not already enabled; disabled by default to avoid overhead unless explicitly called.",
@@ -6598,7 +7441,8 @@
       "hasActiveSpan",
       "getCurrentSpan",
       "getTraceContext"
-    ]
+    ],
+    "example": "import { getActiveSpan } from \"@rovixjs-internal/observability\";\n\nfunction readSpan(ctx: object) {\n  return getActiveSpan(ctx);\n}"
   },
   "@rovixjs-internal/observability:getCurrentSpan": {
     "purpose": "Returns the current Span stored in AsyncLocalStorage for the active asynchronous execution context.",
@@ -6675,7 +7519,7 @@
   },
   "@rovixjs-internal/observability:isAsyncLocalStorageEnabled": {
     "purpose": "Reports whether global AsyncLocalStorage span propagation is currently enabled.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "true if enableAsyncLocalStorage() is active; false if disabled or not yet enabled.",
     "behavior": "Checks whether the internal AsyncLocalStorage singleton is defined.",
@@ -6700,11 +7544,12 @@
       "enableAsyncLocalStorage",
       "getCurrentSpan",
       "observability"
-    ]
+    ],
+    "example": "import { runWithSpan, Tracer } from \"@rovixjs-internal/observability\";\n\nconst tracer = new Tracer(\"orders-api\");\nconst span = tracer.startSpan(\"work\");\nawait runWithSpan(span, () => \"done\");\nspan.end();"
   },
   "@rovixjs-internal/observability:setActiveSpan": {
     "purpose": "Attaches an active Span and its TraceContext to a target object via WeakMap and an enumerable \"span\" property.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "target": "Target context or request object.",
       "span": "Active Span to associate with target."
@@ -6720,7 +7565,7 @@
   },
   "@rovixjs-internal/observability:setMetricsRegistry": {
     "purpose": "Attaches a MetricsRegistry to a target object via WeakMap and an enumerable \"metrics\" property.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "target": "Target context or request object.",
       "registry": "MetricsRegistry instance to associate with target."
@@ -6736,7 +7581,7 @@
   },
   "@rovixjs-internal/observability:setTraceContext": {
     "purpose": "Attaches a TraceContext to a target object via WeakMap and an enumerable \"trace\" property.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "target": "Target context or request object.",
       "context": "TraceContext to associate with target."
@@ -6804,7 +7649,9 @@
   "@rovixjs-internal/observability:ApplicationWithUse": {
     "purpose": "Minimal structural interface representing an application or router with a .use() middleware registration method.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "use": "Minimal middleware-mounting structural contract implemented by NodeHttpApplication and HttpRouter."
+    },
     "returns": "",
     "behavior": "Accepted as the first parameter to attachObservability().",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -6816,7 +7663,12 @@
   "@rovixjs-internal/observability:ObservabilityManager": {
     "purpose": "Coordinator interface exposing a Tracer, MetricsRegistry, and asynchronous forceFlush() and shutdown() methods.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "tracer": "Configured Tracer instance starting request and custom spans.",
+      "metrics": "Configured MetricsRegistry collecting request and domain metrics.",
+      "shutdown": "Flushes and shuts down tracer processors and metrics exporters in order.",
+      "forceFlush": "Forces immediate export across active span processors and metrics exporters."
+    },
     "returns": "",
     "behavior": "Returned by createObservabilityManager() and attachObservability(), and accepted directly by observability() and createObservabilityFeature().",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -6884,12 +7736,17 @@
       "TRACER_TOKEN",
       "METRICS_TOKEN",
       "createObservabilityManager"
-    ]
+    ],
+    "example": "import { createObservabilityFeature, createObservabilityManager } from \"@rovixjs-internal/observability\";\n\nconst manager = createObservabilityManager({ serviceName: \"orders-api\" });\nconst obsFeature = createObservabilityFeature({ global: true, manager });"
   },
   "@rovixjs-internal/observability:ObservabilityFeatureOptions": {
     "purpose": "Options extending ObservabilityOptions for customizing the DI feature created by createObservabilityFeature().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "name": "Optional feature identifier overriding default \"observability\".",
+      "global": "Exposes OBSERVABILITY_TOKEN, TRACER_TOKEN, and METRICS_TOKEN globally when true.",
+      "manager": "Existing ObservabilityManager instance bound into Core DI lifecycle."
+    },
     "returns": "",
     "behavior": "Adds optional name, global, and pre-constructed manager fields to ObservabilityOptions.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -6917,7 +7774,7 @@
   },
   "@rovixjs-internal/cli:handleDoctorCommand": {
     "purpose": "Executes the `rovix doctor` subcommand, parsing flags and printing either JSON or formatted human-readable diagnostics.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "argv": "CLI arguments following the \"doctor\" subcommand."
     },
@@ -6933,7 +7790,7 @@
   },
   "@rovixjs-internal/cli:printDoctorHelp": {
     "purpose": "Prints usage, description, and available flags for the `rovix doctor` command to stdout.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "void.",
     "behavior": "Documents --cwd <path>, --json, and --help/-h using TTY-aware ANSI colors.",
@@ -6945,7 +7802,7 @@
   },
   "@rovixjs-internal/cli:handleGenerateCommand": {
     "purpose": "Parses `rovix generate` (or `g`) arguments, resolves ProjectContext, invokes the matching generator, and logs results.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "argv": "CLI arguments following \"generate\" or \"g\"."
     },
@@ -6961,7 +7818,7 @@
   },
   "@rovixjs-internal/cli:printGenerateHelp": {
     "purpose": "Prints usage, supported generator aliases, options, and examples for `rovix generate` to stdout.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "void.",
     "behavior": "Documents all 8 generator types, --style, --directory, --cwd, --overwrite, --dry-run, --package-scope, and --help/-h.",
@@ -6973,7 +7830,7 @@
   },
   "@rovixjs-internal/cli:printMainHelp": {
     "purpose": "Prints top-level `rovix` CLI usage, commands, and global flags to stdout.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "void.",
     "behavior": "Invoked by runCli() for empty arguments, help/--help/-h, or after unknown-command errors.",
@@ -6986,7 +7843,7 @@
   },
   "@rovixjs-internal/cli:getCliVersion": {
     "purpose": "Reads the CLI package version string from the package.json manifest relative to the compiled module.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "Promise resolving to the package.json version string, or \"0.0.0\" if unavailable or unreadable.",
     "behavior": "Reads ../../package.json relative to import.meta.url and parses its version property.",
@@ -6998,7 +7855,7 @@
   },
   "@rovixjs-internal/cli:printCliVersion": {
     "purpose": "Prints the formatted `rovix v<version>` string to stdout.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "Promise<void>.",
     "behavior": "Awaits getCliVersion() and logs `rovix v${version}`.",
@@ -7039,7 +7896,8 @@
       "GenerateResult",
       "generateRoute",
       "runGenerator"
-    ]
+    ],
+    "example": "import { generateController } from \"@rovixjs-internal/cli\";\n\nconst out = await generateController({\n  name: \"users\",\n  type: \"controller\",\n  style: \"class\",\n  projectRoot: \"/tmp/app\",\n  dryRun: true,\n});"
   },
   "@rovixjs-internal/cli:generateFeature": {
     "purpose": "Generates a RovixJS feature module file combining defineFeature() and a functional route registration helper.",
@@ -7054,7 +7912,8 @@
       "GenerateOptions",
       "GenerateResult",
       "runGenerator"
-    ]
+    ],
+    "example": "import { generateFeature } from \"@rovixjs-internal/cli\";\n\nconst out = await generateFeature({\n  name: \"billing\",\n  type: \"feature\",\n  style: \"functional\",\n  projectRoot: \"/tmp/app\",\n  dryRun: true,\n});"
   },
   "@rovixjs-internal/cli:generateGuard": {
     "purpose": "Generates a Bearer-token authorization guard middleware in functional style (default) or class style.",
@@ -7063,14 +7922,15 @@
       "options": "GenerateOptions specifying name, projectRoot, optional style (default \"functional\"), directory, packageScope, dryRun, and overwrite."
     },
     "returns": "Promise resolving to a GenerateResult for <kebab>.guard.ts.",
-    "behavior": "Outputs into options.directory or src/guards/<kebab>.guard.ts importing UnauthorizedError from <scope>/http. Default functional output is erasableSyntaxOnly-compatible, whereas --style class emits constructor(private readonly options: ...) parameter property syntax which fails under erasableSyntaxOnly: true.",
+    "behavior": "Outputs into options.directory or src/guards/<kebab>.guard.ts importing UnauthorizedError from <scope>/http. Both functional and class templates use erasableSyntaxOnly-compatible explicit field declarations.",
     "errors": "Throws Error on invalid name or path escape outside projectRoot; returns success: false on existing-file conflict without overwrite.",
     "related": [
       "generateMiddleware",
       "GenerateOptions",
       "GenerateResult",
       "runGenerator"
-    ]
+    ],
+    "example": "import { generateGuard } from \"@rovixjs-internal/cli\";\n\nconst preview = await generateGuard({\n  name: \"admin-auth\",\n  type: \"guard\",\n  style: \"class\",\n  projectRoot: \"/tmp/app\",\n  dryRun: true,\n});"
   },
   "@rovixjs-internal/cli:generateMiddleware": {
     "purpose": "Generates transport-neutral HTTP middleware timing templates in functional style (default) or class style.",
@@ -7153,7 +8013,7 @@
   },
   "@rovixjs-internal/cli:generatorMap": {
     "purpose": "Lookup table mapping each GeneratorType string to its corresponding generator function.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "",
     "behavior": "Maps controller, feature, guard, middleware, repository, route, service, and validator to generate* functions; used by runGenerator().",
@@ -7206,7 +8066,14 @@
   "@rovixjs-internal/cli:DoctorDiagnostic": {
     "purpose": "Single audit finding returned by `rovix doctor` describing category, status, title, message, optional file path, and remediation.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "category": "Diagnostic group: project | dependencies | configuration | structure | runtime.",
+      "file": "Optional path to package.json, tsconfig.json, or inspected source directory.",
+      "message": "Detailed human-readable finding explanation.",
+      "remediation": "Actionable guidance displayed when status is \"warn\" or \"error\".",
+      "status": "Check outcome: pass | warn | error | info.",
+      "title": "Concise check heading printed by rovix doctor."
+    },
     "returns": "",
     "behavior": "Collected in DoctorReport.diagnostics and serialized directly by `rovix doctor --json`.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7233,7 +8100,15 @@
   "@rovixjs-internal/cli:DoctorReport": {
     "purpose": "Aggregated diagnostic report returned by runDoctor() and emitted as JSON by `rovix doctor --json`.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "diagnostics": "Ordered array of all DoctorDiagnostic items across the 5 audit categories.",
+      "errorCount": "Total diagnostics with status \"error\".",
+      "infoCount": "Total informational diagnostics.",
+      "isHealthy": "True iff errorCount === 0.",
+      "passCount": "Total passing diagnostic checks.",
+      "projectRoot": "Resolved project root directory audited by runDoctor().",
+      "warnCount": "Total diagnostics with status \"warn\"."
+    },
     "returns": "",
     "behavior": "Contains diagnostics[], passCount, warnCount, errorCount, infoCount, isHealthy (errorCount === 0), and projectRoot.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7246,7 +8121,10 @@
   "@rovixjs-internal/cli:GeneratedFile": {
     "purpose": "Represents a single generated file entry with its relative/target path and rendered string content.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "content": "Rendered UTF-8 TypeScript file contents.",
+      "path": "Relative destination file path inside target projectRoot."
+    },
     "returns": "",
     "behavior": "Returned inside GenerateResult.files even during --dry-run.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7258,7 +8136,16 @@
   "@rovixjs-internal/cli:GenerateOptions": {
     "purpose": "Input options controlling generator type, identifier name, target root, programming style, package scope, dry-run, and overwrite behavior.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "directory": "Optional custom output directory overriding src/<plural>/ convention.",
+      "dryRun": "When true, computes generated files without writing to disk.",
+      "name": "Component identifier (validated against traversal and normalized to kebab/Pascal case).",
+      "overwrite": "Permits replacing existing destination files when true (default false).",
+      "packageScope": "Import scope written into generated files (\"@rovixjs\" or \"@rovixjs-internal\").",
+      "projectRoot": "Project root boundary path enforced by generator path guards.",
+      "style": "Code generation track: \"functional\" or \"class\".",
+      "type": "GeneratorType target (controller | route | service | repository | middleware | guard | validator | feature)."
+    },
     "returns": "",
     "behavior": "Passed to runGenerator() and individual generate* functions.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7272,7 +8159,13 @@
   "@rovixjs-internal/cli:GenerateResult": {
     "purpose": "Outcome summary returned by all CLI generators detailing success status, generated files, writtenFiles, skippedFiles, and optional error.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "error": "Human-readable conflict or validation error message when success is false.",
+      "files": "Rendered GeneratedFile descriptors (paths and contents).",
+      "skippedFiles": "Files skipped during generation (for example on non-overwrite collisions).",
+      "success": "True when generation succeeded without conflicts or errors.",
+      "writtenFiles": "Paths actually persisted to disk (empty on --dry-run)."
+    },
     "returns": "",
     "behavior": "When existing files are skipped and writtenFiles is empty, success is false and error describes the --overwrite conflict.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7310,7 +8203,13 @@
   "@rovixjs-internal/cli:ProjectContext": {
     "purpose": "Resolved metadata about a RovixJS project including root directory, parsed package.json, detected package scope, and TypeScript presence.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "hasTypeScript": "True when tsconfig.json exists or typescript is declared.",
+      "packageJson": "Parsed root package.json manifest object.",
+      "packageJsonPath": "Absolute path to the detected package.json.",
+      "packageScope": "Inferred package scope (\"@rovixjs\" vs \"@rovixjs-internal\").",
+      "projectRoot": "Absolute path of the discovered project root directory."
+    },
     "returns": "",
     "behavior": "Returned by resolveProjectContext() and consumed by handleGenerateCommand() and runDoctor().",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7321,7 +8220,7 @@
   },
   "@rovixjs-internal/cli:findProjectRoot": {
     "purpose": "Walks upward from startDir to locate the nearest directory containing a package.json file.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "startDir": "Starting directory path; defaults to process.cwd()."
     },
@@ -7335,7 +8234,7 @@
   },
   "@rovixjs-internal/cli:resolveProjectContext": {
     "purpose": "Discovers the project root, parses package.json, checks tsconfig.json, and infers @rovixjs vs @rovixjs-internal package scope.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "targetDir": "Starting directory to inspect; defaults to process.cwd()."
     },
@@ -7420,7 +8319,18 @@
   "create-rovixjs:ProjectPlan": {
     "purpose": "Complete resolved scaffolding specification consumed by template composition and generateProject().",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "projectName": "Validated npm package name for the scaffolded project.",
+      "targetDirectory": "Resolved destination directory path.",
+      "starter": "Selected starter archetype (\"minimal\" | \"database\").",
+      "database": "Selected database option (\"none\" | \"prisma\" | \"drizzle\" | \"mongoose\").",
+      "dialect": "Optional SQL dialect applied to Prisma/Drizzle starters.",
+      "packageManager": "Chosen package manager used for install and README scripts.",
+      "installDependencies": "Whether dependency installation executes after publishing templates.",
+      "initializeGit": "Whether an initial Git repository is initialized.",
+      "dryRun": "Optional dry-run simulation toggle.",
+      "packageScope": "Target import scope written across starter dependencies and source files."
+    },
     "returns": "",
     "behavior": "Produced by compileProjectPlan(), runInteractiveWizard(), or parsed directly from a --plan JSON file.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7434,7 +8344,18 @@
   "create-rovixjs:ProjectScaffoldResult": {
     "purpose": "Structured summary returned by generateProject() reporting created files and install/git outcomes.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "projectName": "Created project package name.",
+      "targetDirectory": "Final destination directory path.",
+      "filesCreated": "Relative paths of all rendered project files.",
+      "starter": "Starter archetype applied.",
+      "database": "Database adapter applied.",
+      "dialect": "SQL dialect applied when relevant.",
+      "packageManager": "Package manager used during scaffolding.",
+      "installExecuted": "True if dependency installation was attempted.",
+      "installSucceeded": "True if dependency installation completed cleanly.",
+      "gitInitialized": "True if Git initialization succeeded."
+    },
     "returns": "",
     "behavior": "Passed to printSuccessSummary() to print next steps and warn if dependency installation failed.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7447,7 +8368,22 @@
   "create-rovixjs:CliOptions": {
     "purpose": "Parsed raw CLI flags, positional project name, or --plan metadata prior to compilation into a ProjectPlan.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "projectName": "Optional positional project directory/name parsed from CLI arguments.",
+      "targetDirectory": "Resolved absolute or relative destination directory path.",
+      "starter": "Requested template archetype (\"minimal\" | \"database\").",
+      "database": "Selected database integration (\"none\" | \"prisma\" | \"drizzle\" | \"mongoose\").",
+      "dialect": "Selected SQL dialect for Prisma or Drizzle (\"postgresql\" | \"mysql\" | \"sqlite\").",
+      "packageManager": "Target package manager (\"pnpm\" | \"npm\" | \"yarn\").",
+      "install": "Boolean flag overriding automatic dependency installation.",
+      "git": "Boolean flag controlling automatic git init + initial commit.",
+      "planPath": "Optional JSON plan file path supplied via --plan.",
+      "yes": "Skips interactive wizard prompts using compiled defaults when true.",
+      "dryRun": "Simulates scaffolding and prints plan without creating files.",
+      "packageScope": "Explicit package import scope (\"@rovixjs\" | \"@rovixjs-internal\").",
+      "help": "Displays CLI usage instructions when true.",
+      "version": "Displays create-rovixjs version string when true."
+    },
     "returns": "",
     "behavior": "Returned by parseCliArguments() and consumed by compileProjectPlan() or runInteractiveWizard().",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7475,7 +8411,7 @@
   },
   "create-rovixjs:resolveProjectPath": {
     "purpose": "Normalizes and resolves a target project path against an explicit or current working directory.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "targetPath": "Relative or absolute destination directory path.",
       "cwd": "Base directory used when targetPath is relative; defaults to process.cwd()."
@@ -7491,7 +8427,7 @@
   },
   "create-rovixjs:validateSymlinkBoundary": {
     "purpose": "Verifies that an existing target path is not an external symbolic link pointing outside its resolved path.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "targetPath": "Destination directory path to check before scaffolding."
     },
@@ -7506,7 +8442,10 @@
   "create-rovixjs:ValidationResult": {
     "purpose": "Result object returned by validateProjectName() indicating validity and an optional diagnostic error message.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "valid": "True when the candidate project name passes npm/path safety checks.",
+      "error": "Validation failure explanation when valid is false."
+    },
     "returns": "",
     "behavior": "Used by compileProjectPlan() and runInteractiveWizard() to enforce safe npm package names.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7516,7 +8455,7 @@
   },
   "create-rovixjs:evaluateDestinationDirectory": {
     "purpose": "Enforces destination directory policy allowing only non-existent or completely empty directories.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "targetPath": "Candidate project output directory."
     },
@@ -7532,7 +8471,12 @@
   "create-rovixjs:DirectoryEvaluation": {
     "purpose": "Evaluation result describing whether a target directory exists, is empty, and is allowed for scaffolding.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "allowed": "True when destination does not exist yet or is completely empty.",
+      "exists": "Whether target directory already exists on disk.",
+      "isEmpty": "Whether an existing target directory contains zero entries.",
+      "reason": "Diagnostic explanation when allowed is false."
+    },
     "returns": "",
     "behavior": "Returned by evaluateDestinationDirectory().",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7542,7 +8486,7 @@
   },
   "create-rovixjs:createStagingSession": {
     "purpose": "Creates a sibling temporary staging directory on the same filesystem volume for atomic project publishing and signal cleanup.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "destinationDirectory": "Final target directory where the staged project will be published."
     },
@@ -7557,7 +8501,7 @@
   },
   "create-rovixjs:verifyStagingIntegrity": {
     "purpose": "Validates required files, package.json metadata, and tsconfig.json syntax inside a staging directory before publishing.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "stagingDirectory": "Path to the temporary staging directory.",
       "requiredRelativePaths": "List of relative file paths that must exist in stagingDirectory."
@@ -7572,8 +8516,13 @@
   },
   "create-rovixjs:StagingSession": {
     "purpose": "Handle representing an active sibling staging directory with atomic publish() and idempotent cleanup() methods.",
-    "visibility": "public",
-    "params": {},
+    "visibility": "internal",
+    "params": {
+      "stagingDirectory": "Temporary sibling directory where template files are staged atomically.",
+      "destinationDirectory": "Intended final project destination directory.",
+      "cleanup": "Removes temporary staging directory on error or cancellation.",
+      "publish": "Atomically moves verified staged files into destinationDirectory."
+    },
     "returns": "",
     "behavior": "Returned by createStagingSession() and managed by generateProject().",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7584,7 +8533,7 @@
   },
   "create-rovixjs:detectPackageManager": {
     "purpose": "Detects the active or installed package manager (pnpm, yarn, or npm).",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "Detected PackageManager (\"pnpm\", \"yarn\", or \"npm\").",
     "behavior": "Checks process.env.npm_config_user_agent prefix (pnpm/, yarn/, npm/), then probes `pnpm --version` and `yarn --version` via spawnSync, defaulting to \"npm\".",
@@ -7597,7 +8546,7 @@
   },
   "create-rovixjs:runPackageManagerInstall": {
     "purpose": "Executes `<packageManager> install` inside a scaffolded project directory without throwing on non-zero exits.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "packageManager": "PackageManager binary to invoke (\"npm\", \"pnpm\", or \"yarn\").",
       "targetDirectory": "Working directory of the generated project."
@@ -7614,7 +8563,10 @@
   "create-rovixjs:InstallResult": {
     "purpose": "Outcome object returned by runPackageManagerInstall() indicating install success and optional failure message.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "error": "Error message captured if package manager installation failed or was unavailable.",
+      "success": "True when dependency installation exited cleanly with status 0."
+    },
     "returns": "",
     "behavior": "Inspected by generateProject() to populate installSucceeded and warn on install failure without rolling back files.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7625,7 +8577,7 @@
   },
   "create-rovixjs:initializeGitRepository": {
     "purpose": "Initializes a Git repository in the scaffolded project and creates an initial commit.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "targetDirectory": "Directory of the newly generated project."
     },
@@ -7640,7 +8592,10 @@
   "create-rovixjs:GitResult": {
     "purpose": "Outcome object returned by initializeGitRepository() indicating success and optional error details.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "error": "Captured git command failure reason if initialization did not succeed.",
+      "success": "True if git repository initialization succeeded."
+    },
     "returns": "",
     "behavior": "Used by generateProject() to set ProjectScaffoldResult.gitInitialized.",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7651,7 +8606,7 @@
   },
   "create-rovixjs:printWelcomeBanner": {
     "purpose": "Prints the styled RovixJS initializer welcome banner to stdout.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "void.",
     "behavior": "Called by runCli() after argument parsing when not printing --version.",
@@ -7664,7 +8619,7 @@
   },
   "create-rovixjs:printPlanSummary": {
     "purpose": "Prints a human-readable summary of the resolved ProjectPlan before project generation starts.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "plan": "Resolved ProjectPlan to display."
     },
@@ -7679,7 +8634,7 @@
   },
   "create-rovixjs:printSuccessSummary": {
     "purpose": "Prints the completion summary, install warning (if any), and tailored next-step CLI commands after scaffolding.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "result": "ProjectScaffoldResult returned by generateProject()."
     },
@@ -7720,7 +8675,7 @@
       "runCli",
       "printHelp"
     ],
-    "example": "import { parseCliArguments } from \"create-rovixjs\";\n\nconst parsed = await parseCliArguments([\"my-api\", \"--starter\", \"minimal\", \"--skip-install\", \"--yes\"]);\nconsole.log(parsed.projectName, parsed.yes);"
+    "example": "import { parseCliArguments } from \"create-rovixjs\";\n\nconst opts = await parseCliArguments([\"my-api\", \"--starter\", \"minimal\", \"--skip-install\", \"--yes\"]);"
   },
   "create-rovixjs:compileProjectPlan": {
     "purpose": "Validates CliOptions and fills in all defaults to produce a deterministic ProjectPlan.",
@@ -7737,11 +8692,11 @@
       "parseCliArguments",
       "validateProjectName"
     ],
-    "example": "import { compileProjectPlan } from \"create-rovixjs\";\n\nconst plan = compileProjectPlan({\n  projectName: \"orders-api\",\n  starter: \"database\",\n  database: \"drizzle\",\n  dialect: \"postgresql\",\n  packageManager: \"pnpm\",\n  install: false,\n  git: true,\n});\nconsole.log(plan.starter, plan.packageScope);"
+    "example": "import { compileProjectPlan } from \"create-rovixjs\";\n\nconst plan = compileProjectPlan({\n  projectName: \"orders-api\",\n  starter: \"minimal\",\n  packageManager: \"pnpm\",\n  install: false,\n  git: false,\n  yes: true,\n});"
   },
   "create-rovixjs:printHelp": {
     "purpose": "Prints create-rovixjs CLI usage, options, and invocation examples to stdout.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {},
     "returns": "void.",
     "behavior": "Documents -s/--starter, -d/--database, --dialect, -p/--package-manager, --install/--skip-install, --git/--skip-git, --plan, -y/--yes, --dry-run, -h/--help, and -v/--version (note --package-scope is omitted from help text).",
@@ -7753,7 +8708,7 @@
   },
   "create-rovixjs:runInteractiveWizard": {
     "purpose": "Prompts the user interactively via readline for project name, starter, database/dialect, package manager, install, and git preferences.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "options": "Initial CliOptions whose specified fields pre-fill or skip matching prompts."
     },
@@ -7787,7 +8742,10 @@
   "create-rovixjs:TemplateFile": {
     "purpose": "Interface representing a single scaffolded file with its relative output path and full text content.",
     "visibility": "public",
-    "params": {},
+    "params": {
+      "path": "Relative POSIX file path inside the generated project.",
+      "content": "Rendered file contents written cleanly with LF endings."
+    },
     "returns": "",
     "behavior": "Produced by TemplateGenerator implementations and composeTemplateFiles().",
     "errors": "Type-only interface; throws no runtime errors.",
@@ -7811,7 +8769,7 @@
   },
   "create-rovixjs:getPackageScope": {
     "purpose": "Resolves the npm package scope (\"@rovixjs\" or \"@rovixjs-internal\") used inside generated imports and package.json.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "plan": "ProjectPlan optionally carrying packageScope."
     },
@@ -7837,7 +8795,8 @@
       "getPackageScope",
       "composeTemplateFiles",
       "ProjectPlan"
-    ]
+    ],
+    "example": "import { compileProjectPlan, composePackageJson } from \"create-rovixjs\";\n\nconst plan = compileProjectPlan({ projectName: \"api\", starter: \"minimal\", packageManager: \"pnpm\", install: false, git: false });\nconst pkg = composePackageJson(plan);"
   },
   "create-rovixjs:composeTemplateFiles": {
     "purpose": "Assembles the complete array of TemplateFile objects for a ProjectPlan including base files, starter files, and package.json.",
@@ -7846,18 +8805,19 @@
       "plan": "ProjectPlan selecting minimal vs prisma/drizzle/mongoose template composition."
     },
     "returns": "Array of TemplateFile entries ready to preview or write to staging.",
-    "behavior": "Combines generateBaseFiles() (tsconfig without erasableSyntaxOnly, vitest config, gitignore, prettierrc, server.ts, config.ts), starter files, and serialized package.json. Note: database starters (prisma, drizzle, mongoose) pass handler: (req) => router.handle(req) alongside bodyParser: true and observability: observability() to createNodeHttpApplication(), which bypasses compileAppRouter in @rovixjs-internal/node (so bodyParser and observability are not mounted), and emit UserService constructor parameter properties.",
+    "behavior": "Combines generateBaseFiles() (tsconfig with strict: true and module: NodeNext, vitest config, gitignore, prettierrc, server.ts, config.ts), starter files, and serialized package.json. Database starters (prisma, drizzle, mongoose) wire routes via routes: (routes) => { ... } so built-in bodyParser and observability middlewares execute, and declare explicit UserService fields compatible with erasableSyntaxOnly.",
     "errors": "Throws no runtime errors; if starter === \"database\" with database === \"none\", only base files and package.json are returned.",
     "related": [
       "TemplateFile",
       "composePackageJson",
       "renderTemplatesToDirectory",
       "generateProject"
-    ]
+    ],
+    "example": "import { compileProjectPlan, composeTemplateFiles } from \"create-rovixjs\";\n\nconst plan = compileProjectPlan({ projectName: \"api\", starter: \"minimal\", packageManager: \"pnpm\", install: false, git: false });\nconst files = composeTemplateFiles(plan);"
   },
   "create-rovixjs:renderTemplatesToDirectory": {
     "purpose": "Composes all template files for a ProjectPlan and writes them into the target staging or destination directory.",
-    "visibility": "public",
+    "visibility": "internal",
     "params": {
       "plan": "ProjectPlan specifying the templates and manifest to generate.",
       "destinationDirectory": "Root directory (typically stagingDirectory) where template files are written."

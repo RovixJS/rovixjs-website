@@ -242,7 +242,7 @@ const doc: DocItem = {
       "list": [
         "Familiar MVC / service-repository hierarchy (`Controller -> Service -> Repository`) for medium-to-large backend teams.",
         "Container automatically instantiates controllers registered via `app.controller(...)` or `feature.routes.controller` and resolves `static readonly inject`.",
-        "Easy interface abstraction (`USER_REPO_TOKEN`) paired with `overrides` for testing."
+        "Easy interface abstraction (`USER_REPOSITORY_TOKEN`) paired with `overrides` for testing."
       ]
     },
     {

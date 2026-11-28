@@ -157,14 +157,14 @@ const doc: DocItem = {
       "code": {
         "id": "tutorial-hub-code-1",
         "language": "bash",
-        "content": "node packages/create-rovixjs/bin/create-rovixjs.js tutorial-sandbox --starter minimal --package-manager pnpm --skip-install --yes\ncd tutorial-sandbox\npnpm install\n# Optional peer required by @rovixjs-internal/logger-pino (Tutorial 9 / Logging guide):\npnpm add pino",
+        "content": "node packages/create-rovixjs/bin/create-rovixjs.js tutorial-sandbox --starter minimal --package-manager pnpm --skip-install --yes\ncd tutorial-sandbox\n# Configure @rovixjs-internal/* tarball (.packages/*.tgz) or workspace resolutions in package.json, then:\npnpm install\n# Optional peer required by @rovixjs-internal/logger-pino (Tutorial 9 / Logging guide):\npnpm add pino",
         "executable": false,
         "verificationType": "cli",
         "verificationNotes": "Verified against live CLI parser, execution, and help output"
       }
     },
     {
-      "text": "Then place each tutorial's files inside `src/`, compile with `npx tsc`, and run the emitted JavaScript (`node dist/...`, or use `npx tsx src/...` in development). Every runnable code block and multi-file tutorial is continuously verified by `npm run verify:docs`."
+      "text": "Then place each tutorial's files inside `src/`, compile with `npx tsc`, and run the emitted JavaScript (`node dist/src/...` with starter `\"rootDir\": \"./\"`, or `npx tsx src/...` directly in development). Every runnable code block and multi-file tutorial is continuously verified by `npm run verify:docs`."
     }
   ]
 };

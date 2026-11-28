@@ -306,10 +306,10 @@ pnpm exec rovix generate repository users --style class
 
 # Run project health and strict TypeScript diagnostics
 pnpm exec rovix doctor
-# Example output summary:
-# PASS [rovix.typescript] Strict tsconfig checks passed
-# PASS [rovix.dependencies] Installed @rovixjs-internal/* dependencies look valid
-# PASS [rovix.entrypoint] Found src/server.ts (isHealthy: true, 0 errors)`,
+# Example output summary (minimal starter):
+# [PASS] TypeScript Strictness — 'strict': true
+# [PASS] Package Scope Consistency — "@rovixjs-internal"
+# [PASS] Application Entrypoint — Found src/server.ts (18 passed, 0 warnings, 0 errors)`,
               },
             ],
             architectureSteps: [

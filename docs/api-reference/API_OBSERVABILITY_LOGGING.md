@@ -51,7 +51,7 @@ Structured Pino logger wrapper, secret key redaction, serializers, and requestLo
 | [`ResolvedRedaction`](#resolvedredaction) | `interface` | Public | Normalized frozen redaction configuration produced by resolveRedaction(). |
 | [`resolveRedaction`](#resolveredaction) | `function` | Public | Merges custom redaction paths or RedactionOptions with DEFAULT_REDACT_PATHS and DEFAULT_CENSOR. |
 | [`responseSerializer`](#responseserializer) | `function` | Public | Serializes HTTP response objects into safe log records while masking set-cookie headers. |
-| [`setRequestLogger`](#setrequestlogger) | `function` | Public | Associates a request-scoped Logger with a context object in an internal WeakMap and optionally defines a 'logger' property. |
+| [`setRequestLogger`](#setrequestlogger) | `function` | Internal / Plumbing | Associates a request-scoped Logger with a context object in an internal WeakMap and optionally defines a 'logger' property. |
 
 ### `ChildLoggerOptions`
 
@@ -73,9 +73,9 @@ export interface ChildLoggerOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `level` | Optional | `LogLevel \| undefined` | — |
-| `redact` | Optional | `readonly string[] \| RedactionOptions \| undefined` | — |
-| `serializers` | Optional | `Readonly<Record<string, LogSerializer>> \| undefined` | — |
+| `level` | Optional | `LogLevel \| undefined` | Optional log level override scoped only to this child logger. |
+| `redact` | Optional | `readonly string[] \| RedactionOptions \| undefined` | Additional secret key paths or RedactionOptions applied to child logs. |
+| `serializers` | Optional | `Readonly<Record<string, LogSerializer>> \| undefined` | Custom field serializers merged onto this child logger. |
 
 **Related APIs:** [`Logger`](#logger) · [`RedactionOptions`](#redactionoptions) · [`LogSerializer`](#logserializer)
 
@@ -227,6 +227,14 @@ export declare function getLoggerToken(name?: string): Token<Logger>;
 | --- | --- | --- | --- |
 | `name` | Optional | `string` | Logger name (defaults to 'default'). |
 
+**Example:**
+
+```ts
+import { getLoggerToken } from "@rovixjs-internal/logger-pino";
+
+const AUDIT_LOGGER = getLoggerToken("audit");
+```
+
 **Related APIs:** [`LOGGER_TOKEN`](#loggertoken) · [`REQUEST_LOGGER_TOKEN`](#requestloggertoken) · [`createLoggingFeature`](#createloggingfeature)
 
 ### `getRequestLogger`
@@ -305,8 +313,8 @@ export interface LogFn {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `(call)` | Required | `(message: string, ...args: readonly unknown[]) => void` | — |
-| `(call)` | Required | `(object: Record<string, unknown> \| object, message?: string, ...args: readonly unknown[]) => void` | — |
+| `(call)` | Required | `(message: string, ...args: readonly unknown[]) => void` | Structured log call accepting either (message, ...args) or (mergingObject, message?, ...args). |
+| `(call)` | Required | `(object: Record<string, unknown> \| object, message?: string, ...args: readonly unknown[]) => void` | Structured log call accepting either (message, ...args) or (mergingObject, message?, ...args). |
 
 **Related APIs:** [`Logger`](#logger) · [`LogLevel`](#loglevel) · [`createLogger`](#createlogger)
 
@@ -338,17 +346,17 @@ export interface Logger {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `level` | Required | `LogLevel` | — |
-| `raw` | Required | `unknown` | — |
-| `trace` | Required | `LogFn` | — |
-| `debug` | Required | `LogFn` | — |
-| `info` | Required | `LogFn` | — |
-| `warn` | Required | `LogFn` | — |
-| `error` | Required | `LogFn` | — |
-| `fatal` | Required | `LogFn` | — |
-| `child` | Required | `(bindings: LogBindings, options?: ChildLoggerOptions) => Logger` | — |
-| `flush` | Required | `() => Promise<void>` | — |
-| `asCoreLogger` | Required | `() => CoreLogger` | — |
+| `level` | Required | `LogLevel` | Current active log threshold level (trace \| debug \| info \| warn \| error \| fatal \| silent). |
+| `raw` | Required | `unknown` | Underlying Pino instance (or internal fallback logger object when pino is absent). |
+| `trace` | Required | `LogFn` | Emits trace-level structured log entries. |
+| `debug` | Required | `LogFn` | Emits debug-level structured log entries. |
+| `info` | Required | `LogFn` | Emits info-level structured log entries. |
+| `warn` | Required | `LogFn` | Emits warn-level structured log entries. |
+| `error` | Required | `LogFn` | Emits error-level structured log entries. |
+| `fatal` | Required | `LogFn` | Emits fatal-level structured log entries. |
+| `child` | Required | `(bindings: LogBindings, options?: ChildLoggerOptions) => Logger` | Creates a child Logger binding static fields (such as requestId) to every subsequent log. |
+| `flush` | Required | `() => Promise<void>` | Flushes buffered log destinations asynchronously during graceful shutdown. |
+| `asCoreLogger` | Required | `() => CoreLogger` | Adapts this Logger into a CoreLogger compatible with createApplication({ logger }). |
 
 **Related APIs:** [`createLogger`](#createlogger) · [`ChildLoggerOptions`](#childloggeroptions) · [`LogFn`](#logfn)
 
@@ -395,18 +403,18 @@ export interface LoggerOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `base` | Optional | `LogBindings \| null \| undefined` | — |
-| `destination` | Optional | `unknown` | — |
-| `enabled` | Optional | `boolean \| undefined` | — |
-| `formatters` | Optional | `Readonly<Record<string, unknown>> \| undefined` | — |
-| `level` | Optional | `LogLevel \| undefined` | — |
-| `messageKey` | Optional | `string \| undefined` | — |
-| `name` | Optional | `string \| undefined` | — |
-| `pinoInstance` | Optional | `unknown` | — |
-| `pretty` | Optional | `boolean \| PrettyOptions \| undefined` | — |
-| `redact` | Optional | `readonly string[] \| RedactionOptions \| undefined` | — |
-| `serializers` | Optional | `Readonly<Record<string, LogSerializer>> \| undefined` | — |
-| `timestamp` | Optional | `boolean \| (() => string) \| undefined` | — |
+| `base` | Optional | `LogBindings \| null \| undefined` | Static base bindings included on every log line (pass null to omit pid/hostname). |
+| `destination` | Optional | `unknown` | Custom Pino destination stream or file descriptor. |
+| `enabled` | Optional | `boolean \| undefined` | Toggles log output emission globally (default true). |
+| `formatters` | Optional | `Readonly<Record<string, unknown>> \| undefined` | Custom Pino level/bindings/log formatter hooks. |
+| `level` | Optional | `LogLevel \| undefined` | Minimum log severity emitted (default "info" or NODE_ENV-aware). |
+| `messageKey` | Optional | `string \| undefined` | JSON key used for log message strings (default "msg"). |
+| `name` | Optional | `string \| undefined` | Service or logger name recorded in log entries. |
+| `pinoInstance` | Optional | `unknown` | Existing pre-configured Pino logger instance to wrap cleanly. |
+| `pretty` | Optional | `boolean \| PrettyOptions \| undefined` | Enables development pretty formatting when true or PrettyOptions object. |
+| `redact` | Optional | `readonly string[] \| RedactionOptions \| undefined` | Array of dot/bracket paths or RedactionOptions layered onto DEFAULT_REDACT_PATHS. |
+| `serializers` | Optional | `Readonly<Record<string, LogSerializer>> \| undefined` | Custom field serializer functions (defaults include req, res, err). |
+| `timestamp` | Optional | `boolean \| (() => string) \| undefined` | Boolean or custom timestamp string producer included on each record. |
 
 **Related APIs:** [`createLogger`](#createlogger) · [`PrettyOptions`](#prettyoptions) · [`RedactionOptions`](#redactionoptions)
 
@@ -431,10 +439,10 @@ export interface LoggingFeatureOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `global` | Optional | `boolean \| undefined` | — |
-| `logger` | Optional | `Logger \| undefined` | — |
-| `name` | Optional | `string \| undefined` | — |
-| `options` | Optional | `LoggerOptions \| undefined` | — |
+| `global` | Optional | `boolean \| undefined` | Exposes LOGGER_TOKEN globally across features when true. |
+| `logger` | Optional | `Logger \| undefined` | Optional pre-constructed Logger instance reusing existing config. |
+| `name` | Optional | `string \| undefined` | Feature identifier or named logger token key (default "default"). |
+| `options` | Optional | `LoggerOptions \| undefined` | LoggerOptions used when constructing a new Logger inside the feature. |
 
 **Related APIs:** [`createLoggingFeature`](#createloggingfeature) · [`LoggerOptions`](#loggeroptions) · [`LOGGER_TOKEN`](#loggertoken)
 
@@ -492,14 +500,14 @@ export interface PrettyOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `colorize` | Optional | `boolean \| undefined` | — |
-| `errorLikeObjectKeys` | Optional | `readonly string[] \| undefined` | — |
-| `hideObject` | Optional | `boolean \| undefined` | — |
-| `ignore` | Optional | `string \| undefined` | — |
-| `minimumLevel` | Optional | `LogLevel \| undefined` | — |
-| `singleLine` | Optional | `boolean \| undefined` | — |
-| `sync` | Optional | `boolean \| undefined` | — |
-| `translateTime` | Optional | `boolean \| string \| undefined` | — |
+| `colorize` | Optional | `boolean \| undefined` | Colorize terminal output with ANSI escape codes when TTY is active. |
+| `errorLikeObjectKeys` | Optional | `readonly string[] \| undefined` | Object keys formatted like Error instances (e.g. ["err", "error"]). |
+| `hideObject` | Optional | `boolean \| undefined` | Omits structured payload JSON fields leaving only formatted timestamp, level, and msg. |
+| `ignore` | Optional | `string \| undefined` | Comma-separated keys excluded from pretty-printed lines (for example "pid,hostname"). |
+| `minimumLevel` | Optional | `LogLevel \| undefined` | Minimum LogLevel printed in pretty mode. |
+| `singleLine` | Optional | `boolean \| undefined` | Renders each structured log payload on one compact line. |
+| `sync` | Optional | `boolean \| undefined` | Writes synchronously (useful in local CLI tools or crash handlers). |
+| `translateTime` | Optional | `boolean \| string \| undefined` | Boolean or date format string used for human-readable timestamps. |
 
 **Related APIs:** [`LoggerOptions`](#loggeroptions) · [`createLogger`](#createlogger)
 
@@ -523,9 +531,9 @@ export interface RedactionOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `censor` | Optional | `string \| ((value: unknown, path: readonly string[]) => unknown) \| undefined` | — |
-| `paths` | Optional | `readonly string[] \| undefined` | — |
-| `remove` | Optional | `boolean \| undefined` | — |
+| `censor` | Optional | `string \| ((value: unknown, path: readonly string[]) => unknown) \| undefined` | Replacement string (default "[REDACTED]") or custom masker function. |
+| `paths` | Optional | `readonly string[] \| undefined` | Key path patterns redacted recursively in emitted logs. |
+| `remove` | Optional | `boolean \| undefined` | When true, deletes matched sensitive keys completely instead of replacing them. |
 
 **Related APIs:** [`resolveRedaction`](#resolveredaction) · [`DEFAULT_REDACT_PATHS`](#defaultredactpaths) · [`DEFAULT_CENSOR`](#defaultcensor)
 
@@ -637,14 +645,14 @@ export interface RequestLoggerOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `customErrorMessage` | Optional | `((context: unknown, error: unknown, durationMs: number) => string) \| undefined` | — |
-| `customLogLevel` | Optional | `((context: unknown, durationMs: number, error?: unknown) => LogLevel) \| undefined` | — |
-| `customProps` | Optional | `((context: unknown, error?: unknown) => Record<string, unknown>) \| undefined` | — |
-| `customSuccessMessage` | Optional | `((context: unknown, durationMs: number) => string) \| undefined` | — |
-| `generateRequestId` | Optional | `((request: HttpRequest) => string) \| undefined` | — |
-| `headerName` | Optional | `string \| undefined` | — |
-| `includeResponseHeaders` | Optional | `boolean \| undefined` | — |
-| `logger` | Optional | `Logger \| undefined` | — |
+| `customErrorMessage` | Optional | `((context: unknown, error: unknown, durationMs: number) => string) \| undefined` | Callback producing custom log messages on request errors. |
+| `customLogLevel` | Optional | `((context: unknown, durationMs: number, error?: unknown) => LogLevel) \| undefined` | Callback dynamically choosing LogLevel from status, duration, or error. |
+| `customProps` | Optional | `((context: unknown, error?: unknown) => Record<string, unknown>) \| undefined` | Callback attaching extra request-scoped fields onto HTTP access logs. |
+| `customSuccessMessage` | Optional | `((context: unknown, durationMs: number) => string) \| undefined` | Callback producing custom log messages on completed responses. |
+| `generateRequestId` | Optional | `((request: HttpRequest) => string) \| undefined` | Custom correlation ID generator replacing default incoming header/UUID fallback. |
+| `headerName` | Optional | `string \| undefined` | HTTP header propagated for request correlation IDs (default "x-request-id"). |
+| `includeResponseHeaders` | Optional | `boolean \| undefined` | Includes serialized response headers on completion logs when true. |
+| `logger` | Optional | `Logger \| undefined` | Explicit Logger instance used instead of resolving LOGGER_TOKEN from container. |
 
 **Related APIs:** [`requestLogger`](#requestlogger) · [`getRequestLogger`](#getrequestlogger) · [`Logger`](#logger)
 
@@ -689,9 +697,9 @@ export interface ResolvedRedaction {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `censor` | Required | `string \| ((value: unknown, path: readonly string[]) => unknown)` | — |
-| `paths` | Required | `readonly string[]` | — |
-| `remove` | Required | `boolean` | — |
+| `censor` | Required | `string \| ((value: unknown, path: readonly string[]) => unknown)` | Normalized censor value or callback applied to matched fields. |
+| `paths` | Required | `readonly string[]` | Merged deduplicated list of DEFAULT_REDACT_PATHS and user-supplied secret paths. |
+| `remove` | Required | `boolean` | Whether matched keys are removed outright instead of censored. |
 
 **Related APIs:** [`resolveRedaction`](#resolveredaction) · [`RedactionOptions`](#redactionoptions) · [`DEFAULT_CENSOR`](#defaultcensor)
 
@@ -713,6 +721,14 @@ export declare function resolveRedaction(redact?: readonly string[] | RedactionO
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
 | `redact` | Optional | `readonly string[] \| RedactionOptions` | Optional array of extra path strings or RedactionOptions object. |
+
+**Example:**
+
+```ts
+import { resolveRedaction } from "@rovixjs-internal/logger-pino";
+
+const cfg = resolveRedaction(["req.headers.x-api-key", "body.ssn"]);
+```
 
 **Related APIs:** [`ResolvedRedaction`](#resolvedredaction) · [`DEFAULT_REDACT_PATHS`](#defaultredactpaths) · [`DEFAULT_CENSOR`](#defaultcensor)
 
@@ -740,7 +756,7 @@ export declare function responseSerializer(res: unknown): Record<string, unknown
 ### `setRequestLogger`
 
 - **Import:** `import { setRequestLogger } from "@rovixjs-internal/logger-pino";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Associates a request-scoped Logger with a context object in an internal WeakMap and optionally defines a 'logger' property.
 - **Behavior & Lifecycle:** Always records (context, logger) in the internal WeakMap; if Object.isExtensible(context) and !Object.hasOwn(context, 'logger'), also defines configurable, enumerable, writable 'logger' property (ignoring errors on restricted objects).
 - **Returns:** void
@@ -785,12 +801,12 @@ Tracer, W3C propagation, samplers, MetricsRegistry, cardinality capping, and Pro
 | [`createRootTraceContext`](#createroottracecontext) | `function` | Public | Creates a fresh frozen local root TraceContext with newly generated trace and span IDs. |
 | [`DEFAULT_REDACT_HEADERS`](#defaultredactheaders) | `const` | Public | Frozen default list of lowercase HTTP header names masked by sanitizeHeaders(). |
 | [`DEFAULT_REDACT_QUERY_KEYS`](#defaultredactquerykeys) | `const` | Public | Frozen default list of sensitive URL query parameter names masked by sanitizeQueryString() and sanitizeUrl(). |
-| [`disableAsyncLocalStorage`](#disableasynclocalstorage) | `function` | Public | Disables global AsyncLocalStorage span propagation by clearing the singleton AsyncLocalStorage instance. |
-| [`enableAsyncLocalStorage`](#enableasynclocalstorage) | `function` | Public | Opts in to global Node.js AsyncLocalStorage tracking for active spans across async call chains. |
+| [`disableAsyncLocalStorage`](#disableasynclocalstorage) | `function` | Internal / Plumbing | Disables global AsyncLocalStorage span propagation by clearing the singleton AsyncLocalStorage instance. |
+| [`enableAsyncLocalStorage`](#enableasynclocalstorage) | `function` | Internal / Plumbing | Opts in to global Node.js AsyncLocalStorage tracking for active spans across async call chains. |
 | [`formatPrometheus`](#formatprometheus) | `function` | Public | Serializes a MetricsRegistry or snapshot array into the Prometheus 0.0.4 text exposition format. |
 | [`Gauge`](#gauge) | `type` | Public | Type alias for UpDownCounter representing a gauge metric whose value can increase, decrease, or be explicitly set. |
-| [`generateSpanId`](#generatespanid) | `function` | Public | Generates a cryptographically random non-zero 8-byte (16 lowercase hex character) W3C span ID. |
-| [`generateTraceId`](#generatetraceid) | `function` | Public | Generates a cryptographically random non-zero 16-byte (32 lowercase hex character) W3C trace ID. |
+| [`generateSpanId`](#generatespanid) | `function` | Internal / Plumbing | Generates a cryptographically random non-zero 8-byte (16 lowercase hex character) W3C span ID. |
+| [`generateTraceId`](#generatetraceid) | `function` | Internal / Plumbing | Generates a cryptographically random non-zero 16-byte (32 lowercase hex character) W3C trace ID. |
 | [`getActiveSpan`](#getactivespan) | `function` | Public | Retrieves the active Span associated with a request/context object or falls back to AsyncLocalStorage when enabled. |
 | [`getCurrentSpan`](#getcurrentspan) | `function` | Public | Returns the current Span stored in AsyncLocalStorage for the active asynchronous execution context. |
 | [`getCurrentTraceContext`](#getcurrenttracecontext) | `function` | Public | Returns the TraceContext of the current AsyncLocalStorage Span if one is active. |
@@ -803,7 +819,7 @@ Tracer, W3C propagation, samplers, MetricsRegistry, cardinality capping, and Pro
 | [`HistogramValueSnapshot`](#histogramvaluesnapshot) | `interface` | Public | Snapshot of a single histogram label series including count, sum, min, max, and cumulative bucket counts. |
 | [`InMemoryMetricExporter`](#inmemorymetricexporter) | `class` | Public | In-memory MetricExporter that stores exported MetricSnapshot records for tests and diagnostics. |
 | [`InMemorySpanExporter`](#inmemoryspanexporter) | `class` | Public | In-memory SpanExporter that buffers finished ReadableSpan instances for tests and local inspection. |
-| [`isAsyncLocalStorageEnabled`](#isasynclocalstorageenabled) | `function` | Public | Reports whether global AsyncLocalStorage span propagation is currently enabled. |
+| [`isAsyncLocalStorageEnabled`](#isasynclocalstorageenabled) | `function` | Internal / Plumbing | Reports whether global AsyncLocalStorage span propagation is currently enabled. |
 | [`isValidSpanId`](#isvalidspanid) | `function` | Public | Validates that a string is a 16-character hexadecimal W3C span ID and not all zeros. |
 | [`isValidTraceId`](#isvalidtraceid) | `function` | Public | Validates that a string is a 32-character hexadecimal W3C trace ID and not all zeros. |
 | [`MetricAttributes`](#metricattributes) | `type` | Public | Readonly key-value map of primitive label dimensions attached to metric observations. |
@@ -834,9 +850,9 @@ Tracer, W3C propagation, samplers, MetricsRegistry, cardinality capping, and Pro
 | [`sanitizeQueryString`](#sanitizequerystring) | `function` | Public | Redacts sensitive query parameter values in a URL query string with "[REDACTED]". |
 | [`sanitizeUrl`](#sanitizeurl) | `function` | Public | Strips basic-auth credentials and redacts sensitive query parameters from a full URL or relative request path. |
 | [`serializeTraceParent`](#serializetraceparent) | `function` | Public | Serializes a TraceContext into a W3C traceparent version 00 header string. |
-| [`setActiveSpan`](#setactivespan) | `function` | Public | Attaches an active Span and its TraceContext to a target object via WeakMap and an enumerable "span" property. |
-| [`setMetricsRegistry`](#setmetricsregistry) | `function` | Public | Attaches a MetricsRegistry to a target object via WeakMap and an enumerable "metrics" property. |
-| [`setTraceContext`](#settracecontext) | `function` | Public | Attaches a TraceContext to a target object via WeakMap and an enumerable "trace" property. |
+| [`setActiveSpan`](#setactivespan) | `function` | Internal / Plumbing | Attaches an active Span and its TraceContext to a target object via WeakMap and an enumerable "span" property. |
+| [`setMetricsRegistry`](#setmetricsregistry) | `function` | Internal / Plumbing | Attaches a MetricsRegistry to a target object via WeakMap and an enumerable "metrics" property. |
+| [`setTraceContext`](#settracecontext) | `function` | Internal / Plumbing | Attaches a TraceContext to a target object via WeakMap and an enumerable "trace" property. |
 | [`SimpleSpanProcessor`](#simplespanprocessor) | `class` | Public | SpanProcessor that immediately forwards each completed span to its configured SpanExporter on span end. |
 | [`Span`](#span) | `interface` | Public | Mutable span interface extending ReadableSpan with methods to annotate attributes, events, exceptions, status, and end timing. |
 | [`SpanAttributes`](#spanattributes) | `type` | Public | Readonly record mapping span attribute names to valid SpanAttributeValue values. |
@@ -904,7 +920,7 @@ export declare class AlwaysOffSampler implements Sampler {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `shouldSample` | method | `shouldSample(): SamplingResult` | — |
+| `shouldSample` | method | `shouldSample(): SamplingResult` | Always returns SamplingDecision.DROP. |
 
 **Related APIs:** [`ALWAYS_OFF`](#alwaysoff) · [`AlwaysOnSampler`](#alwaysonsampler) · [`Sampler`](#sampler) · [`SamplingDecision`](#samplingdecision)
 
@@ -926,7 +942,7 @@ export declare class AlwaysOnSampler implements Sampler {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `shouldSample` | method | `shouldSample(): SamplingResult` | — |
+| `shouldSample` | method | `shouldSample(): SamplingResult` | Always returns SamplingDecision.RECORD_AND_SAMPLE. |
 
 **Related APIs:** [`ALWAYS_ON`](#alwayson) · [`AlwaysOffSampler`](#alwaysoffsampler) · [`ParentBasedSampler`](#parentbasedsampler) · [`Sampler`](#sampler)
 
@@ -948,7 +964,7 @@ export interface ApplicationWithUse<TContext = unknown> {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `use` | Required | `(...middleware: readonly HttpMiddleware<TContext>[]) => unknown` | — |
+| `use` | Required | `(...middleware: readonly HttpMiddleware<TContext>[]) => unknown` | Minimal middleware-mounting structural contract implemented by NodeHttpApplication and HttpRouter. |
 
 **Related APIs:** [`attachObservability`](#attachobservability) · [`observability`](#observability)
 
@@ -1001,17 +1017,25 @@ export declare class BatchSpanProcessor implements SpanProcessor {
 
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
-| `exporter` | Required | `SpanExporter` | SpanExporter receiving flushed batches. |
-| `options` | Optional | `BatchSpanProcessorOptions` | Optional BatchSpanProcessorOptions configuring maxQueueSize (default 2048), scheduledDelayMillis (default 5000), and maxExportBatchSize (default 512). |
+| `exporter` | Required | `SpanExporter` | SpanExporter receiving flushed batches of completed spans. |
+| `options` | Optional | `BatchSpanProcessorOptions` | Batch queue capacity, batch size, and flush schedule options. |
 
 **Members:**
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `onStart` | method | `onStart(): void` | — |
-| `onEnd` | method | `onEnd(span: ReadableSpan): void` | — |
-| `forceFlush` | method | `forceFlush(): Promise<void>` | — |
-| `shutdown` | method | `shutdown(): Promise<void>` | — |
+| `onStart` | method | `onStart(): void` | Invoked when a span starts. |
+| `onEnd` | method | `onEnd(span: ReadableSpan): void` | Queues finished spans into the internal batch buffer and flushes when full. |
+| `forceFlush` | method | `forceFlush(): Promise<void>` | Immediately exports all queued spans via the configured SpanExporter. |
+| `shutdown` | method | `shutdown(): Promise<void>` | Stops timers, flushes remaining spans, and shuts down the exporter. |
+
+**Example:**
+
+```ts
+import { BatchSpanProcessor, InMemorySpanExporter } from "@rovixjs-internal/observability";
+
+const processor = new BatchSpanProcessor(new InMemorySpanExporter(), { maxExportBatchSize: 64 });
+```
 
 **Related APIs:** [`BatchSpanProcessorOptions`](#batchspanprocessoroptions) · [`SimpleSpanProcessor`](#simplespanprocessor) · [`SpanProcessor`](#spanprocessor) · [`SpanExporter`](#spanexporter)
 
@@ -1035,9 +1059,9 @@ export interface BatchSpanProcessorOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `maxQueueSize` | Optional | `number \| undefined` | — |
-| `scheduledDelayMillis` | Optional | `number \| undefined` | — |
-| `maxExportBatchSize` | Optional | `number \| undefined` | — |
+| `maxQueueSize` | Optional | `number \| undefined` | Maximum spans buffered in memory before dropping oldest items. |
+| `scheduledDelayMillis` | Optional | `number \| undefined` | Interval in milliseconds between automatic background batch flushes. |
+| `maxExportBatchSize` | Optional | `number \| undefined` | Maximum number of spans exported in a single batch call. |
 
 **Related APIs:** [`BatchSpanProcessor`](#batchspanprocessor) · [`SpanProcessor`](#spanprocessor)
 
@@ -1062,9 +1086,9 @@ export declare class ConsoleMetricExporter implements MetricExporter {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `export` | method | `export(metrics: readonly MetricSnapshot[]): void` | — |
-| `shutdown` | method | `shutdown(): void` | — |
-| `forceFlush` | method | `forceFlush(): void` | — |
+| `export` | method | `export(metrics: readonly MetricSnapshot[]): void` | Writes serialized metric snapshots to stdout. |
+| `shutdown` | method | `shutdown(): void` | No-op shutdown hook satisfying MetricExporter. |
+| `forceFlush` | method | `forceFlush(): void` | No-op flush hook satisfying MetricExporter. |
 
 **Related APIs:** [`MetricExporter`](#metricexporter) · [`InMemoryMetricExporter`](#inmemorymetricexporter) · [`MetricsRegistry`](#metricsregistry)
 
@@ -1089,9 +1113,9 @@ export declare class ConsoleSpanExporter implements SpanExporter {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `export` | method | `export(spans: readonly ReadableSpan[]): void` | — |
-| `shutdown` | method | `shutdown(): void` | — |
-| `forceFlush` | method | `forceFlush(): void` | — |
+| `export` | method | `export(spans: readonly ReadableSpan[]): void` | Prints finished ReadableSpan summaries to stdout for local trace debugging. |
+| `shutdown` | method | `shutdown(): void` | No-op shutdown hook satisfying SpanExporter. |
+| `forceFlush` | method | `forceFlush(): void` | No-op flush hook satisfying SpanExporter. |
 
 **Related APIs:** [`SpanExporter`](#spanexporter) · [`InMemorySpanExporter`](#inmemoryspanexporter) · [`SimpleSpanProcessor`](#simplespanprocessor) · [`BatchSpanProcessor`](#batchspanprocessor)
 
@@ -1116,10 +1140,10 @@ export interface Counter {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `name` | Required | `string` | — |
-| `description` | Optional | `string \| undefined` | — |
-| `unit` | Optional | `string \| undefined` | — |
-| `add` | Required | `(value: number, attributes?: MetricAttributes) => void` | — |
+| `name` | Required | `string` | Metric instrument identifier string. |
+| `description` | Optional | `string \| undefined` | Human-readable description included in Prometheus HELP lines. |
+| `unit` | Optional | `string \| undefined` | Optional measurement unit label (for example "requests" or "bytes"). |
+| `add` | Required | `(value: number, attributes?: MetricAttributes) => void` | Adds a non-negative increment to the counter for the specified attribute set. |
 
 **Related APIs:** [`MetricsRegistry`](#metricsregistry) · [`UpDownCounter`](#updowncounter) · [`CounterValueSnapshot`](#countervaluesnapshot) · [`MetricOptions`](#metricoptions)
 
@@ -1142,8 +1166,8 @@ export interface CounterValueSnapshot {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `attributes` | Required | `MetricAttributes` | — |
-| `value` | Required | `number` | — |
+| `attributes` | Required | `MetricAttributes` | Normalized metric dimension label key-value pairs. |
+| `value` | Required | `number` | Accumulated numeric value for this label series. |
 
 **Related APIs:** [`Counter`](#counter) · [`UpDownCounter`](#updowncounter) · [`MetricSnapshot`](#metricsnapshot) · [`MetricAttributes`](#metricattributes)
 
@@ -1165,6 +1189,15 @@ export declare function createObservabilityFeature(options?: ObservabilityFeatur
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
 | `options` | Optional | `ObservabilityFeatureOptions` | Optional ObservabilityFeatureOptions setting feature name (default "observability"), global visibility (default true), an existing manager, or ObservabilityOptions. |
+
+**Example:**
+
+```ts
+import { createObservabilityFeature, createObservabilityManager } from "@rovixjs-internal/observability";
+
+const manager = createObservabilityManager({ serviceName: "orders-api" });
+const obsFeature = createObservabilityFeature({ global: true, manager });
+```
 
 **Related APIs:** [`ObservabilityFeatureOptions`](#observabilityfeatureoptions) · [`OBSERVABILITY_TOKEN`](#observabilitytoken) · [`TRACER_TOKEN`](#tracertoken) · [`METRICS_TOKEN`](#metricstoken) · [`createObservabilityManager`](#createobservabilitymanager)
 
@@ -1252,6 +1285,14 @@ export declare function createRootTraceContext(sampled?: boolean): TraceContext;
 | --- | --- | --- | --- |
 | `sampled` | Optional | `boolean` | Whether the sampled flag bit (0x01) should be set; defaults to true. |
 
+**Example:**
+
+```ts
+import { createRootTraceContext } from "@rovixjs-internal/observability";
+
+const traceCtx = createRootTraceContext(true);
+```
+
 **Related APIs:** [`TraceContext`](#tracecontext) · [`generateTraceId`](#generatetraceid) · [`generateSpanId`](#generatespanid) · [`serializeTraceParent`](#serializetraceparent)
 
 ### `DEFAULT_REDACT_HEADERS`
@@ -1285,7 +1326,7 @@ export declare const DEFAULT_REDACT_QUERY_KEYS: readonly string[];
 ### `disableAsyncLocalStorage`
 
 - **Import:** `import { disableAsyncLocalStorage } from "@rovixjs-internal/observability";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Disables global AsyncLocalStorage span propagation by clearing the singleton AsyncLocalStorage instance.
 - **Behavior & Lifecycle:** Sets the module-level AsyncLocalStorage instance to undefined so runWithSpan() executes directly and getCurrentSpan()/getCurrentTraceContext() return undefined.
 - **Returns:** void.
@@ -1300,7 +1341,7 @@ export declare function disableAsyncLocalStorage(): void;
 ### `enableAsyncLocalStorage`
 
 - **Import:** `import { enableAsyncLocalStorage } from "@rovixjs-internal/observability";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Opts in to global Node.js AsyncLocalStorage tracking for active spans across async call chains.
 - **Behavior & Lifecycle:** Lazily allocates a singleton AsyncLocalStorage<Span> if not already enabled; disabled by default to avoid overhead unless explicitly called.
 - **Returns:** void.
@@ -1331,6 +1372,16 @@ export declare function formatPrometheus(registryOrSnapshots: MetricsRegistry | 
 | --- | --- | --- | --- |
 | `registryOrSnapshots` | Required | `MetricsRegistry \| readonly MetricSnapshot[]` | MetricsRegistry instance or readonly MetricSnapshot[] array to serialize. |
 
+**Example:**
+
+```ts
+import { formatPrometheus, MetricsRegistry } from "@rovixjs-internal/observability";
+
+const metrics = new MetricsRegistry();
+metrics.createCounter("jobs_total").add(1);
+const exposition = formatPrometheus(metrics);
+```
+
 **Related APIs:** [`createPrometheusMetricsHandler`](#createprometheusmetricshandler) · [`MetricsRegistry`](#metricsregistry) · [`MetricSnapshot`](#metricsnapshot)
 
 ### `Gauge`
@@ -1350,7 +1401,7 @@ export type Gauge = UpDownCounter;
 ### `generateSpanId`
 
 - **Import:** `import { generateSpanId } from "@rovixjs-internal/observability";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Generates a cryptographically random non-zero 8-byte (16 lowercase hex character) W3C span ID.
 - **Behavior & Lifecycle:** Loops with crypto.randomBytes(8).toString("hex") until the result is not "0000000000000000".
 - **Returns:** A 16-character lowercase hexadecimal string guaranteed not to be all zeros.
@@ -1365,7 +1416,7 @@ export declare function generateSpanId(): string;
 ### `generateTraceId`
 
 - **Import:** `import { generateTraceId } from "@rovixjs-internal/observability";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Generates a cryptographically random non-zero 16-byte (32 lowercase hex character) W3C trace ID.
 - **Behavior & Lifecycle:** Loops with crypto.randomBytes(16).toString("hex") until the result is not 32 zeros.
 - **Returns:** A 32-character lowercase hexadecimal string guaranteed not to be all zeros.
@@ -1395,6 +1446,16 @@ export declare function getActiveSpan(target: object): Span | undefined;
 | Parameter | Required | Type | Description |
 | --- | --- | --- | --- |
 | `target` | Required | `object` | Context, request, or arbitrary object used to look up the active span. |
+
+**Example:**
+
+```ts
+import { getActiveSpan } from "@rovixjs-internal/observability";
+
+function readSpan(ctx: object) {
+  return getActiveSpan(ctx);
+}
+```
 
 **Related APIs:** [`setActiveSpan`](#setactivespan) · [`hasActiveSpan`](#hasactivespan) · [`getCurrentSpan`](#getcurrentspan) · [`getTraceContext`](#gettracecontext)
 
@@ -1513,11 +1574,11 @@ export interface Histogram {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `name` | Required | `string` | — |
-| `description` | Optional | `string \| undefined` | — |
-| `unit` | Optional | `string \| undefined` | — |
-| `boundaries` | Required | `readonly number[]` | — |
-| `record` | Required | `(value: number, attributes?: MetricAttributes) => void` | — |
+| `name` | Required | `string` | Metric instrument identifier string. |
+| `description` | Optional | `string \| undefined` | Human-readable description included in Prometheus HELP output. |
+| `unit` | Optional | `string \| undefined` | Optional unit (such as "ms" or "bytes"). |
+| `boundaries` | Required | `readonly number[]` | Sorted numeric upper-bound bucket thresholds. |
+| `record` | Required | `(value: number, attributes?: MetricAttributes) => void` | Records an observed measurement value into matching buckets. |
 
 **Related APIs:** [`HistogramOptions`](#histogramoptions) · [`HistogramValueSnapshot`](#histogramvaluesnapshot) · [`HistogramBucketSnapshot`](#histogrambucketsnapshot) · [`MetricsRegistry`](#metricsregistry)
 
@@ -1540,8 +1601,8 @@ export interface HistogramBucketSnapshot {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `boundary` | Required | `number` | — |
-| `count` | Required | `number` | — |
+| `boundary` | Required | `number` | Bucket upper threshold boundary. |
+| `count` | Required | `number` | Cumulative count of observations <= boundary. |
 
 **Related APIs:** [`HistogramValueSnapshot`](#histogramvaluesnapshot) · [`Histogram`](#histogram) · [`formatPrometheus`](#formatprometheus)
 
@@ -1563,7 +1624,7 @@ export interface HistogramOptions extends MetricOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `boundaries` | Optional | `readonly number[] \| undefined` | — |
+| `boundaries` | Optional | `readonly number[] \| undefined` | Custom sorted numeric histogram bucket edges overriding default latency buckets. |
 
 **Related APIs:** [`MetricOptions`](#metricoptions) · [`Histogram`](#histogram) · [`MetricsRegistry`](#metricsregistry)
 
@@ -1590,12 +1651,12 @@ export interface HistogramValueSnapshot {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `attributes` | Required | `MetricAttributes` | — |
-| `count` | Required | `number` | — |
-| `sum` | Required | `number` | — |
-| `min` | Required | `number` | — |
-| `max` | Required | `number` | — |
-| `buckets` | Required | `readonly HistogramBucketSnapshot[]` | — |
+| `attributes` | Required | `MetricAttributes` | Normalized label dimensions associated with this distribution. |
+| `count` | Required | `number` | Total observation count recorded. |
+| `sum` | Required | `number` | Sum of all recorded numeric observations. |
+| `min` | Required | `number` | Smallest observed sample value. |
+| `max` | Required | `number` | Largest observed sample value. |
+| `buckets` | Required | `readonly HistogramBucketSnapshot[]` | Bucket boundary counts along the configured thresholds. |
 
 **Related APIs:** [`Histogram`](#histogram) · [`HistogramBucketSnapshot`](#histogrambucketsnapshot) · [`MetricSnapshot`](#metricsnapshot)
 
@@ -1622,11 +1683,11 @@ export declare class InMemoryMetricExporter implements MetricExporter {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `getExportedMetrics` | method | `getExportedMetrics(): readonly MetricSnapshot[]` | — |
-| `export` | method | `export(metrics: readonly MetricSnapshot[]): void` | — |
-| `reset` | method | `reset(): void` | — |
-| `shutdown` | method | `shutdown(): void` | — |
-| `forceFlush` | method | `forceFlush(): void` | — |
+| `getExportedMetrics` | method | `getExportedMetrics(): readonly MetricSnapshot[]` | Returns all MetricSnapshot batches captured since construction or last reset(). |
+| `export` | method | `export(metrics: readonly MetricSnapshot[]): void` | Appends metric snapshots into memory for assertion in tests. |
+| `reset` | method | `reset(): void` | Clears all captured metric snapshots. |
+| `shutdown` | method | `shutdown(): void` | Clears internal export state cleanly. |
+| `forceFlush` | method | `forceFlush(): void` | No-op flush satisfying MetricExporter. |
 
 **Related APIs:** [`MetricExporter`](#metricexporter) · [`ConsoleMetricExporter`](#consolemetricexporter) · [`MetricsRegistry`](#metricsregistry)
 
@@ -1653,18 +1714,27 @@ export declare class InMemorySpanExporter implements SpanExporter {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `getFinishedSpans` | method | `getFinishedSpans(): readonly ReadableSpan[]` | — |
-| `export` | method | `export(spans: readonly ReadableSpan[]): void` | — |
-| `reset` | method | `reset(): void` | — |
-| `shutdown` | method | `shutdown(): void` | — |
-| `forceFlush` | method | `forceFlush(): void` | — |
+| `getFinishedSpans` | method | `getFinishedSpans(): readonly ReadableSpan[]` | Returns all finished ReadableSpan records captured in memory. |
+| `export` | method | `export(spans: readonly ReadableSpan[]): void` | Stores completed spans in memory for automated test verification. |
+| `reset` | method | `reset(): void` | Clears all stored finished spans. |
+| `shutdown` | method | `shutdown(): void` | Resets buffered spans cleanly. |
+| `forceFlush` | method | `forceFlush(): void` | No-op flush satisfying SpanExporter. |
+
+**Example:**
+
+```ts
+import { InMemorySpanExporter, SimpleSpanProcessor, Tracer } from "@rovixjs-internal/observability";
+
+const exporter = new InMemorySpanExporter();
+const tracer = new Tracer("orders-api", undefined, { processors: [new SimpleSpanProcessor(exporter)] });
+```
 
 **Related APIs:** [`SpanExporter`](#spanexporter) · [`ConsoleSpanExporter`](#consolespanexporter) · [`SimpleSpanProcessor`](#simplespanprocessor) · [`createObservabilityManager`](#createobservabilitymanager)
 
 ### `isAsyncLocalStorageEnabled`
 
 - **Import:** `import { isAsyncLocalStorageEnabled } from "@rovixjs-internal/observability";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Reports whether global AsyncLocalStorage span propagation is currently enabled.
 - **Behavior & Lifecycle:** Checks whether the internal AsyncLocalStorage singleton is defined.
 - **Returns:** true if enableAsyncLocalStorage() is active; false if disabled or not yet enabled.
@@ -1766,9 +1836,9 @@ export interface MetricExporter {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `export` | Required | `(metrics: readonly MetricSnapshot[]) => Promise<void> \| void` | — |
-| `shutdown` | Required | `() => Promise<void> \| void` | — |
-| `forceFlush` | Required | `() => Promise<void> \| void` | — |
+| `export` | Required | `(metrics: readonly MetricSnapshot[]) => Promise<void> \| void` | Persists or transmits a batch of MetricSnapshot records. |
+| `shutdown` | Required | `() => Promise<void> \| void` | Releases exporter connections or timers gracefully. |
+| `forceFlush` | Required | `() => Promise<void> \| void` | Flushes pending metric exports synchronously or asynchronously. |
 
 **Related APIs:** [`InMemoryMetricExporter`](#inmemorymetricexporter) · [`ConsoleMetricExporter`](#consolemetricexporter) · [`MetricsRegistry`](#metricsregistry) · [`MetricSnapshot`](#metricsnapshot)
 
@@ -1791,8 +1861,8 @@ export interface MetricOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `description` | Optional | `string \| undefined` | — |
-| `unit` | Optional | `string \| undefined` | — |
+| `description` | Optional | `string \| undefined` | Optional human-readable metric summary string. |
+| `unit` | Optional | `string \| undefined` | Optional measurement unit label. |
 
 **Related APIs:** [`HistogramOptions`](#histogramoptions) · [`MetricsRegistry`](#metricsregistry) · [`Counter`](#counter) · [`UpDownCounter`](#updowncounter)
 
@@ -1832,11 +1902,11 @@ export interface MetricSnapshot {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `name` | Required | `string` | — |
-| `type` | Required | `MetricType` | — |
-| `description` | Optional | `string \| undefined` | — |
-| `unit` | Optional | `string \| undefined` | — |
-| `values` | Required | `readonly (CounterValueSnapshot \| HistogramValueSnapshot)[]` | — |
+| `name` | Required | `string` | Metric series name. |
+| `type` | Required | `MetricType` | Instrument kind (counter \| up_down_counter \| gauge \| histogram). |
+| `description` | Optional | `string \| undefined` | Optional instrument description. |
+| `unit` | Optional | `string \| undefined` | Optional measurement unit. |
+| `values` | Required | `readonly (CounterValueSnapshot \| HistogramValueSnapshot)[]` | Point-in-time CounterValueSnapshot or HistogramValueSnapshot entries. |
 
 **Related APIs:** [`MetricType`](#metrictype) · [`CounterValueSnapshot`](#countervaluesnapshot) · [`HistogramValueSnapshot`](#histogramvaluesnapshot) · [`formatPrometheus`](#formatprometheus)
 
@@ -1872,13 +1942,13 @@ export declare class MetricsRegistry {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `createCounter` | method | `createCounter(name: string, options?: MetricOptions): Counter` | — |
-| `createGauge` | method | `createGauge(name: string, options?: MetricOptions): Gauge` | — |
-| `createHistogram` | method | `createHistogram(name: string, options?: HistogramOptions): Histogram` | — |
-| `getMetrics` | method | `getMetrics(): readonly MetricSnapshot[]` | — |
-| `flush` | method | `flush(): Promise<void>` | — |
-| `reset` | method | `reset(): void` | — |
-| `shutdown` | method | `shutdown(): Promise<void>` | — |
+| `createCounter` | method | `createCounter(name: string, options?: MetricOptions): Counter` | Creates or returns a monotonic Counter instrument. |
+| `createGauge` | method | `createGauge(name: string, options?: MetricOptions): Gauge` | Creates or returns an UpDownCounter / gauge tracking reversible values. |
+| `createHistogram` | method | `createHistogram(name: string, options?: HistogramOptions): Histogram` | Creates or returns a bucketed Histogram distribution instrument. |
+| `getMetrics` | method | `getMetrics(): readonly MetricSnapshot[]` | Captures a frozen array of MetricSnapshot records across all instruments. |
+| `flush` | method | `flush(): Promise<void>` | Exports current metric snapshots through configured MetricExporter targets. |
+| `reset` | method | `reset(): void` | Clears recorded series values across registered metrics. |
+| `shutdown` | method | `shutdown(): Promise<void>` | Flushes final metrics and shuts down all attached exporters. |
 
 **Example:**
 
@@ -1912,8 +1982,8 @@ export interface MetricsRegistryOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `maxCardinality` | Optional | `number \| undefined` | — |
-| `exporters` | Optional | `readonly MetricExporter[] \| undefined` | — |
+| `maxCardinality` | Optional | `number \| undefined` | Unique label series limit per metric before collapsing overflow attributes. |
+| `exporters` | Optional | `readonly MetricExporter[] \| undefined` | MetricExporter targets invoked on flush() / shutdown(). |
 
 **Related APIs:** [`MetricsRegistry`](#metricsregistry) · [`MetricExporter`](#metricexporter)
 
@@ -2010,9 +2080,9 @@ export interface ObservabilityFeatureOptions extends ObservabilityOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `name` | Optional | `string \| undefined` | — |
-| `global` | Optional | `boolean \| undefined` | — |
-| `manager` | Optional | `ObservabilityManager \| undefined` | — |
+| `name` | Optional | `string \| undefined` | Optional feature identifier overriding default "observability". |
+| `global` | Optional | `boolean \| undefined` | Exposes OBSERVABILITY_TOKEN, TRACER_TOKEN, and METRICS_TOKEN globally when true. |
+| `manager` | Optional | `ObservabilityManager \| undefined` | Existing ObservabilityManager instance bound into Core DI lifecycle. |
 
 **Related APIs:** [`createObservabilityFeature`](#createobservabilityfeature) · [`ObservabilityOptions`](#observabilityoptions) · [`ObservabilityManager`](#observabilitymanager)
 
@@ -2037,10 +2107,10 @@ export interface ObservabilityManager {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `tracer` | Required | `Tracer` | — |
-| `metrics` | Required | `MetricsRegistry` | — |
-| `shutdown` | Required | `() => Promise<void>` | — |
-| `forceFlush` | Required | `() => Promise<void>` | — |
+| `tracer` | Required | `Tracer` | Configured Tracer instance starting request and custom spans. |
+| `metrics` | Required | `MetricsRegistry` | Configured MetricsRegistry collecting request and domain metrics. |
+| `shutdown` | Required | `() => Promise<void>` | Flushes and shuts down tracer processors and metrics exporters in order. |
+| `forceFlush` | Required | `() => Promise<void>` | Forces immediate export across active span processors and metrics exporters. |
 
 **Related APIs:** [`createObservabilityManager`](#createobservabilitymanager) · [`attachObservability`](#attachobservability) · [`observability`](#observability) · [`createObservabilityFeature`](#createobservabilityfeature)
 
@@ -2073,18 +2143,18 @@ export interface ObservabilityOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `serviceName` | Optional | `string \| undefined` | — |
-| `sampler` | Optional | `Sampler \| undefined` | — |
-| `spanProcessors` | Optional | `readonly SpanProcessor[] \| undefined` | — |
-| `spanExporters` | Optional | `readonly SpanExporter[] \| undefined` | — |
-| `metricExporters` | Optional | `readonly MetricExporter[] \| undefined` | — |
-| `propagateResponseHeaders` | Optional | `boolean \| undefined` | — |
-| `redactHeaders` | Optional | `readonly string[] \| undefined` | — |
-| `redactQueryKeys` | Optional | `readonly string[] \| undefined` | — |
-| `recordRequestSize` | Optional | `boolean \| undefined` | — |
-| `recordResponseSize` | Optional | `boolean \| undefined` | — |
-| `maxMetricCardinality` | Optional | `number \| undefined` | — |
-| `asyncLocalStorage` | Optional | `boolean \| undefined` | — |
+| `serviceName` | Optional | `string \| undefined` | Service name attribute attached to emitted spans and metrics. |
+| `sampler` | Optional | `Sampler \| undefined` | Trace sampling strategy (defaults to ParentBasedSampler). |
+| `spanProcessors` | Optional | `readonly SpanProcessor[] \| undefined` | Explicit SpanProcessor instances receiving span lifecycle events. |
+| `spanExporters` | Optional | `readonly SpanExporter[] \| undefined` | SpanExporter targets automatically wrapped in Simple/Batch processors. |
+| `metricExporters` | Optional | `readonly MetricExporter[] \| undefined` | MetricExporter targets attached to MetricsRegistry. |
+| `propagateResponseHeaders` | Optional | `boolean \| undefined` | Writes W3C traceparent/tracestate headers onto HTTP responses when true. |
+| `redactHeaders` | Optional | `readonly string[] \| undefined` | Sensitive request headers omitted from captured span attributes. |
+| `redactQueryKeys` | Optional | `readonly string[] \| undefined` | Query parameter keys redacted in span URL attributes. |
+| `recordRequestSize` | Optional | `boolean \| undefined` | Records request size metric bytes when Content-Length is available. |
+| `recordResponseSize` | Optional | `boolean \| undefined` | Records response size metric bytes for emitted bodies. |
+| `maxMetricCardinality` | Optional | `number \| undefined` | Cardinality cap forwarded to MetricsRegistryOptions. |
+| `asyncLocalStorage` | Optional | `boolean \| undefined` | Enables AsyncLocalStorage active span tracking during requests. |
 
 **Related APIs:** [`createObservabilityManager`](#createobservabilitymanager) · [`observability`](#observability) · [`attachObservability`](#attachobservability) · [`ObservabilityFeatureOptions`](#observabilityfeatureoptions)
 
@@ -2130,7 +2200,7 @@ export declare class ParentBasedSampler implements Sampler {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `shouldSample` | method | `shouldSample(parentContext: TraceContext \| undefined, traceId: string, spanName: string, spanKind: SpanKind, attributes?: Readonly<Record<string, SpanAttributeValue>>): SamplingResult` | — |
+| `shouldSample` | method | `shouldSample(parentContext: TraceContext \| undefined, traceId: string, spanName: string, spanKind: SpanKind, attributes?: Readonly<Record<string, SpanAttributeValue>>): SamplingResult` | Respects incoming sampled parent TraceContext, falling back to rootSampler otherwise. |
 
 **Related APIs:** [`PARENT_BASED`](#parentbased) · [`AlwaysOnSampler`](#alwaysonsampler) · [`TraceIdRatioBasedSampler`](#traceidratiobasedsampler) · [`Sampler`](#sampler)
 
@@ -2204,17 +2274,17 @@ export interface ReadableSpan {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `name` | Required | `string` | — |
-| `kind` | Required | `SpanKind` | — |
-| `spanContext` | Required | `TraceContext` | — |
-| `parentSpanId` | Optional | `string \| undefined` | — |
-| `startTime` | Required | `number` | — |
-| `endTime` | Optional | `number \| undefined` | — |
-| `durationMs` | Optional | `number \| undefined` | — |
-| `status` | Required | `SpanStatus` | — |
-| `attributes` | Required | `SpanAttributes` | — |
-| `events` | Required | `readonly SpanEvent[]` | — |
-| `ended` | Required | `boolean` | — |
+| `name` | Required | `string` | Span operation name. |
+| `kind` | Required | `SpanKind` | SpanKind role (INTERNAL \| SERVER \| CLIENT \| PRODUCER \| CONSUMER). |
+| `spanContext` | Required | `TraceContext` | W3C TraceContext holding traceId, spanId, and flags. |
+| `parentSpanId` | Optional | `string \| undefined` | Parent span ID string when created inside an active parent trace. |
+| `startTime` | Required | `number` | High-resolution start timestamp in milliseconds. |
+| `endTime` | Optional | `number \| undefined` | End timestamp in milliseconds once end() is called. |
+| `durationMs` | Optional | `number \| undefined` | Computed span execution duration in milliseconds once ended. |
+| `status` | Required | `SpanStatus` | Final SpanStatus code and optional error message. |
+| `attributes` | Required | `SpanAttributes` | Frozen key-value SpanAttributes map attached to the span. |
+| `events` | Required | `readonly SpanEvent[]` | Chronological SpanEvent annotations recorded during span lifetime. |
+| `ended` | Required | `boolean` | True once end() has finalized this span. |
 
 **Related APIs:** [`Span`](#span) · [`SpanImpl`](#spanimpl) · [`SpanProcessor`](#spanprocessor) · [`SpanExporter`](#spanexporter)
 
@@ -2259,6 +2329,17 @@ export declare function runWithSpan<T>(span: Span, fn: () => T | Promise<T>): T 
 | `span` | Required | `Span` | Span instance to bind as the current store for the duration of fn. |
 | `fn` | Required | `() => T \| Promise<T>` | Synchronous or asynchronous callback to execute. |
 
+**Example:**
+
+```ts
+import { runWithSpan, Tracer } from "@rovixjs-internal/observability";
+
+const tracer = new Tracer("orders-api");
+const span = tracer.startSpan("work");
+await runWithSpan(span, () => "done");
+span.end();
+```
+
 **Related APIs:** [`enableAsyncLocalStorage`](#enableasynclocalstorage) · [`getCurrentSpan`](#getcurrentspan) · [`observability`](#observability)
 
 ### `Sampler`
@@ -2279,7 +2360,7 @@ export interface Sampler {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `shouldSample` | Required | `(parentContext: TraceContext \| undefined, traceId: string, spanName: string, spanKind: SpanKind, attributes?: Readonly<Record<string, SpanAttributeValue>>) => SamplingResult` | — |
+| `shouldSample` | Required | `(parentContext: TraceContext \| undefined, traceId: string, spanName: string, spanKind: SpanKind, attributes?: Readonly<Record<string, SpanAttributeValue>>) => SamplingResult` | Decides whether a span should be dropped or recorded based on parent context and attributes. |
 
 **Related APIs:** [`SamplingResult`](#samplingresult) · [`SamplingDecision`](#samplingdecision) · [`AlwaysOnSampler`](#alwaysonsampler) · [`AlwaysOffSampler`](#alwaysoffsampler) · [`ParentBasedSampler`](#parentbasedsampler) · [`TraceIdRatioBasedSampler`](#traceidratiobasedsampler)
 
@@ -2321,8 +2402,8 @@ export interface SamplingResult {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `decision` | Required | `SamplingDecision` | — |
-| `attributes` | Optional | `Readonly<Record<string, SpanAttributeValue>> \| undefined` | — |
+| `decision` | Required | `SamplingDecision` | SamplingDecision enum outcome (DROP \| RECORD_ONLY \| RECORD_AND_SAMPLE). |
+| `attributes` | Optional | `Readonly<Record<string, SpanAttributeValue>> \| undefined` | Optional static attributes appended automatically onto sampled spans. |
 
 **Related APIs:** [`Sampler`](#sampler) · [`SamplingDecision`](#samplingdecision) · [`Tracer`](#tracer)
 
@@ -2416,7 +2497,7 @@ export declare function serializeTraceParent(context: TraceContext): string;
 ### `setActiveSpan`
 
 - **Import:** `import { setActiveSpan } from "@rovixjs-internal/observability";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Attaches an active Span and its TraceContext to a target object via WeakMap and an enumerable "span" property.
 - **Behavior & Lifecycle:** Stores span in activeSpanStore WeakMap, calls setTraceContext(target, span.spanContext), and defines target.span when target is extensible and lacks own "span".
 - **Returns:** void.
@@ -2438,7 +2519,7 @@ export declare function setActiveSpan(target: object, span: Span): void;
 ### `setMetricsRegistry`
 
 - **Import:** `import { setMetricsRegistry } from "@rovixjs-internal/observability";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Attaches a MetricsRegistry to a target object via WeakMap and an enumerable "metrics" property.
 - **Behavior & Lifecycle:** Stores registry in metricsRegistryStore WeakMap and defines target.metrics when target is extensible and lacks own "metrics".
 - **Returns:** void.
@@ -2460,7 +2541,7 @@ export declare function setMetricsRegistry(target: object, registry: MetricsRegi
 ### `setTraceContext`
 
 - **Import:** `import { setTraceContext } from "@rovixjs-internal/observability";`
-- **Kind:** `function` · **Stability:** Public · **Status:** Implemented
+- **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Attaches a TraceContext to a target object via WeakMap and an enumerable "trace" property.
 - **Behavior & Lifecycle:** Stores context in traceContextStore WeakMap and defines target.trace when target is extensible and lacks own "trace".
 - **Returns:** void.
@@ -2508,10 +2589,10 @@ export declare class SimpleSpanProcessor implements SpanProcessor {
 
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
-| `onStart` | method | `onStart(): void` | — |
-| `onEnd` | method | `onEnd(span: ReadableSpan): void` | — |
-| `shutdown` | method | `shutdown(): Promise<void>` | — |
-| `forceFlush` | method | `forceFlush(): Promise<void>` | — |
+| `onStart` | method | `onStart(): void` | No-op onStart lifecycle callback. |
+| `onEnd` | method | `onEnd(span: ReadableSpan): void` | Exports each completed span immediately on end(). |
+| `shutdown` | method | `shutdown(): Promise<void>` | Shuts down the underlying SpanExporter cleanly. |
+| `forceFlush` | method | `forceFlush(): Promise<void>` | Forces flush on the underlying SpanExporter. |
 
 **Related APIs:** [`BatchSpanProcessor`](#batchspanprocessor) · [`SpanProcessor`](#spanprocessor) · [`SpanExporter`](#spanexporter) · [`createObservabilityManager`](#createobservabilitymanager)
 
@@ -2540,14 +2621,14 @@ export interface Span extends ReadableSpan {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `updateName` | Required | `(name: string) => this` | — |
-| `setAttribute` | Required | `(key: string, value: SpanAttributeValue) => this` | — |
-| `setAttributes` | Required | `(attributes: Record<string, SpanAttributeValue>) => this` | — |
-| `setStatus` | Required | `(status: SpanStatus) => this` | — |
-| `recordException` | Required | `(exception: unknown, time?: number) => this` | — |
-| `addEvent` | Required | `(name: string, attributes?: Record<string, unknown>, time?: number) => this` | — |
-| `end` | Required | `(endTime?: number) => void` | — |
-| `isRecording` | Required | `() => boolean` | — |
+| `updateName` | Required | `(name: string) => this` | Updates the span name dynamically while still recording. |
+| `setAttribute` | Required | `(key: string, value: SpanAttributeValue) => this` | Sets a single typed attribute key-value pair on the span. |
+| `setAttributes` | Required | `(attributes: Record<string, SpanAttributeValue>) => this` | Merges multiple typed attributes onto the span. |
+| `setStatus` | Required | `(status: SpanStatus) => this` | Sets final SpanStatus code (OK/ERROR) and optional message. |
+| `recordException` | Required | `(exception: unknown, time?: number) => this` | Captures exception details and stack event without halting execution. |
+| `addEvent` | Required | `(name: string, attributes?: Record<string, unknown>, time?: number) => this` | Appends a named point-in-time event annotation onto the span. |
+| `end` | Required | `(endTime?: number) => void` | Marks the span complete, computes duration, and triggers processors. |
+| `isRecording` | Required | `() => boolean` | Returns true if this span is sampled and has not ended. |
 
 **Related APIs:** [`ReadableSpan`](#readablespan) · [`SpanImpl`](#spanimpl) · [`Tracer`](#tracer) · [`SpanOptions`](#spanoptions)
 
@@ -2599,9 +2680,9 @@ export interface SpanEvent {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `name` | Required | `string` | — |
-| `time` | Required | `number` | — |
-| `attributes` | Optional | `Readonly<Record<string, unknown>> \| undefined` | — |
+| `name` | Required | `string` | Event name (for example "exception" or "cache.miss"). |
+| `time` | Required | `number` | Event timestamp in milliseconds. |
+| `attributes` | Optional | `Readonly<Record<string, unknown>> \| undefined` | Optional structured attributes describing the event. |
 
 **Related APIs:** [`Span`](#span) · [`ReadableSpan`](#readablespan) · [`SpanImpl`](#spanimpl)
 
@@ -2625,9 +2706,9 @@ export interface SpanExporter {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `export` | Required | `(spans: readonly ReadableSpan[]) => Promise<void> \| void` | — |
-| `shutdown` | Required | `() => Promise<void> \| void` | — |
-| `forceFlush` | Required | `() => Promise<void> \| void` | — |
+| `export` | Required | `(spans: readonly ReadableSpan[]) => Promise<void> \| void` | Delivers finished ReadableSpan batches to console, memory, or telemetry backends. |
+| `shutdown` | Required | `() => Promise<void> \| void` | Closes exporter resources gracefully. |
+| `forceFlush` | Required | `() => Promise<void> \| void` | Exports any buffered spans immediately. |
 
 **Related APIs:** [`InMemorySpanExporter`](#inmemoryspanexporter) · [`ConsoleSpanExporter`](#consolespanexporter) · [`SimpleSpanProcessor`](#simplespanprocessor) · [`BatchSpanProcessor`](#batchspanprocessor)
 
@@ -2685,24 +2766,24 @@ export declare class SpanImpl implements Span {
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
 | `name` | getter | `string` | Initial span name. |
-| `updateName` | method | `updateName(value: string): this` | — |
-| `kind` | getter | `SpanKind` | — |
+| `updateName` | method | `updateName(value: string): this` | Updates the span name while recording. |
+| `kind` | getter | `SpanKind` | SpanKind role assigned to this span. |
 | `spanContext` | getter | `TraceContext` | Immutable TraceContext assigned to this span. |
-| `parentSpanId` | getter | `string \| undefined` | — |
-| `startTime` | getter | `number` | — |
-| `endTime` | getter | `number \| undefined` | — |
-| `durationMs` | getter | `number \| undefined` | — |
-| `status` | getter | `SpanStatus` | — |
-| `attributes` | getter | `SpanAttributes` | — |
-| `events` | getter | `readonly SpanEvent[]` | — |
-| `ended` | getter | `boolean` | — |
-| `isRecording` | method | `isRecording(): boolean` | — |
-| `setAttribute` | method | `setAttribute(key: string, value: SpanAttributeValue): this` | — |
-| `setAttributes` | method | `setAttributes(attributes: Record<string, SpanAttributeValue>): this` | — |
-| `setStatus` | method | `setStatus(status: SpanStatus): this` | — |
-| `recordException` | method | `recordException(exception: unknown, time?: number): this` | — |
-| `addEvent` | method | `addEvent(name: string, attributes?: Record<string, unknown>, time?: number): this` | — |
-| `end` | method | `end(endTime?: number): void` | — |
+| `parentSpanId` | getter | `string \| undefined` | Parent span ID if created under a parent trace. |
+| `startTime` | getter | `number` | Span start timestamp in milliseconds. |
+| `endTime` | getter | `number \| undefined` | Span completion timestamp once ended. |
+| `durationMs` | getter | `number \| undefined` | Elapsed span duration in milliseconds. |
+| `status` | getter | `SpanStatus` | Current SpanStatus record. |
+| `attributes` | getter | `SpanAttributes` | Captured attributes map. |
+| `events` | getter | `readonly SpanEvent[]` | Captured chronological events array. |
+| `ended` | getter | `boolean` | True once end() has been called. |
+| `isRecording` | method | `isRecording(): boolean` | True if sampled and open for mutation. |
+| `setAttribute` | method | `setAttribute(key: string, value: SpanAttributeValue): this` | Sets a single span attribute. |
+| `setAttributes` | method | `setAttributes(attributes: Record<string, SpanAttributeValue>): this` | Sets multiple span attributes. |
+| `setStatus` | method | `setStatus(status: SpanStatus): this` | Sets the span status. |
+| `recordException` | method | `recordException(exception: unknown, time?: number): this` | Records an exception event onto the span. |
+| `addEvent` | method | `addEvent(name: string, attributes?: Record<string, unknown>, time?: number): this` | Appends a named timestamped event. |
+| `end` | method | `end(endTime?: number): void` | Ends the span and invokes registered processors. |
 
 **Related APIs:** [`Span`](#span) · [`ReadableSpan`](#readablespan) · [`Tracer`](#tracer) · [`redactSecretsInString`](#redactsecretsinstring)
 
@@ -2748,10 +2829,10 @@ export interface SpanOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `kind` | Optional | `SpanKind \| undefined` | — |
-| `attributes` | Optional | `Record<string, SpanAttributeValue> \| undefined` | — |
-| `startTime` | Optional | `number \| undefined` | — |
-| `parent` | Optional | `TraceContext \| undefined` | — |
+| `kind` | Optional | `SpanKind \| undefined` | SpanKind assigned to the new span (default INTERNAL). |
+| `attributes` | Optional | `Record<string, SpanAttributeValue> \| undefined` | Initial SpanAttributes recorded at span creation. |
+| `startTime` | Optional | `number \| undefined` | Explicit start timestamp override in milliseconds. |
+| `parent` | Optional | `TraceContext \| undefined` | Explicit parent TraceContext overriding active async context. |
 
 **Related APIs:** [`Tracer`](#tracer) · [`SpanKind`](#spankind) · [`TraceContext`](#tracecontext)
 
@@ -2776,10 +2857,10 @@ export interface SpanProcessor {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `onStart` | Required | `(span: Span, parentContext?: TraceContext) => void` | — |
-| `onEnd` | Required | `(span: ReadableSpan) => void` | — |
-| `shutdown` | Required | `() => Promise<void>` | — |
-| `forceFlush` | Required | `() => Promise<void>` | — |
+| `onStart` | Required | `(span: Span, parentContext?: TraceContext) => void` | Called synchronously when Tracer creates a new Span. |
+| `onEnd` | Required | `(span: ReadableSpan) => void` | Called synchronously when Span.end() finishes a span. |
+| `shutdown` | Required | `() => Promise<void>` | Flushes and tears down processor resources on application stop. |
+| `forceFlush` | Required | `() => Promise<void>` | Flushes buffered spans immediately. |
 
 **Related APIs:** [`SimpleSpanProcessor`](#simplespanprocessor) · [`BatchSpanProcessor`](#batchspanprocessor) · [`Tracer`](#tracer) · [`SpanExporter`](#spanexporter)
 
@@ -2802,8 +2883,8 @@ export interface SpanStatus {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `code` | Required | `SpanStatusCode` | — |
-| `message` | Optional | `string \| undefined` | — |
+| `code` | Required | `SpanStatusCode` | SpanStatusCode (UNSET \| OK \| ERROR). |
+| `message` | Optional | `string \| undefined` | Optional status message explaining ERROR states. |
 
 **Related APIs:** [`SpanStatusCode`](#spanstatuscode) · [`Span`](#span) · [`SpanImpl`](#spanimpl)
 
@@ -2876,11 +2957,11 @@ export interface TraceContext {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `traceId` | Required | `string` | — |
-| `spanId` | Required | `string` | — |
-| `traceFlags` | Required | `number` | — |
-| `traceState` | Optional | `string \| undefined` | — |
-| `isRemote` | Optional | `boolean \| undefined` | — |
+| `traceId` | Required | `string` | 32-character lowercase hex W3C trace identifier. |
+| `spanId` | Required | `string` | 16-character lowercase hex W3C span identifier. |
+| `traceFlags` | Required | `number` | Numeric W3C flags byte (TRACE_FLAGS_SAMPLED = 1, TRACE_FLAGS_NONE = 0). |
+| `traceState` | Optional | `string \| undefined` | Optional serialized W3C tracestate vendor header. |
+| `isRemote` | Optional | `boolean \| undefined` | True when parsed from an incoming remote request header. |
 
 **Related APIs:** [`parseTraceParent`](#parsetraceparent) · [`serializeTraceParent`](#serializetraceparent) · [`createRootTraceContext`](#createroottracecontext) · [`getTraceContext`](#gettracecontext)
 
@@ -2912,7 +2993,15 @@ export declare class TraceIdRatioBasedSampler implements Sampler {
 | Member | Kind | Type / Signature | Description |
 | --- | --- | --- | --- |
 | `ratio` | getter | `number` | Target sampling probability clamped into [0, 1]. |
-| `shouldSample` | method | `shouldSample(_parentContext: TraceContext \| undefined, traceId: string): SamplingResult` | — |
+| `shouldSample` | method | `shouldSample(_parentContext: TraceContext \| undefined, traceId: string): SamplingResult` | Deterministically samples traces proportionally to configured ratio using traceId hash. |
+
+**Example:**
+
+```ts
+import { TraceIdRatioBasedSampler } from "@rovixjs-internal/observability";
+
+const sampler = new TraceIdRatioBasedSampler(0.25);
+```
 
 **Related APIs:** [`ParentBasedSampler`](#parentbasedsampler) · [`Sampler`](#sampler) · [`SamplingDecision`](#samplingdecision)
 
@@ -2949,8 +3038,8 @@ export declare class Tracer {
 | --- | --- | --- | --- |
 | `name` | getter | `string` | Instrumentation scope or service name exposed via tracer.name. |
 | `version` | getter | `string \| undefined` | Optional instrumentation/service version exposed via tracer.version. |
-| `startSpan` | method | `startSpan(name: string, options?: SpanOptions, parentContext?: TraceContext): Span` | — |
-| `startActiveSpan` | method | `startActiveSpan<T>(name: string, fn: (span: Span) => Promise<T> \| T, options?: SpanOptions, parentContext?: TraceContext): Promise<T>` | — |
+| `startSpan` | method | `startSpan(name: string, options?: SpanOptions, parentContext?: TraceContext): Span` | Creates a new manually ended Span with optional options and parent context. |
+| `startActiveSpan` | method | `startActiveSpan<T>(name: string, fn: (span: Span) => Promise<T> \| T, options?: SpanOptions, parentContext?: TraceContext): Promise<T>` | Runs fn inside an active span lifecycle, recording errors and calling span.end() automatically. |
 
 **Example:**
 
@@ -2999,8 +3088,8 @@ export interface TracerOptions {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `sampler` | Optional | `Sampler \| undefined` | — |
-| `processors` | Optional | `readonly SpanProcessor[] \| undefined` | — |
+| `sampler` | Optional | `Sampler \| undefined` | Sampling policy applied to root and child spans. |
+| `processors` | Optional | `readonly SpanProcessor[] \| undefined` | Ordered SpanProcessor list notified on span start and completion. |
 
 **Related APIs:** [`Tracer`](#tracer) · [`Sampler`](#sampler) · [`SpanProcessor`](#spanprocessor)
 
@@ -3026,10 +3115,10 @@ export interface UpDownCounter {
 
 | Member | Required | Type | Description |
 | --- | --- | --- | --- |
-| `name` | Required | `string` | — |
-| `description` | Optional | `string \| undefined` | — |
-| `unit` | Optional | `string \| undefined` | — |
-| `add` | Required | `(value: number, attributes?: MetricAttributes) => void` | — |
-| `set` | Required | `(value: number, attributes?: MetricAttributes) => void` | — |
+| `name` | Required | `string` | Metric instrument identifier string. |
+| `description` | Optional | `string \| undefined` | Human-readable HELP summary text. |
+| `unit` | Optional | `string \| undefined` | Optional measurement unit. |
+| `add` | Required | `(value: number, attributes?: MetricAttributes) => void` | Adds a positive or negative delta to the gauge/counter. |
+| `set` | Required | `(value: number, attributes?: MetricAttributes) => void` | Records an explicit point-in-time numeric value. |
 
 **Related APIs:** [`Gauge`](#gauge) · [`MetricsRegistry`](#metricsregistry) · [`Counter`](#counter) · [`CounterValueSnapshot`](#countervaluesnapshot)

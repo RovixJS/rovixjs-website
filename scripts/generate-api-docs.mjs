@@ -484,11 +484,12 @@ function extractDetailsSections(sym, checker, paramDocs = {}) {
       } else if (ts.isIndexSignatureDeclaration(m)) {
         const params = m.parameters.map((p) => formatParameterSignature(p, sf)).join(", ");
         const ret = m.type ? cleanTypeText(m.type.getText(sf)) : "unknown";
+        const idxDoc = getMemberSummary(m, checker) || paramDocs["[index]"] || "—";
         memberRows.push([
           "`[index]`",
           "index",
           `\`[${mdEscapeInlineCode(params)}]: ${mdEscapeInlineCode(ret)}\``,
-          mdEscapeCell(docText),
+          mdEscapeCell(idxDoc),
         ]);
       }
     }
@@ -515,7 +516,14 @@ function extractDetailsSections(sym, checker, paramDocs = {}) {
     const memberRows = [];
     for (const m of typeMembers) {
       const mnameRaw = m.name ? cleanTypeText(m.name.getText(memberSf)) : "";
-      const docText = getMemberSummary(m, checker) || (mnameRaw && paramDocs[mnameRaw]) || "—";
+      const lookupKey = ts.isCallSignatureDeclaration(m)
+        ? "(call)"
+        : ts.isConstructSignatureDeclaration(m)
+          ? "new (...)"
+          : ts.isIndexSignatureDeclaration(m)
+            ? "[index]"
+            : mnameRaw;
+      const docText = getMemberSummary(m, checker) || (lookupKey && paramDocs[lookupKey]) || "—";
       if (ts.isMethodSignature(m)) {
         const mname = cleanTypeText(m.name.getText(memberSf));
         const opt = m.questionToken ? "Optional" : "Required";

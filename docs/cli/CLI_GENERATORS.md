@@ -105,41 +105,43 @@ export class OrdersController {
 
 ### Tutorial 1: Minimal API Creation (Non-Interactive)
 ```bash
-npx create-rovixjs payments-api --starter minimal --package-manager pnpm --skip-install --yes
+node packages/create-rovixjs/bin/create-rovixjs.js payments-api --starter minimal --package-manager pnpm --skip-install --yes
+# After linking @rovixjs-internal/* workspace packages or .packages/*.tgz tarballs:
 cd payments-api && pnpm install && pnpm run dev
 ```
 
 ### Tutorial 2: Database App Creation with Drizzle PostgreSQL
 ```bash
-npx create-rovixjs billing-api --starter database --database drizzle --dialect postgresql --skip-install --yes
+node packages/create-rovixjs/bin/create-rovixjs.js billing-api --starter database --database drizzle --dialect postgresql --skip-install --yes
+# After linking @rovixjs-internal/* workspace packages or .packages/*.tgz tarballs:
 cd billing-api && pnpm install && cp .env.example .env && pnpm run db:generate && pnpm run dev
 ```
 
 ### Tutorial 3: Preview Any Scaffolding Plan Safely with `--dry-run`
 ```bash
-npx create-rovixjs billing-api --starter database --database prisma --dialect postgresql --skip-install --yes --dry-run
+node packages/create-rovixjs/bin/create-rovixjs.js billing-api --starter database --database prisma --dialect postgresql --skip-install --yes --dry-run
 ```
 Inspects target directory validation and outputs the exact file plan without writing files to disk.
 
 ### Tutorial 4: Generate Functional Feature Stack (`orders`)
 ```bash
-npx rovix g feature orders
-npx rovix g repository orders --style functional
-npx rovix g service orders --style functional
-npx rovix g validator orders --style functional
+pnpm exec rovix g feature orders
+pnpm exec rovix g repository orders --style functional
+pnpm exec rovix g service orders --style functional
+pnpm exec rovix g validator orders --style functional
 ```
 
 ### Tutorial 5: Generate Class-Based Stack (`invoices`)
 ```bash
-npx rovix g controller invoices --style class
-npx rovix g service invoices --style class
-npx rovix g repository invoices --style class
-npx rovix g guard invoice-auth --style functional
+pnpm exec rovix g controller invoices --style class
+pnpm exec rovix g service invoices --style class
+pnpm exec rovix g repository invoices --style class
+pnpm exec rovix g guard invoice-auth --style functional
 ```
 
 ### Tutorial 6: Machine-Readable Workspace Audit (`rovix doctor --json`)
 ```bash
-npx rovix doctor --json
+pnpm exec rovix doctor --json
 ```
 Verify exit code `0`, `isHealthy: true`, matching package scopes, strict TypeScript config, and runtime floor in CI before running tests.
 

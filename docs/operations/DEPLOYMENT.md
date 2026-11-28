@@ -245,7 +245,7 @@ terminationGracePeriodSeconds: 30
 
 ```bash
 pnpm build                    # Compile TypeScript ESM build targets to dist/
-npx rovix doctor              # Verify TS strictness, ESM module resolution, and packages
+pnpm exec rovix doctor        # Verify TS strictness, ESM module resolution, and packages
 NODE_ENV=production node dist/src/entrypoint.js
 ```
 
