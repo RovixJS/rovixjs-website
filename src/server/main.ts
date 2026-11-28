@@ -2,7 +2,14 @@ if (!process.env.NODE_ENV || process.env.NODE_ENV === "test") {
   process.env.NODE_ENV = "production";
 }
 
-import { createNodeHttpServer, createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs-internal/node";
+import {
+  createNodeHttpServer,
+  createNodeHttpApplication,
+  createHttpErrorHandler,
+  type HttpResponse,
+  type NodeHttpRequest,
+} from "@rovixjs-internal/node";
+import type { HttpRequestHeaderValue } from "@rovixjs-internal/http";
 import { createRouter } from "@rovixjs-internal/router";
 import { securityHeaders, rateLimit } from "@rovixjs-internal/security";
 import { renderPage } from "./entry.js";
@@ -18,7 +25,9 @@ export { toFetchRequest, convertFetchResponse } from "./bridge.js";
 export { generateCspNonce, createPerRequestCsp } from "./csp.js";
 
 import { readFileSync, existsSync } from "node:fs";
-import { resolve } from "node:path";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export interface ServerOptions {
   port?: number;
@@ -26,9 +35,16 @@ export interface ServerOptions {
 }
 
 export function resolveManifestAssets(): { js: string; css?: string } {
-  let assets = { js: "/assets/entry.js", css: undefined as string | undefined };
-  const manifestPath = resolve(process.cwd(), "dist", "client", ".vite", "manifest.json");
-  if (existsSync(manifestPath)) {
+  const assets: { js: string; css?: string } = { js: "/assets/entry.js", css: undefined };
+  const moduleDir = dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    resolve(process.cwd(), "dist", "client", ".vite", "manifest.json"),
+    resolve(process.cwd(), "dist", "server", "manifest.json"),
+    resolve(moduleDir, "manifest.json"),
+  ];
+
+  for (const manifestPath of candidates) {
+    if (!existsSync(manifestPath)) continue;
     try {
       const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
       const entry = manifest["src/client/entry.tsx"];
@@ -37,6 +53,7 @@ export function resolveManifestAssets(): { js: string; css?: string } {
         if (entry.css && entry.css.length > 0) {
           assets.css = "/" + entry.css[0];
         }
+        return assets;
       }
     } catch {}
   }
@@ -169,13 +186,125 @@ export function buildServerApp(options: ServerOptions = {}) {
   return { server: app.server, router, app, port, host };
 }
 
+function copyIncomingHeaders(
+  source: IncomingMessage["headers"]
+): Readonly<Record<string, HttpRequestHeaderValue>> {
+  const headers: Record<string, HttpRequestHeaderValue> = Object.create(null);
+  for (const name of Object.keys(source)) {
+    const value = source[name];
+    headers[name] =
+      typeof value === "string" || value === undefined ? value : Object.freeze(value.slice());
+  }
+  return Object.freeze(headers);
+}
+
+function writeNodeHttpResponse(
+  res: ServerResponse,
+  result: HttpResponse,
+  method: string
+): void {
+  res.statusCode = result.statusCode;
+  if (result.headers !== undefined) {
+    for (const [name, value] of Object.entries(result.headers)) {
+      if (value !== undefined) {
+        res.setHeader(
+          name,
+          typeof value === "number" || typeof value === "string" ? value : [...value]
+        );
+      }
+    }
+  }
+  if (method.toUpperCase() === "HEAD") {
+    res.end();
+    return;
+  }
+  res.end(result.body);
+}
+
+export function resolveVercelRequestUrl(rawUrl: string | undefined): string {
+  const fallback = rawUrl && rawUrl.length > 0 ? rawUrl : "/";
+  try {
+    const parsed = new URL(fallback, "http://localhost");
+    const rewrittenPath = parsed.searchParams.get("__pathname");
+    if (parsed.searchParams.has("__pathname")) {
+      parsed.searchParams.delete("__pathname");
+    }
+    const pathname =
+      parsed.pathname === "/api/ssr" && rewrittenPath !== null
+        ? rewrittenPath.startsWith("/")
+          ? rewrittenPath
+          : `/${rewrittenPath}`
+        : parsed.pathname;
+    const search = parsed.searchParams.toString();
+    return search ? `${pathname}?${search}` : pathname;
+  } catch {
+    return fallback;
+  }
+}
+
+export function createVercelHandler(options: ServerOptions = {}) {
+  const { app } = buildServerApp(options);
+  const errorHandler = createHttpErrorHandler({
+    environment: process.env.NODE_ENV === "production" ? "production" : "development",
+  });
+
+  return async function vercelHandler(
+    req: IncomingMessage,
+    res: ServerResponse
+  ): Promise<void> {
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    const abortOnPrematureClose = () => {
+      if (!res.writableFinished) {
+        abort();
+      }
+    };
+
+    req.once("aborted", abort);
+    res.once("close", abortOnPrematureClose);
+
+    try {
+      const method = req.method || "GET";
+      const url = resolveVercelRequestUrl(req.url);
+      const httpRequest: NodeHttpRequest = Object.freeze({
+        body: req,
+        headers: copyIncomingHeaders(req.headers),
+        method,
+        raw: req,
+        signal: controller.signal,
+        url,
+      });
+
+      let result: HttpResponse;
+      try {
+        result = await app.handle(httpRequest);
+      } catch (cause) {
+        result = await errorHandler(cause, httpRequest);
+      }
+
+      writeNodeHttpResponse(res, result, method);
+    } catch {
+      if (!res.headersSent) {
+        res.statusCode = 500;
+        res.setHeader("content-type", "text/plain; charset=utf-8");
+        res.end("Internal Server Error");
+      } else if (!res.destroyed) {
+        res.destroy();
+      }
+    } finally {
+      req.off("aborted", abort);
+      res.off("close", abortOnPrematureClose);
+    }
+  };
+}
+
 // Auto-run if executed directly as entry script
 const isMainScript =
   process.argv[1]?.endsWith("main.js") ||
   process.argv[1]?.endsWith("main.ts") ||
   process.argv[1]?.endsWith("server.js");
 
-if (isMainScript) {
+if (isMainScript && !process.env.VERCEL) {
   const { server, port, host } = buildServerApp();
   await server.listen();
   console.log(`[RovixJS Server] Listening on http://${host}:${port}`);

@@ -10,6 +10,7 @@ const suites = [
   { name: "Fetch/RovixJS Request-Response Bridge Suite", file: "test/test-bridge.mjs" },
   { name: "React 19 & React Router 7 Hydration Suite", file: "test/test-hydration.mjs" },
   { name: "Live HTTP Integration & Performance Suite", file: "test/test-live-integration.mjs" },
+  { name: "Vercel Serverless SSR & Config Verification Suite", file: "test/test-vercel-ssr.mjs" },
   { name: "Real Chromium (Edge) End-to-End Suite", file: "test/test-real-browser.mjs" },
   { name: "Real Chromium (Edge) Theme Switcher Suite", file: "test/test-theme-switcher.mjs" },
   { name: "Documentation Code Example Verification Suite", file: "test/test-docs-examples.mjs" },
