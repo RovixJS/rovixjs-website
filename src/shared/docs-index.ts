@@ -4865,15 +4865,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "rovix",
       "packages/cli",
       "devdependency",
-      "\"generate\": \"rovix\"",
-      "package.json",
+      "rovix start",
+      "rovix build",
+      "rovix generate",
+      "rovix inspect",
+      "rovix protocol",
       "rovix doctor",
-      "dev",
-      "build",
-      "start",
-      "test",
-      "typecheck",
       "adr-031",
+      "adr-038",
       "packages/create-rovixjs/src/args.ts",
       "--starter <type>",
       "--database <orm>",
@@ -4912,6 +4911,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "npm exec -- rovix",
       "yarn rovix",
       "npm run generate -- ...",
+      "rovix start [options]",
+      "rovix build [options]",
       "rovix generate <type> <name>",
       "rovix help",
       "rovix version",
@@ -4919,6 +4920,19 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "rovix inspect:di",
       "rovix dev",
       "rovix migrate",
+      "package.json",
+      "--watch",
+      "--debug [port|host:port]",
+      "--inspect [port|host:port]",
+      "--inspect-brk [port|host:port]",
+      "--prod",
+      "--port <number>",
+      "--host <address>",
+      "--entry <path>",
+      "--tsconfig <path>",
+      "--cwd <path>",
+      "--clean",
+      "--verbose",
       "controller",
       "route",
       "service",
@@ -4930,7 +4944,6 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "packages/cli/src/commands/generate.ts",
       "--style, -s <functional|class>",
       "--directory, -d <path>",
-      "--cwd <path>",
       "--overwrite",
       "@rovixjs",
       "@rovixjs-internal",
@@ -4966,7 +4979,6 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "post http://127.0.0.1:3000/api/greeting",
       "--database drizzle",
       "users",
-      "rovix generate",
       "static readonly inject",
       "erasablesyntaxonly",
       "src/validators/create-user.validator.ts",
@@ -4994,7 +5006,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "RovixJS cleanly separates project scaffolding from in-project code generation and diagnostics across two packages built exclusively on `node:*` standard library modules (`Node.js >= 18.3.0`):"
       },
       {
-        "text": "Neither CLI duplicates package-manager lifecycle commands (`dev`, `build`, `start`, `test`, `typecheck`) or wraps ORM migration binaries (`ADR-031`, `ADR-032`)."
+        "text": "The CLI uses only Node.js built-in modules (`Node.js >= 18.3.0`) and never wraps ORM migration binaries (`ADR-031`, `ADR-032`, `ADR-038`)."
       },
       {
         "id": "2-project-initializer-create-rovixjs",
@@ -5036,6 +5048,11 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       },
       {
         "text": "*(Commands like `rovix generate module`, `rovix inspect:di`, `rovix dev`, or `rovix migrate` do **not** exist.)*"
+      },
+      {
+        "id": "application-startup-&-build-rovix-start-rovix-build",
+        "title": "Application Startup & Build (`rovix start`, `rovix build`)",
+        "text": "Generated projects expose standard `package.json` scripts powered directly by `rovix`:"
       },
       {
         "id": "exact-supported-generator-types-8-types",

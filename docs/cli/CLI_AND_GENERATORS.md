@@ -13,9 +13,9 @@
 RovixJS cleanly separates project scaffolding from in-project code generation and diagnostics across two packages built exclusively on `node:*` standard library modules (`Node.js >= 18.3.0`):
 
 1. **`create-rovixjs` (`packages/create-rovixjs`)**: Scaffolds brand-new projects safely using transactional parent-volume staging, flag/JSON-plan parsing, and package-manager execution.
-2. **`@rovixjs-internal/cli` / `rovix` binary (`packages/cli`)**: Installed as a project `devDependency` (`"generate": "rovix"` in generated `package.json`) providing 8 code generators and offline read-only `rovix doctor` diagnostics.
+2. **`@rovixjs-internal/cli` / `rovix` binary (`packages/cli`)**: Installed as a project `devDependency` providing application startup and builds (`rovix start`, `rovix build`), 8 code generators (`rovix generate`), static workspace inspection (`rovix inspect`), protocol handshake (`rovix protocol`), and offline read-only diagnostics (`rovix doctor`).
 
-Neither CLI duplicates package-manager lifecycle commands (`dev`, `build`, `start`, `test`, `typecheck`) or wraps ORM migration binaries (`ADR-031`, `ADR-032`).
+The CLI uses only Node.js built-in modules (`Node.js >= 18.3.0`) and never wraps ORM migration binaries (`ADR-031`, `ADR-032`, `ADR-038`).
 
 ---
 
@@ -103,12 +103,71 @@ Run via package manager exec (`pnpm exec rovix`, `npm exec -- rovix`, `yarn rovi
 
 | Command | Alias | Purpose |
 | :--- | :--- | :--- |
+| `rovix start [options]` | — | Start the application in development, watch (`--watch`), debug (`--debug`), or production (`--prod`) mode |
+| `rovix build [options]` | — | Compile TypeScript source to `dist/` (or execute configured `rovix.buildScripts`) |
 | `rovix generate <type> <name>` | `rovix g <type> <name>` | Scaffold typed feature, route, controller, service, repository, middleware, guard, or validator files |
 | `rovix doctor` | — | Inspect dependencies, `tsconfig.json`, folder layout, `.env`, and Node version (read-only, offline) |
+| `rovix inspect` | — | Statically scan workspace routes, features, DI tokens, and diagnostics without executing code |
+| `rovix protocol` | — | Print CLI protocol handshake (`v1.0.0`) and supported commands/generators |
 | `rovix help` | `--help`, `-h` | Display CLI help |
 | `rovix version` | `--version`, `-v` | Print CLI version (`0.0.0`) |
 
 *(Commands like `rovix generate module`, `rovix inspect:di`, `rovix dev`, or `rovix migrate` do **not** exist.)*
+
+### Application Startup & Build (`rovix start`, `rovix build`)
+
+Generated projects expose standard `package.json` scripts powered directly by `rovix`:
+
+```json
+{
+  "scripts": {
+    "build": "rovix build",
+    "dev": "rovix start --watch",
+    "generate": "rovix",
+    "start": "rovix start",
+    "start:debug": "rovix start --debug --watch",
+    "start:dev": "rovix start --watch",
+    "start:prod": "rovix start --prod",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  }
+}
+```
+
+```bash
+# Development server with auto-restart on file changes
+pnpm exec rovix start --watch
+
+# Development server with Node.js debugger (loopback 127.0.0.1:9229 by default)
+pnpm exec rovix start --debug --watch
+
+# Override port and host
+pnpm exec rovix start --port 4000 --host 0.0.0.0
+
+# Production compilation and startup (sets NODE_ENV=production)
+pnpm exec rovix build --clean
+pnpm exec rovix start --prod
+```
+
+| Flag (`rovix start`) | Short | Description |
+| :--- | :--- | :--- |
+| `--watch` | `-w` | Watch source files and restart cleanly on changes |
+| `--debug [port\|host:port]` | — | Enable Node.js inspector bound to `127.0.0.1:9229` by default |
+| `--inspect [port\|host:port]` | — | Alias for `--debug` |
+| `--inspect-brk [port\|host:port]` | — | Break on first line of application code |
+| `--prod` | — | Execute compiled production bundle (`dist/...`) with `NODE_ENV=production` |
+| `--port <number>` | `-p` | Set `PORT` environment variable (`0..65535`) |
+| `--host <address>` | `-H` | Set `HOST` environment variable |
+| `--entry <path>` | `-e` | Explicit entry file relative to project root |
+| `--tsconfig <path>` | — | Custom TypeScript configuration file |
+| `--cwd <path>` | — | Target project directory |
+
+| Flag (`rovix build`) | Short | Description |
+| :--- | :--- | :--- |
+| `--clean` | — | Remove configured `outDir` before compiling |
+| `--tsconfig <path>` | `-p` | Custom TypeScript configuration file |
+| `--cwd <path>` | — | Target project directory |
+| `--verbose` | — | Print build command details |
 
 ### Exact Supported Generator Types (`8` Types)
 

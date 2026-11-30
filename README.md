@@ -45,26 +45,28 @@ npm run typecheck
 
 ### 4. Running Development Server
 
-Builds client and server bundles and launches the native RovixJS server on `http://127.0.0.1:3000`:
+Builds client/server bundles via the official `rovix` CLI and starts the RovixJS server on `http://127.0.0.1:3000` with watch mode:
 
 ```bash
-npm run dev
+pnpm run start:dev
+# or: npm run dev
+# or directly: pnpm exec rovix start --watch
 ```
 
 ### 5. Production Build & Startup
 
 ```bash
-# Compile client assets and server bundle
-npm run build
+# Compile client assets and server bundle via rovix build
+pnpm run build
 
-# Start the production server
-npm start
+# Start the production server via rovix start --prod
+pnpm run start:prod
 ```
 
-Custom port and host can be specified via environment variables:
+Custom port and host can be passed directly or via environment variables:
 
 ```bash
-PORT=8080 HOST=0.0.0.0 npm start
+pnpm exec rovix start --prod --port 8080 --host 0.0.0.0
 ```
 
 ---

@@ -52,6 +52,11 @@ const doc: DocItem = {
       "level": 3
     },
     {
+      "id": "application-startup-&-build-rovix-start-rovix-build",
+      "text": "Application Startup & Build (`rovix start`, `rovix build`)",
+      "level": 3
+    },
+    {
       "id": "exact-supported-generator-types-8-types",
       "text": "Exact Supported Generator Types (`8` Types)",
       "level": 3
@@ -103,12 +108,12 @@ const doc: DocItem = {
       "text": "RovixJS cleanly separates project scaffolding from in-project code generation and diagnostics across two packages built exclusively on `node:*` standard library modules (`Node.js >= 18.3.0`):",
       "list": [
         "**`create-rovixjs` (`packages/create-rovixjs`)**: Scaffolds brand-new projects safely using transactional parent-volume staging, flag/JSON-plan parsing, and package-manager execution.",
-        "**`@rovixjs-internal/cli` / `rovix` binary (`packages/cli`)**: Installed as a project `devDependency` (`\"generate\": \"rovix\"` in generated `package.json`) providing 8 code generators and offline read-only `rovix doctor` diagnostics."
+        "**`@rovixjs-internal/cli` / `rovix` binary (`packages/cli`)**: Installed as a project `devDependency` providing application startup and builds (`rovix start`, `rovix build`), 8 code generators (`rovix generate`), static workspace inspection (`rovix inspect`), protocol handshake (`rovix protocol`), and offline read-only diagnostics (`rovix doctor`)."
       ],
       "listOrdered": true
     },
     {
-      "text": "Neither CLI duplicates package-manager lifecycle commands (`dev`, `build`, `start`, `test`, `typecheck`) or wraps ORM migration binaries (`ADR-031`, `ADR-032`)."
+      "text": "The CLI uses only Node.js built-in modules (`Node.js >= 18.3.0`) and never wraps ORM migration binaries (`ADR-031`, `ADR-032`, `ADR-038`)."
     },
     {
       "title": "2. Project Initializer: `create-rovixjs`"
@@ -273,6 +278,16 @@ const doc: DocItem = {
         ],
         "rows": [
           [
+            "`rovix start [options]`",
+            "—",
+            "Start the application in development, watch (`--watch`), debug (`--debug`), or production (`--prod`) mode"
+          ],
+          [
+            "`rovix build [options]`",
+            "—",
+            "Compile TypeScript source to `dist/` (or execute configured `rovix.buildScripts`)"
+          ],
+          [
             "`rovix generate <type> <name>`",
             "`rovix g <type> <name>`",
             "Scaffold typed feature, route, controller, service, repository, middleware, guard, or validator files"
@@ -281,6 +296,16 @@ const doc: DocItem = {
             "`rovix doctor`",
             "—",
             "Inspect dependencies, `tsconfig.json`, folder layout, `.env`, and Node version (read-only, offline)"
+          ],
+          [
+            "`rovix inspect`",
+            "—",
+            "Statically scan workspace routes, features, DI tokens, and diagnostics without executing code"
+          ],
+          [
+            "`rovix protocol`",
+            "—",
+            "Print CLI protocol handshake (`v1.0.0`) and supported commands/generators"
           ],
           [
             "`rovix help`",
@@ -297,6 +322,120 @@ const doc: DocItem = {
     },
     {
       "text": "*(Commands like `rovix generate module`, `rovix inspect:di`, `rovix dev`, or `rovix migrate` do **not** exist.)*"
+    },
+    {
+      "title": "Application Startup & Build (`rovix start`, `rovix build`)",
+      "headingLevel": 3,
+      "text": "Generated projects expose standard `package.json` scripts powered directly by `rovix`:",
+      "code": {
+        "id": "cli-code-3",
+        "language": "json",
+        "content": "{\n  \"scripts\": {\n    \"build\": \"rovix build\",\n    \"dev\": \"rovix start --watch\",\n    \"generate\": \"rovix\",\n    \"start\": \"rovix start\",\n    \"start:debug\": \"rovix start --debug --watch\",\n    \"start:dev\": \"rovix start --watch\",\n    \"start:prod\": \"rovix start --prod\",\n    \"test\": \"vitest run\",\n    \"typecheck\": \"tsc --noEmit\"\n  }\n}",
+        "executable": false,
+        "verificationType": "none",
+        "skipReason": "json-config",
+        "verificationNotes": "JSON configuration validated via JSON.parse"
+      }
+    },
+    {
+      "code": {
+        "id": "cli-code-4",
+        "language": "bash",
+        "content": "# Development server with auto-restart on file changes\npnpm exec rovix start --watch\n\n# Development server with Node.js debugger (loopback 127.0.0.1:9229 by default)\npnpm exec rovix start --debug --watch\n\n# Override port and host\npnpm exec rovix start --port 4000 --host 0.0.0.0\n\n# Production compilation and startup (sets NODE_ENV=production)\npnpm exec rovix build --clean\npnpm exec rovix start --prod",
+        "executable": false,
+        "verificationType": "cli",
+        "verificationNotes": "Verified against live CLI parser, execution, and help output"
+      },
+      "table": {
+        "headers": [
+          "Flag (`rovix start`)",
+          "Short",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`--watch`",
+            "`-w`",
+            "Watch source files and restart cleanly on changes"
+          ],
+          [
+            "`--debug [port|host:port]`",
+            "—",
+            "Enable Node.js inspector bound to `127.0.0.1:9229` by default"
+          ],
+          [
+            "`--inspect [port|host:port]`",
+            "—",
+            "Alias for `--debug`"
+          ],
+          [
+            "`--inspect-brk [port|host:port]`",
+            "—",
+            "Break on first line of application code"
+          ],
+          [
+            "`--prod`",
+            "—",
+            "Execute compiled production bundle (`dist/...`) with `NODE_ENV=production`"
+          ],
+          [
+            "`--port <number>`",
+            "`-p`",
+            "Set `PORT` environment variable (`0..65535`)"
+          ],
+          [
+            "`--host <address>`",
+            "`-H`",
+            "Set `HOST` environment variable"
+          ],
+          [
+            "`--entry <path>`",
+            "`-e`",
+            "Explicit entry file relative to project root"
+          ],
+          [
+            "`--tsconfig <path>`",
+            "—",
+            "Custom TypeScript configuration file"
+          ],
+          [
+            "`--cwd <path>`",
+            "—",
+            "Target project directory"
+          ]
+        ]
+      }
+    },
+    {
+      "table": {
+        "headers": [
+          "Flag (`rovix build`)",
+          "Short",
+          "Description"
+        ],
+        "rows": [
+          [
+            "`--clean`",
+            "—",
+            "Remove configured `outDir` before compiling"
+          ],
+          [
+            "`--tsconfig <path>`",
+            "`-p`",
+            "Custom TypeScript configuration file"
+          ],
+          [
+            "`--cwd <path>`",
+            "—",
+            "Target project directory"
+          ],
+          [
+            "`--verbose`",
+            "—",
+            "Print build command details"
+          ]
+        ]
+      }
     },
     {
       "title": "Exact Supported Generator Types (`8` Types)",
@@ -373,7 +512,7 @@ const doc: DocItem = {
         "`--help, -h`: Print generator usage."
       ],
       "code": {
-        "id": "cli-code-3",
+        "id": "cli-code-5",
         "language": "bash",
         "content": "rovix generate route orders\nrovix g service billing --style functional\nrovix g repository orders --style class --dry-run\nrovix doctor --json",
         "executable": false,
@@ -399,7 +538,7 @@ const doc: DocItem = {
       "title": "Workflow 1: Scaffold a Minimal Starter & Verify Health Probes",
       "headingLevel": 3,
       "code": {
-        "id": "cli-code-4",
+        "id": "cli-code-6",
         "language": "bash",
         "content": "node /path/to/rovixjs/packages/create-rovixjs/bin/create-rovixjs.js my-api --starter minimal --skip-install --yes\ncd my-api\n# Install local tarballs or workspace links, then verify:\npnpm test\npnpm run dev",
         "executable": false,
@@ -414,7 +553,7 @@ const doc: DocItem = {
       "title": "Workflow 2: Scaffold a Database-Ready Starter (`--database drizzle`)",
       "headingLevel": 3,
       "code": {
-        "id": "cli-code-5",
+        "id": "cli-code-7",
         "language": "bash",
         "content": "node /path/to/rovixjs/packages/create-rovixjs/bin/create-rovixjs.js my-drizzle-api \\\n  --starter database \\\n  --database drizzle \\\n  --dialect postgresql \\\n  --skip-install \\\n  --yes\ncd my-drizzle-api\ncp .env.example .env\n# Generate & apply SQL migrations using native drizzle-kit scripts:\npnpm run db:generate\npnpm run db:migrate",
         "executable": false,
@@ -427,7 +566,7 @@ const doc: DocItem = {
       "headingLevel": 3,
       "text": "Run the generator commands inside your project to create validator, repository, service, guard, controller, and feature manifests with `--dry-run` safety first:",
       "code": {
-        "id": "cli-code-6",
+        "id": "cli-code-8",
         "language": "bash",
         "content": "pnpm exec rovix generate validator create-user --style class\npnpm exec rovix generate repository users\npnpm exec rovix generate service users\npnpm exec rovix generate guard auth --style class\npnpm exec rovix generate controller users\npnpm exec rovix generate feature users",
         "executable": false,
@@ -441,7 +580,7 @@ const doc: DocItem = {
     {
       "text": "**File:** `src/validators/create-user.validator.ts`",
       "code": {
-        "id": "cli-code-7",
+        "id": "cli-code-9",
         "language": "typescript",
         "filename": "src/validators/create-user.validator.ts",
         "content": "import type { ValidationResult, ValidationSchema } from \"@rovixjs-internal/validation\";\n\nexport interface CreateUserInput {\n  readonly email: string;\n  readonly name?: string | undefined;\n}\n\nexport class CreateUserValidator implements ValidationSchema<unknown, CreateUserInput> {\n  validate(value: unknown): ValidationResult<CreateUserInput> {\n    if (typeof value !== \"object\" || value === null) {\n      return {\n        issues: [{ message: \"Payload must be a non-null object.\", path: [] }],\n        success: false,\n      };\n    }\n\n    const record = value as Record<string, unknown>;\n    if (typeof record[\"email\"] !== \"string\" || !record[\"email\"].includes(\"@\")) {\n      return {\n        issues: [{ message: \"Field 'email' must be a valid email address.\", path: [\"email\"] }],\n        success: false,\n      };\n    }\n\n    if (record[\"name\"] !== undefined && typeof record[\"name\"] !== \"string\") {\n      return {\n        issues: [{ message: \"Field 'name' must be a string.\", path: [\"name\"] }],\n        success: false,\n      };\n    }\n\n    return {\n      data: {\n        email: record[\"email\"].trim(),\n        name: record[\"name\"],\n      },\n      success: true,\n    };\n  }\n}",
@@ -453,7 +592,7 @@ const doc: DocItem = {
     {
       "text": "**File:** `src/guards/auth.guard.ts`",
       "code": {
-        "id": "cli-code-8",
+        "id": "cli-code-10",
         "language": "typescript",
         "filename": "src/guards/auth.guard.ts",
         "content": "import { UnauthorizedError, type HttpMiddleware, type HttpResponse } from \"@rovixjs-internal/http\";\nimport type { NodeHttpRequest } from \"@rovixjs-internal/node\";\nimport type { RouteContext } from \"@rovixjs-internal/router\";\n\nexport interface AuthGuardOptions {\n  readonly requiredRole?: string;\n}\n\nexport class AuthGuard {\n  readonly #options: AuthGuardOptions;\n\n  constructor(options: AuthGuardOptions = {}) {\n    this.#options = options;\n  }\n\n  readonly handle: HttpMiddleware<RouteContext<NodeHttpRequest>, HttpResponse> = async (\n    context,\n    next,\n  ) => {\n    const authHeader = context.request.headers[\"authorization\"];\n    if (typeof authHeader !== \"string\" || !authHeader.startsWith(\"Bearer \")) {\n      throw new UnauthorizedError(\"Missing or invalid authorization header.\");\n    }\n\n    const token = authHeader.slice(7).trim();\n    if (token.length === 0) {\n      throw new UnauthorizedError(\"Bearer token must not be empty.\");\n    }\n\n    if (this.#options.requiredRole !== undefined) {\n      // Validate role claims against verified identity\n    }\n\n    return next();\n  };\n}",
@@ -465,7 +604,7 @@ const doc: DocItem = {
     {
       "text": "**File:** `src/features/users/users.repository.ts`",
       "code": {
-        "id": "cli-code-9",
+        "id": "cli-code-11",
         "language": "typescript",
         "filename": "src/features/users/users.repository.ts",
         "content": "import type { CreateUserInput } from \"../../validators/create-user.validator.js\";\n\nexport interface UserEntity {\n  readonly id: string;\n  readonly email: string;\n  readonly name?: string | undefined;\n}\n\nexport class UsersRepository {\n  readonly #records = new Map<string, UserEntity>();\n\n  async findAll(): Promise<readonly UserEntity[]> {\n    return Array.from(this.#records.values());\n  }\n\n  async findById(id: string): Promise<UserEntity | null> {\n    return this.#records.get(id) ?? null;\n  }\n\n  async save(entity: CreateUserInput): Promise<UserEntity> {\n    const created: UserEntity = { id: crypto.randomUUID(), ...entity };\n    this.#records.set(created.id, created);\n    return created;\n  }\n}",
@@ -477,7 +616,7 @@ const doc: DocItem = {
     {
       "text": "**File:** `src/features/users/users.service.ts`",
       "code": {
-        "id": "cli-code-10",
+        "id": "cli-code-12",
         "language": "typescript",
         "filename": "src/features/users/users.service.ts",
         "content": "import type { CreateUserInput } from \"../../validators/create-user.validator.js\";\nimport { UsersRepository } from \"./users.repository.js\";\n\nexport class UsersService {\n  static readonly inject = [UsersRepository] as const;\n  readonly #repository: UsersRepository;\n\n  constructor(repository: UsersRepository) {\n    this.#repository = repository;\n  }\n\n  findAll() {\n    return this.#repository.findAll();\n  }\n\n  findById(id: string) {\n    return this.#repository.findById(id);\n  }\n\n  create(data: CreateUserInput) {\n    return this.#repository.save(data);\n  }\n}",
@@ -489,7 +628,7 @@ const doc: DocItem = {
     {
       "text": "**File:** `src/features/users/users.controller.ts`",
       "code": {
-        "id": "cli-code-11",
+        "id": "cli-code-13",
         "language": "typescript",
         "filename": "src/features/users/users.controller.ts",
         "content": "import { NotFoundError, type HttpResponse } from \"@rovixjs-internal/http\";\nimport type { NodeHttpRequest } from \"@rovixjs-internal/node\";\nimport type { RouteContext } from \"@rovixjs-internal/router\";\nimport { getValidatedData } from \"@rovixjs-internal/validation\";\nimport type { CreateUserInput } from \"../../validators/create-user.validator.js\";\nimport { UsersService } from \"./users.service.js\";\n\nexport class UsersController {\n  static readonly inject = [UsersService] as const;\n  readonly #usersService: UsersService;\n\n  constructor(usersService: UsersService) {\n    this.#usersService = usersService;\n  }\n\n  async list(context: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {\n    return context.json({ users: await this.#usersService.findAll() });\n  }\n\n  async getById(context: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {\n    const id = context.params[\"id\"] ?? \"\";\n    const user = await this.#usersService.findById(id);\n    if (!user) {\n      throw new NotFoundError(`User \"${id}\" was not found.`);\n    }\n    return context.json({ user });\n  }\n\n  async create(context: RouteContext<NodeHttpRequest>): Promise<HttpResponse> {\n    const { body } = getValidatedData<{ readonly body: CreateUserInput }>(context);\n    return context.json({ user: await this.#usersService.create(body) }, 201);\n  }\n}",
@@ -501,7 +640,7 @@ const doc: DocItem = {
     {
       "text": "**File:** `src/features/users/users.feature.ts`",
       "code": {
-        "id": "cli-code-12",
+        "id": "cli-code-14",
         "language": "typescript",
         "filename": "src/features/users/users.feature.ts",
         "content": "import { defineFeature } from \"@rovixjs-internal/core\";\nimport { createValidationMiddleware } from \"@rovixjs-internal/validation\";\nimport { AuthGuard } from \"../../guards/auth.guard.js\";\nimport { CreateUserValidator } from \"../../validators/create-user.validator.js\";\nimport { UsersController } from \"./users.controller.js\";\nimport { UsersRepository } from \"./users.repository.js\";\nimport { UsersService } from \"./users.service.js\";\n\nconst authGuard = new AuthGuard();\n\nexport const usersFeature = defineFeature({\n  name: \"users\",\n  providers: [UsersRepository, UsersService, UsersController],\n  routes: {\n    controller: UsersController,\n    prefix: \"/api/users\",\n    routes: {\n      \"GET /\": \"list\",\n      \"GET /:id\": \"getById\",\n      \"POST /\": {\n        action: \"create\",\n        middleware: [\n          authGuard.handle,\n          createValidationMiddleware({ body: new CreateUserValidator() }),\n        ],\n      },\n    },\n  },\n});",

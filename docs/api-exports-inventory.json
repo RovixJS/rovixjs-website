@@ -1,6 +1,6 @@
 {
   "packageCount": 14,
-  "totalExports": 677,
+  "totalExports": 719,
   "packages": [
     {
       "name": "@rovixjs-internal/core",
@@ -2558,13 +2558,41 @@
       "name": "@rovixjs-internal/cli",
       "version": "0.0.0",
       "private": true,
-      "exportCount": 32,
-      "valueCount": 21,
-      "typeCount": 11,
+      "exportCount": 74,
+      "valueCount": 43,
+      "typeCount": 31,
       "exports": [
+        {
+          "name": "BuildOptions",
+          "kind": "type"
+        },
+        {
+          "name": "BuildResult",
+          "kind": "type"
+        },
+        {
+          "name": "BuildRuntimeControl",
+          "kind": "type"
+        },
+        {
+          "name": "CLI_PROTOCOL_VERSION",
+          "kind": "value"
+        },
         {
           "name": "CliCommand",
           "kind": "type"
+        },
+        {
+          "name": "CliProtocolCapabilities",
+          "kind": "type"
+        },
+        {
+          "name": "CliProtocolHandshake",
+          "kind": "type"
+        },
+        {
+          "name": "createProtocolHandshake",
+          "kind": "value"
         },
         {
           "name": "DoctorCategory",
@@ -2587,6 +2615,14 @@
           "kind": "value"
         },
         {
+          "name": "formatDoctorJsonReport",
+          "kind": "value"
+        },
+        {
+          "name": "formatGenerateJsonResult",
+          "kind": "value"
+        },
+        {
           "name": "generateController",
           "kind": "value"
         },
@@ -2601,6 +2637,10 @@
         {
           "name": "generateGuard",
           "kind": "value"
+        },
+        {
+          "name": "GenerateJsonResponse",
+          "kind": "type"
         },
         {
           "name": "generateMiddleware",
@@ -2643,11 +2683,87 @@
           "kind": "value"
         },
         {
+          "name": "handleBuildCommand",
+          "kind": "value"
+        },
+        {
           "name": "handleDoctorCommand",
           "kind": "value"
         },
         {
           "name": "handleGenerateCommand",
+          "kind": "value"
+        },
+        {
+          "name": "handleInspectCommand",
+          "kind": "value"
+        },
+        {
+          "name": "handleProtocolCommand",
+          "kind": "value"
+        },
+        {
+          "name": "handleStartCommand",
+          "kind": "value"
+        },
+        {
+          "name": "InspectDiagnostic",
+          "kind": "type"
+        },
+        {
+          "name": "InspectDiagnosticSeverity",
+          "kind": "type"
+        },
+        {
+          "name": "InspectedComponent",
+          "kind": "type"
+        },
+        {
+          "name": "InspectedComponentKind",
+          "kind": "type"
+        },
+        {
+          "name": "InspectedFeature",
+          "kind": "type"
+        },
+        {
+          "name": "InspectedRoute",
+          "kind": "type"
+        },
+        {
+          "name": "InspectedRouteSourceKind",
+          "kind": "type"
+        },
+        {
+          "name": "InspectedToken",
+          "kind": "type"
+        },
+        {
+          "name": "InspectFlagConfig",
+          "kind": "type"
+        },
+        {
+          "name": "InspectOptions",
+          "kind": "type"
+        },
+        {
+          "name": "InspectReport",
+          "kind": "type"
+        },
+        {
+          "name": "inspectSourceContent",
+          "kind": "value"
+        },
+        {
+          "name": "parseBuildArgs",
+          "kind": "value"
+        },
+        {
+          "name": "parseStartArgs",
+          "kind": "value"
+        },
+        {
+          "name": "printBuildHelp",
           "kind": "value"
         },
         {
@@ -2663,7 +2779,19 @@
           "kind": "value"
         },
         {
+          "name": "printInspectHelp",
+          "kind": "value"
+        },
+        {
           "name": "printMainHelp",
+          "kind": "value"
+        },
+        {
+          "name": "printProtocolHelp",
+          "kind": "value"
+        },
+        {
+          "name": "printStartHelp",
           "kind": "value"
         },
         {
@@ -2675,7 +2803,19 @@
           "kind": "type"
         },
         {
+          "name": "redactInspectSecrets",
+          "kind": "value"
+        },
+        {
           "name": "resolveProjectContext",
+          "kind": "value"
+        },
+        {
+          "name": "RovixProjectConfig",
+          "kind": "type"
+        },
+        {
+          "name": "runBuild",
           "kind": "value"
         },
         {
@@ -2688,6 +2828,34 @@
         },
         {
           "name": "runGenerator",
+          "kind": "value"
+        },
+        {
+          "name": "runInspect",
+          "kind": "value"
+        },
+        {
+          "name": "runStart",
+          "kind": "value"
+        },
+        {
+          "name": "StartOptions",
+          "kind": "type"
+        },
+        {
+          "name": "StartRuntimeControl",
+          "kind": "type"
+        },
+        {
+          "name": "SUPPORTED_GENERATOR_TYPES",
+          "kind": "value"
+        },
+        {
+          "name": "SUPPORTED_PROGRAMMING_STYLES",
+          "kind": "value"
+        },
+        {
+          "name": "SUPPORTED_PROTOCOL_VERSIONS",
           "kind": "value"
         }
       ]

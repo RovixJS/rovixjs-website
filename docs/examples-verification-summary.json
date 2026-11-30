@@ -1,5 +1,5 @@
 {
-  "totalDiscovered": 896,
+  "totalDiscovered": 898,
   "executableTsBlocks": 60,
   "compileOnlyTsBlocks": 197,
   "compilationUnits": 152,
@@ -18,10 +18,10 @@
   "totalAssertions": 134,
   "passedAssertions": 134,
   "failedAssertions": 0,
-  "cliBlocks": 17,
-  "nonExecutableBlocks": 622,
+  "cliBlocks": 18,
+  "nonExecutableBlocks": 623,
   "skipBreakdown": {
-    "json-config": 7,
+    "json-config": 8,
     "non-code-artifact": 27,
     "shell-workflow": 11,
     "inline-fragment": 23,
