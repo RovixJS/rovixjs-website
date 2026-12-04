@@ -1,6 +1,6 @@
-import type { NodeHttpRequest } from "@rovixjs-internal/node";
-import type { HttpResponse, HttpResponseHeaderValue } from "@rovixjs-internal/http";
-import { compileProxyTrust, type ProxyTrustConfig } from "@rovixjs-internal/security";
+import type { NodeHttpRequest } from "@rovixjs/node";
+import type { HttpResponse, HttpResponseHeaderValue } from "@rovixjs/http";
+import { compileProxyTrust, type ProxyTrustConfig } from "@rovixjs/security";
 
 const VALID_HOST_PATTERN = /^[a-zA-Z0-9.-]+(?::[0-9]{1,5})?$/;
 

@@ -123,7 +123,7 @@ src/
 | Repositories (`*.repository.ts`) | Encapsulates Drizzle, Prisma, or Mongoose queries and translates driver errors into domain errors. | Keeps ORM swap costs local and enforces clean boundary encapsulation. |
 | Middleware (`*.middleware.ts`) | Wraps request/response execution `(ctx, next) => ...` for logging, headers, rate limits, auth extraction. | Prefer `next()` onion composition and never swallow errors silently unless mapping to a response. |
 | Guards (`*.guard.ts`) | Enforces authentication, API key, role, or tenancy checks before handler logic runs. | Throw `UnauthorizedError` (401) or `ForbiddenError` (403) so RFC 7807 handles error formatting uniformly. |
-| Validators (`*.validator.ts`) | Defines schemas for `body`, `query`, `params`, and `headers` via `@rovixjs-internal/validation`. | Validate at the HTTP boundary once; downstream services trust the typed validated payload. |
+| Validators (`*.validator.ts`) | Defines schemas for `body`, `query`, `params`, and `headers` via `@rovixjs/validation`. | Validate at the HTTP boundary once; downstream services trust the typed validated payload. |
 | Database (`src/database/`) | Registers adapters via `DatabaseRegistry` and exports client/connection tokens. | Mark non-critical caches `optional: true` and verify readiness with `createDatabaseHealthChecker`. |
 | Tests (`tests/`, `*.test.ts`) | Co-located feature unit tests + root E2E tests against live/in-memory `app`. | Use `provider` overrides in `createApplication` / `createNodeHttpApplication` for isolated unit runs. |
 | Shared (`src/shared/`) | Cross-cutting utilities, shared errors, security presets. | Move code to `shared/` only after at least two features legitimately depend on it. |

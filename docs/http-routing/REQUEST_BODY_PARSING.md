@@ -1,6 +1,6 @@
 # Request Body Parsing & Streaming Safety
 
-**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/node`
+**Framework Packages:** `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/node`
 **Audience:** Backend Developers
 **Level:** Beginner to Intermediate
 **Prerequisites:** [HTTP & Routing](./HTTP_AND_ROUTING.md)
@@ -34,7 +34,7 @@ RovixJS handles all four primary content types (`application/json`, `text/*`, `a
 **File:** `src/direct-readers.ts`
 
 ```ts
-import { createApplication } from "@rovixjs-internal/node";
+import { createApplication } from "@rovixjs/node";
 
 const app = createApplication();
 
@@ -75,7 +75,7 @@ export { app };
 Inspects `Content-Type` automatically and dispatches to JSON, URL-encoded, text, or multipart parsers:
 
 ```ts
-import { createApplication } from "@rovixjs-internal/node";
+import { createApplication } from "@rovixjs/node";
 
 const app = createApplication();
 
@@ -92,7 +92,7 @@ export { app };
 Enable `bodyParser: true` globally or per route to pre-populate `ctx.body`:
 
 ```ts
-import { bodyParser, createApplication } from "@rovixjs-internal/node";
+import { bodyParser, createApplication } from "@rovixjs/node";
 
 const globalApp = createApplication({
   bodyParser: true, // or { limit: 2 * 1024 * 1024 }
@@ -127,7 +127,7 @@ export { customApp, globalApp };
 ### Customizing Limits Per Route
 
 ```ts
-import { bodyParser, createApplication } from "@rovixjs-internal/node";
+import { bodyParser, createApplication } from "@rovixjs/node";
 
 const app = createApplication();
 
@@ -165,7 +165,7 @@ Uploaded file parts automatically run through `sanitizeFilename(rawName)`, strip
 
 ---
 
-## 4. Explore API: Function Reference (`@rovixjs-internal/http` / `@rovixjs-internal/node`)
+## 4. Explore API: Function Reference (`@rovixjs/http` / `@rovixjs/node`)
 
 | Function | Purpose | Key Options / Behavior |
 | :--- | :--- | :--- |
@@ -186,8 +186,8 @@ Uploaded file parts automatically run through `sanitizeFilename(rawName)`, strip
 When `createValidationMiddleware` receives a `body` validator and `ctx.body` has not yet been populated, it invokes `ctx.parseBody()` lazily under the hood:
 
 ```ts
-import { createApplication } from "@rovixjs-internal/node";
-import { createValidationMiddleware, getValidatedData } from "@rovixjs-internal/validation";
+import { createApplication } from "@rovixjs/node";
+import { createValidationMiddleware, getValidatedData } from "@rovixjs/validation";
 
 const app = createApplication();
 
@@ -241,7 +241,7 @@ export { app };
 **File:** `src/exercises/ex1-proto-safe.ts`
 
 ```ts
-import { createApplication } from "@rovixjs-internal/node";
+import { createApplication } from "@rovixjs/node";
 
 const app = createApplication();
 app.post("/safe", async (ctx) => {
@@ -265,7 +265,7 @@ await app.shutdown();
 **File:** `src/exercises/ex2-body-limit.ts`
 
 ```ts
-import { createApplication } from "@rovixjs-internal/node";
+import { createApplication } from "@rovixjs/node";
 
 const app = createApplication();
 app.post("/hook", async (ctx) => {
@@ -293,7 +293,7 @@ await app.shutdown();
 **File:** `src/upload-intake.ts`
 
 ```ts
-import { createApplication, sanitizeFilename } from "@rovixjs-internal/node";
+import { createApplication, sanitizeFilename } from "@rovixjs/node";
 
 const app = createApplication();
 

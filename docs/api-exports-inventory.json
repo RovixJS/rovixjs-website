@@ -3,9 +3,9 @@
   "totalExports": 719,
   "packages": [
     {
-      "name": "@rovixjs-internal/core",
-      "version": "0.0.0",
-      "private": true,
+      "name": "@rovixjs/core",
+      "version": "0.1.0",
+      "private": false,
       "exportCount": 74,
       "valueCount": 31,
       "typeCount": 43,
@@ -309,9 +309,9 @@
       ]
     },
     {
-      "name": "@rovixjs-internal/http",
-      "version": "0.0.0",
-      "private": true,
+      "name": "@rovixjs/http",
+      "version": "0.1.0",
+      "private": false,
       "exportCount": 92,
       "valueCount": 62,
       "typeCount": 30,
@@ -687,9 +687,9 @@
       ]
     },
     {
-      "name": "@rovixjs-internal/router",
-      "version": "0.0.0",
-      "private": true,
+      "name": "@rovixjs/router",
+      "version": "0.1.0",
+      "private": false,
       "exportCount": 69,
       "valueCount": 34,
       "typeCount": 35,
@@ -973,9 +973,9 @@
       ]
     },
     {
-      "name": "@rovixjs-internal/node",
-      "version": "0.0.0",
-      "private": true,
+      "name": "@rovixjs/node",
+      "version": "0.1.0",
+      "private": false,
       "exportCount": 104,
       "valueCount": 58,
       "typeCount": 46,
@@ -1399,9 +1399,9 @@
       ]
     },
     {
-      "name": "@rovixjs-internal/validation",
-      "version": "0.0.0",
-      "private": true,
+      "name": "@rovixjs/validation",
+      "version": "0.1.0",
+      "private": false,
       "exportCount": 17,
       "valueCount": 6,
       "typeCount": 11,
@@ -1477,9 +1477,9 @@
       ]
     },
     {
-      "name": "@rovixjs-internal/security",
-      "version": "0.0.0",
-      "private": true,
+      "name": "@rovixjs/security",
+      "version": "0.1.0",
+      "private": false,
       "exportCount": 31,
       "valueCount": 17,
       "typeCount": 14,
@@ -1611,9 +1611,9 @@
       ]
     },
     {
-      "name": "@rovixjs-internal/database",
-      "version": "0.0.0",
-      "private": true,
+      "name": "@rovixjs/database",
+      "version": "0.1.0",
+      "private": false,
       "exportCount": 47,
       "valueCount": 24,
       "typeCount": 23,
@@ -1809,9 +1809,9 @@
       ]
     },
     {
-      "name": "@rovixjs-internal/db-drizzle",
-      "version": "0.0.0",
-      "private": true,
+      "name": "@rovixjs/db-drizzle",
+      "version": "0.1.0",
+      "private": false,
       "exportCount": 15,
       "valueCount": 8,
       "typeCount": 7,
@@ -1879,9 +1879,9 @@
       ]
     },
     {
-      "name": "@rovixjs-internal/db-prisma",
-      "version": "0.0.0",
-      "private": true,
+      "name": "@rovixjs/db-prisma",
+      "version": "0.1.0",
+      "private": false,
       "exportCount": 15,
       "valueCount": 8,
       "typeCount": 7,
@@ -1949,9 +1949,9 @@
       ]
     },
     {
-      "name": "@rovixjs-internal/db-mongoose",
-      "version": "0.0.0",
-      "private": true,
+      "name": "@rovixjs/db-mongoose",
+      "version": "0.1.0",
+      "private": false,
       "exportCount": 25,
       "valueCount": 14,
       "typeCount": 11,
@@ -2059,9 +2059,9 @@
       ]
     },
     {
-      "name": "@rovixjs-internal/logger-pino",
-      "version": "0.0.0",
-      "private": true,
+      "name": "@rovixjs/logger-pino",
+      "version": "0.1.0",
+      "private": false,
       "exportCount": 29,
       "valueCount": 17,
       "typeCount": 12,
@@ -2185,9 +2185,9 @@
       ]
     },
     {
-      "name": "@rovixjs-internal/observability",
-      "version": "0.0.0",
-      "private": true,
+      "name": "@rovixjs/observability",
+      "version": "0.1.0",
+      "private": false,
       "exportCount": 90,
       "valueCount": 57,
       "typeCount": 33,
@@ -2555,9 +2555,9 @@
       ]
     },
     {
-      "name": "@rovixjs-internal/cli",
-      "version": "0.0.0",
-      "private": true,
+      "name": "@rovixjs/cli",
+      "version": "0.1.0",
+      "private": false,
       "exportCount": 74,
       "valueCount": 43,
       "typeCount": 31,
@@ -2862,8 +2862,8 @@
     },
     {
       "name": "create-rovixjs",
-      "version": "0.0.0",
-      "private": true,
+      "version": "0.1.0",
+      "private": false,
       "exportCount": 37,
       "valueCount": 23,
       "typeCount": 14,

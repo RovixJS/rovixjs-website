@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 
-// Framework imports (using @rovixjs-internal packages available in website)
+// Framework imports (using @rovixjs packages available in website)
 import {
   createApplication,
   createConfigurationSnapshot,
@@ -13,7 +13,7 @@ import {
   isLifecycleTransitionAllowed,
   LifecycleStateError,
   type ApplicationState,
-} from "@rovixjs-internal/core";
+} from "@rovixjs/core";
 import {
   createHttpErrorHandler,
   BadRequestError,
@@ -23,17 +23,17 @@ import {
   type HttpMiddleware,
   type HttpResponse,
   type HttpServerState,
-} from "@rovixjs-internal/http";
+} from "@rovixjs/http";
 import {
   createRouter,
   type RouteContext,
   type RouteRegistry,
-} from "@rovixjs-internal/router";
+} from "@rovixjs/router";
 import {
   createNodeHttpApplication,
   createNodeHttpServer,
   type NodeHttpRequest,
-} from "@rovixjs-internal/node";
+} from "@rovixjs/node";
 import {
   compileProxyTrust,
   cors,
@@ -42,7 +42,7 @@ import {
   resolveClientIp,
   securityPreset,
   MemoryRateLimitStore,
-} from "@rovixjs-internal/security";
+} from "@rovixjs/security";
 import {
   createObservabilityFeature,
   createObservabilityManager,
@@ -51,29 +51,29 @@ import {
   METRICS_TOKEN,
   OBSERVABILITY_TOKEN,
   TRACER_TOKEN,
-} from "@rovixjs-internal/observability";
+} from "@rovixjs/observability";
 import {
   createLogger,
   DEFAULT_REDACT_PATHS,
   LOGGER_TOKEN,
   redactSecrets,
   resolveRedaction,
-} from "@rovixjs-internal/logger-pino";
-import { runDoctor, runGenerator } from "@rovixjs-internal/cli";
+} from "@rovixjs/logger-pino";
+import { runDoctor, runGenerator } from "@rovixjs/cli";
 import {
   compileValidator,
   createValidationMiddleware,
   getValidatedData,
   isStandardSchema,
   type StandardSchemaV1,
-} from "@rovixjs-internal/validation";
+} from "@rovixjs/validation";
 import {
   createDatabaseRegistry,
   createDatabaseHealthChecker,
   createMockDatabaseAdapter,
   redactDatabaseUrl,
-} from "@rovixjs-internal/database";
-import { defineDrizzleFeature } from "@rovixjs-internal/db-drizzle";
+} from "@rovixjs/database";
+import { defineDrizzleFeature } from "@rovixjs/db-drizzle";
 
 import type { ExecutionAssertionResult, ExecutionResult } from "./types.ts";
 
@@ -1290,7 +1290,7 @@ export async function verifyObservabilityAndLogging(): Promise<ExecutionResult> 
   );
 }
 
-// 12. @rovixjs-internal/cli Generators and Project Doctor
+// 12. @rovixjs/cli Generators and Project Doctor
 export async function verifyCliGeneratorsAndDoctor(): Promise<ExecutionResult> {
   return runTest(
     "fixture:cli-generators-doctor",
@@ -1306,8 +1306,8 @@ export async function verifyCliGeneratorsAndDoctor(): Promise<ExecutionResult> {
             version: "0.0.0",
             type: "module",
             dependencies: {
-              "@rovixjs-internal/core": "^0.0.0",
-              "@rovixjs-internal/node": "^0.0.0",
+              "@rovixjs/core": "^0.0.0",
+              "@rovixjs/node": "^0.0.0",
             },
           }),
           "utf8",
@@ -1331,7 +1331,7 @@ export async function verifyCliGeneratorsAndDoctor(): Promise<ExecutionResult> {
           name: "orders",
           projectRoot: tempDir,
           style: "functional",
-          packageScope: "@rovixjs-internal",
+          packageScope: "@rovixjs",
         });
         check("route generator succeeds", routeResult.success && routeResult.writtenFiles.length > 0);
 
@@ -1340,7 +1340,7 @@ export async function verifyCliGeneratorsAndDoctor(): Promise<ExecutionResult> {
           name: "orders",
           projectRoot: tempDir,
           style: "class",
-          packageScope: "@rovixjs-internal",
+          packageScope: "@rovixjs",
         });
         check("service generator succeeds", serviceResult.success && serviceResult.writtenFiles.length > 0);
 
@@ -1349,7 +1349,7 @@ export async function verifyCliGeneratorsAndDoctor(): Promise<ExecutionResult> {
           name: "orders",
           projectRoot: tempDir,
           style: "functional",
-          packageScope: "@rovixjs-internal",
+          packageScope: "@rovixjs",
         });
         check("validator generator writes to src/validators/", validatorResult.success && validatorResult.writtenFiles.some((f) => f.includes("validators")));
 

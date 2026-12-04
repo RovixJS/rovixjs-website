@@ -186,7 +186,7 @@ const doc: DocItem = {
           ],
           [
             "`--package-scope <scope>`",
-            "Emit `@rovixjs` or `@rovixjs-internal` imports"
+            "Emit `@rovixjs` or `@rovixjs` imports"
           ],
           [
             "`--help`, `-h`",
@@ -197,7 +197,7 @@ const doc: DocItem = {
     },
     {
       "title": "Verified Functional vs. Class Generated Templates",
-      "text": "Every template below reflects live output emitted by `@rovixjs-internal/cli`:"
+      "text": "Every template below reflects live output emitted by `@rovixjs/cli`:"
     },
     {
       "title": "1. Feature (`rovix g feature orders`)",
@@ -206,7 +206,7 @@ const doc: DocItem = {
         "id": "cli-generators-code-1",
         "language": "typescript",
         "filename": "cli-generators-1.ts",
-        "content": "import { defineFeature } from \"@rovixjs-internal/core\";\nimport type { HttpResponse } from \"@rovixjs-internal/http\";\nimport type { NodeHttpRequest } from \"@rovixjs-internal/node\";\nimport type { RouteRegistry } from \"@rovixjs-internal/router\";\n\nexport const ordersFeature = defineFeature({ name: \"orders\" });\n\nexport function registerOrdersRoutes(routes: RouteRegistry<NodeHttpRequest>): void {\n  routes.get(\"/api/orders\", async (): Promise<HttpResponse> => ({\n    body: JSON.stringify({ feature: \"orders\", status: \"ok\", timestamp: Date.now() }),\n    headers: { \"content-type\": \"application/json\" },\n    statusCode: 200,\n  }));\n}",
+        "content": "import { defineFeature } from \"@rovixjs/core\";\nimport type { HttpResponse } from \"@rovixjs/http\";\nimport type { NodeHttpRequest } from \"@rovixjs/node\";\nimport type { RouteRegistry } from \"@rovixjs/router\";\n\nexport const ordersFeature = defineFeature({ name: \"orders\" });\n\nexport function registerOrdersRoutes(routes: RouteRegistry<NodeHttpRequest>): void {\n  routes.get(\"/api/orders\", async (): Promise<HttpResponse> => ({\n    body: JSON.stringify({ feature: \"orders\", status: \"ok\", timestamp: Date.now() }),\n    headers: { \"content-type\": \"application/json\" },\n    statusCode: 200,\n  }));\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -249,7 +249,7 @@ const doc: DocItem = {
       "title": "Six Practical CLI Tutorials",
       "callout": {
         "type": "note",
-        "text": "**Pre-Release Package Execution Note** `@rovixjs-internal/*` packages are currently pre-release (`0.0.0`, unpublished on public npm; see [Package Identity](/docs/package-identity)). Outside the monorepo, invoke your local `create-rovixjs` / `rovix` binary and pass `--skip-install` unless installing from your `.packages/*.tgz` archive or local workspace."
+        "text": "**Pre-Release Package Execution Note** `@rovixjs/*` packages are currently pre-release (`0.0.0`, unpublished on public npm; see [Package Identity](/docs/package-identity)). Outside the monorepo, invoke your local `create-rovixjs` / `rovix` binary and pass `--skip-install` unless installing from your `.packages/*.tgz` archive or local workspace."
       }
     },
     {
@@ -258,7 +258,7 @@ const doc: DocItem = {
       "code": {
         "id": "cli-generators-code-3",
         "language": "bash",
-        "content": "node packages/create-rovixjs/bin/create-rovixjs.js payments-api --starter minimal --package-manager pnpm --skip-install --yes\n# After linking @rovixjs-internal/* workspace packages or .packages/*.tgz tarballs:\ncd payments-api && pnpm install && pnpm run dev",
+        "content": "node packages/create-rovixjs/bin/create-rovixjs.js payments-api --starter minimal --package-manager pnpm --skip-install --yes\n# After linking @rovixjs/* workspace packages or .packages/*.tgz tarballs:\ncd payments-api && pnpm install && pnpm run dev",
         "executable": false,
         "verificationType": "cli",
         "verificationNotes": "Verified against live CLI parser, execution, and help output"
@@ -270,7 +270,7 @@ const doc: DocItem = {
       "code": {
         "id": "cli-generators-code-4",
         "language": "bash",
-        "content": "node packages/create-rovixjs/bin/create-rovixjs.js billing-api --starter database --database drizzle --dialect postgresql --skip-install --yes\n# After linking @rovixjs-internal/* workspace packages or .packages/*.tgz tarballs:\ncd billing-api && pnpm install && cp .env.example .env && pnpm run db:generate && pnpm run dev",
+        "content": "node packages/create-rovixjs/bin/create-rovixjs.js billing-api --starter database --database drizzle --dialect postgresql --skip-install --yes\n# After linking @rovixjs/* workspace packages or .packages/*.tgz tarballs:\ncd billing-api && pnpm install && cp .env.example .env && pnpm run db:generate && pnpm run dev",
         "executable": false,
         "verificationType": "cli",
         "verificationNotes": "Verified against live CLI parser, execution, and help output"

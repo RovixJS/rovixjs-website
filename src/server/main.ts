@@ -8,10 +8,10 @@ import {
   createHttpErrorHandler,
   type HttpResponse,
   type NodeHttpRequest,
-} from "@rovixjs-internal/node";
-import type { HttpRequestHeaderValue } from "@rovixjs-internal/http";
-import { createRouter } from "@rovixjs-internal/router";
-import { securityHeaders, rateLimit } from "@rovixjs-internal/security";
+} from "@rovixjs/node";
+import type { HttpRequestHeaderValue } from "@rovixjs/http";
+import { createRouter } from "@rovixjs/router";
+import { securityHeaders, rateLimit } from "@rovixjs/security";
 import { renderPage } from "./entry.js";
 import { serveStaticAsset } from "./static.js";
 export { routes } from "../shared/routes.js";

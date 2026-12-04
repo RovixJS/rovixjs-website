@@ -181,16 +181,17 @@ export function HomePage() {
                 <CopyButton text={currentCommand} />
               </div>
               <p className="mt-2 text-xs text-[#646A73] dark:text-[#A6A8B0]">
-                Pre-release preview: packages currently ship locally as{" "}
-                <code className="font-mono text-[#D95D39] dark:text-[#E47755]">@rovixjs-internal/*</code>{" "}
+                Published on npm (<span className="font-mono">v0.1.0</span>):{" "}
+                <code className="font-mono text-[#D95D39] dark:text-[#E47755]">@rovixjs/*</code>{" "}
+                packages and <code className="font-mono text-[#D95D39] dark:text-[#E47755]">create-rovixjs</code>{" "}
                 (supports <span className="font-mono">npm</span>,{" "}
                 <span className="font-mono">pnpm</span>, and{" "}
                 <span className="font-mono">yarn</span>). See{" "}
                 <Link
-                  to="/docs/getting-started"
+                  to="/docs/installation"
                   className="underline decoration-[#D95D39]/50 hover:text-[#D95D39] dark:hover:text-[#E47755]"
                 >
-                  local monorepo setup
+                  installation guide
                 </Link>
                 .
               </p>

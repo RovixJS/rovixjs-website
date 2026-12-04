@@ -1,6 +1,6 @@
 # Authentication & Role-Based Authorization Guards
 
-**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/security`, `@rovixjs-internal/node`
+**Framework Packages:** `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/security`, `@rovixjs/node`
 **Audience:** Backend Developers, Security Engineers
 **Level:** Intermediate
 **Prerequisites:** [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md), [Security Suite](../security/SECURITY.md)
@@ -27,9 +27,9 @@ import {
   UnauthorizedError,
   createHttpErrorHandler,
   type HttpMiddleware,
-} from "@rovixjs-internal/http";
-import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs-internal/node";
-import type { RouteContext } from "@rovixjs-internal/router";
+} from "@rovixjs/http";
+import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs/node";
+import type { RouteContext } from "@rovixjs/router";
 
 export interface AuthUser {
   readonly sub: string;
@@ -199,7 +199,7 @@ When `authGuard` or `requireRole` throws `UnauthorizedError` or `ForbiddenError`
 ## 4. Common Mistakes & Verify
 
 - **Writing `(req, ctx, next)` in middleware**: RovixJS middleware receives `(ctx, next)`.
-- **Applying `csrf()` to stateless Bearer APIs**: Double Submit Cookie CSRF (`@rovixjs-internal/security`) protects cookie-authenticated browser sessions rather than stateless `Authorization: Bearer` headers.
+- **Applying `csrf()` to stateless Bearer APIs**: Double Submit Cookie CSRF (`@rovixjs/security`) protects cookie-authenticated browser sessions rather than stateless `Authorization: Bearer` headers.
 - **Verification Exercise**: Boot `createProtectedApp("test-secret")` on `listen(0, "127.0.0.1")`, verify unauthenticated `GET /api/account/profile` returns `401`, and verify a signed `{ sub: "u1", role: "member" }` token returns `200` on `/profile` and `403` on `/purge`.
 
 ---

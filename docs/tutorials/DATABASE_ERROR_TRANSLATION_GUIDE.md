@@ -1,6 +1,6 @@
 # Database Domain Error Translation & RFC 7807 Details Guide
 
-**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/database`, `@rovixjs-internal/db-drizzle`, `@rovixjs-internal/logger-pino`
+**Framework Packages:** `@rovixjs/http`, `@rovixjs/database`, `@rovixjs/db-drizzle`, `@rovixjs/logger-pino`
 **Audience:** Backend Developers, SREs
 **Level:** Intermediate
 **Prerequisites:** [Database Integration](../database/DATABASE_INTEGRATION.md), [Logging & Error Correlation](../observability/LOGGING_AND_ERRORS.md)
@@ -40,10 +40,10 @@ import {
   HttpError,
   InternalServerError,
   ServiceUnavailableError,
-} from "@rovixjs-internal/http";
-import { getDrizzleToken, type DrizzleDatabaseLike } from "@rovixjs-internal/db-drizzle";
-import { createLoggingFeature } from "@rovixjs-internal/logger-pino";
-import { createNodeHttpApplication } from "@rovixjs-internal/node";
+} from "@rovixjs/http";
+import { getDrizzleToken, type DrizzleDatabaseLike } from "@rovixjs/db-drizzle";
+import { createLoggingFeature } from "@rovixjs/logger-pino";
+import { createNodeHttpApplication } from "@rovixjs/node";
 
 interface DatabaseDriverError {
   readonly code?: string | number | undefined;

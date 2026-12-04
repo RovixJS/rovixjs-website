@@ -25,8 +25,8 @@ rovix doctor [options]
 
 | Category | Verified Checks | Failure / Warning Conditions |
 | --- | --- | --- |
-| **`project`** | Project root `package.json` detection, RovixJS dependency presence, `tsconfig.json` presence | Missing `@rovixjs/*` or `@rovixjs-internal/*` deps triggers `error`; missing `tsconfig.json` triggers `warn` |
-| **`dependencies`** | Required packages (`core`, `node`, `router`), scope consistency, observability/logger/security/validation declarations, `typescript` availability | Mixed `@rovixjs/*` + `@rovixjs-internal/*` scopes or missing runtime packages trigger `error` |
+| **`project`** | Project root `package.json` detection, RovixJS dependency presence, `tsconfig.json` presence | Missing `@rovixjs/*` or `@rovixjs/*` deps triggers `error`; missing `tsconfig.json` triggers `warn` |
+| **`dependencies`** | Required packages (`core`, `node`, `router`), scope consistency, observability/logger/security/validation declarations, `typescript` availability | Mixed `@rovixjs/*` + `@rovixjs/*` scopes or missing runtime packages trigger `error` |
 | **`configuration`** | `tsconfig.json` `strict: true`, `"module": "NodeNext"` ESM target, `.env.example` / `.env` presence | Missing `.env.example` or non-strict TypeScript triggers `warn` |
 | **`structure`** | Standard `src/` directory, entrypoint (`server.ts`, `app.ts`, `index.ts`), and `src/features/` directory | Missing `src/` or entrypoint triggers `warn`; missing `src/features/` emits `info` |
 | **`runtime`** | Node.js runtime version check (`>= 18.3.0`), active package manager detection, and TypeScript compiler availability | Incompatible Node runtime version fails runtime check |
@@ -50,7 +50,7 @@ Running `rovix doctor --cwd ./my-app --json` on a freshly scaffolded `create-rov
     {
       "category": "project",
       "file": ".../my-app/package.json",
-      "message": "RovixJS framework dependencies detected (scope: \"@rovixjs-internal\").",
+      "message": "RovixJS framework dependencies detected (scope: \"@rovixjs\").",
       "status": "pass",
       "title": "RovixJS Project Verification"
     },
@@ -64,42 +64,42 @@ Running `rovix doctor --cwd ./my-app --json` on a freshly scaffolded `create-rov
     {
       "category": "dependencies",
       "file": ".../my-app/package.json",
-      "message": "Required runtime package \"@rovixjs-internal/core\" is declared (^0.0.0).",
+      "message": "Required runtime package \"@rovixjs/core\" is declared (^0.0.0).",
       "status": "pass",
-      "title": "Dependency: @rovixjs-internal/core"
+      "title": "Dependency: @rovixjs/core"
     },
     {
       "category": "dependencies",
       "file": ".../my-app/package.json",
-      "message": "Required runtime package \"@rovixjs-internal/node\" is declared (^0.0.0).",
+      "message": "Required runtime package \"@rovixjs/node\" is declared (^0.0.0).",
       "status": "pass",
-      "title": "Dependency: @rovixjs-internal/node"
+      "title": "Dependency: @rovixjs/node"
     },
     {
       "category": "dependencies",
       "file": ".../my-app/package.json",
-      "message": "Required runtime package \"@rovixjs-internal/router\" is declared (^0.0.0).",
+      "message": "Required runtime package \"@rovixjs/router\" is declared (^0.0.0).",
       "status": "pass",
-      "title": "Dependency: @rovixjs-internal/router"
+      "title": "Dependency: @rovixjs/router"
     },
     {
       "category": "dependencies",
       "file": ".../my-app/package.json",
-      "message": "Package scopes are consistent under \"@rovixjs-internal\".",
+      "message": "Package scopes are consistent under \"@rovixjs\".",
       "status": "pass",
       "title": "Package Scope Consistency"
     },
     {
       "category": "dependencies",
       "file": ".../my-app/package.json",
-      "message": "Observability package \"@rovixjs-internal/observability\" is declared (^0.0.0).",
+      "message": "Observability package \"@rovixjs/observability\" is declared (^0.0.0).",
       "status": "pass",
       "title": "Observability Foundation"
     },
     {
       "category": "dependencies",
       "file": ".../my-app/package.json",
-      "message": "Official Pino logging package \"@rovixjs-internal/logger-pino\" is declared (^0.0.0).",
+      "message": "Official Pino logging package \"@rovixjs/logger-pino\" is declared (^0.0.0).",
       "status": "pass",
       "title": "Pino Logger Integration"
     },

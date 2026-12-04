@@ -9,11 +9,11 @@ Choosing a Node.js backend framework involves real architectural trade-offs arou
 
 ## High-Level Feature Matrix
 
-| Architectural Dimension | RovixJS (`@rovixjs-internal/*`) | Express (v4/v5) | Fastify (v5) | NestJS (v10/v11) |
+| Architectural Dimension | RovixJS (`@rovixjs/*`) | Express (v4/v5) | Fastify (v5) | NestJS (v10/v11) |
 | --- | --- | --- | --- | --- |
 | **Programming Paradigms** | **Equal Functional & Class-Based** (`static readonly inject`, zero decorators) | Functional callbacks / manual classes | Functional plugins & route hooks | Class-first (`@Module`, `@Controller`, `@Injectable` decorators) |
 | **TypeScript Ergonomics** | Strict ESM + `erasableSyntaxOnly` (no parameter properties, no `reflect-metadata`) | Minimal built-in TS types; manual typing | Generic schema inference via plugins | Requires `experimentalDecorators` & `emitDecoratorMetadata` |
-| **Routing Engine** | Radix trie + static O(1) lookup compiled once (`@rovixjs-internal/router`) | Linear regex / path-to-regexp layer scan | `find-my-way` radix tree | Delegates to Express or Fastify adapter |
+| **Routing Engine** | Radix trie + static O(1) lookup compiled once (`@rovixjs/router`) | Linear regex / path-to-regexp layer scan | `find-my-way` radix tree | Delegates to Express or Fastify adapter |
 | **Validation Contract** | Native **Standard Schema v1** (`Zod`, `Valibot`, `ArkType`, custom) | Third-party middleware only | Built-in AJV JSON Schema | `class-validator` + `class-transformer` decorators |
 | **Error Format** | Native **RFC 7807** `application/problem+json` + dev/prod redaction | Custom error middleware `(err, req, res, next)` | Custom `setErrorHandler` / plain JSON | Built-in JSON exceptions (`HttpException`) |
 | **Lifecycle & Shutdown** | Reverse initialization rollback + server close -> provider disposal | Manual process hooks | `onReady` / `onClose` plugin hooks | Lifecycle interfaces (`OnModuleDestroy`, `enableShutdownHooks`) |
@@ -58,7 +58,7 @@ RovixJS does **not** publish cherry-picked microbenchmarks claiming artificial s
 | Benchmark Target (Verified Local Baseline) | Measured Mean Throughput | Mean Latency | Comparison Baseline |
 | --- | --- | --- | --- |
 | **RovixJS `/api/health` (`createNodeHttpApplication`)** | **4,141.24 req/s** | `4.8073 ms` | Native `node:http`: `3,263.14 req/s` |
-| **Isolated Static Router Lookup (`@rovixjs-internal/router`)** | **~500,000 ops/sec scale** | **2.0 µs (`0.002 ms`)** | Isolated in-process route matching |
+| **Isolated Static Router Lookup (`@rovixjs/router`)** | **~500,000 ops/sec scale** | **2.0 µs (`0.002 ms`)** | Isolated in-process route matching |
 
 > [!NOTE]
 > Always benchmark **your actual database queries, serialization payloads, and security middleware stack** on your target deployment hardware rather than relying on synthetic empty-handler numbers.

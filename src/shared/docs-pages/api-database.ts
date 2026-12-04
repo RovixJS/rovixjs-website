@@ -22,8 +22,8 @@ const doc: DocItem = {
       "level": 2
     },
     {
-      "id": "@rovixjs-internaldatabase",
-      "text": "`@rovixjs-internal/database`",
+      "id": "@rovixjsdatabase",
+      "text": "`@rovixjs/database`",
       "level": 2
     },
     {
@@ -262,8 +262,8 @@ const doc: DocItem = {
       "level": 3
     },
     {
-      "id": "@rovixjs-internaldb-drizzle",
-      "text": "`@rovixjs-internal/db-drizzle`",
+      "id": "@rovixjsdb-drizzle",
+      "text": "`@rovixjs/db-drizzle`",
       "level": 2
     },
     {
@@ -342,8 +342,8 @@ const doc: DocItem = {
       "level": 3
     },
     {
-      "id": "@rovixjs-internaldb-prisma",
-      "text": "`@rovixjs-internal/db-prisma`",
+      "id": "@rovixjsdb-prisma",
+      "text": "`@rovixjs/db-prisma`",
       "level": 2
     },
     {
@@ -422,8 +422,8 @@ const doc: DocItem = {
       "level": 3
     },
     {
-      "id": "@rovixjs-internaldb-mongoose",
-      "text": "`@rovixjs-internal/db-mongoose`",
+      "id": "@rovixjsdb-mongoose",
+      "text": "`@rovixjs/db-mongoose`",
       "level": 2
     },
     {
@@ -566,7 +566,7 @@ const doc: DocItem = {
         ],
         "rows": [
           [
-            "`@rovixjs-internal/database`",
+            "`@rovixjs/database`",
             "47",
             "0",
             "47",
@@ -574,7 +574,7 @@ const doc: DocItem = {
             "DatabaseRegistry, DatabaseAdapter contracts, health checks, mock adapter, and credential redaction."
           ],
           [
-            "`@rovixjs-internal/db-drizzle`",
+            "`@rovixjs/db-drizzle`",
             "15",
             "0",
             "15",
@@ -582,7 +582,7 @@ const doc: DocItem = {
             "Drizzle ORM lifecycle adapter, connection pools, and transaction integration."
           ],
           [
-            "`@rovixjs-internal/db-prisma`",
+            "`@rovixjs/db-prisma`",
             "15",
             "0",
             "15",
@@ -590,7 +590,7 @@ const doc: DocItem = {
             "Prisma client lifecycle adapter, interactive transactions, and feature bindings."
           ],
           [
-            "`@rovixjs-internal/db-mongoose`",
+            "`@rovixjs/db-mongoose`",
             "25",
             "0",
             "25",
@@ -601,7 +601,7 @@ const doc: DocItem = {
       }
     },
     {
-      "title": "`@rovixjs-internal/database`",
+      "title": "`@rovixjs/database`",
       "text": "DatabaseRegistry, DatabaseAdapter contracts, health checks, mock adapter, and credential redaction. Total AST-verified exports: **47** (**47** canonical, **0** re-exports).",
       "table": {
         "headers": [
@@ -900,7 +900,7 @@ const doc: DocItem = {
       "title": "`AggregateDatabaseHealth`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { AggregateDatabaseHealth } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { AggregateDatabaseHealth } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Frozen summary shape returned by DatabaseHealthChecker.checkAll().",
         "**Behavior & Lifecycle:** Contains frozen connections array, healthyConnections count, overall status, timestamp, and totalConnections.",
@@ -967,7 +967,7 @@ const doc: DocItem = {
       "title": "`clearDatabaseTokenCache`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { clearDatabaseTokenCache } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { clearDatabaseTokenCache } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Clears the module-level client and connection DI token caches.",
         "**Behavior & Lifecycle:** Calls clear() on both clientTokenCache and connectionTokenCache Maps so subsequent getDatabaseToken/getDatabaseConnectionToken calls mint fresh Token instances.",
@@ -992,7 +992,7 @@ const doc: DocItem = {
       "title": "`createDatabaseConnection`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createDatabaseConnection } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { createDatabaseConnection } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Constructs a stateful DatabaseConnection wrapper around a native client with coalesced close() and safe ping() normalization.",
         "**Behavior & Lifecycle:** Defaults initialState to 'connected'. Coalesces concurrent close(signal?) calls via a cached closePromise; skips closing if already 'disconnected'; transitions through 'disconnecting' to 'disconnected' or 'failed'. In ping(signal?), returns 'unavailable' if state is 'disconnected' or 'failed', 'unhealthy' ('AbortError') if signal aborted, 'healthy' default if no custom ping, or runs options.ping(signal) with secret redaction on message and catch-all conversion to 'unhealthy'.",
@@ -1035,7 +1035,7 @@ const doc: DocItem = {
         "id": "api-database-code-4",
         "language": "typescript",
         "filename": "api-database-4.ts",
-        "content": "import { createDatabaseConnection } from \"@rovixjs-internal/database\";\n\nconst conn = createDatabaseConnection({\n  client: { ok: true },\n  kind: \"custom\",\n  name: \"cache\",\n  close: () => undefined,\n});",
+        "content": "import { createDatabaseConnection } from \"@rovixjs/database\";\n\nconst conn = createDatabaseConnection({\n  client: { ok: true },\n  kind: \"custom\",\n  name: \"cache\",\n  close: () => undefined,\n});",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1048,7 +1048,7 @@ const doc: DocItem = {
       "title": "`CreateDatabaseConnectionOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { CreateDatabaseConnectionOptions } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { CreateDatabaseConnectionOptions } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration interface passed to createDatabaseConnection.",
         "**Behavior & Lifecycle:** Requires client, close callback, kind, and name; supports optional initialState and ping callback.",
@@ -1121,7 +1121,7 @@ const doc: DocItem = {
       "title": "`createDatabaseFeature`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createDatabaseFeature } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { createDatabaseFeature } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates a Core FeatureDefinition registering singleton connection and client providers for any DatabaseAdapter.",
         "**Behavior & Lifecycle:** Normalizes name (options.name ?? options.options.name ?? 'default'). Connection provider calls adapter.connect({ ...options.options, name: connectionName }) and disposes via conn.close(signal); if optional (options.optional === true || options.options.optional === true), catches errors into createUnavailableConnection (so clientToken resolves to undefined). Client provider injects connectionToken and returns conn.client.",
@@ -1164,7 +1164,7 @@ const doc: DocItem = {
         "id": "api-database-code-7",
         "language": "typescript",
         "filename": "api-database-7.ts",
-        "content": "import { createDatabaseFeature, createMockDatabaseAdapter } from \"@rovixjs-internal/database\";\n\nconst feature = createDatabaseFeature({\n  adapter: createMockDatabaseAdapter({ name: \"notes\" }),\n  name: \"notes\",\n  options: { url: \"postgres://localhost:5432/notes\" },\n});",
+        "content": "import { createDatabaseFeature, createMockDatabaseAdapter } from \"@rovixjs/database\";\n\nconst feature = createDatabaseFeature({\n  adapter: createMockDatabaseAdapter({ name: \"notes\" }),\n  name: \"notes\",\n  options: { url: \"postgres://localhost:5432/notes\" },\n});",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1177,7 +1177,7 @@ const doc: DocItem = {
       "title": "`createDatabaseHealthCheck`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createDatabaseHealthCheck } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { createDatabaseHealthCheck } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Adapts a single DatabaseConnection into a frozen DatabaseHealthCheck object.",
         "**Behavior & Lifecycle:** Delegates directly without catching or modifying connection.ping() results.",
@@ -1220,7 +1220,7 @@ const doc: DocItem = {
         "id": "api-database-code-9",
         "language": "typescript",
         "filename": "api-database-9.ts",
-        "content": "import { createDatabaseConnection, createDatabaseHealthCheck } from \"@rovixjs-internal/database\";\n\nconst conn = createDatabaseConnection({ client: {}, kind: \"custom\", name: \"default\", close: () => {} });\nconst check = createDatabaseHealthCheck(conn);",
+        "content": "import { createDatabaseConnection, createDatabaseHealthCheck } from \"@rovixjs/database\";\n\nconst conn = createDatabaseConnection({ client: {}, kind: \"custom\", name: \"default\", close: () => {} });\nconst check = createDatabaseHealthCheck(conn);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1233,7 +1233,7 @@ const doc: DocItem = {
       "title": "`createDatabaseHealthChecker`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createDatabaseHealthChecker } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { createDatabaseHealthChecker } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Builds a multi-connection health aggregator supporting single-connection check() and parallel checkAll().",
         "**Behavior & Lifecycle:** Indexes connections in a Map by conn.name for check() (last entry wins on duplicate names) while checkAll() pings every element of the connections array via Promise.all. Aggregate status is 'healthy' if empty or all healthy, 'unhealthy' if any item is 'unhealthy', or 'degraded' if any item is 'unavailable' or 'degraded'.",
@@ -1276,7 +1276,7 @@ const doc: DocItem = {
         "id": "api-database-code-11",
         "language": "typescript",
         "filename": "api-database-11.ts",
-        "content": "import { createApplication } from \"@rovixjs-internal/core\";\nimport {\n  createDatabaseFeature,\n  createDatabaseHealthChecker,\n  createMockDatabaseAdapter,\n  getDatabaseConnectionToken,\n} from \"@rovixjs-internal/database\";\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createDatabaseFeature({ adapter: createMockDatabaseAdapter(), name: \"main\", options: {} })],\n});\nawait app.initialize();\nconst conn = app.container!.get(getDatabaseConnectionToken(\"main\"));\nconst report = await createDatabaseHealthChecker([conn]).checkAll();\nconsole.log(report.status);\nawait app.shutdown();",
+        "content": "import { createApplication } from \"@rovixjs/core\";\nimport {\n  createDatabaseFeature,\n  createDatabaseHealthChecker,\n  createMockDatabaseAdapter,\n  getDatabaseConnectionToken,\n} from \"@rovixjs/database\";\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createDatabaseFeature({ adapter: createMockDatabaseAdapter(), name: \"main\", options: {} })],\n});\nawait app.initialize();\nconst conn = app.container!.get(getDatabaseConnectionToken(\"main\"));\nconst report = await createDatabaseHealthChecker([conn]).checkAll();\nconsole.log(report.status);\nawait app.shutdown();",
         "executable": true,
         "verificationType": "execute",
         "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
@@ -1289,7 +1289,7 @@ const doc: DocItem = {
       "title": "`createDatabaseRegistry`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createDatabaseRegistry } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { createDatabaseRegistry } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Factory function instantiating a new isolated DatabaseRegistry.",
         "**Behavior & Lifecycle:** Provides isolated per-application multi-connection registration without global state.",
@@ -1313,7 +1313,7 @@ const doc: DocItem = {
         "id": "api-database-code-13",
         "language": "typescript",
         "filename": "api-database-13.ts",
-        "content": "import { createDatabaseRegistry, createMockDatabaseAdapter } from \"@rovixjs-internal/database\";\n\nconst dbFeature = createDatabaseRegistry()\n  .register({ name: \"primary\", adapter: createMockDatabaseAdapter(), options: {} })\n  .toFeature({ global: true });\nvoid dbFeature;",
+        "content": "import { createDatabaseRegistry, createMockDatabaseAdapter } from \"@rovixjs/database\";\n\nconst dbFeature = createDatabaseRegistry()\n  .register({ name: \"primary\", adapter: createMockDatabaseAdapter(), options: {} })\n  .toFeature({ global: true });\nvoid dbFeature;",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1326,7 +1326,7 @@ const doc: DocItem = {
       "title": "`createDatabaseToken`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createDatabaseToken } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { createDatabaseToken } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates a brand-new uncached DI Token for a database client without reading or mutating the shared token cache.",
         "**Behavior & Lifecycle:** Calls normalizeConnectionName(name) and delegates to Core createToken(); unlike getDatabaseToken, repeated calls with the same name return distinct object identities.",
@@ -1370,7 +1370,7 @@ const doc: DocItem = {
       "title": "`createMockDatabaseAdapter`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createMockDatabaseAdapter } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { createMockDatabaseAdapter } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates an in-memory DatabaseAdapter test double with call counters, recorded SQL queries, delays, and failure injection.",
         "**Behavior & Lifecycle:** Default MockDatabaseClient records query(sql) strings and resolves { rowCount: 1, rows: [{ result: 1 }] }. connect() waits connectDelayMs if > 0 and delegates lifecycle to createDatabaseConnection; close() increments closeCalls; ping() waits pingDelayMs if > 0 and returns latencyMs 1.",
@@ -1413,7 +1413,7 @@ const doc: DocItem = {
         "id": "api-database-code-16",
         "language": "typescript",
         "filename": "api-database-16.ts",
-        "content": "import { createMockDatabaseAdapter } from \"@rovixjs-internal/database\";\n\nconst adapter = createMockDatabaseAdapter({ name: \"test-db\" });\nconst conn = await adapter.connect({});\nawait conn.client.query(\"SELECT 1\");\nawait conn.close();",
+        "content": "import { createMockDatabaseAdapter } from \"@rovixjs/database\";\n\nconst adapter = createMockDatabaseAdapter({ name: \"test-db\" });\nconst conn = await adapter.connect({});\nawait conn.client.query(\"SELECT 1\");\nawait conn.close();",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1426,7 +1426,7 @@ const doc: DocItem = {
       "title": "`createUnavailableConnection`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createUnavailableConnection } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { createUnavailableConnection } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Creates a frozen degraded-mode DatabaseConnection placeholder when an optional connection fails startup.",
         "**Behavior & Lifecycle:** Normalizes options.name and redacts options.cause via redactDatabaseError; ping() resolves to frozen status with error 'ConnectionUnavailable', latencyMs 0, and current timestamp.",
@@ -1470,7 +1470,7 @@ const doc: DocItem = {
       "title": "`CreateUnavailableConnectionOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { CreateUnavailableConnectionOptions } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { CreateUnavailableConnectionOptions } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Configuration interface passed to createUnavailableConnection.",
         "**Behavior & Lifecycle:** Requires kind and name, with optional cause and adapterName (adapterName is currently ignored in implementation).",
@@ -1531,7 +1531,7 @@ const doc: DocItem = {
       "title": "`DatabaseAdapter`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DatabaseAdapter } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { DatabaseAdapter } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Defines the contract for ORM/driver adapters that establish typed DatabaseConnection instances.",
         "**Behavior & Lifecycle:** Exposes readonly kind ('sql' | 'mongodb' | 'custom') and name, plus connect(options, signal?) returning Promise<DatabaseConnection<TClient>>.",
@@ -1586,7 +1586,7 @@ const doc: DocItem = {
       "title": "`DatabaseConnection`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DatabaseConnection } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { DatabaseConnection } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Represents an active or degraded database connection wrapping a native ORM/driver client with lifecycle controls.",
         "**Behavior & Lifecycle:** Exposes client, kind, name, state ('disconnected' | 'connecting' | 'connected' | 'disconnecting' | 'failed'), close(signal?), and ping(signal?).",
@@ -1659,7 +1659,7 @@ const doc: DocItem = {
       "title": "`DatabaseConnectionError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { DatabaseConnectionError } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { DatabaseConnectionError } from \"@rovixjs/database\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** DatabaseError subclass representing connection establishment, abort, or unavailable client access failures.",
         "**Behavior & Lifecycle:** Fixes error code to 'DATABASE_CONNECTION_ERROR' and inherits toDiagnostic() from DatabaseError.",
@@ -1708,7 +1708,7 @@ const doc: DocItem = {
       "title": "`DatabaseConnectionOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DatabaseConnectionOptions } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { DatabaseConnectionOptions } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Base connection configuration contract shared across database adapters and feature helpers.",
         "**Behavior & Lifecycle:** Supports optional name, url, optional degraded-startup flag, connectTimeoutMs, and disconnectTimeoutMs; core adapters do not internally enforce timeout timers beyond AbortSignal.",
@@ -1775,7 +1775,7 @@ const doc: DocItem = {
       "title": "`DatabaseDisposalError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { DatabaseDisposalError } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { DatabaseDisposalError } from \"@rovixjs/database\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** DatabaseError subclass thrown when closing a DatabaseConnection fails.",
         "**Behavior & Lifecycle:** Fixes error code to 'DATABASE_DISPOSAL_ERROR'.",
@@ -1824,7 +1824,7 @@ const doc: DocItem = {
       "title": "`DatabaseDuplicateConnectionError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { DatabaseDuplicateConnectionError } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { DatabaseDuplicateConnectionError } from \"@rovixjs/database\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** DatabaseError subclass thrown when registering two connections with the same normalized name in DatabaseRegistry.",
         "**Behavior & Lifecycle:** Formats message `Database connection \"<connectionName>\" is already registered.` with code 'DATABASE_DUPLICATE_CONNECTION'.",
@@ -1867,7 +1867,7 @@ const doc: DocItem = {
       "title": "`DatabaseError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { DatabaseError } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { DatabaseError } from \"@rovixjs/database\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Base error class for database subsystem failures with automatic message secret redaction and structured diagnostics.",
         "**Behavior & Lifecycle:** Sets this.name = new.target.name, forwards { cause } only when options.cause !== undefined, freezes a shallow copy of options.diagnostic (diagnostic keys/values are NOT auto-redacted), and provides toDiagnostic().",
@@ -1953,7 +1953,7 @@ const doc: DocItem = {
       "title": "`DatabaseErrorOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DatabaseErrorOptions } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { DatabaseErrorOptions } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Constructor options interface for DatabaseError.",
         "**Behavior & Lifecycle:** Allows cause, code, connectionName, and diagnostic metadata object.",
@@ -2014,7 +2014,7 @@ const doc: DocItem = {
       "title": "`DatabaseFeatureOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DatabaseFeatureOptions } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { DatabaseFeatureOptions } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration interface for createDatabaseFeature and defineDatabaseFeature.",
         "**Behavior & Lifecycle:** Accepts adapter, options, optional name, optional flag, global (defaults true), token, and connectionToken.",
@@ -2093,7 +2093,7 @@ const doc: DocItem = {
       "title": "`DatabaseHealthCheck`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DatabaseHealthCheck } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { DatabaseHealthCheck } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Single-connection health probe interface compatible with application health aggregation.",
         "**Behavior & Lifecycle:** Exposes readonly name and check(signal?) returning Promise<DatabaseHealthStatus>.",
@@ -2142,7 +2142,7 @@ const doc: DocItem = {
       "title": "`DatabaseHealthChecker`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DatabaseHealthChecker } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { DatabaseHealthChecker } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Interface for checking individual named database connections or all connections together.",
         "**Behavior & Lifecycle:** Defines check(name?, signal?) and checkAll(signal?).",
@@ -2191,7 +2191,7 @@ const doc: DocItem = {
       "title": "`DatabaseHealthStatus`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DatabaseHealthStatus } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { DatabaseHealthStatus } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Structured immutable health report returned by connection.ping() and health checkers.",
         "**Behavior & Lifecycle:** Contains name, status, latencyMs, timestamp, and optional details, error, and message fields.",
@@ -2270,7 +2270,7 @@ const doc: DocItem = {
       "title": "`DatabaseHealthStatusType`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DatabaseHealthStatusType } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { DatabaseHealthStatusType } from \"@rovixjs/database\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union type of normalized database health states.",
         "**Behavior & Lifecycle:** Permits 'healthy', 'unhealthy', 'unavailable', or 'degraded'.",
@@ -2294,7 +2294,7 @@ const doc: DocItem = {
       "title": "`DatabaseInitializationError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { DatabaseInitializationError } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { DatabaseInitializationError } from \"@rovixjs/database\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** DatabaseError subclass thrown when required database initialization or model/adapter setup fails.",
         "**Behavior & Lifecycle:** Fixes error code to 'DATABASE_INITIALIZATION_ERROR'.",
@@ -2343,7 +2343,7 @@ const doc: DocItem = {
       "title": "`DatabaseKind`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DatabaseKind } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { DatabaseKind } from \"@rovixjs/database\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Discriminant union identifying the database family for an adapter or connection.",
         "**Behavior & Lifecycle:** Permits 'sql', 'mongodb', or 'custom'.",
@@ -2367,7 +2367,7 @@ const doc: DocItem = {
       "title": "`DatabaseLifecycleState`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DatabaseLifecycleState } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { DatabaseLifecycleState } from \"@rovixjs/database\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union type modeling the connection lifecycle state machine.",
         "**Behavior & Lifecycle:** Permits 'disconnected', 'connecting', 'connected', 'disconnecting', and 'failed'.",
@@ -2391,7 +2391,7 @@ const doc: DocItem = {
       "title": "`DatabaseNotFoundError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { DatabaseNotFoundError } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { DatabaseNotFoundError } from \"@rovixjs/database\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** DatabaseError subclass thrown when looking up an unregistered connection name in DatabaseRegistry or DatabaseHealthChecker.",
         "**Behavior & Lifecycle:** Formats message `Database connection \"<connectionName>\" was not found.` with code 'DATABASE_NOT_FOUND'.",
@@ -2434,7 +2434,7 @@ const doc: DocItem = {
       "title": "`DatabaseRegistration`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DatabaseRegistration } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { DatabaseRegistration } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Entry specification passed to DatabaseRegistry.register().",
         "**Behavior & Lifecycle:** Pairs an adapter and options with optional name, optional flag, and custom client/connection DI tokens.",
@@ -2507,7 +2507,7 @@ const doc: DocItem = {
       "title": "`DatabaseRegistry`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { DatabaseRegistry } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { DatabaseRegistry } from \"@rovixjs/database\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Isolated registry for composing multiple named DatabaseAdapter registrations into a single Core FeatureDefinition.",
         "**Behavior & Lifecycle:** Stores registrations in a private Map keyed by normalized name; exposes fluent register(), has(), get(), getNames() (frozen), clear(), and toFeature({ global?, name? }) (defaults global: true, name: 'database:registry'). Each registered entry compiles to singleton connection and client providers with dispose hooks and optional degraded fallback via createUnavailableConnection.",
@@ -2579,7 +2579,7 @@ const doc: DocItem = {
         "id": "api-database-code-38",
         "language": "typescript",
         "filename": "api-database-38.ts",
-        "content": "import { DatabaseRegistry, createMockDatabaseAdapter, MockDatabaseClient } from \"@rovixjs-internal/database\";\n\nconst registry = new DatabaseRegistry().register({\n  adapter: createMockDatabaseAdapter<MockDatabaseClient>({ name: \"mock\" }),\n  name: \"primary\",\n  options: { url: \"postgres://localhost:5432/app\" },\n});\nconst dbFeature = registry.toFeature({ global: true });",
+        "content": "import { DatabaseRegistry, createMockDatabaseAdapter, MockDatabaseClient } from \"@rovixjs/database\";\n\nconst registry = new DatabaseRegistry().register({\n  adapter: createMockDatabaseAdapter<MockDatabaseClient>({ name: \"mock\" }),\n  name: \"primary\",\n  options: { url: \"postgres://localhost:5432/app\" },\n});\nconst dbFeature = registry.toFeature({ global: true });",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2592,7 +2592,7 @@ const doc: DocItem = {
       "title": "`DatabaseTransactional`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DatabaseTransactional } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { DatabaseTransactional } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Optional capability interface for clients or services supporting scoped async transactions.",
         "**Behavior & Lifecycle:** Defines transaction<R>(handler, options?); note that official ORM adapters expose native client transactions directly rather than wrapping them with this interface.",
@@ -2635,7 +2635,7 @@ const doc: DocItem = {
       "title": "`DatabaseTransactionContext`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DatabaseTransactionContext } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { DatabaseTransactionContext } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Contract describing an object holding an active native transaction client.",
         "**Behavior & Lifecycle:** Exposes readonly transaction: TTransactionClient without imposing query wrappers per ADR-017.",
@@ -2678,7 +2678,7 @@ const doc: DocItem = {
       "title": "`defineDatabaseFeature`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { defineDatabaseFeature } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { defineDatabaseFeature } from \"@rovixjs/database\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Reference alias for createDatabaseFeature matching Core's define* naming convention.",
         "**Behavior & Lifecycle:** Identical runtime reference to createDatabaseFeature (export const defineDatabaseFeature = createDatabaseFeature).",
@@ -2703,7 +2703,7 @@ const doc: DocItem = {
       "title": "`getDatabaseConnectionToken`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getDatabaseConnectionToken } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { getDatabaseConnectionToken } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Returns a memoized DI Token for the DatabaseConnection wrapper of a named connection.",
         "**Behavior & Lifecycle:** Normalizes name and looks up/populates the module-level connectionTokenCache Map so callers share identical Token references.",
@@ -2747,7 +2747,7 @@ const doc: DocItem = {
       "title": "`getDatabaseToken`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getDatabaseToken } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { getDatabaseToken } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Returns a memoized DI Token for the native client of a named database connection.",
         "**Behavior & Lifecycle:** Normalizes name and stores the Token in the module-level clientTokenCache Map; shared by db-drizzle, db-prisma, and db-mongoose client token helpers.",
@@ -2790,7 +2790,7 @@ const doc: DocItem = {
         "id": "api-database-code-44",
         "language": "typescript",
         "filename": "api-database-44.ts",
-        "content": "import { getDatabaseToken } from \"@rovixjs-internal/database\";\n\nconst DB_TOKEN = getDatabaseToken<{ query(sql: string): Promise<unknown> }>(\"primary\");",
+        "content": "import { getDatabaseToken } from \"@rovixjs/database\";\n\nconst DB_TOKEN = getDatabaseToken<{ query(sql: string): Promise<unknown> }>(\"primary\");",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2803,7 +2803,7 @@ const doc: DocItem = {
       "title": "`IsolationLevel`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { IsolationLevel } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { IsolationLevel } from \"@rovixjs/database\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union of standard SQL/database transaction isolation levels.",
         "**Behavior & Lifecycle:** Permits 'read-uncommitted', 'read-committed', 'repeatable-read', 'serializable', and 'snapshot'.",
@@ -2827,7 +2827,7 @@ const doc: DocItem = {
       "title": "`MockDatabaseAdapter`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MockDatabaseAdapter } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { MockDatabaseAdapter } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Extended DatabaseAdapter interface exposing test inspection getters for connection, close, and ping invocations.",
         "**Behavior & Lifecycle:** Exposes readonly closeCalls, connectCalls, pingCalls, and lastConnectedOptions alongside DatabaseAdapter members.",
@@ -2888,7 +2888,7 @@ const doc: DocItem = {
       "title": "`MockDatabaseAdapterOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MockDatabaseAdapterOptions } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { MockDatabaseAdapterOptions } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration and fault-injection options for createMockDatabaseAdapter().",
         "**Behavior & Lifecycle:** Allows overriding client, name, kind, artificial connectDelayMs/pingDelayMs delays, and shouldFailConnect/shouldFailClose/shouldFailPing flags with custom Error objects.",
@@ -2991,7 +2991,7 @@ const doc: DocItem = {
       "title": "`MockDatabaseClient`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MockDatabaseClient } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { MockDatabaseClient } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Default in-memory mock SQL client shape produced by createMockDatabaseAdapter.",
         "**Behavior & Lifecycle:** Exposes isMock: true, name, frozen queries history getter, and query(sql) returning Promise<{ rows, rowCount }>.",
@@ -3052,7 +3052,7 @@ const doc: DocItem = {
       "title": "`normalizeConnectionName`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { normalizeConnectionName } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { normalizeConnectionName } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Validates and normalizes a database connection identifier.",
         "**Behavior & Lifecycle:** Trims leading/trailing whitespace before testing length and allowed character set (1-64 alphanumeric, hyphen, or underscore characters).",
@@ -3096,7 +3096,7 @@ const doc: DocItem = {
       "title": "`redactDatabaseError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { redactDatabaseError } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { redactDatabaseError } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Normalizes an unknown thrown value into a single redacted error message string.",
         "**Behavior & Lifecycle:** Extracts error.message for Error instances or objects with a string message property and runs redactDatabaseSecrets; converts numbers/booleans via String(); returns 'Unknown database error' for null, undefined, symbols, or objects without string message.",
@@ -3139,7 +3139,7 @@ const doc: DocItem = {
         "id": "api-database-code-51",
         "language": "typescript",
         "filename": "api-database-51.ts",
-        "content": "import { redactDatabaseError } from \"@rovixjs-internal/database\";\n\nconst safeMessage = redactDatabaseError(new Error(\"connect postgres://user:pass@db:5432/app failed\"));",
+        "content": "import { redactDatabaseError } from \"@rovixjs/database\";\n\nconst safeMessage = redactDatabaseError(new Error(\"connect postgres://user:pass@db:5432/app failed\"));",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -3152,7 +3152,7 @@ const doc: DocItem = {
       "title": "`redactDatabaseSecrets`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { redactDatabaseSecrets } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { redactDatabaseSecrets } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Scrubs inline URI passwords, sensitive query parameters, and key=value credential pairs from text.",
         "**Behavior & Lifecycle:** Applies 3 regexes in sequence: URI credentials (scheme://user:pass@host -> scheme://user:***@host), query params (?|& followed by password|pwd|secret|token|apiKey|api_key|auth|credential=), and key=value pairs (with '=' separator, not ':').",
@@ -3195,7 +3195,7 @@ const doc: DocItem = {
         "id": "api-database-code-53",
         "language": "typescript",
         "filename": "api-database-53.ts",
-        "content": "import { redactDatabaseSecrets } from \"@rovixjs-internal/database\";\n\nconsole.log(redactDatabaseSecrets(\"postgresql://alice:s3cr3t@db.local:5432/app\"));",
+        "content": "import { redactDatabaseSecrets } from \"@rovixjs/database\";\n\nconsole.log(redactDatabaseSecrets(\"postgresql://alice:s3cr3t@db.local:5432/app\"));",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -3208,7 +3208,7 @@ const doc: DocItem = {
       "title": "`redactDatabaseUrl`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { redactDatabaseUrl } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { redactDatabaseUrl } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Optional-safe wrapper around redactDatabaseSecrets for database connection URLs.",
         "**Behavior & Lifecycle:** Preserves undefined while delegating string values directly to redactDatabaseSecrets.",
@@ -3251,7 +3251,7 @@ const doc: DocItem = {
         "id": "api-database-code-55",
         "language": "typescript",
         "filename": "api-database-55.ts",
-        "content": "import { redactDatabaseUrl } from \"@rovixjs-internal/database\";\n\nconst safe = redactDatabaseUrl(\"postgresql://admin:s3cret@localhost:5432/app\");",
+        "content": "import { redactDatabaseUrl } from \"@rovixjs/database\";\n\nconst safe = redactDatabaseUrl(\"postgresql://admin:s3cret@localhost:5432/app\");",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -3264,7 +3264,7 @@ const doc: DocItem = {
       "title": "`registerDatabaseConnection`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { registerDatabaseConnection } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import { registerDatabaseConnection } from \"@rovixjs/database\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Imperatively connects a DatabaseAdapter and registers its close() hook with a Core resource cleanup callback.",
         "**Behavior & Lifecycle:** Calls adapter.connect({ ...options.options, name: connectionName }) and registers { name: 'db:<connectionName>', dispose: (signal) => connection.close(signal) } with options.registerResource. When optional startup fails, returns createUnavailableConnection without calling registerResource.",
@@ -3308,7 +3308,7 @@ const doc: DocItem = {
       "title": "`RegisterDatabaseConnectionOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RegisterDatabaseConnectionOptions } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { RegisterDatabaseConnectionOptions } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration interface for imperative registerDatabaseConnection().",
         "**Behavior & Lifecycle:** Accepts adapter, options, registerResource callback, optional name, and optional degraded-startup flag.",
@@ -3375,7 +3375,7 @@ const doc: DocItem = {
       "title": "`TransactionOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { TransactionOptions } from \"@rovixjs-internal/database\";`",
+        "**Import:** `import type { TransactionOptions } from \"@rovixjs/database\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration options contract for executing a database transaction.",
         "**Behavior & Lifecycle:** Accepts optional isolationLevel, maxWaitMs, readOnly, and timeoutMs.",
@@ -3433,7 +3433,7 @@ const doc: DocItem = {
       "text": "**Related APIs:** [`IsolationLevel`](#isolationlevel) · [`DatabaseTransactional`](#databasetransactional) · [`DatabaseTransactionContext`](#databasetransactioncontext)"
     },
     {
-      "title": "`@rovixjs-internal/db-drizzle`",
+      "title": "`@rovixjs/db-drizzle`",
       "text": "Drizzle ORM lifecycle adapter, connection pools, and transaction integration. Total AST-verified exports: **15** (**15** canonical, **0** re-exports).",
       "table": {
         "headers": [
@@ -3540,7 +3540,7 @@ const doc: DocItem = {
       "title": "`createDrizzleAdapter`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createDrizzleAdapter } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import { createDrizzleAdapter } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates a frozen DatabaseAdapter that manages Drizzle instance resolution, driver pool closing, and SQL health pings.",
         "**Behavior & Lifecycle:** Resolves factory/descriptor/instance sources. On close, prefers explicit close hook, else inspects client/$client/_.client/session.client/db for end(), close(), or destroy(), racing with signal and falling back to destroy() if signal aborts. On ping, uses custom ping if it returns an object with 'status', else dynamically tries import('drizzle-orm') for sql.raw('SELECT 1') / sql`SELECT 1` (silently falling back to 'SELECT 1' if drizzle-orm is absent), then tries db.execute(), db.run(sqlQuery), or raw driver query()/execute()/unsafe()/callable-template/exec()/prepare().",
@@ -3583,7 +3583,7 @@ const doc: DocItem = {
         "id": "api-database-code-60",
         "language": "typescript",
         "filename": "api-database-60.ts",
-        "content": "import { createDrizzleAdapter } from \"@rovixjs-internal/db-drizzle\";\n\nconst adapter = createDrizzleAdapter({\n  name: \"default\",\n  db: () => ({ execute: async () => ({ rows: [] }), close: async () => undefined }),\n});",
+        "content": "import { createDrizzleAdapter } from \"@rovixjs/db-drizzle\";\n\nconst adapter = createDrizzleAdapter({\n  name: \"default\",\n  db: () => ({ execute: async () => ({ rows: [] }), close: async () => undefined }),\n});",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -3596,7 +3596,7 @@ const doc: DocItem = {
       "title": "`createDrizzleFeature`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createDrizzleFeature } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import { createDrizzleFeature } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Builds a Core FeatureDefinition that wires a Drizzle adapter into DI with optional degraded-client fallback.",
         "**Behavior & Lifecycle:** Registers singleton connectionProvider (with dispose calling conn.close(signal)) and singleton clientProvider. When optional is true and connect() fails, connectionProvider returns createUnavailableConnection and clientProvider returns createUnavailableDrizzleClient(connectionName, connectionError).",
@@ -3639,7 +3639,7 @@ const doc: DocItem = {
         "id": "api-database-code-62",
         "language": "typescript",
         "filename": "api-database-62.ts",
-        "content": "import { createDrizzleFeature, getDrizzleClient } from \"@rovixjs-internal/db-drizzle\";\nimport { createApplication } from \"@rovixjs-internal/core\";\n\nconst fakeDb = { async execute() { return []; } };\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createDrizzleFeature({ db: fakeDb, name: \"primary\", close: async () => {} })],\n});\nawait app.initialize();\nconst db = getDrizzleClient(app.container!, \"primary\");\nvoid db;\nawait app.shutdown();",
+        "content": "import { createDrizzleFeature, getDrizzleClient } from \"@rovixjs/db-drizzle\";\nimport { createApplication } from \"@rovixjs/core\";\n\nconst fakeDb = { async execute() { return []; } };\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createDrizzleFeature({ db: fakeDb, name: \"primary\", close: async () => {} })],\n});\nawait app.initialize();\nconst db = getDrizzleClient(app.container!, \"primary\");\nvoid db;\nawait app.shutdown();",
         "executable": true,
         "verificationType": "execute",
         "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
@@ -3652,7 +3652,7 @@ const doc: DocItem = {
       "title": "`createUnavailableDrizzleClient`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createUnavailableDrizzleClient } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import { createUnavailableDrizzleClient } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Creates a Proxy placeholder representing an unavailable Drizzle client when an optional connection fails startup.",
         "**Behavior & Lifecycle:** Returns undefined for Promise traps ('then', 'catch', 'finally') and unknown symbols, true for the unavailable symbol, string label on toString(), and { name, unavailable: true } on toJSON().",
@@ -3702,7 +3702,7 @@ const doc: DocItem = {
       "title": "`defineDrizzleFeature`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { defineDrizzleFeature } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import { defineDrizzleFeature } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Reference alias for createDrizzleFeature matching Core's define* feature naming convention.",
         "**Behavior & Lifecycle:** Identical runtime reference to createDrizzleFeature.",
@@ -3727,7 +3727,7 @@ const doc: DocItem = {
       "title": "`DrizzleAdapterOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DrizzleAdapterOptions } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import type { DrizzleAdapterOptions } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration interface for createDrizzleAdapter().",
         "**Behavior & Lifecycle:** Accepts db (DrizzleSource), optional raw driver client, close hook, custom ping hook, kind (defaults 'sql'), and name (defaults 'drizzle').",
@@ -3800,7 +3800,7 @@ const doc: DocItem = {
       "title": "`DrizzleConnectionOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DrizzleConnectionOptions } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import type { DrizzleConnectionOptions } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Connection options passed when connecting a Drizzle adapter or initializing a Drizzle feature.",
         "**Behavior & Lifecycle:** Extends DatabaseConnectionOptions with datasourceUrl, driver options map, and schema.",
@@ -3855,7 +3855,7 @@ const doc: DocItem = {
       "title": "`DrizzleDatabaseFactory`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DrizzleDatabaseFactory } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import type { DrizzleDatabaseFactory } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Sync or async factory function creating a Drizzle database instance or descriptor from DrizzleConnectionOptions.",
         "**Behavior & Lifecycle:** Allows lazily constructing driver pools and attaching explicit close handlers alongside the Drizzle instance.",
@@ -3880,7 +3880,7 @@ const doc: DocItem = {
       "title": "`DrizzleDatabaseLike`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DrizzleDatabaseLike } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import type { DrizzleDatabaseLike } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Structural interface representing a native Drizzle ORM database instance without importing drizzle-orm types.",
         "**Behavior & Lifecycle:** Optionally exposes $client, execute(query), and transaction(...args).",
@@ -3935,7 +3935,7 @@ const doc: DocItem = {
       "title": "`DrizzleFeatureOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DrizzleFeatureOptions } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import type { DrizzleFeatureOptions } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration options for createDrizzleFeature() and defineDrizzleFeature().",
         "**Behavior & Lifecycle:** Combines DrizzleAdapterOptions fields with feature DI settings (global default true, optional, options, token, connectionToken).",
@@ -4038,7 +4038,7 @@ const doc: DocItem = {
       "title": "`DrizzleInstanceDescriptor`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DrizzleInstanceDescriptor } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import type { DrizzleInstanceDescriptor } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Descriptor object pairing a Drizzle database instance with its underlying driver client and close callback.",
         "**Behavior & Lifecycle:** Exposes db plus optional client and close(signal?) overrides used by createDrizzleAdapter teardown and ping fallback.",
@@ -4093,7 +4093,7 @@ const doc: DocItem = {
       "title": "`DrizzleSource`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DrizzleSource } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import type { DrizzleSource } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union of accepted Drizzle sources: raw instance, DrizzleInstanceDescriptor, or DrizzleDatabaseFactory.",
         "**Behavior & Lifecycle:** Resolved uniformly by createDrizzleAdapter during connect().",
@@ -4117,7 +4117,7 @@ const doc: DocItem = {
       "title": "`getDrizzleClient`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getDrizzleClient } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import { getDrizzleClient } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Resolves a Drizzle database client from a Core DI Container and verifies it is not an unavailable fallback proxy.",
         "**Behavior & Lifecycle:** Looks up getDrizzleToken<TDatabase>(name) via container.get(token) and checks isDrizzleClientAvailable(client).",
@@ -4166,7 +4166,7 @@ const doc: DocItem = {
         "id": "api-database-code-73",
         "language": "typescript",
         "filename": "api-database-73.ts",
-        "content": "import { getDrizzleClient, type DrizzleDatabaseLike } from \"@rovixjs-internal/db-drizzle\";\nimport type { Container } from \"@rovixjs-internal/core\";\n\nfunction resolveDb(container: Container) {\n  return getDrizzleClient<DrizzleDatabaseLike>(container, \"default\");\n}",
+        "content": "import { getDrizzleClient, type DrizzleDatabaseLike } from \"@rovixjs/db-drizzle\";\nimport type { Container } from \"@rovixjs/core\";\n\nfunction resolveDb(container: Container) {\n  return getDrizzleClient<DrizzleDatabaseLike>(container, \"default\");\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4179,11 +4179,11 @@ const doc: DocItem = {
       "title": "`getDrizzleConnectionToken`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getDrizzleConnectionToken } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import { getDrizzleConnectionToken } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Returns the shared memoized DI Token for a named Drizzle DatabaseConnection.",
         "**Behavior & Lifecycle:** Delegates directly to getDatabaseConnectionToken<TDatabase>(name).",
-        "**Returns:** Token<DatabaseConnection<TDatabase>> from @rovixjs-internal/database cache.",
+        "**Returns:** Token<DatabaseConnection<TDatabase>> from @rovixjs/database cache.",
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
@@ -4223,11 +4223,11 @@ const doc: DocItem = {
       "title": "`getDrizzleToken`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getDrizzleToken } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import { getDrizzleToken } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Returns the shared memoized DI Token for a named Drizzle database client.",
         "**Behavior & Lifecycle:** Delegates directly to getDatabaseToken<TDatabase>(name).",
-        "**Returns:** Token<TDatabase> from @rovixjs-internal/database cache.",
+        "**Returns:** Token<TDatabase> from @rovixjs/database cache.",
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
@@ -4266,7 +4266,7 @@ const doc: DocItem = {
         "id": "api-database-code-76",
         "language": "typescript",
         "filename": "api-database-76.ts",
-        "content": "import { getDrizzleToken, type DrizzleDatabaseLike } from \"@rovixjs-internal/db-drizzle\";\n\nconst DRIZZLE_DB = getDrizzleToken<DrizzleDatabaseLike>(\"default\");",
+        "content": "import { getDrizzleToken, type DrizzleDatabaseLike } from \"@rovixjs/db-drizzle\";\n\nconst DRIZZLE_DB = getDrizzleToken<DrizzleDatabaseLike>(\"default\");",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4279,7 +4279,7 @@ const doc: DocItem = {
       "title": "`isDrizzleClientAvailable`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { isDrizzleClientAvailable } from \"@rovixjs-internal/db-drizzle\";`",
+        "**Import:** `import { isDrizzleClientAvailable } from \"@rovixjs/db-drizzle\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Type/availability guard checking whether a resolved Drizzle client is usable rather than nullish or an unavailable proxy.",
         "**Behavior & Lifecycle:** Reads only the unavailable symbol property so Proxy traps on createUnavailableDrizzleClient do not throw.",
@@ -4322,7 +4322,7 @@ const doc: DocItem = {
         "id": "api-database-code-78",
         "language": "typescript",
         "filename": "api-database-78.ts",
-        "content": "import { isDrizzleClientAvailable } from \"@rovixjs-internal/db-drizzle\";\n\nconst ready = isDrizzleClientAvailable({ execute: async () => [] });",
+        "content": "import { isDrizzleClientAvailable } from \"@rovixjs/db-drizzle\";\n\nconst ready = isDrizzleClientAvailable({ execute: async () => [] });",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4332,7 +4332,7 @@ const doc: DocItem = {
       "text": "**Related APIs:** [`createUnavailableDrizzleClient`](#createunavailabledrizzleclient) · [`getDrizzleClient`](#getdrizzleclient)"
     },
     {
-      "title": "`@rovixjs-internal/db-prisma`",
+      "title": "`@rovixjs/db-prisma`",
       "text": "Prisma client lifecycle adapter, interactive transactions, and feature bindings. Total AST-verified exports: **15** (**15** canonical, **0** re-exports).",
       "table": {
         "headers": [
@@ -4439,7 +4439,7 @@ const doc: DocItem = {
       "title": "`createPrismaAdapter`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createPrismaAdapter } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import { createPrismaAdapter } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates a frozen DatabaseAdapter managing Prisma client instantiation, $connect(), health pings, and $disconnect().",
         "**Behavior & Lifecycle:** Does not import @prisma/client; constructs/calls source using merged { datasourceUrl, log, ...options } (url takes precedence over datasourceUrl; falls back to new Constructor if factory call throws), then awaits client.$connect() raced with signal. close() calls client.$disconnect() raced with signal. ping() runs custom ping (if returning object with 'status'), else for kind==='mongodb' tries $runCommandRaw({ ping: 1 }), else tries $queryRawUnsafe('SELECT 1'), $runCommandRaw({ ping: 1 }), or $connect().",
@@ -4482,7 +4482,7 @@ const doc: DocItem = {
         "id": "api-database-code-80",
         "language": "typescript",
         "filename": "api-database-80.ts",
-        "content": "import { createPrismaAdapter } from \"@rovixjs-internal/db-prisma\";\n\nconst adapter = createPrismaAdapter({\n  name: \"default\",\n  client: () => ({ $connect: async () => {}, $disconnect: async () => {} }),\n});",
+        "content": "import { createPrismaAdapter } from \"@rovixjs/db-prisma\";\n\nconst adapter = createPrismaAdapter({\n  name: \"default\",\n  client: () => ({ $connect: async () => {}, $disconnect: async () => {} }),\n});",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4495,7 +4495,7 @@ const doc: DocItem = {
       "title": "`createPrismaFeature`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createPrismaFeature } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import { createPrismaFeature } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Builds a Core FeatureDefinition wiring Prisma connection and client providers into DI with optional fallback.",
         "**Behavior & Lifecycle:** Registers singleton connectionProvider (dispose calls conn.close(signal)) and clientProvider. On optional connect failure, stores createUnavailableConnection and resolves clientToken to createUnavailablePrismaClient(connectionName, connectionError).",
@@ -4538,7 +4538,7 @@ const doc: DocItem = {
         "id": "api-database-code-82",
         "language": "typescript",
         "filename": "api-database-82.ts",
-        "content": "import { createPrismaFeature, getPrismaClient } from \"@rovixjs-internal/db-prisma\";\nimport { createApplication } from \"@rovixjs-internal/core\";\n\nconst mockPrisma = { async $connect() {}, async $disconnect() {}, async $queryRawUnsafe() { return [1]; } };\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createPrismaFeature({ client: mockPrisma, name: \"primary\" })],\n});\nawait app.initialize();\nconst client = getPrismaClient(app.container!, \"primary\");\nvoid client;\nawait app.shutdown();",
+        "content": "import { createPrismaFeature, getPrismaClient } from \"@rovixjs/db-prisma\";\nimport { createApplication } from \"@rovixjs/core\";\n\nconst mockPrisma = { async $connect() {}, async $disconnect() {}, async $queryRawUnsafe() { return [1]; } };\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createPrismaFeature({ client: mockPrisma, name: \"primary\" })],\n});\nawait app.initialize();\nconst client = getPrismaClient(app.container!, \"primary\");\nvoid client;\nawait app.shutdown();",
         "executable": true,
         "verificationType": "execute",
         "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
@@ -4551,7 +4551,7 @@ const doc: DocItem = {
       "title": "`createUnavailablePrismaClient`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createUnavailablePrismaClient } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import { createUnavailablePrismaClient } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Creates a Proxy placeholder representing an unavailable Prisma client when an optional connection fails startup.",
         "**Behavior & Lifecycle:** Returns undefined for Promise traps ('then', 'catch', 'finally') and unknown symbols, true for the unavailable symbol, string label on toString(), and { name, unavailable: true } on toJSON(). Unlike Drizzle/Mongoose proxies, the target is a plain object rather than a function.",
@@ -4601,7 +4601,7 @@ const doc: DocItem = {
       "title": "`definePrismaFeature`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { definePrismaFeature } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import { definePrismaFeature } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Reference alias for createPrismaFeature matching Core's define* naming convention.",
         "**Behavior & Lifecycle:** Identical runtime reference to createPrismaFeature.",
@@ -4626,7 +4626,7 @@ const doc: DocItem = {
       "title": "`getPrismaClient`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getPrismaClient } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import { getPrismaClient } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Resolves a Prisma client from a Core DI Container and ensures it is not an unavailable fallback proxy.",
         "**Behavior & Lifecycle:** Resolves getPrismaToken<TClient>(name) via container.get(token) and guards with isPrismaClientAvailable(client).",
@@ -4675,7 +4675,7 @@ const doc: DocItem = {
         "id": "api-database-code-86",
         "language": "typescript",
         "filename": "api-database-86.ts",
-        "content": "import { getPrismaClient, type PrismaClientLike } from \"@rovixjs-internal/db-prisma\";\nimport type { Container } from \"@rovixjs-internal/core\";\n\nfunction resolvePrisma(container: Container) {\n  return getPrismaClient<PrismaClientLike>(container, \"default\");\n}",
+        "content": "import { getPrismaClient, type PrismaClientLike } from \"@rovixjs/db-prisma\";\nimport type { Container } from \"@rovixjs/core\";\n\nfunction resolvePrisma(container: Container) {\n  return getPrismaClient<PrismaClientLike>(container, \"default\");\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4688,11 +4688,11 @@ const doc: DocItem = {
       "title": "`getPrismaConnectionToken`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getPrismaConnectionToken } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import { getPrismaConnectionToken } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Returns the shared memoized DI Token for a named Prisma DatabaseConnection.",
         "**Behavior & Lifecycle:** Delegates directly to getDatabaseConnectionToken<TClient>(name).",
-        "**Returns:** Token<DatabaseConnection<TClient>> from @rovixjs-internal/database cache.",
+        "**Returns:** Token<DatabaseConnection<TClient>> from @rovixjs/database cache.",
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
@@ -4732,11 +4732,11 @@ const doc: DocItem = {
       "title": "`getPrismaToken`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getPrismaToken } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import { getPrismaToken } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Returns the shared memoized DI Token for a named Prisma client.",
         "**Behavior & Lifecycle:** Delegates directly to getDatabaseToken<TClient>(name).",
-        "**Returns:** Token<TClient> from @rovixjs-internal/database cache.",
+        "**Returns:** Token<TClient> from @rovixjs/database cache.",
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
@@ -4775,7 +4775,7 @@ const doc: DocItem = {
         "id": "api-database-code-89",
         "language": "typescript",
         "filename": "api-database-89.ts",
-        "content": "import { getPrismaToken, type PrismaClientLike } from \"@rovixjs-internal/db-prisma\";\n\nconst prismaToken = getPrismaToken<PrismaClientLike>(\"default\");",
+        "content": "import { getPrismaToken, type PrismaClientLike } from \"@rovixjs/db-prisma\";\n\nconst prismaToken = getPrismaToken<PrismaClientLike>(\"default\");",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4788,7 +4788,7 @@ const doc: DocItem = {
       "title": "`isPrismaClientAvailable`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { isPrismaClientAvailable } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import { isPrismaClientAvailable } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Checks whether a resolved Prisma client is usable rather than nullish or an unavailable proxy.",
         "**Behavior & Lifecycle:** Reads only the unavailable symbol property so Proxy traps on createUnavailablePrismaClient do not throw.",
@@ -4831,7 +4831,7 @@ const doc: DocItem = {
         "id": "api-database-code-91",
         "language": "typescript",
         "filename": "api-database-91.ts",
-        "content": "import { isPrismaClientAvailable } from \"@rovixjs-internal/db-prisma\";\n\nconst ok = isPrismaClientAvailable({ $connect: async () => {}, $disconnect: async () => {} });",
+        "content": "import { isPrismaClientAvailable } from \"@rovixjs/db-prisma\";\n\nconst ok = isPrismaClientAvailable({ $connect: async () => {}, $disconnect: async () => {} });",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4844,7 +4844,7 @@ const doc: DocItem = {
       "title": "`PrismaAdapterOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { PrismaAdapterOptions } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import type { PrismaAdapterOptions } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration options for createPrismaAdapter().",
         "**Behavior & Lifecycle:** Accepts client (PrismaClientSource), optional kind (defaults 'sql'), optional name (defaults 'prisma'), and optional ping callback.",
@@ -4905,7 +4905,7 @@ const doc: DocItem = {
       "title": "`PrismaClientConstructor`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { PrismaClientConstructor } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import type { PrismaClientConstructor } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Constructor signature compatible with PrismaClient classes.",
         "**Behavior & Lifecycle:** Detected by createPrismaAdapter when prototype.$connect is a function or when calling without 'new' throws.",
@@ -4930,7 +4930,7 @@ const doc: DocItem = {
       "title": "`PrismaClientFactory`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { PrismaClientFactory } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import type { PrismaClientFactory } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Sync or async factory function signature returning a PrismaClientLike instance.",
         "**Behavior & Lifecycle:** Invoked by createPrismaAdapter during connect() when source is a non-constructor function.",
@@ -4955,7 +4955,7 @@ const doc: DocItem = {
       "title": "`PrismaClientLike`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { PrismaClientLike } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import type { PrismaClientLike } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Structural interface matching @prisma/client without requiring it as a hard runtime dependency.",
         "**Behavior & Lifecycle:** Requires $connect() and $disconnect(), with optional $executeRawUnsafe, $queryRawUnsafe, $runCommandRaw, and $transaction.",
@@ -5028,7 +5028,7 @@ const doc: DocItem = {
       "title": "`PrismaClientSource`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { PrismaClientSource } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import type { PrismaClientSource } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union of accepted Prisma client inputs: instance, constructor class, or factory function.",
         "**Behavior & Lifecycle:** Resolved uniformly by createPrismaAdapter without importing @prisma/client internally.",
@@ -5052,7 +5052,7 @@ const doc: DocItem = {
       "title": "`PrismaConnectionOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { PrismaConnectionOptions } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import type { PrismaConnectionOptions } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Connection configuration options passed to Prisma client constructors/factories and adapter.connect().",
         "**Behavior & Lifecycle:** Extends DatabaseConnectionOptions with datasourceUrl, log levels ('error' | 'info' | 'query' | 'warn'), and extra client options; url overrides datasourceUrl if both are provided.",
@@ -5107,7 +5107,7 @@ const doc: DocItem = {
       "title": "`PrismaFeatureOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { PrismaFeatureOptions } from \"@rovixjs-internal/db-prisma\";`",
+        "**Import:** `import type { PrismaFeatureOptions } from \"@rovixjs/db-prisma\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration options for createPrismaFeature() and definePrismaFeature().",
         "**Behavior & Lifecycle:** Combines PrismaAdapterOptions with feature DI settings (global default true, optional, options, token, connectionToken).",
@@ -5195,7 +5195,7 @@ const doc: DocItem = {
       "text": "**Related APIs:** [`createPrismaFeature`](#createprismafeature) · [`definePrismaFeature`](#defineprismafeature) · [`PrismaAdapterOptions`](#prismaadapteroptions)"
     },
     {
-      "title": "`@rovixjs-internal/db-mongoose`",
+      "title": "`@rovixjs/db-mongoose`",
       "text": "Mongoose ODM connection registry, model features, and health diagnostics. Total AST-verified exports: **25** (**25** canonical, **0** re-exports).",
       "table": {
         "headers": [
@@ -5362,7 +5362,7 @@ const doc: DocItem = {
       "title": "`createMongooseAdapter`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createMongooseAdapter } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import { createMongooseAdapter } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates a frozen DatabaseAdapter managing isolated Mongoose connections, model registration with rollback, ping checks, and closing.",
         "**Behavior & Lifecycle:** Resolves source from adapterOptions.connection ?? adapterOptions.uri ?? options.uri ?? options.url. Dynamically imports 'mongoose' and calls createConnection() (not global connect()) only for string URI sources, awaiting asPromise() if available (and if an existing connection has readyState === 2). Defaults manageConnection to true for factories/URIs and false for existing connections/descriptors. Registers adapterOptions.models on connect, rolling back with connection.close() if managed and registration fails. Close uses custom close, no-op if unmanaged, or conn.close() with emergency conn.destroy() on signal abort. Ping checks custom ping, readyState === 1 ('NotConnected' otherwise), db.command({ ping: 1 }), or db.admin().ping().",
@@ -5405,7 +5405,7 @@ const doc: DocItem = {
         "id": "api-database-code-100",
         "language": "typescript",
         "filename": "api-database-100.ts",
-        "content": "import { createMongooseAdapter } from \"@rovixjs-internal/db-mongoose\";\n\nconst adapter = createMongooseAdapter({\n  name: \"default\",\n  uri: \"mongodb://127.0.0.1:27017/app\",\n});",
+        "content": "import { createMongooseAdapter } from \"@rovixjs/db-mongoose\";\n\nconst adapter = createMongooseAdapter({\n  name: \"default\",\n  uri: \"mongodb://127.0.0.1:27017/app\",\n});",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -5418,7 +5418,7 @@ const doc: DocItem = {
       "title": "`createMongooseFeature`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createMongooseFeature } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import { createMongooseFeature } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Builds a Core FeatureDefinition wiring Mongoose connection, client, and per-model singleton providers into DI.",
         "**Behavior & Lifecycle:** Creates connectionProvider (with dispose), clientProvider (returning createUnavailableMongooseClient when conn.state === 'failed'), and one singleton provider per options.models entry (using def.token ?? getMongooseModelToken(def.name, connectionName)), returning createUnavailableMongooseModel when !isMongooseClientAvailable(client) or calling registerMongooseModel otherwise.",
@@ -5461,7 +5461,7 @@ const doc: DocItem = {
         "id": "api-database-code-102",
         "language": "typescript",
         "filename": "api-database-102.ts",
-        "content": "import { createMongooseFeature, getMongooseClient, type MongooseConnectionLike } from \"@rovixjs-internal/db-mongoose\";\nimport { createApplication } from \"@rovixjs-internal/core\";\n\nconst mockConnection: MongooseConnectionLike = {\n  models: {},\n  readyState: 1,\n  async close() {},\n  db: { admin: () => ({ ping: async () => ({ ok: 1 }) }) },\n  model: (name: string) => ({ modelName: name }),\n};\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createMongooseFeature({ connection: mockConnection, name: \"primary\" })],\n});\nawait app.initialize();\nconst client = getMongooseClient(app.container!, \"primary\");\nvoid client;\nawait app.shutdown();",
+        "content": "import { createMongooseFeature, getMongooseClient, type MongooseConnectionLike } from \"@rovixjs/db-mongoose\";\nimport { createApplication } from \"@rovixjs/core\";\n\nconst mockConnection: MongooseConnectionLike = {\n  models: {},\n  readyState: 1,\n  async close() {},\n  db: { admin: () => ({ ping: async () => ({ ok: 1 }) }) },\n  model: (name: string) => ({ modelName: name }),\n};\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createMongooseFeature({ connection: mockConnection, name: \"primary\" })],\n});\nawait app.initialize();\nconst client = getMongooseClient(app.container!, \"primary\");\nvoid client;\nawait app.shutdown();",
         "executable": true,
         "verificationType": "execute",
         "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
@@ -5474,7 +5474,7 @@ const doc: DocItem = {
       "title": "`createUnavailableMongooseClient`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createUnavailableMongooseClient } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import { createUnavailableMongooseClient } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Creates a Proxy placeholder representing an unavailable Mongoose connection when an optional connection fails startup.",
         "**Behavior & Lifecycle:** Returns undefined for Promise traps ('then', 'catch', 'finally') and unknown symbols, true for unavailable symbol, label on toString(), and { name, unavailable: true } on toJSON().",
@@ -5524,7 +5524,7 @@ const doc: DocItem = {
       "title": "`createUnavailableMongooseModel`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createUnavailableMongooseModel } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import { createUnavailableMongooseModel } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Creates a Proxy placeholder representing an unavailable Mongoose model when its optional parent connection fails startup.",
         "**Behavior & Lifecycle:** Exposes modelName, toString() -> 'UnavailableMongooseModel(<conn>.<model>)', toJSON() -> { connectionName, modelName, unavailable: true }, true for the unavailable symbol, and undefined for then/catch/finally and other symbols.",
@@ -5580,7 +5580,7 @@ const doc: DocItem = {
       "title": "`defineMongooseFeature`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { defineMongooseFeature } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import { defineMongooseFeature } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Reference alias for createMongooseFeature matching Core's define* feature naming convention.",
         "**Behavior & Lifecycle:** Identical runtime reference to createMongooseFeature.",
@@ -5605,7 +5605,7 @@ const doc: DocItem = {
       "title": "`getMongooseClient`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getMongooseClient } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import { getMongooseClient } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Resolves a Mongoose connection client from a Core DI Container and verifies it is available.",
         "**Behavior & Lifecycle:** Fetches getMongooseToken<TConnection>(name) via container.get() and checks isMongooseClientAvailable(client).",
@@ -5655,11 +5655,11 @@ const doc: DocItem = {
       "title": "`getMongooseConnectionToken`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getMongooseConnectionToken } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import { getMongooseConnectionToken } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Returns the shared memoized DI Token for a named Mongoose DatabaseConnection wrapper.",
         "**Behavior & Lifecycle:** Delegates directly to getDatabaseConnectionToken<TConnection>(name).",
-        "**Returns:** Token<DatabaseConnection<TConnection>> from @rovixjs-internal/database cache.",
+        "**Returns:** Token<DatabaseConnection<TConnection>> from @rovixjs/database cache.",
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
@@ -5699,7 +5699,7 @@ const doc: DocItem = {
       "title": "`getMongooseModel`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getMongooseModel } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import { getMongooseModel } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Resolves a registered Mongoose model from a Core DI Container and verifies it is not an unavailable proxy.",
         "**Behavior & Lifecycle:** Fetches getMongooseModelToken<TModel>(modelName, connectionName) via container.get() and checks isMongooseModelAvailable(model).",
@@ -5754,7 +5754,7 @@ const doc: DocItem = {
         "id": "api-database-code-109",
         "language": "typescript",
         "filename": "api-database-109.ts",
-        "content": "import { getMongooseModel, type MongooseModelLike } from \"@rovixjs-internal/db-mongoose\";\nimport type { Container } from \"@rovixjs-internal/core\";\n\nfunction resolveUserModel(container: Container): MongooseModelLike {\n  return getMongooseModel(container, \"User\", \"default\");\n}",
+        "content": "import { getMongooseModel, type MongooseModelLike } from \"@rovixjs/db-mongoose\";\nimport type { Container } from \"@rovixjs/core\";\n\nfunction resolveUserModel(container: Container): MongooseModelLike {\n  return getMongooseModel(container, \"User\", \"default\");\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -5767,7 +5767,7 @@ const doc: DocItem = {
       "title": "`getMongooseModelToken`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getMongooseModelToken } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import { getMongooseModelToken } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Returns a memoized DI Token uniquely keyed by normalized connection name and trimmed model name.",
         "**Behavior & Lifecycle:** Normalizes connectionName via normalizeConnectionName and caches tokens in module-level modelTokenCache Map (note: empty modelName is not explicitly rejected unless combined description fails, though description always starts with 'database.mongoose.model.').",
@@ -5817,11 +5817,11 @@ const doc: DocItem = {
       "title": "`getMongooseToken`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getMongooseToken } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import { getMongooseToken } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Returns the shared memoized DI Token for a named MongooseConnectionLike client.",
         "**Behavior & Lifecycle:** Delegates directly to getDatabaseToken<TConnection>(name).",
-        "**Returns:** Token<TConnection> from @rovixjs-internal/database cache.",
+        "**Returns:** Token<TConnection> from @rovixjs/database cache.",
         "**Errors & Edge Cases:** Throws TypeError/DatabaseError if name fails normalizeConnectionName."
       ],
       "code": {
@@ -5860,7 +5860,7 @@ const doc: DocItem = {
         "id": "api-database-code-112",
         "language": "typescript",
         "filename": "api-database-112.ts",
-        "content": "import { getMongooseToken } from \"@rovixjs-internal/db-mongoose\";\n\nconst MONGO_CONN = getMongooseToken(\"default\");",
+        "content": "import { getMongooseToken } from \"@rovixjs/db-mongoose\";\n\nconst MONGO_CONN = getMongooseToken(\"default\");",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -5873,7 +5873,7 @@ const doc: DocItem = {
       "title": "`isMongooseClientAvailable`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { isMongooseClientAvailable } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import { isMongooseClientAvailable } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Checks whether a resolved Mongoose connection client is usable rather than nullish or an unavailable proxy.",
         "**Behavior & Lifecycle:** Reads only the unavailable symbol property so Proxy traps on createUnavailableMongooseClient do not throw.",
@@ -5917,7 +5917,7 @@ const doc: DocItem = {
       "title": "`isMongooseModelAvailable`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { isMongooseModelAvailable } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import { isMongooseModelAvailable } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Checks whether a resolved Mongoose model is usable rather than nullish or an unavailable proxy.",
         "**Behavior & Lifecycle:** Reads only the unavailable symbol property so Proxy traps on createUnavailableMongooseModel do not throw.",
@@ -5961,7 +5961,7 @@ const doc: DocItem = {
       "title": "`MongooseAdapterOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MongooseAdapterOptions } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import type { MongooseAdapterOptions } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration options for createMongooseAdapter().",
         "**Behavior & Lifecycle:** Accepts connection (MongooseSource), uri, options, models, manageConnection flag, ping hook, kind (defaults 'mongodb'), and name (defaults 'mongoose').",
@@ -6046,7 +6046,7 @@ const doc: DocItem = {
       "title": "`MongooseClientSessionLike`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MongooseClientSessionLike } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import type { MongooseClientSessionLike } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Structural interface matching a Mongoose ClientSession for transaction operations.",
         "**Behavior & Lifecycle:** Defines optional startTransaction, commitTransaction, abortTransaction, endSession, and withTransaction.",
@@ -6113,7 +6113,7 @@ const doc: DocItem = {
       "title": "`MongooseConnectionFactory`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MongooseConnectionFactory } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import type { MongooseConnectionFactory } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Sync or async factory function creating a MongooseConnectionLike or MongooseInstanceDescriptor.",
         "**Behavior & Lifecycle:** Invoked during adapter.connect() and raced against the connection AbortSignal.",
@@ -6138,7 +6138,7 @@ const doc: DocItem = {
       "title": "`MongooseConnectionLike`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MongooseConnectionLike } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import type { MongooseConnectionLike } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Structural interface representing an isolated Mongoose Connection instance without importing mongoose types.",
         "**Behavior & Lifecycle:** Requires close(force?), model(name, schema?, collection?), models map, and readyState; optionally exposes asPromise(), db, destroy(), on(), once(), and startSession().",
@@ -6241,7 +6241,7 @@ const doc: DocItem = {
       "title": "`MongooseConnectionOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MongooseConnectionOptions } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import type { MongooseConnectionOptions } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Connection configuration interface extending DatabaseConnectionOptions with MongoDB/Mongoose driver settings.",
         "**Behavior & Lifecycle:** Adds uri, dbName, user, pass, authSource, autoIndex, pool size limits, timeout fields, and an index signature for extra Mongoose options.",
@@ -6350,7 +6350,7 @@ const doc: DocItem = {
       "title": "`MongooseFeatureOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MongooseFeatureOptions } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import type { MongooseFeatureOptions } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration options for createMongooseFeature() and defineMongooseFeature().",
         "**Behavior & Lifecycle:** Extends MongooseAdapterOptions with global (defaults true), optional degraded-startup flag, token, and connectionToken.",
@@ -6411,7 +6411,7 @@ const doc: DocItem = {
       "title": "`MongooseInstanceDescriptor`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MongooseInstanceDescriptor } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import type { MongooseInstanceDescriptor } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Descriptor object pairing a Mongoose connection with an optional close hook and manageConnection ownership flag.",
         "**Behavior & Lifecycle:** Lets callers control whether adapter.close() closes the underlying connection (manageConnection) or delegates to a custom close callback.",
@@ -6466,7 +6466,7 @@ const doc: DocItem = {
       "title": "`MongooseModelDefinition`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MongooseModelDefinition } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import type { MongooseModelDefinition } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Model registration metadata pairing a model name and schema with optional collection name and custom DI token.",
         "**Behavior & Lifecycle:** Consumed by registerMongooseModel(), registerMongooseModels(), and createMongooseFeature() to register models and export model DI tokens.",
@@ -6527,7 +6527,7 @@ const doc: DocItem = {
       "title": "`MongooseModelLike`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MongooseModelLike } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import type { MongooseModelLike } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Structural interface matching a compiled Mongoose Model.",
         "**Behavior & Lifecycle:** Requires readonly modelName and optionally defines schema and common query/write methods (find, findOne, findById, create, updateOne, updateMany, deleteOne, deleteMany, countDocuments, aggregate).",
@@ -6642,10 +6642,10 @@ const doc: DocItem = {
       "title": "`MongooseSchemaLike`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MongooseSchemaLike } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import type { MongooseSchemaLike } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Structural alias (unknown) representing a Mongoose Schema passed in MongooseModelDefinition.",
-        "**Behavior & Lifecycle:** Avoids coupling @rovixjs-internal/db-mongoose types directly to the optional mongoose peer package.",
+        "**Behavior & Lifecycle:** Avoids coupling @rovixjs/db-mongoose types directly to the optional mongoose peer package.",
         "**Errors & Edge Cases:** None (compile-time type)."
       ],
       "code": {
@@ -6666,7 +6666,7 @@ const doc: DocItem = {
       "title": "`MongooseSource`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MongooseSource } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import type { MongooseSource } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union of accepted Mongoose connection sources: URI string, connection instance, descriptor, or factory.",
         "**Behavior & Lifecycle:** When a string URI is supplied, createMongooseAdapter dynamically imports 'mongoose' and calls createConnection(); other variants do not import mongoose.",
@@ -6690,7 +6690,7 @@ const doc: DocItem = {
       "title": "`registerMongooseModel`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { registerMongooseModel } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import { registerMongooseModel } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Idempotently retrieves or registers a single Mongoose model on an isolated connection.",
         "**Behavior & Lifecycle:** Checks `definition.name in connection.models` first to avoid OverwriteModelError, then calls connection.model(name, schema, collection).",
@@ -6739,7 +6739,7 @@ const doc: DocItem = {
         "id": "api-database-code-127",
         "language": "typescript",
         "filename": "api-database-127.ts",
-        "content": "import { registerMongooseModel, type MongooseConnectionLike } from \"@rovixjs-internal/db-mongoose\";\n\nfunction bindUserModel(conn: MongooseConnectionLike) {\n  return registerMongooseModel(conn, { name: \"User\", schema: { fields: [\"email\"] } });\n}",
+        "content": "import { registerMongooseModel, type MongooseConnectionLike } from \"@rovixjs/db-mongoose\";\n\nfunction bindUserModel(conn: MongooseConnectionLike) {\n  return registerMongooseModel(conn, { name: \"User\", schema: { fields: [\"email\"] } });\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -6752,7 +6752,7 @@ const doc: DocItem = {
       "title": "`registerMongooseModels`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { registerMongooseModels } from \"@rovixjs-internal/db-mongoose\";`",
+        "**Import:** `import { registerMongooseModels } from \"@rovixjs/db-mongoose\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Batch-registers an array of MongooseModelDefinition entries onto a Mongoose connection.",
         "**Behavior & Lifecycle:** Returns immediately when definitions is undefined or empty; otherwise iterates and calls registerMongooseModel() for each entry.",

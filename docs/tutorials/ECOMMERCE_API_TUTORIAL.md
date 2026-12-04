@@ -7,7 +7,7 @@
 In this intermediate project, you will build a **two-feature backend** combining an encapsulated `catalogFeature` and `ordersFeature`:
 - Strict **feature visibility boundaries** (`catalogFeature` exports `CATALOG_PORT_TOKEN`; `ordersFeature` declares `dependencies: [catalogFeature]`)
 - Transactional inventory reservation with rollback on failure (`ConflictError` `409`, `NotFoundError` `404`)
-- Request validation (`@rovixjs-internal/validation`) and RFC 7807 Problem Details
+- Request validation (`@rovixjs/validation`) and RFC 7807 Problem Details
 - In-memory end-to-end verification via `app.handle(req)` with ephemeral `http: { port: 0 }` binding and guaranteed teardown
 
 > [!NOTE]
@@ -41,8 +41,8 @@ import {
   defineFeature,
   defineProvider,
   type ProviderDefinition,
-} from "@rovixjs-internal/core";
-import { ConflictError, NotFoundError } from "@rovixjs-internal/http";
+} from "@rovixjs/core";
+import { ConflictError, NotFoundError } from "@rovixjs/http";
 
 export interface Product {
   readonly sku: string;
@@ -104,13 +104,13 @@ import {
   defineFeature,
   defineProvider,
   type ProviderDefinition,
-} from "@rovixjs-internal/core";
+} from "@rovixjs/core";
 import {
   defineController,
   type ClassConstructor,
   type RouteContext,
-} from "@rovixjs-internal/router";
-import { ValidationError, validateRequest } from "@rovixjs-internal/validation";
+} from "@rovixjs/router";
+import { ValidationError, validateRequest } from "@rovixjs/validation";
 import { CATALOG_PORT_TOKEN, catalogFeature, type CatalogPort } from "./catalog.feature.js";
 
 export interface OrderRecord {
@@ -224,8 +224,8 @@ import assert from "node:assert/strict";
 import { IncomingMessage } from "node:http";
 import { Socket } from "node:net";
 import { Readable } from "node:stream";
-import { createHttpErrorHandler } from "@rovixjs-internal/http";
-import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs-internal/node";
+import { createHttpErrorHandler } from "@rovixjs/http";
+import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs/node";
 import { catalogFeature } from "./catalog.feature.js";
 import { ordersControllerDef, ordersFeature } from "./orders.feature.js";
 

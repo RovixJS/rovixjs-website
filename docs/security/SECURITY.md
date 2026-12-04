@@ -1,6 +1,6 @@
 # Security Suite & Defense-in-Depth
 
-**Framework Package:** `@rovixjs-internal/security` (`packages/security/src/*`)
+**Framework Package:** `@rovixjs/security` (`packages/security/src/*`)
 **Audience:** Backend Developers, Security Reviewers
 **Level:** Intermediate
 **Prerequisites:** [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md), [Request Body Parsing](../http-routing/REQUEST_BODY_PARSING.md)
@@ -10,7 +10,7 @@
 
 ## 1. Learn: Explicit Application Trust Boundaries (`ADR-019`, `ADR-030`)
 
-**RovixJS** (`@rovixjs-internal/security`) embeds zero-dependency defense-in-depth primitives directly at the application layer: security headers, strict CORS rules, timing-safe Double Submit Cookie CSRF protection, CIDR-verified proxy trust, request timeouts, bounded body readers, and sliding-bucket rate limiters.
+**RovixJS** (`@rovixjs/security`) embeds zero-dependency defense-in-depth primitives directly at the application layer: security headers, strict CORS rules, timing-safe Double Submit Cookie CSRF protection, CIDR-verified proxy trust, request timeouts, bounded body readers, and sliding-bucket rate limiters.
 
 ### Core Security Principles
 
@@ -26,8 +26,8 @@
 **File:** `src/security-quickstart.ts`
 
 ```ts
-import { createApplication } from "@rovixjs-internal/node";
-import { securityPreset } from "@rovixjs-internal/security";
+import { createApplication } from "@rovixjs/node";
+import { securityPreset } from "@rovixjs/security";
 
 const app = createApplication();
 
@@ -109,8 +109,8 @@ Evaluates `X-Forwarded-For` right-to-left only when the socket peer matches your
 **File:** `src/proxy-check.ts`
 
 ```ts
-import { resolveClientIp, resolveClientProtocol } from "@rovixjs-internal/security";
-import type { HttpRequest } from "@rovixjs-internal/http";
+import { resolveClientIp, resolveClientProtocol } from "@rovixjs/security";
+import type { HttpRequest } from "@rovixjs/http";
 
 const proxiedRequest: HttpRequest = {
   body: (async function* () {})(),
@@ -171,7 +171,7 @@ export class MemoryRateLimitStore implements RateLimitStore {
 **File:** `src/exercises/ex1-cors-guard.ts`
 
 ```ts
-import { cors } from "@rovixjs-internal/security";
+import { cors } from "@rovixjs/security";
 
 try {
   cors({ origin: "*", credentials: true });
@@ -186,8 +186,8 @@ console.log("Safe CORS middleware ready:", typeof safeCors === "function");
 **File:** `src/exercises/ex2-rate-limit.ts`
 
 ```ts
-import { createApplication } from "@rovixjs-internal/node";
-import { MemoryRateLimitStore, rateLimit } from "@rovixjs-internal/security";
+import { createApplication } from "@rovixjs/node";
+import { MemoryRateLimitStore, rateLimit } from "@rovixjs/security";
 
 const store = new MemoryRateLimitStore(5_000);
 
@@ -231,7 +231,7 @@ Assemble `requestTimeout`, `securityPreset` (CSP, allowlist CORS, `MemoryRateLim
 **File:** `src/server.ts`
 
 ```ts
-import { createApplication } from "@rovixjs-internal/node";
+import { createApplication } from "@rovixjs/node";
 import {
   MemoryRateLimitStore,
   csrf,
@@ -239,7 +239,7 @@ import {
   requestTimeout,
   resolveClientIp,
   securityPreset,
-} from "@rovixjs-internal/security";
+} from "@rovixjs/security";
 
 const limitStore = new MemoryRateLimitStore();
 
@@ -356,7 +356,7 @@ try {
 RovixJS handles transport headers, CORS, CSRF, rate limiting, trusted proxy resolution, request size limits, and timeouts out of the box—while delegating session/JWT signing and user stores to your application guards:
 
 - **JWT / Bearer Token Guards**: Implement verification middleware checking `ctx.getHeader("authorization")` (`UnauthorizedError` on missing/expired token) and attaching caller claims to `ctx.state["auth"]`. Always enforce RBAC permissions via explicit route guards (`ForbiddenError` on insufficient role) rather than hiding links on the client. See the full walkthrough in [Authentication & RBAC Guide](../tutorials/AUTHENTICATION_GUIDE.md).
-- **Edge WAF / Reverse Proxy vs. Node Boundary**: Terminate TLS and block bulk L7 attacks at Cloudflare / Nginx / Envoy when possible, set `trustProxy` explicitly to your upstream subnet CIDRs (never `true` on directly exposed sockets), and keep `@rovixjs-internal/security` enabled inside Node as defense-in-depth (`cors`, `securityHeaders`, `rateLimit`, `csrf`).
+- **Edge WAF / Reverse Proxy vs. Node Boundary**: Terminate TLS and block bulk L7 attacks at Cloudflare / Nginx / Envoy when possible, set `trustProxy` explicitly to your upstream subnet CIDRs (never `true` on directly exposed sockets), and keep `@rovixjs/security` enabled inside Node as defense-in-depth (`cors`, `securityHeaders`, `rateLimit`, `csrf`).
 - **Pre-Launch Security Checklist**:
   1. Replace `origin: "*"` with an explicit origin allowlist when `credentials: true`.
   2. Keep `cookie.secure: true` on `csrf(...)` behind HTTPS termination (`resolveClientProtocol(ctx.request, trustProxy) === "https"`).

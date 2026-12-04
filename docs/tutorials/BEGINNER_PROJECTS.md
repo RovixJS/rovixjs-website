@@ -19,7 +19,7 @@ This guided progression takes you from a zero-dependency **Hello World server** 
 
 ```ts
 import assert from "node:assert/strict";
-import { createNodeHttpApplication } from "@rovixjs-internal/node";
+import { createNodeHttpApplication } from "@rovixjs/node";
 
 const app = createNodeHttpApplication();
 
@@ -55,7 +55,7 @@ try {
 
 ### Project 2: Learning Objectives
 - Build an end-to-end **Task Management API** supporting create, list, toggle completion, and delete.
-- Enforce request validation using `@rovixjs-internal/validation` (`validateRequest`).
+- Enforce request validation using `@rovixjs/validation` (`validateRequest`).
 - Return standards-compliant RFC 7807 `400 Bad Request` and `404 Not Found` errors via `createHttpErrorHandler`.
 - Add request correlation logging middleware (`x-request-id`).
 
@@ -74,7 +74,7 @@ task-manager-beginner/
 **File:** `src/tasks.store.ts`
 
 ```ts
-import { NotFoundError } from "@rovixjs-internal/http";
+import { NotFoundError } from "@rovixjs/http";
 
 export interface TaskRecord {
   readonly id: string;
@@ -122,7 +122,7 @@ export function createTaskStore() {
 **File:** `src/tasks.validator.ts`
 
 ```ts
-import { ValidationError } from "@rovixjs-internal/validation";
+import { ValidationError } from "@rovixjs/validation";
 
 export interface CreateTaskPayload {
   readonly title: string;
@@ -148,10 +148,10 @@ export function validateCreateTask(raw: unknown): CreateTaskPayload {
 
 ```ts
 import assert from "node:assert/strict";
-import { createHttpErrorHandler, type HttpMiddleware } from "@rovixjs-internal/http";
-import { createNodeHttpApplication } from "@rovixjs-internal/node";
-import type { RouteContext } from "@rovixjs-internal/router";
-import { validateRequest } from "@rovixjs-internal/validation";
+import { createHttpErrorHandler, type HttpMiddleware } from "@rovixjs/http";
+import { createNodeHttpApplication } from "@rovixjs/node";
+import type { RouteContext } from "@rovixjs/router";
+import { validateRequest } from "@rovixjs/validation";
 import { createTaskStore } from "./tasks.store.js";
 import { validateCreateTask } from "./tasks.validator.js";
 

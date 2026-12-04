@@ -95,13 +95,13 @@ export const routes: RouteObject[] = [
               {
                 id: "minimal-server",
                 title: "Minimal HTTP Server",
-                description: "Clean, high-performance routing with @rovixjs-internal/router and @rovixjs-internal/node.",
+                description: "Clean, high-performance routing with @rovixjs/router and @rovixjs/node.",
                 language: "typescript",
                 filename: "src/server.ts",
                 executable: true,
                 verificationType: "execute",
-                code: `import { createNodeHttpServer } from "@rovixjs-internal/node";
-import { createRouter } from "@rovixjs-internal/router";
+                code: `import { createNodeHttpServer } from "@rovixjs/node";
+import { createRouter } from "@rovixjs/router";
 
 const router = createRouter((r) => {
   r.get("/api/health", async () => ({
@@ -135,7 +135,7 @@ await server.close();`,
                 filename: "src/services.ts",
                 executable: true,
                 verificationType: "execute",
-                code: `import { createToken, defineProvider, createApplication, type ProviderDefinition } from "@rovixjs-internal/core";
+                code: `import { createToken, defineProvider, createApplication, type ProviderDefinition } from "@rovixjs/core";
 
 export interface CacheService {
   get(key: string): Promise<string | null>;
@@ -173,8 +173,8 @@ await app.shutdown();`,
                 filename: "src/security.ts",
                 executable: true,
                 verificationType: "execute",
-                code: `import { securityHeaders, rateLimit, compileProxyTrust } from "@rovixjs-internal/security";
-import { createRouter } from "@rovixjs-internal/router";
+                code: `import { securityHeaders, rateLimit, compileProxyTrust } from "@rovixjs/security";
+import { createRouter } from "@rovixjs/router";
 
 const trustedProxy = compileProxyTrust(["10.0.0.0/8"]);
 void trustedProxy;
@@ -206,7 +206,7 @@ void router;`,
                 filename: "src/database.ts",
                 executable: true,
                 verificationType: "fixture",
-                code: `import { defineDrizzleFeature } from "@rovixjs-internal/db-drizzle";
+                code: `import { defineDrizzleFeature } from "@rovixjs/db-drizzle";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 
@@ -226,9 +226,9 @@ export const DatabaseFeature = defineDrizzleFeature({
                 filename: "src/telemetry.ts",
                 executable: true,
                 verificationType: "compile",
-                code: `import type { HttpRequest } from "@rovixjs-internal/http";
-import { observability } from "@rovixjs-internal/observability";
-import { createNodeHttpApplication } from "@rovixjs-internal/node";
+                code: `import type { HttpRequest } from "@rovixjs/http";
+import { observability } from "@rovixjs/observability";
+import { createNodeHttpApplication } from "@rovixjs/node";
 
 export const app = createNodeHttpApplication({
   // Enables W3C traceparent headers and OpenTelemetry span metrics
@@ -250,11 +250,11 @@ export const app = createNodeHttpApplication({
                 filename: "src/features/users/users.service.ts",
                 executable: true,
                 verificationType: "compile",
-                code: `import { getDrizzleToken } from "@rovixjs-internal/db-drizzle";
+                code: `import { getDrizzleToken } from "@rovixjs/db-drizzle";
 import { users } from "./schema.js";
 import { eq, desc } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { NotFoundError } from "@rovixjs-internal/http";
+import { NotFoundError } from "@rovixjs/http";
 
 export class UserService {
   static readonly inject = [getDrizzleToken()] as const;
@@ -293,7 +293,7 @@ export class UserService {
               {
                 id: "cli-tooling-example",
                 title: "Developer CLI",
-                description: "Dual-style feature code generation and instant project health diagnostics with @rovixjs-internal/cli.",
+                description: "Dual-style feature code generation and instant project health diagnostics with @rovixjs/cli.",
                 language: "bash",
                 filename: "terminal",
                 executable: false,
@@ -308,7 +308,7 @@ pnpm exec rovix generate repository users --style class
 pnpm exec rovix doctor
 # Example output summary (minimal starter):
 # [PASS] TypeScript Strictness — 'strict': true
-# [PASS] Package Scope Consistency — "@rovixjs-internal"
+# [PASS] Package Scope Consistency — "@rovixjs"
 # [PASS] Application Entrypoint — Found src/server.ts (18 passed, 0 warnings, 0 errors)`,
               },
             ],

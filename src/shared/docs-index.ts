@@ -368,10 +368,10 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
     "symbols": [
       ">=20.19.0",
       ">=22.0.0",
-      "@rovixjs-internal/core",
-      "@rovixjs-internal/http",
-      "@rovixjs-internal/router",
-      "@rovixjs-internal/node",
+      "@rovixjs/core",
+      "@rovixjs/http",
+      "@rovixjs/router",
+      "@rovixjs/node",
       "emitdecoratormetadata",
       "static readonly inject",
       "reflect-metadata",
@@ -400,7 +400,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "node:http",
       "3,263.14 req/s",
       "0.002 ms",
-      "@rovixjs-internal/security",
+      "@rovixjs/security",
       "x-frame-options",
       "resolveclientip",
       "core kernel & di",
@@ -411,7 +411,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "tooling & scaffolding",
       "strict",
       "exactoptionalpropertytypes",
-      "@rovixjs-internal/*",
+      "@rovixjs/*",
       "0.0.0",
       "@rovixjs/auth",
       "@rovixjs/cache",
@@ -422,7 +422,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "what-is-rovixjs",
         "title": "What Is RovixJS?",
-        "text": "**RovixJS** is a modular, strict-TypeScript backend framework for Node.js (`>=20.19.0`, tested with `>=22.0.0`). It combines an explicit dependency-injection runtime (`@rovixjs-internal/core`), a radix-trie router and RF"
+        "text": "**RovixJS** is a modular, strict-TypeScript backend framework for Node.js (`>=20.19.0`, tested with `>=22.0.0`). It combines an explicit dependency-injection runtime (`@rovixjs/core`), a radix-trie router and RFC 7807 er"
       },
       {
         "id": "why-rovixjs-framework-philosophy",
@@ -456,7 +456,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "do-not-choose-rovixjs-today-if-you-need",
         "title": "Do NOT choose RovixJS today if you need:",
-        "text": "**Public npm Registry Consumption Right Now**: Framework packages are currently private (`@rovixjs-internal/*`, `0.0.0`) inside the development workspace until public package publishing gates close. • **Built-in Auth, Ca"
+        "text": "**Public npm Registry Consumption Right Now**: Framework packages are currently private (`@rovixjs/*`, `0.0.0`) inside the development workspace until public package publishing gates close. • **Built-in Auth, Caching, or"
       },
       {
         "id": "recommended-starting-paths",
@@ -480,34 +480,30 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "identity"
     ],
     "symbols": [
-      "@rovixjs-internal/*",
-      "create-rovixjs",
-      "0.0.0",
-      "\"private\": true",
       "@rovixjs/*",
-      "npm install",
-      ".packages/*.tgz",
+      "create-rovixjs",
+      "0.1.0",
+      "workspace:*",
+      "rovixjs",
       "packages/*",
       "packages/*/package.json",
-      "\"version\": \"0.0.0\"",
-      "@rovixjs-internal/core",
-      "@rovixjs-internal/http",
-      "@rovixjs-internal/router",
-      "@rovixjs-internal/node",
-      "@rovixjs-internal/security",
-      "@rovixjs-internal/validation",
-      "@rovixjs-internal/database",
-      "@rovixjs-internal/db-drizzle",
-      "@rovixjs-internal/db-prisma",
-      "@rovixjs-internal/db-mongoose",
-      "@rovixjs-internal/logger-pino",
-      "@rovixjs-internal/observability",
-      "@rovixjs-internal/cli",
-      "packages/",
+      "\"version\": \"0.1.0\"",
+      "\"license\": \"mit\"",
+      "@rovixjs/core",
+      "@rovixjs/http",
+      "@rovixjs/router",
+      "@rovixjs/node",
+      "@rovixjs/security",
+      "@rovixjs/validation",
+      "@rovixjs/database",
+      "@rovixjs/db-drizzle",
+      "@rovixjs/db-prisma",
+      "@rovixjs/db-mongoose",
+      "@rovixjs/logger-pino",
+      "@rovixjs/observability",
       "@rovixjs/testing",
-      "test-004",
-      "app.handle(...)",
-      "port: 0",
+      "@rovixjs/cli",
+      "packages/",
       "@rovixjs/cache",
       "pkg-014",
       "defineprovider",
@@ -517,32 +513,22 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "@rovixjs/db-typeorm",
       "@rovixjs/db-mikroorm",
       "adr-031",
+      "public npm release",
+      "generated apps (default)",
       "framework monorepo development",
-      "local packed tarballs",
-      "generated apps (current default)",
-      "planned public npm release",
-      "package.json",
-      "\"unlicensed\"",
-      "agents.md",
-      "docs/architecture/decisions.md",
-      "import { createapplication } from \"@rovixjs-internal/node\"",
-      "--package-scope @rovixjs",
-      "@rovixjs-internal/",
-      "@rovixjs/"
+      "import { createapplication } from \"@rovixjs/node\"",
+      "npx create-rovixjs@latest"
     ],
     "sections": [
       {
         "id": "1-what-is-this-&-why-does-it-matter",
         "title": "1. What Is This & Why Does It Matter?",
-        "text": "RovixJS is organized as a 14-package TypeScript ESM monorepo. Before installing dependencies or copying import paths into an application, you need to understand the distinction between:"
-      },
-      {
-        "text": "Understanding this up front prevents failing `npm install` assumptions and clarifies how local monorepo workspaces, packed tarballs (`.packages/*.tgz`), and `create-rovixjs` templates work today."
+        "text": "RovixJS is organized as a 15-package TypeScript ESM monorepo published to the public npm registry under the `@rovixjs/*` scope (plus `create-rovixjs`):"
       },
       {
         "id": "2-canonical-package-inventory-packages",
         "title": "2. Canonical Package Inventory (`packages/*`)",
-        "text": "Every manifest in `packages/*/package.json` currently declares `\"version\": \"0.0.0\"` and `\"private\": true`:"
+        "text": "Every published manifest in `packages/*/package.json` declares `\"version\": \"0.1.0\"` and `\"license\": \"MIT\"`:"
       },
       {
         "id": "3-planned-or-deferred-packages-do-not-import-today",
@@ -554,17 +540,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "title": "4. Distribution Models Explained"
       },
       {
-        "text": "Licensing (`package.json` currently `\"UNLICENSED\"` / private repository), long-term minimum Node.js LTS policy, public semver stability guarantees, and npm publishing readiness remain maintainer release gates tracked in "
-      },
-      {
         "id": "5-how-documentation-imports-work-across-guides",
         "title": "5. How Documentation Imports Work Across Guides",
-        "text": "Every runnable TypeScript snippet on this website uses `@rovixjs-internal/*` imports (for example `import { createApplication } from \"@rovixjs-internal/node\"`), matching the compiled framework tarballs and the default `c"
+        "text": "Every TypeScript snippet on this website uses the published `@rovixjs/*` imports (for example `import { createApplication } from \"@rovixjs/node\"`), matching the public npm packages and `create-rovixjs` scaffold output."
       },
       {
         "id": "6-next-steps",
         "title": "6. Next Steps",
-        "text": "Installation & Setup — Generate a starter project locally using the exact supported `create-rovixjs` flags. • Getting Started — Write your first HTTP server, run exercises, and build the Greeting and Health API."
+        "text": "Installation & Setup — Generate a starter project using `npx create-rovixjs@latest`. • Getting Started — Write your first HTTP server, run exercises, and build the Greeting and Health API."
       }
     ]
   },
@@ -616,7 +599,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "/api/health",
       "createnodehttpapplication",
       "rovixjs /api/health (createnodehttpapplication)",
-      "@rovixjs-internal/router"
+      "@rovixjs/router",
+      "isolated static router lookup (@rovixjs/router)"
     ],
     "sections": [
       {
@@ -701,7 +685,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "app.get()",
       "create-rovixjs",
       "createrouter(...)",
-      "@rovixjs-internal/core",
+      "@rovixjs/core",
       "features.ts",
       "compilefeatureroutes",
       "{ prefix, middleware, controller, routes: [...] }",
@@ -726,7 +710,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       ", ",
       ", and ",
       "readjsonbody(ctx.request)",
-      "@rovixjs-internal/http",
+      "@rovixjs/http",
       "ctx.request",
       "new url(ctx.request.url, \"http://localhost\").searchparams",
       "app.get/post(...)",
@@ -788,7 +772,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "1-functional-featureroutes-vs-callback-form",
         "title": "1. Functional `feature.routes` vs Callback Form",
-        "text": "In `@rovixjs-internal/core` (`features.ts`), `compileFeatureRoutes` processes object-form route definitions:"
+        "text": "In `@rovixjs/core` (`features.ts`), `compileFeatureRoutes` processes object-form route definitions:"
       },
       {
         "id": "2-why-featurecontext-mutates-prototype-lookup-#private-fields",
@@ -839,19 +823,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "node:*",
       "util.parseargs",
       "node.js >= 18.3.0",
-      "0.0.0",
-      "private: true",
-      "npx create-rovixjs@latest",
-      "registry.npmjs.org",
-      "node",
-      "--skip-install",
-      "package.json",
-      "tsconfig.json",
-      "src/",
-      ".tgz",
-      "pnpm --filter \"./packages/*\" pack --pack-destination ./tarballs",
-      "npm run typecheck",
-      "npm test",
+      "v0.1.0",
+      "0.1.0",
       "@rovixjs/*",
       "npm create",
       "--",
@@ -865,6 +838,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "--dialect <dialect>",
       "--package-manager <pm>",
       "--install",
+      "--skip-install",
       "--install / --skip-install",
       "--git",
       "--skip-git",
@@ -909,25 +883,21 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "`create-rovixjs` requires **zero runtime npm dependencies** (`node:*` built-ins only), including Node's native `util.parseArgs` (`Node.js >= 18.3.0`)."
       },
       {
-        "id": "2-publication-status-&-running-locally-today",
-        "title": "2. Publication Status & Running Locally Today",
-        "text": "RovixJS packages (`0.0.0`, `private: true`) are **not yet published on the public npm registry**. Running `npx create-rovixjs@latest` against `registry.npmjs.org` will not resolve until public release. See Package Identi"
+        "id": "2-quick-installation-from-npm-v010",
+        "title": "2. Quick Installation from npm (`v0.1.0`)",
+        "text": "RovixJS (`0.1.0`) is published on the public npm registry (`@rovixjs/*` and `create-rovixjs`)."
       },
       {
-        "id": "option-a-run-from-a-local-rovixjs-monorepo-checkout",
-        "title": "Option A: Run from a Local RovixJS Monorepo Checkout",
-        "text": "Clone and build the framework monorepo, then execute the compiled CLI directly with `node`:"
-      },
-      {
-        "text": "Passing `--skip-install` scaffolds `package.json`, `tsconfig.json`, and `src/` without querying npm for unpublished packages. You can then install packed workspace `.tgz` tarballs generated by `pnpm --filter \"./packages/"
-      },
-      {
-        "id": "option-b-intended-public-registry-invocation-after-release",
-        "title": "Option B: Intended Public Registry Invocation (After Release)",
-        "text": "Once `create-rovixjs` and `@rovixjs/*` are published to npm:"
+        "id": "option-a-scaffold-a-new-project-recommended",
+        "title": "Option A: Scaffold a New Project (Recommended)"
       },
       {
         "text": "**Passing Flags Through `npm create`**: When invoking via `npm create`, you must insert `--` before CLI flags (for example `npm create rovixjs@latest my-app -- --starter database --yes`), otherwise `npm` consumes `--star"
+      },
+      {
+        "id": "option-b-run-from-a-local-rovixjs-monorepo-checkout",
+        "title": "Option B: Run from a Local RovixJS Monorepo Checkout",
+        "text": "If you are contributing to the framework monorepo itself:"
       },
       {
         "id": "3-explore-api-exact-supported-create-rovixjs-flags",
@@ -986,7 +956,6 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "@injectable",
       "reflect-metadata",
       "create-rovixjs",
-      "@rovixjs-internal/*",
       "@rovixjs/*",
       "httpresponse",
       "res",
@@ -1022,10 +991,10 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "observability()",
       "createapplication",
       "createnodehttpapplication",
-      "@rovixjs-internal/node",
+      "@rovixjs/node",
       "src/quick-start.ts",
       "nodenext",
-      "@rovixjs-internal/core",
+      "@rovixjs/core",
       "nodehttpapplicationoptions<t>",
       "bodyparser",
       "boolean | bodyparseroptions",
@@ -1042,7 +1011,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "(routes: routeregistry<nodehttprequest>) => void",
       "observability",
       "routemiddleware | httpmiddleware",
-      "@rovixjs-internal/observability",
+      "@rovixjs/observability",
       "rollbacktimeoutms",
       "number",
       "10_000",
@@ -1157,7 +1126,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "createnodehttpapplication({ handler })",
       "feature.context",
       "readjsonbody(ctx.request)",
-      "@rovixjs-internal/http",
+      "@rovixjs/http",
       "\"running\"",
       "await app.listen()",
       "await app.initialize()",
@@ -1174,7 +1143,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "Use this guide when you are:"
       },
       {
-        "text": "**Workspace Package Imports**: Runnable examples on this documentation site use `@rovixjs-internal/*` imports (matching local workspace packages and the default `create-rovixjs` scope). See Package Identity & Status for "
+        "text": "**Workspace Package Imports**: Runnable examples on this documentation site use `@rovixjs/*` imports (matching local workspace packages and the default `create-rovixjs` scope). See Package Identity & Status for how `@rov"
       },
       {
         "id": "2-understand-core-mental-model-&-request-flow",
@@ -1204,7 +1173,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "minimal-http-server-in-typescript",
         "title": "Minimal HTTP Server in TypeScript",
-        "text": "You can also create a standalone server in one TypeScript file using `createApplication` (an alias of `createNodeHttpApplication`) from `@rovixjs-internal/node`:"
+        "text": "You can also create a standalone server in one TypeScript file using `createApplication` (an alias of `createNodeHttpApplication`) from `@rovixjs/node`:"
       },
       {
         "text": "**File:** `src/quick-start.ts`"
@@ -1227,11 +1196,11 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "Two functions share the name `createApplication` in RovixJS — picking the right package entry point matters:"
       },
       {
-        "text": "For HTTP web APIs and REST services, import `createApplication` from `@rovixjs-internal/node`."
+        "text": "For HTTP web APIs and REST services, import `createApplication` from `@rovixjs/node`."
       },
       {
-        "id": "createapplication-@rovixjs-internalnode",
-        "title": "`createApplication` (`@rovixjs-internal/node`)",
+        "id": "createapplication-@rovixjsnode",
+        "title": "`createApplication` (`@rovixjs/node`)",
         "text": "Creates a Node.js HTTP application combining Core lifecycle/DI ownership, precompiled routing, RFC 7807 error handling, and graceful socket drain."
       },
       {
@@ -1249,7 +1218,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**File:** `src/echo-app.ts`"
       },
       {
-        "text": "Throwing `BadRequestError` is automatically caught by `@rovixjs-internal/node`'s default `createHttpErrorHandler` and formatted as RFC 7807 `application/problem+json` with status `400`."
+        "text": "Throwing `BadRequestError` is automatically caught by `@rovixjs/node`'s default `createHttpErrorHandler` and formatted as RFC 7807 `application/problem+json` with status `400`."
       },
       {
         "id": "6-practice-progressive-exercises",
@@ -1502,7 +1471,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "dependencies: [peerfeature]",
       "global: true",
       "src/di-quickstart.ts",
-      "@rovixjs-internal/core",
+      "@rovixjs/core",
       ". two ",
       "description",
       "string",
@@ -1558,9 +1527,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "object.create",
       "feature.routes",
       "readjsonbody(ctx.request)",
-      "@rovixjs-internal/node",
-      "@rovixjs-internal/router",
-      "@rovixjs-internal/http",
+      "@rovixjs/node",
+      "@rovixjs/router",
+      "@rovixjs/http",
       "app.post(...)",
       "featuredefinition[]",
       "compiledfeatureroute[]",
@@ -1651,16 +1620,16 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "title": "4. Explore API: Core DI & Feature Primitives"
       },
       {
-        "id": "createtoken-@rovixjs-internalcore",
-        "title": "`createToken` (`@rovixjs-internal/core`)",
+        "id": "createtoken-@rovixjscore",
+        "title": "`createToken` (`@rovixjs/core`)",
         "text": "Creates a unique, branded DI token carrying TypeScript type `T`. Two `createToken(\"Clock\")` calls produce distinct tokens."
       },
       {
         "text": "**Parameters**: `description` (`string`, must be non-empty; throws `TypeError` otherwise). • **Returns**: Frozen `Token<T>` object with unique `symbol` identity and readable description."
       },
       {
-        "id": "defineprovider-@rovixjs-internalcore",
-        "title": "`defineProvider` (`@rovixjs-internal/core`)",
+        "id": "defineprovider-@rovixjscore",
+        "title": "`defineProvider` (`@rovixjs/core`)",
         "text": "Unified factory declaring a frozen provider definition (never `defineClassProvider` or separate per-strategy helpers)."
       },
       {
@@ -1673,8 +1642,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**TypeScript Variance Note**: Because `initialize` and `dispose` accept `instance: T` contravariantly, concrete `ProviderDefinition<MyService>` values do not implicitly widen to `ProviderDefinition<unknown>` when placed "
       },
       {
-        "id": "definefeature-@rovixjs-internalcore",
-        "title": "`defineFeature` (`@rovixjs-internal/core`)",
+        "id": "definefeature-@rovixjscore",
+        "title": "`defineFeature` (`@rovixjs/core`)",
         "text": "Defines a cohesive domain module (`name` string — not `id`) with private providers, explicit dependencies, exported tokens, middleware, and routes."
       },
       {
@@ -1684,9 +1653,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Functional Feature Routes & Prototype-Wrapped `RouteContext`**: When a feature defines both `context` and functional `routes`, `compileFeatureRoutes` wraps incoming `RouteContext` via `Object.create(base)` to attach `c"
       },
       {
-        "id": "compilefeatureroutes-@rovixjs-internalcore",
-        "title": "`compileFeatureRoutes` (`@rovixjs-internal/core`)",
-        "text": "Low-level compiler converting `FeatureDefinition[]` into `CompiledFeatureRoute[]` bound to a `Container`. Used internally by `@rovixjs-internal/node`; direct callers can inspect compiled routes in custom runners."
+        "id": "compilefeatureroutes-@rovixjscore",
+        "title": "`compileFeatureRoutes` (`@rovixjs/core`)",
+        "text": "Low-level compiler converting `FeatureDefinition[]` into `CompiledFeatureRoute[]` bound to a `Container`. Used internally by `@rovixjs/node`; direct callers can inspect compiled routes in custom runners."
       },
       {
         "id": "5-class-and-container-contracts",
@@ -1768,7 +1737,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "9-real-core-di-&-feature-error-reference",
         "title": "9. Real Core DI & Feature Error Reference",
-        "text": "Every error class below is exported directly from `@rovixjs-internal/core`:"
+        "text": "Every error class below is exported directly from `@rovixjs/core`:"
       },
       {
         "id": "10-next-steps",
@@ -1794,10 +1763,10 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
     "symbols": [
       "adr-023",
       "adr-027",
-      "@rovixjs-internal/core",
+      "@rovixjs/core",
       "node:http",
-      "@rovixjs-internal/node",
-      "@rovixjs-internal/http",
+      "@rovixjs/node",
+      "@rovixjs/http",
       "httpserverstate",
       "applicationstate",
       "\"created\"",
@@ -1947,15 +1916,15 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "title": "4. Explore API: Lifecycle Functions & Application Contracts"
       },
       {
-        "id": "createapplication-@rovixjs-internalcore",
-        "title": "`createApplication` (`@rovixjs-internal/core`)"
+        "id": "createapplication-@rovixjscore",
+        "title": "`createApplication` (`@rovixjs/core`)"
       },
       {
         "text": "**`configuration`** (`ConfigurationDefinition<T>`, **required**): Validated before providers start. • **`features`**, **`providers`**, **`overrides`**: Feature modules, top-level providers, and test replacements."
       },
       {
-        "id": "islifecycletransitionallowed-@rovixjs-internalcore",
-        "title": "`isLifecycleTransitionAllowed` (`@rovixjs-internal/core`)",
+        "id": "islifecycletransitionallowed-@rovixjscore",
+        "title": "`isLifecycleTransitionAllowed` (`@rovixjs/core`)",
         "text": "**File:** `src/check-transitions.ts`"
       },
       {
@@ -2046,7 +2015,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
     ],
     "symbols": [
       "process.env[\"port\"]",
-      "@rovixjs-internal/core",
+      "@rovixjs/core",
       "createconfigurationsnapshot",
       "configurationsnapshot<t>",
       "adr-024",
@@ -2113,7 +2082,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "Reading raw `process.env[\"PORT\"]` strings scattered across route handlers causes silent coercion bugs, late production crashes, and accidental credential leaks in crash diagnostics or JSON dumps."
       },
       {
-        "text": "`@rovixjs-internal/core` handles configuration deterministically through `createConfigurationSnapshot` and `ConfigurationSnapshot<T>` (`ADR-024`): merging defaults safely, validating upfront before ports open, freezing n"
+        "text": "`@rovixjs/core` handles configuration deterministically through `createConfigurationSnapshot` and `ConfigurationSnapshot<T>` (`ADR-024`): merging defaults safely, validating upfront before ports open, freezing nested obj"
       },
       {
         "id": "2-understand-four-snapshot-safety-guarantees",
@@ -2133,16 +2102,16 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "title": "4. Explore API: Functions & `ConfigurationSnapshot<T>`"
       },
       {
-        "id": "createconfigurationsnapshot-@rovixjs-internalcore",
-        "title": "`createConfigurationSnapshot` (`@rovixjs-internal/core`)",
+        "id": "createconfigurationsnapshot-@rovixjscore",
+        "title": "`createConfigurationSnapshot` (`@rovixjs/core`)",
         "text": "Single-argument async factory merging optional `defaults` and `input`, running `validate`, and returning an immutable `ConfigurationSnapshot<T>`."
       },
       {
         "text": "**Parameters (`ConfigurationDefinition<T>`)**: • `defaults` (`unknown`, optional): Base configuration object merged recursively with `input` (`input` overrides `defaults`)."
       },
       {
-        "id": "configurationsnapshott-@rovixjs-internalcore",
-        "title": "`ConfigurationSnapshot<T>` (`@rovixjs-internal/core`)"
+        "id": "configurationsnapshott-@rovixjscore",
+        "title": "`ConfigurationSnapshot<T>` (`@rovixjs/core`)"
       },
       {
         "text": "**`get()`**: Zero-argument accessor returning deeply frozen `DeepReadonly<T>`. Attempting mutation throws a runtime `TypeError`. • **`redacted()`**: Clones the validated value and replaces every path listed in `secretPat"
@@ -2265,7 +2234,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "#fields",
       "typeerror",
       "readjsonbody(ctx.request)",
-      "@rovixjs-internal/http",
+      "@rovixjs/http",
       "new url(ctx.request.url, \"http://localhost\").searchparams",
       "app.get/post(...)",
       "src/functional/context-routes.ts",
@@ -2494,7 +2463,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "container.createrequestscope()",
       "feature.context",
       "providerscopeerror",
-      "@rovixjs-internal/router",
+      "@rovixjs/router",
       "app.group(\"/api\", (routes) => routes.controller(...))",
       "application.container",
       "app.controller(def, { prefix })",
@@ -2563,7 +2532,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "4-class-controllers-middleware-&-mounting-rules",
         "title": "4. Class Controllers, Middleware & Mounting Rules",
-        "text": "Use `defineController` from `@rovixjs-internal/router` to pair a controller class with a path prefix, middleware, and route action map."
+        "text": "Use `defineController` from `@rovixjs/router` to pair a controller class with a path prefix, middleware, and route action map."
       },
       {
         "text": "**Controller Mounting & DI Container Visibility** `app.group(\"/api\", (routes) => routes.controller(...))` registers nested paths inside a sub-group registry that does **not** forward `application.container`. Always mount"
@@ -2572,7 +2541,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**File:** `src/class-based/audit-controller.ts`"
       },
       {
-        "text": "**Why `as unknown as ClassConstructor`?** `@rovixjs-internal/router`'s `ClassConstructor<T>` is typed as `new (...args: readonly unknown[]) => T`, whereas concrete controllers declare strongly typed constructor parameter"
+        "text": "**Why `as unknown as ClassConstructor`?** `@rovixjs/router`'s `ClassConstructor<T>` is typed as `new (...args: readonly unknown[]) => T`, whereas concrete controllers declare strongly typed constructor parameters (`const"
       },
       {
         "id": "class-based-middleware-guards-&-validators",
@@ -2648,8 +2617,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "testing",
       "typescript friction",
       "method-level middleware",
-      "@rovixjs-internal/router",
-      "@rovixjs-internal/node",
+      "@rovixjs/router",
+      "@rovixjs/node",
       "factory: (...) => createusersservice(...)",
       "useclass: usersservice",
       "scope: \"singleton\"",
@@ -2667,7 +2636,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "createhttperrorhandler",
       "application/problem+json",
       "validaterequest(payload, validator)",
-      "@rovixjs-internal/validation",
+      "@rovixjs/validation",
       "app.handle(req)",
       "app.listen()",
       "repository",
@@ -2698,7 +2667,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "2-performance-&-runtime-parity",
         "title": "2. Performance & Runtime Parity",
-        "text": "Measurable throughput and routing performance are governed by the compiled radix trie (`@rovixjs-internal/router`) and Node transport (`@rovixjs-internal/node`), not by whether business logic lives inside a closure or a "
+        "text": "Measurable throughput and routing performance are governed by the compiled radix trie (`@rovixjs/router`) and Node transport (`@rovixjs/node`), not by whether business logic lives inside a closure or a class method:"
       },
       {
         "id": "3-side-by-side-diff-identical-users-api",
@@ -2760,9 +2729,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "error handling"
     ],
     "symbols": [
-      "@rovixjs-internal/http",
-      "@rovixjs-internal/node",
-      "@rovixjs-internal/router",
+      "@rovixjs/http",
+      "@rovixjs/node",
+      "@rovixjs/router",
       "serverresponse",
       "httprequest",
       "httpresponse",
@@ -2894,14 +2863,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "undefined",
       "returning null or undefined fails typescript",
       "headers dropped when throwing inside middleware",
-      "@rovixjs-internal/logger-pino",
+      "@rovixjs/logger-pino",
       "x-request-id"
     ],
     "sections": [
       {
         "id": "1-learn-transport-neutral-http-&-rfc-7807-errors",
         "title": "1. Learn: Transport-Neutral HTTP & RFC 7807 Errors",
-        "text": "**RovixJS** separates transport-neutral HTTP semantics (`@rovixjs-internal/http`) from the Node.js socket server (`@rovixjs-internal/node`) and radix-trie router (`@rovixjs-internal/router`). Route handlers never mutate "
+        "text": "**RovixJS** separates transport-neutral HTTP semantics (`@rovixjs/http`) from the Node.js socket server (`@rovixjs/node`) and radix-trie router (`@rovixjs/router`). Route handlers never mutate Node's raw `ServerResponse`"
       },
       {
         "text": "When anything throws — whether a typed `BadRequestError`, malformed JSON `SyntaxError`, or an unexpected runtime exception — a centralized RFC 7807 error boundary (`createHttpErrorHandler`) serializes clean `application/"
@@ -2930,16 +2899,16 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "title": "4. Explore API: HTTP Contracts & Error Handlers"
       },
       {
-        "id": "response-builders-@rovixjs-internalhttp-@rovixjs-internalnode",
-        "title": "Response Builders (`@rovixjs-internal/http` / `@rovixjs-internal/node`)",
+        "id": "response-builders-@rovixjshttp-@rovixjsnode",
+        "title": "Response Builders (`@rovixjs/http` / `@rovixjs/node`)",
         "text": "All response builders accept either a numeric status code or `{ statusCode?, headers? }`:"
       },
       {
         "text": "Short aliases `json`, `text`, `html`, `empty`, `redirect` and namespace `HttpResponse.{json, text, html, empty, redirect}` are exported as well:"
       },
       {
-        "id": "parsequerystring-@rovixjs-internalhttp-@rovixjs-internalnode",
-        "title": "`parseQueryString` (`@rovixjs-internal/http` / `@rovixjs-internal/node`)",
+        "id": "parsequerystring-@rovixjshttp-@rovixjsnode",
+        "title": "`parseQueryString` (`@rovixjs/http` / `@rovixjs/node`)",
         "text": "Parses a query string into a frozen null-prototype dictionary, stripping dangerous keys (`__proto__`, `constructor`, `prototype`):"
       },
       {
@@ -2971,8 +2940,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "Base HTTP exception carrying RFC 7807 metadata and fluent header enrichment (`withHeaders`):"
       },
       {
-        "id": "built-in-subclasses-@rovixjs-internalhttp-&-@rovixjs-internalnode",
-        "title": "Built-In Subclasses (`@rovixjs-internal/http` & `@rovixjs-internal/node`)"
+        "id": "built-in-subclasses-@rovixjshttp-&-@rovixjsnode",
+        "title": "Built-In Subclasses (`@rovixjs/http` & `@rovixjs/node`)"
       },
       {
         "id": "domain-subclass-example",
@@ -3054,7 +3023,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "context"
     ],
     "symbols": [
-      "@rovixjs-internal/router",
+      "@rovixjs/router",
       "composemiddleware",
       "adr-028",
       "definecontroller",
@@ -3078,7 +3047,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "httpresponse",
       "src/routing-quickstart.ts",
       "createrouter",
-      "@rovixjs-internal/node",
+      "@rovixjs/node",
       "routeroptions<trequest>",
       "trailingslash",
       "\"ignore\" | \"strict\"",
@@ -3120,7 +3089,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "app.group(...)",
       "application.container",
       "httprequest",
-      "@rovixjs-internal/http",
+      "@rovixjs/http",
       "nodehttprequest",
       "src/controllers/health.controller.ts",
       "httpmiddleware<tcontext, tresult>",
@@ -3202,7 +3171,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "1-learn-precompiled-radix-routing-&-guarded-middleware",
         "title": "1. Learn: Precompiled Radix Routing & Guarded Middleware",
-        "text": "**RovixJS** resolves incoming URLs using **method-specific precompiled radix tries** (`@rovixjs-internal/router`) and executes **guarded middleware pipelines** (`composeMiddleware`, `ADR-028`). All route paths, parameter"
+        "text": "**RovixJS** resolves incoming URLs using **method-specific precompiled radix tries** (`@rovixjs/router`) and executes **guarded middleware pipelines** (`composeMiddleware`, `ADR-028`). All route paths, parameter validato"
       },
       {
         "text": "Use this guide to master route registration, URL parameters and catch-alls, route groups, DI class controllers (`defineController` / `registerController`), middleware ordering, and automatic `405 Method Not Allowed`, `HE"
@@ -3237,20 +3206,20 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "title": "4. Explore API: Router, Controllers & Middleware Composition"
       },
       {
-        "id": "createrouter-@rovixjs-internalrouter-@rovixjs-internalnode",
-        "title": "`createRouter` (`@rovixjs-internal/router` / `@rovixjs-internal/node`)",
+        "id": "createrouter-@rovixjsrouter-@rovixjsnode",
+        "title": "`createRouter` (`@rovixjs/router` / `@rovixjs/node`)",
         "text": "Creates a standalone precompiled router without opening a network socket — ideal for custom adapters and ultra-fast unit tests."
       },
       {
         "text": "**Key Options (`RouterOptions<TRequest>`)**: • `trailingSlash` (`\"ignore\" | \"strict\"`, default: `\"ignore\"`): Whether `/users` and `/users/` normalize to the same trie node."
       },
       {
-        "id": "definecontroller-&-registercontroller-@rovixjs-internalrouter-@rovixjs-internalnode",
-        "title": "`defineController` & `registerController` (`@rovixjs-internal/router` / `@rovixjs-internal/node`)",
+        "id": "definecontroller-&-registercontroller-@rovixjsrouter-@rovixjsnode",
+        "title": "`defineController` & `registerController` (`@rovixjs/router` / `@rovixjs/node`)",
         "text": "`defineController` binds a plain/DI class controller or route callback into `RouteRegistry`; `registerController` mounts a `ControllerDefinition`, controller class, instance, or callback onto a registry (resolving class "
       },
       {
-        "text": "**TypeScript & DI Wiring Notes**: • `@rovixjs-internal/router` defines `ClassConstructor<T> = new (...args: readonly unknown[]) => T`, so classes whose constructors take typed DI parameters require `MyController as unkno"
+        "text": "**TypeScript & DI Wiring Notes**: • `@rovixjs/router` defines `ClassConstructor<T> = new (...args: readonly unknown[]) => T`, so classes whose constructors take typed DI parameters require `MyController as unknown as Cla"
       },
       {
         "id": "independent-class-controller-example",
@@ -3258,8 +3227,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**File:** `src/controllers/health.controller.ts`"
       },
       {
-        "id": "composemiddleware-@rovixjs-internalhttp",
-        "title": "`composeMiddleware` (`@rovixjs-internal/http`)",
+        "id": "composemiddleware-@rovixjshttp",
+        "title": "`composeMiddleware` (`@rovixjs/http`)",
         "text": "Composes an ordered array of `HttpMiddleware<TContext, TResult>` around a terminal handler with single-call `next()` enforcement (`MiddlewareContinuationError`):"
       },
       {
@@ -3411,8 +3380,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "passwd",
       "c:\\windows\\calc.exe",
       "calc.exe",
-      "@rovixjs-internal/http",
-      "@rovixjs-internal/node",
+      "@rovixjs/http",
+      "@rovixjs/node",
       "readbodybuffer(request, options?)",
       "readjsonbody<t>(request, options?)",
       "readtextbody(request, options?)",
@@ -3498,8 +3467,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "Uploaded file parts automatically run through `sanitizeFilename(rawName)`, stripping directory traversal (`../../etc/passwd` → `passwd`), Windows paths (`C:\\Windows\\calc.exe` → `calc.exe`), null bytes, and control charac"
       },
       {
-        "id": "4-explore-api-function-reference-@rovixjs-internalhttp-@rovixjs-internalnode",
-        "title": "4. Explore API: Function Reference (`@rovixjs-internal/http` / `@rovixjs-internal/node`)"
+        "id": "4-explore-api-function-reference-@rovixjshttp-@rovixjsnode",
+        "title": "4. Explore API: Function Reference (`@rovixjs/http` / `@rovixjs/node`)"
       },
       {
         "id": "5-validation-middleware-integration",
@@ -3561,7 +3530,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "getValidatedData"
     ],
     "symbols": [
-      "@rovixjs-internal/validation",
+      "@rovixjs/validation",
       "~standard",
       "validationschema",
       "validationerror",
@@ -3658,7 +3627,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "1-learn-schema-agnostic-request-validation",
         "title": "1. Learn: Schema-Agnostic Request Validation",
-        "text": "**RovixJS** (`@rovixjs-internal/validation`) provides zero-dependency request validation across bodies, query strings, route parameters, and headers. Rather than locking your codebase into a single schema library, RovixJ"
+        "text": "**RovixJS** (`@rovixjs/validation`) provides zero-dependency request validation across bodies, query strings, route parameters, and headers. Rather than locking your codebase into a single schema library, RovixJS nativel"
       },
       {
         "text": "Validation failures throw `ValidationError` (`400 Bad Request`), automatically converted into RFC 7807 `application/problem+json` with structured `invalidParams`."
@@ -3727,7 +3696,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "using-standard-schema-v1-libraries-such-as-zod-—-optional-peer",
         "title": "Using Standard Schema v1 Libraries (such as Zod — Optional Peer)",
-        "text": "**Optional Peer Prerequisite**: `zod` is not bundled inside `@rovixjs-internal/validation`. Install `zod` (`pnpm add zod`) in your application before importing it."
+        "text": "**Optional Peer Prerequisite**: `zod` is not bundled inside `@rovixjs/validation`. Install `zod` (`pnpm add zod`) in your application before importing it."
       },
       {
         "text": "**File:** `src/schemas/register-zod.example.ts`"
@@ -3781,7 +3750,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "7b-third-party-standard-schema-libraries-zod-valibot-arktype",
         "title": "7B. Third-Party Standard Schema Libraries (Zod, Valibot, ArkType)",
-        "text": "Because `@rovixjs-internal/validation` inspects the open **Standard Schema v1** (`schema[\"~standard\"].version === 1`) contract at runtime, any schema library exporting `~standard` works identically with `validateRequest`"
+        "text": "Because `@rovixjs/validation` inspects the open **Standard Schema v1** (`schema[\"~standard\"].version === 1`) contract at runtime, any schema library exporting `~standard` works identically with `validateRequest` and `cre"
       },
       {
         "id": "verifying-any-schema-at-startup-with-isstandardschema",
@@ -3815,7 +3784,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
     "symbols": [
       "adr-019",
       "adr-030",
-      "@rovixjs-internal/security",
+      "@rovixjs/security",
       "x-forwarded-for",
       "trustproxy",
       "false",
@@ -3939,7 +3908,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "1-learn-explicit-application-trust-boundaries-adr-019-adr-030",
         "title": "1. Learn: Explicit Application Trust Boundaries (`ADR-019`, `ADR-030`)",
-        "text": "**RovixJS** (`@rovixjs-internal/security`) embeds zero-dependency defense-in-depth primitives directly at the application layer: security headers, strict CORS rules, timing-safe Double Submit Cookie CSRF protection, CIDR"
+        "text": "**RovixJS** (`@rovixjs/security`) embeds zero-dependency defense-in-depth primitives directly at the application layer: security headers, strict CORS rules, timing-safe Double Submit Cookie CSRF protection, CIDR-verified"
       },
       {
         "id": "core-security-principles",
@@ -4067,7 +4036,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
     "symbols": [
       "adr-017",
       "adr-031",
-      "@rovixjs-internal/database",
+      "@rovixjs/database",
       "core contracts & mock",
       "pg",
       "mysql2",
@@ -4170,13 +4139,13 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "1-learn-orm-independence-adr-017-adr-031",
         "title": "1. Learn: ORM Independence (`ADR-017`, `ADR-031`)",
-        "text": "Many frameworks wrap database libraries in synthetic repository base classes or restrictive query builders. **RovixJS** intentionally avoids that (`ADR-017`). Instead, `@rovixjs-internal/database` manages **connection li"
+        "text": "Many frameworks wrap database libraries in synthetic repository base classes or restrictive query builders. **RovixJS** intentionally avoids that (`ADR-017`). Instead, `@rovixjs/database` manages **connection lifecycle, "
       },
       {
         "text": "Currently implemented workspace database packages:"
       },
       {
-        "text": "**Optional Peer Dependencies**: Production adapters require installing the corresponding ORM/driver (`drizzle-orm` + `pg`/`mysql2`/`better-sqlite3`, `@prisma/client`, or `mongoose`), whereas `@rovixjs-internal/database` "
+        "text": "**Optional Peer Dependencies**: Production adapters require installing the corresponding ORM/driver (`drizzle-orm` + `pg`/`mysql2`/`better-sqlite3`, `@prisma/client`, or `mongoose`), whereas `@rovixjs/database` and `crea"
       },
       {
         "id": "native-client-ownership-required-vs-optional-boot-transactions-&-migrations",
@@ -4186,7 +4155,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "2-quick-start-zero-dependency-mock-adapter",
         "title": "2. Quick Start (Zero-Dependency Mock Adapter)",
-        "text": "Because `@rovixjs-internal/database` ships `createMockDatabaseAdapter`, you can run and test full lifecycle startup, DI wiring, SQL logging, health probes, and reverse shutdown without provisioning PostgreSQL or MongoDB "
+        "text": "Because `@rovixjs/database` ships `createMockDatabaseAdapter`, you can run and test full lifecycle startup, DI wiring, SQL logging, health probes, and reverse shutdown without provisioning PostgreSQL or MongoDB first."
       },
       {
         "text": "**File:** `src/database-quickstart.ts`"
@@ -4196,8 +4165,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "title": "3. Explore API: Database Contracts & Multi-Connection Registry"
       },
       {
-        "id": "core-exports-@rovixjs-internaldatabase",
-        "title": "Core Exports (`@rovixjs-internal/database`)",
+        "id": "core-exports-@rovixjsdatabase",
+        "title": "Core Exports (`@rovixjs/database`)",
         "text": "**`getDatabaseToken<T>(name = \"default\")`** / **`getDatabaseConnectionToken<T>(name = \"default\")`** / **`createDatabaseToken<T>(name)`**: Return cached or distinct branded DI `Token` instances after normalizing `name` (`"
       },
       {
@@ -4236,7 +4205,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "objective",
         "title": "Objective",
-        "text": "Combine constructor-injected `NotesService`, `@rovixjs-internal/database`'s `DatabaseRegistry`, `createDatabaseHealthChecker`, `readJsonBody(ctx.request)` inside functional feature routes, and graceful shutdown."
+        "text": "Combine constructor-injected `NotesService`, `@rovixjs/database`'s `DatabaseRegistry`, `createDatabaseHealthChecker`, `readJsonBody(ctx.request)` inside functional feature routes, and graceful shutdown."
       },
       {
         "id": "complete-source-files",
@@ -4271,7 +4240,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "createDrizzleFeature"
     ],
     "symbols": [
-      "@rovixjs-internal/db-drizzle",
+      "@rovixjs/db-drizzle",
       "drizzle-orm/node-postgres",
       "drizzle-orm/mysql2",
       "drizzle-orm/better-sqlite3",
@@ -4319,16 +4288,16 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
     ],
     "sections": [
       {
-        "id": "1-learn-why-@rovixjs-internaldb-drizzle-exists",
-        "title": "1. Learn: Why `@rovixjs-internal/db-drizzle` Exists",
-        "text": "`@rovixjs-internal/db-drizzle` connects Drizzle ORM (`drizzle-orm/node-postgres`, `drizzle-orm/mysql2`, `drizzle-orm/better-sqlite3`) into RovixJS's DI container, health probes, secret redaction, and reverse-order shutdo"
+        "id": "1-learn-why-@rovixjsdb-drizzle-exists",
+        "title": "1. Learn: Why `@rovixjs/db-drizzle` Exists",
+        "text": "`@rovixjs/db-drizzle` connects Drizzle ORM (`drizzle-orm/node-postgres`, `drizzle-orm/mysql2`, `drizzle-orm/better-sqlite3`) into RovixJS's DI container, health probes, secret redaction, and reverse-order shutdown (`ADR-"
       },
       {
         "text": "**Optional Peer Dependencies**: Production usage requires installing `drizzle-orm` and your SQL driver (`pg`, `mysql2`, or `better-sqlite3`) plus `drizzle-kit` for migrations. Structural mocks matching `DrizzleDatabaseLi"
       },
       {
-        "id": "2-explore-api-exported-contracts-@rovixjs-internaldb-drizzle",
-        "title": "2. Explore API: Exported Contracts (`@rovixjs-internal/db-drizzle`)"
+        "id": "2-explore-api-exported-contracts-@rovixjsdb-drizzle",
+        "title": "2. Explore API: Exported Contracts (`@rovixjs/db-drizzle`)"
       },
       {
         "id": "3-quick-start-with-drizzle-orm-+-pg-peers",
@@ -4401,7 +4370,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "prismaclient",
       "adr-017",
       "adr-031",
-      "@rovixjs-internal/db-prisma",
+      "@rovixjs/db-prisma",
       "$connect()",
       "$disconnect()",
       "@prisma/client",
@@ -4426,9 +4395,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "npx prisma generate",
       "npx prisma migrate deploy",
       "createapplication",
-      "@rovixjs-internal/core",
+      "@rovixjs/core",
       "configuration",
-      "@rovixjs-internal/node",
+      "@rovixjs/node",
       "databaseregistry",
       "--starter database --database prisma"
     ],
@@ -4436,14 +4405,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "1-learn-managed-prismaclient-lifecycle-adr-017-adr-031",
         "title": "1. Learn: Managed `PrismaClient` Lifecycle (`ADR-017`, `ADR-031`)",
-        "text": "`@rovixjs-internal/db-prisma` manages `PrismaClient` connection (`$connect()`), graceful disconnection (`$disconnect()`) during Core shutdown, secret-redacted startup diagnostics, optional degraded startup, and health ch"
+        "text": "`@rovixjs/db-prisma` manages `PrismaClient` connection (`$connect()`), graceful disconnection (`$disconnect()`) during Core shutdown, secret-redacted startup diagnostics, optional degraded startup, and health checks — wi"
       },
       {
         "text": "**Optional Peer Dependency**: Production apps must install `@prisma/client` and run `prisma generate`. Structurally compatible mock clients implementing `PrismaClientLike` (`$connect`, `$disconnect`) compile and run clea"
       },
       {
-        "id": "2-explore-api-exported-contracts-@rovixjs-internaldb-prisma",
-        "title": "2. Explore API: Exported Contracts (`@rovixjs-internal/db-prisma`)"
+        "id": "2-explore-api-exported-contracts-@rovixjsdb-prisma",
+        "title": "2. Explore API: Exported Contracts (`@rovixjs/db-prisma`)"
       },
       {
         "id": "3-quick-start-with-@prismaclient-peer",
@@ -4491,7 +4460,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
     "symbols": [
       "adr-031",
       "mongoose.connect()",
-      "@rovixjs-internal/db-mongoose",
+      "@rovixjs/db-mongoose",
       "connection",
       "mongoose.createconnection()",
       "app.shutdown()",
@@ -4527,14 +4496,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "Standard Mongoose usage often calls the global `mongoose.connect()` singleton, leaking shared connection state across parallel test suites and preventing multi-database isolation."
       },
       {
-        "text": "`@rovixjs-internal/db-mongoose` creates **isolated Mongoose `Connection` instances** (`mongoose.createConnection()`) and binds per-model DI tokens into Core's application container, closing connections automatically duri"
+        "text": "`@rovixjs/db-mongoose` creates **isolated Mongoose `Connection` instances** (`mongoose.createConnection()`) and binds per-model DI tokens into Core's application container, closing connections automatically during `app.s"
       },
       {
         "text": "**Optional Peer Dependency**: Production MongoDB persistence requires installing `mongoose` and running MongoDB. Structural doubles matching `MongooseConnectionLike` allow zero-database local testing."
       },
       {
-        "id": "2-explore-api-verified-contracts-@rovixjs-internaldb-mongoose",
-        "title": "2. Explore API: Verified Contracts (`@rovixjs-internal/db-mongoose`)"
+        "id": "2-explore-api-verified-contracts-@rovixjsdb-mongoose",
+        "title": "2. Explore API: Verified Contracts (`@rovixjs/db-mongoose`)"
       },
       {
         "id": "3-quick-start-with-mongoose-peer",
@@ -4581,9 +4550,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "createLoggingFeature"
     ],
     "symbols": [
-      "@rovixjs-internal/http",
+      "@rovixjs/http",
       "application/problem+json",
-      "@rovixjs-internal/logger-pino",
+      "@rovixjs/logger-pino",
       "x-request-id",
       "x-correlation-id",
       "traceid",
@@ -4652,7 +4621,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "Production backends need two coordinated signals whenever work succeeds or fails:"
       },
       {
-        "text": "**Installing the Optional `pino` Peer Dependency** `@rovixjs-internal/logger-pino` delegates formatting to `pino` at runtime via Node module resolution (and optional `pino-pretty` in development), and is not automaticall"
+        "text": "**Installing the Optional `pino` Peer Dependency** `@rovixjs/logger-pino` delegates formatting to `pino` at runtime via Node module resolution (and optional `pino-pretty` in development), and is not automatically bundled"
       },
       {
         "id": "2-quick-start-per-request-child-loggers-&-redaction",
@@ -4660,8 +4629,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**File:** `src/logger-quickstart.ts`"
       },
       {
-        "id": "3-explore-api-@rovixjs-internallogger-pino-&-error-correlation",
-        "title": "3. Explore API: `@rovixjs-internal/logger-pino` & Error Correlation"
+        "id": "3-explore-api-@rovixjslogger-pino-&-error-correlation",
+        "title": "3. Explore API: `@rovixjs/logger-pino` & Error Correlation"
       },
       {
         "id": "logger-factory-middleware-&-di-feature",
@@ -4708,11 +4677,11 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
     ],
     "symbols": [
       "adr-035",
-      "@rovixjs-internal/observability",
+      "@rovixjs/observability",
       "traceparent",
       "tracestate",
       "/metrics",
-      "@rovixjs-internal/logger-pino",
+      "@rovixjs/logger-pino",
       "observability()",
       "createapplication({ observability })",
       "app.use(requestlogger())",
@@ -4766,7 +4735,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "1-learn-the-three-pillars-of-telemetry-adr-035",
         "title": "1. Learn: The Three Pillars of Telemetry (`ADR-035`)",
-        "text": "`@rovixjs-internal/observability` delivers dependency-free (Node built-ins only), OpenTelemetry-aligned distributed tracing, W3C Trace Context propagation (`traceparent`, `tracestate`), cardinality-guarded HTTP metrics, "
+        "text": "`@rovixjs/observability` delivers dependency-free (Node built-ins only), OpenTelemetry-aligned distributed tracing, W3C Trace Context propagation (`traceparent`, `tracestate`), cardinality-guarded HTTP metrics, Prometheu"
       },
       {
         "id": "critical-architectural-rules",
@@ -4786,8 +4755,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "title": "3. Explore API: Exported Symbols & Built-In Metrics"
       },
       {
-        "id": "@rovixjs-internalobservability-surface",
-        "title": "`@rovixjs-internal/observability` Surface"
+        "id": "@rovixjsobservability-surface",
+        "title": "`@rovixjs/observability` Surface"
       },
       {
         "id": "built-in-http-metrics-recorded-automatically",
@@ -4861,7 +4830,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "node.js >= 18.3.0",
       "create-rovixjs",
       "packages/create-rovixjs",
-      "@rovixjs-internal/cli",
+      "@rovixjs/cli",
       "rovix",
       "packages/cli",
       "devdependency",
@@ -4946,7 +4915,6 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "--directory, -d <path>",
       "--overwrite",
       "@rovixjs",
-      "@rovixjs-internal",
       "--help, -h",
       "packages/cli/src/commands/doctor.ts",
       "--json",
@@ -4955,7 +4923,6 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "node",
       "router",
       "@rovixjs/*",
-      "@rovixjs-internal/*",
       "db-prisma",
       "db-drizzle",
       "db-mongoose",
@@ -5038,8 +5005,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "All database starters share `src/server.ts`, `src/config.ts`, `src/app.ts`, `src/features/health/health.feature.ts`, `tests/app.test.ts`, and add ORM-specific integration:"
       },
       {
-        "id": "3-developer-cli-rovix-@rovixjs-internalcli",
-        "title": "3. Developer CLI: `rovix` (`@rovixjs-internal/cli`)",
+        "id": "3-developer-cli-rovix-@rovixjscli",
+        "title": "3. Developer CLI: `rovix` (`@rovixjs/cli`)",
         "text": "Run via package manager exec (`pnpm exec rovix`, `npm exec -- rovix`, `yarn rovix`) or `npm run generate -- ...`:"
       },
       {
@@ -5165,7 +5132,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "--help",
       "-h",
       "--help, -h",
-      "@rovixjs-internal/cli",
+      "@rovixjs/cli",
       "rovix g feature orders",
       "--style functional",
       "--style class",
@@ -5194,7 +5161,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "createordersguard(options)",
       "ordersguard",
       "erasablesyntaxonly: true",
-      "@rovixjs-internal/*",
+      "@rovixjs/*",
       "0.0.0",
       "create-rovixjs",
       "rovix",
@@ -5218,7 +5185,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "verified-functional-vs-class-generated-templates",
         "title": "Verified Functional vs. Class Generated Templates",
-        "text": "Every template below reflects live output emitted by `@rovixjs-internal/cli`:"
+        "text": "Every template below reflects live output emitted by `@rovixjs/cli`:"
       },
       {
         "id": "1-feature-rovix-g-feature-orders",
@@ -5241,7 +5208,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "six-practical-cli-tutorials",
         "title": "Six Practical CLI Tutorials",
-        "text": "**Pre-Release Package Execution Note** `@rovixjs-internal/*` packages are currently pre-release (`0.0.0`, unpublished on public npm; see Package Identity). Outside the monorepo, invoke your local `create-rovixjs` / `rovi"
+        "text": "**Pre-Release Package Execution Note** `@rovixjs/*` packages are currently pre-release (`0.0.0`, unpublished on public npm; see Package Identity). Outside the monorepo, invoke your local `create-rovixjs` / `rovix` binary"
       },
       {
         "id": "tutorial-1-minimal-api-creation-non-interactive",
@@ -5362,8 +5329,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "httperror",
       "usersservice",
       "map",
-      "@rovixjs-internal/db-drizzle",
-      "@rovixjs-internal/db-prisma",
+      "@rovixjs/db-drizzle",
+      "@rovixjs/db-prisma",
       "erasablesyntaxonly",
       ".js",
       "src/features/users/",
@@ -5379,7 +5346,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "routecontext<nodehttprequest>",
       "ctx",
       "getvalidateddata(...)",
-      "@rovixjs-internal/validation",
+      "@rovixjs/validation",
       "src/features/users/users.controller.ts",
       "defineprovider",
       "src/features/users/users.feature.ts",
@@ -5431,7 +5398,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "5-step-3-controller-with-single-argument-ctx-handlers",
         "title": "5. Step 3: Controller with Single-Argument `(ctx)` Handlers",
-        "text": "Every action method accepts **one** `RouteContext<NodeHttpRequest>` parameter (`ctx`) and reads validated payloads using `getValidatedData(...)` from `@rovixjs-internal/validation`:"
+        "text": "Every action method accepts **one** `RouteContext<NodeHttpRequest>` parameter (`ctx`) and reads validated payloads using `getValidatedData(...)` from `@rovixjs/validation`:"
       },
       {
         "text": "**File:** `src/features/users/users.controller.ts`"
@@ -5491,7 +5458,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "app.controller(def)",
       "feature.routes",
       "app.group(...)",
-      "@rovixjs-internal/validation",
+      "@rovixjs/validation",
       "validaterequest",
       "createvalidationmiddleware",
       "httperror",
@@ -5557,7 +5524,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "object.create(null)",
       "(req, ctx, next)",
       "csrf()",
-      "@rovixjs-internal/security",
+      "@rovixjs/security",
       "authorization: bearer",
       "createprotectedapp(\"test-secret\")",
       "listen(0, \"127.0.0.1\")",
@@ -5603,7 +5570,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "4-common-mistakes-&-verify",
         "title": "4. Common Mistakes & Verify",
-        "text": "**Writing `(req, ctx, next)` in middleware**: RovixJS middleware receives `(ctx, next)`. • **Applying `csrf()` to stateless Bearer APIs**: Double Submit Cookie CSRF (`@rovixjs-internal/security`) protects cookie-authenti"
+        "text": "**Writing `(req, ctx, next)` in middleware**: RovixJS middleware receives `(ctx, next)`. • **Applying `csrf()` to stateless Bearer APIs**: Double Submit Cookie CSRF (`@rovixjs/security`) protects cookie-authenticated bro"
       },
       {
         "id": "5-next-steps",
@@ -5780,7 +5747,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "8. multi-feature e-commerce orders api",
       "9. production-ready modular api",
       "10. cli codegen & diagnostics flow",
-      "@rovixjs-internal/*",
+      "@rovixjs/*",
       "0.0.0",
       "create-rovixjs",
       ".packages",
@@ -5816,7 +5783,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "how-to-run-every-tutorial-locally",
         "title": "How to Run Every Tutorial Locally",
-        "text": "Because workspace packages are currently pre-release (`@rovixjs-internal/*` at `0.0.0`, see Package Identity), `create-rovixjs` is **not published to public npm yet**. Run it from your local monorepo checkout (or tarball"
+        "text": "Because workspace packages are currently pre-release (`@rovixjs/*` at `0.0.0`, see Package Identity), `create-rovixjs` is **not published to public npm yet**. Run it from your local monorepo checkout (or tarball `.packag"
       },
       {
         "text": "Then place each tutorial's files inside `src/`, compile with `npx tsc`, and run the emitted JavaScript (`node dist/src/...` with starter `\"rootDir\": \"./\"`, or `npx tsx src/...` directly in development). Every runnable co"
@@ -5844,7 +5811,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "get /hello/rovix?excited=true",
       "200 ok",
       "{ \"greeting\": \"hello, rovix!\" }",
-      "@rovixjs-internal/validation",
+      "@rovixjs/validation",
       "validaterequest",
       "400 bad request",
       "404 not found",
@@ -5888,7 +5855,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "project-2-learning-objectives",
         "title": "Project 2: Learning Objectives",
-        "text": "Build an end-to-end **Task Management API** supporting create, list, toggle completion, and delete. • Enforce request validation using `@rovixjs-internal/validation` (`validateRequest`)."
+        "text": "Build an end-to-end **Task Management API** supporting create, list, toggle completion, and delete. • Enforce request validation using `@rovixjs/validation` (`validateRequest`)."
       },
       {
         "id": "project-directory-layout",
@@ -5983,7 +5950,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "health ready"
     ],
     "symbols": [
-      "@rovixjs-internal/logger-pino",
+      "@rovixjs/logger-pino",
       "pino",
       "create-rovixjs --starter minimal",
       "configuration",
@@ -6009,7 +5976,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "prerequisites-&-how-to-run",
         "title": "Prerequisites & How to Run",
-        "text": "`@rovixjs-internal/logger-pino` delegates log formatting to the optional peer dependency `pino` at runtime (`create-rovixjs --starter minimal` does not install `pino` automatically). Install `pino` in your project before"
+        "text": "`@rovixjs/logger-pino` delegates log formatting to the optional peer dependency `pino` at runtime (`create-rovixjs --starter minimal` does not install `pino` automatically). Install `pino` in your project before running "
       },
       {
         "text": "Also note that `configuration` (`ConfigurationDefinition<T>`) validates application settings cleanly via `createConfigurationSnapshot`, while HTTP server binding configuration belongs under `createNodeHttpApplication({ h"
@@ -6343,12 +6310,11 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "cannot find package '@rovixjs/core'",
       "\"private\": true",
       "0.0.0",
-      "@rovixjs-internal/*",
       "@rovixjs/*",
       "package.json",
-      "node_modules/@rovixjs-internal",
+      "node_modules/@rovixjs",
       "create-rovixjs",
-      "--package-scope @rovixjs-internal",
+      "--package-scope @rovixjs",
       "rovixjs_public_packages",
       "\"true\"",
       "rovix doctor --json",
@@ -6396,7 +6362,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "classconstructor",
       "userscontroller",
       "constructor(service: usersservice)",
-      "@rovixjs-internal/router",
+      "@rovixjs/router",
       "new (...args: readonly unknown[]) => unknown",
       "userscontroller as unknown as classconstructor",
       "definecontroller(...)",
@@ -6457,7 +6423,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "put",
       "context(...)",
       "readjsonbody(ctx.request)",
-      "@rovixjs-internal/http",
+      "@rovixjs/http",
       "new url(ctx.request.url, \"http://localhost\").searchparams",
       "app.controller(...)",
       "app.group(...)",
@@ -6545,7 +6511,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "config.redacted()",
       "secretpaths",
       "createconfigurationsnapshot",
-      "@rovixjs-internal/logger-pino",
+      "@rovixjs/logger-pino",
       "password",
       "authorization",
       "cookie",
@@ -6572,7 +6538,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "node --experimental-strip-types",
       "private readonly options: myoptions;",
       "readonly #options: myoptions;",
-      "@rovixjs-internal/cli",
+      "@rovixjs/cli",
       "rovix generate guard --style class",
       "eaddrinuse",
       "port: 3000",
@@ -6597,7 +6563,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "errmodulenotfound-or-cannot-find-package-@rovixjscore",
         "title": "`ERR_MODULE_NOT_FOUND` or `Cannot find package '@rovixjs/core'`",
-        "text": "**Cause:** RovixJS workspace packages are currently `\"private\": true` at version `0.0.0` under `@rovixjs-internal/*` (not published to public npm under `@rovixjs/*`). • **Diagnosis:** Inspect `package.json` dependencies "
+        "text": "**Cause:** RovixJS workspace packages are currently `\"private\": true` at version `0.0.0` under `@rovixjs/*` (not published to public npm under `@rovixjs/*`). • **Diagnosis:** Inspect `package.json` dependencies and `node"
       },
       {
         "id": "npm-create-rovixjs@latest-ignores-flags-starter-yes",
@@ -6641,7 +6607,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "definecontroller-constructor-parameter-mismatch-classconstructor",
         "title": "`defineController` constructor parameter mismatch (`ClassConstructor`)",
-        "text": "**Cause:** `UsersController` expects typed arguments (`constructor(service: UsersService)`), whereas `@rovixjs-internal/router`'s `ClassConstructor` expects `new (...args: readonly unknown[]) => unknown`. • **Diagnosis:*"
+        "text": "**Cause:** `UsersController` expects typed arguments (`constructor(service: UsersService)`), whereas `@rovixjs/router`'s `ClassConstructor` expects `new (...args: readonly unknown[]) => unknown`. • **Diagnosis:** TS repo"
       },
       {
         "id": "4-dependency-injection-&-feature-visibility",
@@ -6829,13 +6795,13 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "docs/architecture/architecture.md",
       "project_status.md",
       "roadmap.md",
-      "@rovixjs-internal/core",
-      "@rovixjs-internal/http",
+      "@rovixjs/core",
+      "@rovixjs/http",
       "core",
-      "@rovixjs-internal/router",
+      "@rovixjs/router",
       "http",
       "router -> http",
-      "@rovixjs-internal/node",
+      "@rovixjs/node",
       "router",
       "node:http",
       "db-prisma",
@@ -6922,9 +6888,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "12",
       "13",
       "14",
-      "@rovixjs-internal/*",
-      ".d.ts",
       "@rovixjs/*",
+      ".d.ts",
       "0.0.0",
       "@rovixjs/testing",
       "@rovixjs/auth",
@@ -6946,7 +6911,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "unimplemented-&-planned-symbols-notice",
         "title": "Unimplemented & Planned Symbols Notice",
-        "text": "The following names do **not** exist in any `@rovixjs-internal/*` `.d.ts` declaration today and must not be imported:"
+        "text": "The following names do **not** exist in any `@rovixjs/*` `.d.ts` declaration today and must not be imported:"
       },
       {
         "text": "Regenerate reproducibly anytime with `node scripts/generate-api-docs.mjs` and validate with `npm run verify:docs`."
@@ -6966,7 +6931,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "defineFeature"
     ],
     "symbols": [
-      "@rovixjs-internal/core",
+      "@rovixjs/core",
       "aliasprovider",
       "[aliasprovider](#aliasprovider)",
       "applicationcontainer",
@@ -7096,18 +7061,21 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "[tokenname](#tokenname)",
       "valueprovider",
       "[valueprovider](#valueprovider)",
-      "import type { aliasprovider } from \"@rovixjs-internal/core\";",
+      "import type { aliasprovider } from \"@rovixjs/core\";",
       "interface",
       "final",
       "kind",
       "useexisting",
+      "import type { applicationcontainer } from \"@rovixjs/core\";",
       "createrequestscope",
       "configuration",
       "registerresource",
       "routes",
+      "import { applicationinitializationerror } from \"@rovixjs/core\";",
       "class",
       "cause",
       "cleanupfailures",
+      "import type { applicationoptions } from \"@rovixjs/core\";",
       "features",
       "initialize",
       "logger",
@@ -7115,14 +7083,17 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "providers",
       "rollbacktimeoutms",
       "shutdowntimeoutms",
+      "import type { applicationoverride } from \"@rovixjs/core\";",
       "type",
-      "import type { applicationstate } from \"@rovixjs-internal/core\";",
-      "import type { classconstructor } from \"@rovixjs-internal/core\";",
-      "import type { classprovider } from \"@rovixjs-internal/core\";",
+      "import { applicationshutdownerror } from \"@rovixjs/core\";",
+      "import type { applicationstate } from \"@rovixjs/core\";",
+      "import type { classconstructor } from \"@rovixjs/core\";",
+      "import type { classprovider } from \"@rovixjs/core\";",
       "useclass",
-      "import type { cleanupfailure } from \"@rovixjs-internal/core\";",
+      "import type { cleanupfailure } from \"@rovixjs/core\";",
       "resource",
       "timedout",
+      "import type { compiledfeatureroute } from \"@rovixjs/core\";",
       "action",
       "controller",
       "feature",
@@ -7130,98 +7101,118 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "method",
       "middleware",
       "path",
-      "import { compiledprovidergraph } from \"@rovixjs-internal/core\";",
+      "import { compiledprovidergraph } from \"@rovixjs/core\";",
       "definitions",
       "order",
       "initializationorder",
       "has",
       "get",
-      "import { compilefeatureroutes } from \"@rovixjs-internal/core\";",
+      "import { compilefeatureroutes } from \"@rovixjs/core\";",
       "function",
+      "import type { configurationdefinition } from \"@rovixjs/core\";",
       "defaults",
       "input",
       "secretpaths",
       "validate",
-      "import type { configurationpath } from \"@rovixjs-internal/core\";",
-      "import { configurationsnapshot } from \"@rovixjs-internal/core\";",
+      "import type { configurationpath } from \"@rovixjs/core\";",
+      "import type { configurationpathsegment } from \"@rovixjs/core\";",
+      "import { configurationsnapshot } from \"@rovixjs/core\";",
       "value",
       "redacted",
       "tojson",
+      "import { configurationvalidationerror } from \"@rovixjs/core\";",
+      "import { configurationvalueerror } from \"@rovixjs/core\";",
       "reason",
-      "import type { container } from \"@rovixjs-internal/core\";",
-      "import type { coreapplication } from \"@rovixjs-internal/core\";",
+      "import type { container } from \"@rovixjs/core\";",
+      "import type { coreapplication } from \"@rovixjs/core\";",
       "failure",
       "state",
       "shutdown",
-      "import type { corelogevent } from \"@rovixjs-internal/core\";",
+      "import type { corelogevent } from \"@rovixjs/core\";",
       "diagnostic",
       "event",
-      "import type { corelogger } from \"@rovixjs-internal/core\";",
+      "import type { corelogger } from \"@rovixjs/core\";",
       "debug",
       "error",
       "info",
       "warn",
-      "import { createapplication } from \"@rovixjs-internal/core\";",
+      "import { createapplication } from \"@rovixjs/core\";",
       "options",
+      "import { createconfigurationsnapshot } from \"@rovixjs/core\";",
       "definition",
-      "import { createtoken } from \"@rovixjs-internal/core\";",
+      "import { createtoken } from \"@rovixjs/core\";",
       "description",
-      "import type { deepreadonly } from \"@rovixjs-internal/core\";",
+      "import type { deepreadonly } from \"@rovixjs/core\";",
+      "import type { definealiasprovideroptions } from \"@rovixjs/core\";",
       "provide",
+      "import type { defineclassprovideroptions } from \"@rovixjs/core\";",
       "inject",
       "scope",
       "factory",
-      "import { definefeature } from \"@rovixjs-internal/core\";",
-      "import { defineprovider } from \"@rovixjs-internal/core\";",
+      "import { definefeature } from \"@rovixjs/core\";",
+      "import { defineprovider } from \"@rovixjs/core\";",
+      "import type { defineprovideroptions } from \"@rovixjs/core\";",
+      "import type { definevalueprovideroptions } from \"@rovixjs/core\";",
       "usevalue",
+      "import type { diagnosticcontextvalue } from \"@rovixjs/core\";",
+      "import type { disposableresource } from \"@rovixjs/core\";",
       "dispose",
       "name",
-      "import type { factoryprovider } from \"@rovixjs-internal/core\";",
-      "import { featureactionerror } from \"@rovixjs-internal/core\";",
+      "import type { factoryprovider } from \"@rovixjs/core\";",
+      "import { featureactionerror } from \"@rovixjs/core\";",
       "message",
       "context",
-      "import { featurecycleerror } from \"@rovixjs-internal/core\";",
-      "import type { featuredefinition } from \"@rovixjs-internal/core\";",
+      "import { featurecycleerror } from \"@rovixjs/core\";",
+      "import type { featuredefinition } from \"@rovixjs/core\";",
       "dependencies",
       "exports",
       "global",
-      "import { featureduplicateerror } from \"@rovixjs-internal/core\";",
-      "import type { featureoverride } from \"@rovixjs-internal/core\";",
-      "import { featureoverrideerror } from \"@rovixjs-internal/core\";",
-      "import type { featureroutesmap } from \"@rovixjs-internal/core\";",
+      "import { featureduplicateerror } from \"@rovixjs/core\";",
+      "import type { featurehandlercontext } from \"@rovixjs/core\";",
+      "import type { featureoverride } from \"@rovixjs/core\";",
+      "import { featureoverrideerror } from \"@rovixjs/core\";",
+      "import type { featureroutesdefinition } from \"@rovixjs/core\";",
+      "import type { featureroutesmap } from \"@rovixjs/core\";",
       "prefix",
-      "import { featurevisibilityerror } from \"@rovixjs-internal/core\";",
+      "import { featurevisibilityerror } from \"@rovixjs/core\";",
+      "import type { graphbuilderoptions } from \"@rovixjs/core\";",
+      "import { islifecycletransitionallowed } from \"@rovixjs/core\";",
       "from",
       "to",
-      "import { istoken } from \"@rovixjs-internal/core\";",
-      "import { lifecyclestateerror } from \"@rovixjs-internal/core\";",
+      "import { istoken } from \"@rovixjs/core\";",
+      "import { lifecyclestateerror } from \"@rovixjs/core\";",
       "operation",
-      "import type { providerbase } from \"@rovixjs-internal/core\";",
-      "import { providercycleerror } from \"@rovixjs-internal/core\";",
-      "import { providerduplicateerror } from \"@rovixjs-internal/core\";",
-      "import { providergraphbuilder } from \"@rovixjs-internal/core\";",
+      "import type { providerbase } from \"@rovixjs/core\";",
+      "import { providercycleerror } from \"@rovixjs/core\";",
+      "import type { providerdefinition } from \"@rovixjs/core\";",
+      "import { providerduplicateerror } from \"@rovixjs/core\";",
+      "import { providergraphbuilder } from \"@rovixjs/core\";",
       "build",
-      "import type { providerlifecycle } from \"@rovixjs-internal/core\";",
-      "import { providermetadataerror } from \"@rovixjs-internal/core\";",
-      "import { providermissingerror } from \"@rovixjs-internal/core\";",
-      "import type { provideroverride } from \"@rovixjs-internal/core\";",
-      "import { provideroverrideerror } from \"@rovixjs-internal/core\";",
-      "import type { providerscope } from \"@rovixjs-internal/core\";",
-      "import { providerscopeerror } from \"@rovixjs-internal/core\";",
-      "import type { providertoken } from \"@rovixjs-internal/core\";",
+      "import type { providerlifecycle } from \"@rovixjs/core\";",
+      "import { providermetadataerror } from \"@rovixjs/core\";",
+      "import { providermissingerror } from \"@rovixjs/core\";",
+      "import type { provideroverride } from \"@rovixjs/core\";",
+      "import { provideroverrideerror } from \"@rovixjs/core\";",
+      "import type { providerscope } from \"@rovixjs/core\";",
+      "import { providerscopeerror } from \"@rovixjs/core\";",
+      "import type { providertoken } from \"@rovixjs/core\";",
+      "import type { requestscopecontainer } from \"@rovixjs/core\";",
+      "import { resourcecleanuptimeouterror } from \"@rovixjs/core\";",
       "timeoutms",
-      "import type { rovixdiagnostic } from \"@rovixjs-internal/core\";",
+      "import { resourceregistrationerror } from \"@rovixjs/core\";",
+      "import type { rovixdiagnostic } from \"@rovixjs/core\";",
       "category",
       "code",
-      "import { rovixerror } from \"@rovixjs-internal/core\";",
+      "import { rovixerror } from \"@rovixjs/core\";",
       "todiagnostic",
       "[nodeinspectsymbol]",
-      "import type { token } from \"@rovixjs-internal/core\";",
+      "import type { rovixerrorcategory } from \"@rovixjs/core\";",
+      "import type { token } from \"@rovixjs/core\";",
       "[tokenbrand]",
       "__type",
       "tostring",
-      "import { tokenname } from \"@rovixjs-internal/core\";",
-      "import type { valueprovider } from \"@rovixjs-internal/core\";"
+      "import { tokenname } from \"@rovixjs/core\";",
+      "import type { valueprovider } from \"@rovixjs/core\";"
     ],
     "sections": [
       {
@@ -7229,14 +7220,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "title": "Packages Covered"
       },
       {
-        "id": "@rovixjs-internalcore",
-        "title": "`@rovixjs-internal/core`",
+        "id": "@rovixjscore",
+        "title": "`@rovixjs/core`",
         "text": "Application container, feature boundaries, configuration snapshots, provider lifecycle, and typed runtime errors. Total AST-verified exports: **74** (**74** canonical, **0** re-exports)."
       },
       {
         "id": "aliasprovider",
         "title": "`AliasProvider`",
-        "text": "**Import:** `import type { AliasProvider } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { AliasProvider } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7247,7 +7238,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "applicationcontainer",
         "title": "`ApplicationContainer`",
-        "text": "**Import:** `import type { ApplicationContainer } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ApplicationContainer } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7258,7 +7249,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "applicationinitializationcontext",
         "title": "`ApplicationInitializationContext`",
-        "text": "**Import:** `import type { ApplicationInitializationContext } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ApplicationInitializationContext } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7269,7 +7260,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "applicationinitializationerror",
         "title": "`ApplicationInitializationError`",
-        "text": "**Import:** `import { ApplicationInitializationError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ApplicationInitializationError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7283,7 +7274,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "applicationoptions",
         "title": "`ApplicationOptions`",
-        "text": "**Import:** `import type { ApplicationOptions } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ApplicationOptions } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7294,7 +7285,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "applicationoverride",
         "title": "`ApplicationOverride`",
-        "text": "**Import:** `import type { ApplicationOverride } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ApplicationOverride } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `FeatureOverride` · `ProviderOverride` · `ApplicationOptions` · `GraphBuilderOptions`"
@@ -7302,7 +7293,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "applicationshutdownerror",
         "title": "`ApplicationShutdownError`",
-        "text": "**Import:** `import { ApplicationShutdownError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ApplicationShutdownError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7316,7 +7307,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "applicationstate",
         "title": "`ApplicationState`",
-        "text": "**Import:** `import type { ApplicationState } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ApplicationState } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `isLifecycleTransitionAllowed` · `CoreApplication` · `LifecycleStateError`"
@@ -7324,7 +7315,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "classconstructor",
         "title": "`ClassConstructor`",
-        "text": "**Import:** `import type { ClassConstructor } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ClassConstructor } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ProviderToken` · `ClassProvider` · `FeatureRoutesMap` · `ApplicationOptions`"
@@ -7332,7 +7323,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "classprovider",
         "title": "`ClassProvider`",
-        "text": "**Import:** `import type { ClassProvider } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ClassProvider } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7343,7 +7334,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "cleanupfailure",
         "title": "`CleanupFailure`",
-        "text": "**Import:** `import type { CleanupFailure } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { CleanupFailure } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7354,7 +7345,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "compiledfeatureroute",
         "title": "`CompiledFeatureRoute`",
-        "text": "**Import:** `import type { CompiledFeatureRoute } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { CompiledFeatureRoute } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7365,7 +7356,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "compiledprovidergraph",
         "title": "`CompiledProviderGraph`",
-        "text": "**Import:** `import { CompiledProviderGraph } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { CompiledProviderGraph } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7379,7 +7370,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "compilefeatureroutes",
         "title": "`compileFeatureRoutes`",
-        "text": "**Import:** `import { compileFeatureRoutes } from \"@rovixjs-internal/core\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { compileFeatureRoutes } from \"@rovixjs/core\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -7390,7 +7381,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "configurationdefinition",
         "title": "`ConfigurationDefinition`",
-        "text": "**Import:** `import type { ConfigurationDefinition } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ConfigurationDefinition } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7401,7 +7392,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "configurationpath",
         "title": "`ConfigurationPath`",
-        "text": "**Import:** `import type { ConfigurationPath } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ConfigurationPath } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ConfigurationPathSegment` · `ConfigurationDefinition` · `ConfigurationSnapshot` · `ConfigurationValueError`"
@@ -7409,7 +7400,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "configurationpathsegment",
         "title": "`ConfigurationPathSegment`",
-        "text": "**Import:** `import type { ConfigurationPathSegment } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ConfigurationPathSegment } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ConfigurationPath` · `ConfigurationSnapshot`"
@@ -7417,7 +7408,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "configurationsnapshot",
         "title": "`ConfigurationSnapshot`",
-        "text": "**Import:** `import { ConfigurationSnapshot } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ConfigurationSnapshot } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7434,7 +7425,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "configurationvalidationerror",
         "title": "`ConfigurationValidationError`",
-        "text": "**Import:** `import { ConfigurationValidationError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ConfigurationValidationError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7445,7 +7436,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "configurationvalueerror",
         "title": "`ConfigurationValueError`",
-        "text": "**Import:** `import { ConfigurationValueError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ConfigurationValueError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7456,7 +7447,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "container",
         "title": "`Container`",
-        "text": "**Import:** `import type { Container } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { Container } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7467,7 +7458,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "coreapplication",
         "title": "`CoreApplication`",
-        "text": "**Import:** `import type { CoreApplication } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { CoreApplication } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7478,7 +7469,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "corelogevent",
         "title": "`CoreLogEvent`",
-        "text": "**Import:** `import type { CoreLogEvent } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { CoreLogEvent } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7489,7 +7480,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "corelogger",
         "title": "`CoreLogger`",
-        "text": "**Import:** `import type { CoreLogger } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { CoreLogger } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7500,7 +7491,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createapplication",
         "title": "`createApplication`",
-        "text": "**Import:** `import { createApplication } from \"@rovixjs-internal/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createApplication } from \"@rovixjs/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -7514,7 +7505,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createconfigurationsnapshot",
         "title": "`createConfigurationSnapshot`",
-        "text": "**Import:** `import { createConfigurationSnapshot } from \"@rovixjs-internal/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createConfigurationSnapshot } from \"@rovixjs/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -7528,7 +7519,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createtoken",
         "title": "`createToken`",
-        "text": "**Import:** `import { createToken } from \"@rovixjs-internal/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createToken } from \"@rovixjs/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -7542,7 +7533,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "deepreadonly",
         "title": "`DeepReadonly`",
-        "text": "**Import:** `import type { DeepReadonly } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DeepReadonly } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ConfigurationSnapshot` · `createConfigurationSnapshot`"
@@ -7550,7 +7541,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "definealiasprovideroptions",
         "title": "`DefineAliasProviderOptions`",
-        "text": "**Import:** `import type { DefineAliasProviderOptions } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DefineAliasProviderOptions } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7561,7 +7552,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defineclassprovideroptions",
         "title": "`DefineClassProviderOptions`",
-        "text": "**Import:** `import type { DefineClassProviderOptions } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DefineClassProviderOptions } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7572,7 +7563,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "definefactoryprovideroptions",
         "title": "`DefineFactoryProviderOptions`",
-        "text": "**Import:** `import type { DefineFactoryProviderOptions } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DefineFactoryProviderOptions } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7583,7 +7574,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "definefeature",
         "title": "`defineFeature`",
-        "text": "**Import:** `import { defineFeature } from \"@rovixjs-internal/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { defineFeature } from \"@rovixjs/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -7597,7 +7588,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defineprovider",
         "title": "`defineProvider`",
-        "text": "**Import:** `import { defineProvider } from \"@rovixjs-internal/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { defineProvider } from \"@rovixjs/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -7611,7 +7602,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defineprovideroptions",
         "title": "`DefineProviderOptions`",
-        "text": "**Import:** `import type { DefineProviderOptions } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DefineProviderOptions } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `defineProvider` · `ProviderDefinition`"
@@ -7619,7 +7610,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "definevalueprovideroptions",
         "title": "`DefineValueProviderOptions`",
-        "text": "**Import:** `import type { DefineValueProviderOptions } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DefineValueProviderOptions } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7630,7 +7621,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "diagnosticcontextvalue",
         "title": "`DiagnosticContextValue`",
-        "text": "**Import:** `import type { DiagnosticContextValue } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DiagnosticContextValue } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `RovixDiagnostic` · `RovixError`"
@@ -7638,7 +7629,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "disposableresource",
         "title": "`DisposableResource`",
-        "text": "**Import:** `import type { DisposableResource } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DisposableResource } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7649,7 +7640,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "factoryprovider",
         "title": "`FactoryProvider`",
-        "text": "**Import:** `import type { FactoryProvider } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { FactoryProvider } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7660,7 +7651,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "featureactionerror",
         "title": "`FeatureActionError`",
-        "text": "**Import:** `import { FeatureActionError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { FeatureActionError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7671,7 +7662,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "featurecycleerror",
         "title": "`FeatureCycleError`",
-        "text": "**Import:** `import { FeatureCycleError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { FeatureCycleError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7682,7 +7673,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "featuredefinition",
         "title": "`FeatureDefinition`",
-        "text": "**Import:** `import type { FeatureDefinition } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { FeatureDefinition } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7693,7 +7684,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "featureduplicateerror",
         "title": "`FeatureDuplicateError`",
-        "text": "**Import:** `import { FeatureDuplicateError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { FeatureDuplicateError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7704,7 +7695,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "featurehandlercontext",
         "title": "`FeatureHandlerContext`",
-        "text": "**Import:** `import type { FeatureHandlerContext } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { FeatureHandlerContext } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `FeatureDefinition` · `compileFeatureRoutes`"
@@ -7712,7 +7703,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "featureoverride",
         "title": "`FeatureOverride`",
-        "text": "**Import:** `import type { FeatureOverride } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { FeatureOverride } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ApplicationOverride` · `ProviderOverride` · `ProviderGraphBuilder` · `FeatureOverrideError`"
@@ -7720,7 +7711,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "featureoverrideerror",
         "title": "`FeatureOverrideError`",
-        "text": "**Import:** `import { FeatureOverrideError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { FeatureOverrideError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7731,7 +7722,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "featureroutesdefinition",
         "title": "`FeatureRoutesDefinition`",
-        "text": "**Import:** `import type { FeatureRoutesDefinition } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { FeatureRoutesDefinition } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `FeatureRoutesMap` · `FeatureDefinition` · `compileFeatureRoutes`"
@@ -7739,7 +7730,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "featureroutesmap",
         "title": "`FeatureRoutesMap`",
-        "text": "**Import:** `import type { FeatureRoutesMap } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { FeatureRoutesMap } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7750,7 +7741,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "featurevisibilityerror",
         "title": "`FeatureVisibilityError`",
-        "text": "**Import:** `import { FeatureVisibilityError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { FeatureVisibilityError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7761,7 +7752,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "graphbuilderoptions",
         "title": "`GraphBuilderOptions`",
-        "text": "**Import:** `import type { GraphBuilderOptions } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { GraphBuilderOptions } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7772,7 +7763,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "islifecycletransitionallowed",
         "title": "`isLifecycleTransitionAllowed`",
-        "text": "**Import:** `import { isLifecycleTransitionAllowed } from \"@rovixjs-internal/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { isLifecycleTransitionAllowed } from \"@rovixjs/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -7786,7 +7777,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "istoken",
         "title": "`isToken`",
-        "text": "**Import:** `import { isToken } from \"@rovixjs-internal/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { isToken } from \"@rovixjs/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -7800,7 +7791,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "lifecyclestateerror",
         "title": "`LifecycleStateError`",
-        "text": "**Import:** `import { LifecycleStateError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { LifecycleStateError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7811,7 +7802,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "providerbase",
         "title": "`ProviderBase`",
-        "text": "**Import:** `import type { ProviderBase } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ProviderBase } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7822,7 +7813,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "providercycleerror",
         "title": "`ProviderCycleError`",
-        "text": "**Import:** `import { ProviderCycleError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ProviderCycleError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7833,7 +7824,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "providerdefinition",
         "title": "`ProviderDefinition`",
-        "text": "**Import:** `import type { ProviderDefinition } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ProviderDefinition } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `defineProvider` · `DefineProviderOptions` · `ApplicationOptions` · `FeatureDefinition`"
@@ -7841,7 +7832,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "providerduplicateerror",
         "title": "`ProviderDuplicateError`",
-        "text": "**Import:** `import { ProviderDuplicateError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ProviderDuplicateError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7852,7 +7843,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "providergraphbuilder",
         "title": "`ProviderGraphBuilder`",
-        "text": "**Import:** `import { ProviderGraphBuilder } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ProviderGraphBuilder } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7866,7 +7857,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "providerlifecycle",
         "title": "`ProviderLifecycle`",
-        "text": "**Import:** `import type { ProviderLifecycle } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ProviderLifecycle } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7877,7 +7868,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "providermetadataerror",
         "title": "`ProviderMetadataError`",
-        "text": "**Import:** `import { ProviderMetadataError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ProviderMetadataError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7888,7 +7879,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "providermissingerror",
         "title": "`ProviderMissingError`",
-        "text": "**Import:** `import { ProviderMissingError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ProviderMissingError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7899,7 +7890,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "provideroverride",
         "title": "`ProviderOverride`",
-        "text": "**Import:** `import type { ProviderOverride } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ProviderOverride } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ApplicationOverride` · `FeatureOverride` · `ProviderGraphBuilder` · `ProviderOverrideError`"
@@ -7907,7 +7898,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "provideroverrideerror",
         "title": "`ProviderOverrideError`",
-        "text": "**Import:** `import { ProviderOverrideError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ProviderOverrideError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7918,7 +7909,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "providerscope",
         "title": "`ProviderScope`",
-        "text": "**Import:** `import type { ProviderScope } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ProviderScope } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ProviderBase` · `ProviderScopeError` · `CompiledProviderGraph`"
@@ -7926,7 +7917,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "providerscopeerror",
         "title": "`ProviderScopeError`",
-        "text": "**Import:** `import { ProviderScopeError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ProviderScopeError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7937,7 +7928,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "providertoken",
         "title": "`ProviderToken`",
-        "text": "**Import:** `import type { ProviderToken } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ProviderToken } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `Token` · `ClassConstructor` · `tokenName` · `Container`"
@@ -7945,7 +7936,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "requestscopecontainer",
         "title": "`RequestScopeContainer`",
-        "text": "**Import:** `import type { RequestScopeContainer } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RequestScopeContainer } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7956,7 +7947,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "resourcecleanuptimeouterror",
         "title": "`ResourceCleanupTimeoutError`",
-        "text": "**Import:** `import { ResourceCleanupTimeoutError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ResourceCleanupTimeoutError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7967,7 +7958,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "resourceregistrationerror",
         "title": "`ResourceRegistrationError`",
-        "text": "**Import:** `import { ResourceRegistrationError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ResourceRegistrationError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -7978,7 +7969,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "rovixdiagnostic",
         "title": "`RovixDiagnostic`",
-        "text": "**Import:** `import type { RovixDiagnostic } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RovixDiagnostic } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -7989,7 +7980,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "rovixerror",
         "title": "`RovixError`",
-        "text": "**Import:** `import { RovixError } from \"@rovixjs-internal/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { RovixError } from \"@rovixjs/core\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -8006,7 +7997,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "rovixerrorcategory",
         "title": "`RovixErrorCategory`",
-        "text": "**Import:** `import type { RovixErrorCategory } from \"@rovixjs-internal/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RovixErrorCategory } from \"@rovixjs/core\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `RovixError` · `RovixDiagnostic`"
@@ -8014,7 +8005,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "token",
         "title": "`Token`",
-        "text": "**Import:** `import type { Token } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { Token } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -8025,7 +8016,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "tokenname",
         "title": "`tokenName`",
-        "text": "**Import:** `import { tokenName } from \"@rovixjs-internal/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { tokenName } from \"@rovixjs/core\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -8039,7 +8030,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "valueprovider",
         "title": "`ValueProvider`",
-        "text": "**Import:** `import type { ValueProvider } from \"@rovixjs-internal/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ValueProvider } from \"@rovixjs/core\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -8064,9 +8055,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "defineController"
     ],
     "symbols": [
-      "@rovixjs-internal/http",
-      "@rovixjs-internal/router",
-      "@rovixjs-internal/node",
+      "@rovixjs/http",
+      "@rovixjs/router",
+      "@rovixjs/node",
       "badrequesterror",
       "[badrequesterror](#badrequesterror)",
       "bodyparser",
@@ -8232,134 +8223,146 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "urlencodedbodyoptions",
       "[urlencodedbodyoptions](#urlencodedbodyoptions)",
       "validatemultipartboundary",
-      "import { badrequesterror } from \"@rovixjs-internal/http\";",
+      "import { badrequesterror } from \"@rovixjs/http\";",
       "class",
       "message",
       "options",
-      "import { bodyparser } from \"@rovixjs-internal/http\";",
+      "import { bodyparser } from \"@rovixjs/http\";",
       "const",
       "nodehttpapplicationoptions",
-      "import type { bodyparseroptions } from \"@rovixjs-internal/http\";",
+      "import type { bodyparseroptions } from \"@rovixjs/http\";",
       "interface",
       "limit",
-      "import type { bodyreaderoptions } from \"@rovixjs-internal/http\";",
+      "import type { bodyreaderoptions } from \"@rovixjs/http\";",
       "maxbytes",
+      "import type { composedmiddleware } from \"@rovixjs/http\";",
       "type",
-      "import { composemiddleware } from \"@rovixjs-internal/http\";",
+      "import { composemiddleware } from \"@rovixjs/http\";",
       "function",
       "middleware",
       "terminal",
-      "import { conflicterror } from \"@rovixjs-internal/http\";",
-      "import { createhttperrorhandler } from \"@rovixjs-internal/http\";",
+      "import { conflicterror } from \"@rovixjs/http\";",
+      "import { createbodyparsermiddleware } from \"@rovixjs/http\";",
+      "import { createhttperrorhandler } from \"@rovixjs/http\";",
       "correlationidheader",
       "defaulterrormessage",
       "defaultheaders",
       "environment",
       "logger",
-      "import { default_max_body_bytes } from \"@rovixjs-internal/http\";",
-      "import { default_max_fields } from \"@rovixjs-internal/http\";",
-      "import { default_max_file_size } from \"@rovixjs-internal/http\";",
-      "import { default_max_files } from \"@rovixjs-internal/http\";",
-      "import { empty } from \"@rovixjs-internal/http\";",
+      "import { default_max_body_bytes } from \"@rovixjs/http\";",
+      "import { default_max_fields } from \"@rovixjs/http\";",
+      "import { default_max_fields_size } from \"@rovixjs/http\";",
+      "import { default_max_file_size } from \"@rovixjs/http\";",
+      "import { default_max_files } from \"@rovixjs/http\";",
+      "import { default_max_multipart_bytes } from \"@rovixjs/http\";",
+      "import { defaulthttpserverconfiguration } from \"@rovixjs/http\";",
+      "import { empty } from \"@rovixjs/http\";",
       "init",
-      "import { emptyresponse } from \"@rovixjs-internal/http\";",
-      "import type { errorlogevent } from \"@rovixjs-internal/http\";",
+      "import { emptyresponse } from \"@rovixjs/http\";",
+      "import type { errorlogevent } from \"@rovixjs/http\";",
       "correlationid",
       "error",
       "level",
       "request",
-      "import { forbiddenerror } from \"@rovixjs-internal/http\";",
-      "import { getcachedbody } from \"@rovixjs-internal/http\";",
+      "import { forbiddenerror } from \"@rovixjs/http\";",
+      "import { getcachedbody } from \"@rovixjs/http\";",
       "defaulthandlercontext",
-      "import { getstatustitle } from \"@rovixjs-internal/http\";",
+      "import { getstatustitle } from \"@rovixjs/http\";",
       "statuscode",
-      "import { html } from \"@rovixjs-internal/http\";",
+      "import { html } from \"@rovixjs/http\";",
       "data",
-      "import { htmlresponse } from \"@rovixjs-internal/http\";",
-      "import { httpadaptererror } from \"@rovixjs-internal/http\";",
+      "import { htmlresponse } from \"@rovixjs/http\";",
+      "import { httpadaptererror } from \"@rovixjs/http\";",
       "code",
       "cause",
-      "import { httperror } from \"@rovixjs-internal/http\";",
+      "import { httperror } from \"@rovixjs/http\";",
       "expose",
       "headers",
       "title",
       "withheaders",
-      "import type { httperrorhandler } from \"@rovixjs-internal/http\";",
+      "import type { httperrorhandler } from \"@rovixjs/http\";",
       "nodehttperrorhandler",
-      "import type { httperroroptions } from \"@rovixjs-internal/http\";",
-      "import type { httphandler } from \"@rovixjs-internal/http\";",
-      "import type { httpmiddleware } from \"@rovixjs-internal/http\";",
-      "import type { httprequest } from \"@rovixjs-internal/http\";",
+      "import type { httperroroptions } from \"@rovixjs/http\";",
+      "import type { httphandler } from \"@rovixjs/http\";",
+      "import type { httpmiddleware } from \"@rovixjs/http\";",
+      "import type { httprequest } from \"@rovixjs/http\";",
       "body",
       "method",
       "signal",
       "url",
       "nodehttprequest",
-      "import { httpresponse } from \"@rovixjs-internal/http\";",
-      "import { httpresponseerror } from \"@rovixjs-internal/http\";",
-      "import type { httpresponseinit } from \"@rovixjs-internal/http\";",
-      "import type { httpserveradapter } from \"@rovixjs-internal/http\";",
+      "import type { httprequestheadervalue } from \"@rovixjs/http\";",
+      "import { httpresponse } from \"@rovixjs/http\";",
+      "import { httpresponseerror } from \"@rovixjs/http\";",
+      "import type { httpresponseheadervalue } from \"@rovixjs/http\";",
+      "import type { httpresponseinit } from \"@rovixjs/http\";",
+      "import type { httpserveradapter } from \"@rovixjs/http\";",
       "address",
       "configuration",
       "state",
       "close",
       "listen",
       "nodehttpserveradapter",
-      "import type { httpserveraddress } from \"@rovixjs-internal/http\";",
+      "import type { httpserveraddress } from \"@rovixjs/http\";",
       "family",
       "host",
       "port",
+      "import type { httpserverconfiguration } from \"@rovixjs/http\";",
+      "import { httpserverconfigurationerror } from \"@rovixjs/http\";",
       "option",
+      "import { httpservershutdownerror } from \"@rovixjs/http\";",
       "createnodehttpserver",
-      "import { httpserverstartuperror } from \"@rovixjs-internal/http\";",
-      "import type { httpserverstate } from \"@rovixjs-internal/http\";",
-      "import { httpserverstateerror } from \"@rovixjs-internal/http\";",
+      "import { httpserverstartuperror } from \"@rovixjs/http\";",
+      "import type { httpserverstate } from \"@rovixjs/http\";",
+      "import { httpserverstateerror } from \"@rovixjs/http\";",
       "operation",
-      "import { internalservererror } from \"@rovixjs-internal/http\";",
-      "import { isjsonmediatype } from \"@rovixjs-internal/http\";",
+      "import { internalservererror } from \"@rovixjs/http\";",
+      "import { isjsonmediatype } from \"@rovixjs/http\";",
       "essence",
-      "import { ismultipartmediatype } from \"@rovixjs-internal/http\";",
-      "import { istextmediatype } from \"@rovixjs-internal/http\";",
-      "import { isurlencodedmediatype } from \"@rovixjs-internal/http\";",
-      "import { json } from \"@rovixjs-internal/http\";",
-      "import type { jsonbodyoptions } from \"@rovixjs-internal/http\";",
+      "import { ismultipartmediatype } from \"@rovixjs/http\";",
+      "import { istextmediatype } from \"@rovixjs/http\";",
+      "import { isurlencodedmediatype } from \"@rovixjs/http\";",
+      "import { json } from \"@rovixjs/http\";",
+      "import type { jsonbodyoptions } from \"@rovixjs/http\";",
       "allowempty",
       "strictmediatype",
-      "import { jsonresponse } from \"@rovixjs-internal/http\";",
-      "import { methodnotallowederror } from \"@rovixjs-internal/http\";",
+      "import { jsonresponse } from \"@rovixjs/http\";",
+      "import { methodnotallowederror } from \"@rovixjs/http\";",
+      "import { middlewarecontinuationerror } from \"@rovixjs/http\";",
       "failure",
-      "import type { middlewarenext } from \"@rovixjs-internal/http\";",
-      "import type { multipartdata } from \"@rovixjs-internal/http\";",
+      "import type { middlewarenext } from \"@rovixjs/http\";",
+      "import type { multipartbodyoptions } from \"@rovixjs/http\";",
+      "import type { multipartdata } from \"@rovixjs/http\";",
       "fields",
       "files",
-      "import type { multipartfile } from \"@rovixjs-internal/http\";",
+      "import type { multipartfile } from \"@rovixjs/http\";",
       "contenttype",
       "filename",
       "name",
       "size",
-      "import type { multipartoptions } from \"@rovixjs-internal/http\";",
+      "import type { multipartoptions } from \"@rovixjs/http\";",
       "maxfields",
       "maxfieldssize",
       "maxfilesize",
       "maxfiles",
       "maxtotalbytes",
-      "import { notfounderror } from \"@rovixjs-internal/http\";",
-      "import type { parsebodyoptions } from \"@rovixjs-internal/http\";",
+      "import { notfounderror } from \"@rovixjs/http\";",
+      "import type { parsebodyoptions } from \"@rovixjs/http\";",
       "allowmissingcontenttype",
       "defaultencoding",
-      "import type { parsedmediatype } from \"@rovixjs-internal/http\";",
+      "import type { parsedmediatype } from \"@rovixjs/http\";",
       "parameters",
-      "import { parsemediatype } from \"@rovixjs-internal/http\";",
+      "import { parsemediatype } from \"@rovixjs/http\";",
       "headervalue",
-      "import { parsemultipartbuffer } from \"@rovixjs-internal/http\";",
+      "import { parsemultipartbuffer } from \"@rovixjs/http\";",
       "buffer",
       "boundary",
-      "import { parsequerystring } from \"@rovixjs-internal/http\";",
+      "import { parsequerystring } from \"@rovixjs/http\";",
       "querystring",
       "routecontext",
-      "import { parserequestbody } from \"@rovixjs-internal/http\";",
-      "import { payloadtoolargeerror } from \"@rovixjs-internal/http\";",
-      "import type { problemdetails } from \"@rovixjs-internal/http\";",
+      "import { parserequestbody } from \"@rovixjs/http\";",
+      "import { payloadtoolargeerror } from \"@rovixjs/http\";",
+      "import type { problemdetails } from \"@rovixjs/http\";",
       "detail",
       "diagnostics",
       "instance",
@@ -8367,25 +8370,31 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "stack",
       "status",
       "[index]",
-      "import { readbodybuffer } from \"@rovixjs-internal/http\";",
-      "import { readjsonbody } from \"@rovixjs-internal/http\";",
-      "import { readmultipartbody } from \"@rovixjs-internal/http\";",
-      "import { readtextbody } from \"@rovixjs-internal/http\";",
-      "import { readurlencodedbody } from \"@rovixjs-internal/http\";",
-      "import { redirect } from \"@rovixjs-internal/http\";",
+      "import { readbodybuffer } from \"@rovixjs/http\";",
+      "import { readjsonbody } from \"@rovixjs/http\";",
+      "import { readmultipartbody } from \"@rovixjs/http\";",
+      "import { readtextbody } from \"@rovixjs/http\";",
+      "import { readurlencodedbody } from \"@rovixjs/http\";",
+      "import { redirect } from \"@rovixjs/http\";",
       "location",
-      "import { redirectresponse } from \"@rovixjs-internal/http\";",
-      "import { requesttimeouterror } from \"@rovixjs-internal/http\";",
+      "import { redirectresponse } from \"@rovixjs/http\";",
+      "import { requesttimeouterror } from \"@rovixjs/http\";",
+      "import { resolvehttpserverconfiguration } from \"@rovixjs/http\";",
       "input",
-      "import { sanitizefilename } from \"@rovixjs-internal/http\";",
-      "import { setcachedbody } from \"@rovixjs-internal/http\";",
-      "import { text } from \"@rovixjs-internal/http\";",
-      "import type { textbodyoptions } from \"@rovixjs-internal/http\";",
+      "import { sanitizefilename } from \"@rovixjs/http\";",
+      "import { serviceunavailableerror } from \"@rovixjs/http\";",
+      "import { setcachedbody } from \"@rovixjs/http\";",
+      "import { text } from \"@rovixjs/http\";",
+      "import type { textbodyoptions } from \"@rovixjs/http\";",
       "encoding",
-      "import { textresponse } from \"@rovixjs-internal/http\";",
-      "import { toomanyrequestserror } from \"@rovixjs-internal/http\";",
-      "import { unauthorizederror } from \"@rovixjs-internal/http\";",
+      "import { textresponse } from \"@rovixjs/http\";",
+      "import { toomanyrequestserror } from \"@rovixjs/http\";",
+      "import { unauthorizederror } from \"@rovixjs/http\";",
+      "import { unprocessableentityerror } from \"@rovixjs/http\";",
+      "import { unsupportedmediatypeerror } from \"@rovixjs/http\";",
+      "import type { urlencodedbodyoptions } from \"@rovixjs/http\";",
       "maxkeys",
+      "import { validatemultipartboundary } from \"@rovixjs/http\";",
       "classconstructor",
       "[classconstructor](#classconstructor)",
       "controller_definition_brand",
@@ -8446,17 +8455,24 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "[standard_http_methods](#standardhttpmethods)",
       "standardhttpmethod",
       "[standardhttpmethod](#standardhttpmethod)",
+      "import type { classconstructor } from \"@rovixjs/router\";",
+      "import { controller_definition_brand } from \"@rovixjs/router\";",
+      "import type { controlleractionmap } from \"@rovixjs/router\";",
+      "import type { controlleractionoptions } from \"@rovixjs/router\";",
       "action",
       "handler",
       "id",
       "metadata",
+      "import type { controllerdefinition } from \"@rovixjs/router\";",
       "[controller_definition_brand]",
       "prefix",
       "register",
+      "import type { controlleroptions } from \"@rovixjs/router\";",
       "container",
       "routes",
-      "import { createrouter } from \"@rovixjs-internal/router\";",
+      "import { createrouter } from \"@rovixjs/router\";",
       "configure",
+      "import { defaulthandlercontext } from \"@rovixjs/router\";",
       "pathname",
       "params",
       "route",
@@ -8477,29 +8493,34 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "readurlencoded",
       "readmultipart",
       "parsebody",
-      "import { definecontroller } from \"@rovixjs-internal/router\";",
+      "import { definecontroller } from \"@rovixjs/router\";",
       "definition",
-      "import type { handlercontext } from \"@rovixjs-internal/router\";",
-      "import type { httprouter } from \"@rovixjs-internal/router\";",
+      "import type { extractparamnames } from \"@rovixjs/router\";",
+      "import type { extractrouteparams } from \"@rovixjs/router\";",
+      "import type { handlercontext } from \"@rovixjs/router\";",
+      "import type { httprouter } from \"@rovixjs/router\";",
       "findallowedmethods",
       "handle",
       "match",
-      "import { registercontroller } from \"@rovixjs-internal/router\";",
+      "import { registercontroller } from \"@rovixjs/router\";",
       "controller",
-      "import { routeconflicterror } from \"@rovixjs-internal/router\";",
+      "import { routeconflicterror } from \"@rovixjs/router\";",
       "routeid",
       "conflictingrouteid",
-      "import type { routecontext } from \"@rovixjs-internal/router\";",
-      "import { routedefinitionerror } from \"@rovixjs-internal/router\";",
-      "import type { routehandler } from \"@rovixjs-internal/router\";",
-      "import type { routeinfo } from \"@rovixjs-internal/router\";",
+      "import type { routecontext } from \"@rovixjs/router\";",
+      "import { routedefinitionerror } from \"@rovixjs/router\";",
+      "import type { routegroupoptions } from \"@rovixjs/router\";",
+      "import type { routehandler } from \"@rovixjs/router\";",
+      "import type { routeinfo } from \"@rovixjs/router\";",
       "methods",
       "path",
-      "import type { routematch } from \"@rovixjs-internal/router\";",
-      "import type { routemetadata } from \"@rovixjs-internal/router\";",
-      "import type { routemiddleware } from \"@rovixjs-internal/router\";",
-      "import type { routeparameters } from \"@rovixjs-internal/router\";",
-      "import type { routeregistry } from \"@rovixjs-internal/router\";",
+      "import type { routematch } from \"@rovixjs/router\";",
+      "import type { routemetadata } from \"@rovixjs/router\";",
+      "import type { routemiddleware } from \"@rovixjs/router\";",
+      "import type { routeparameters } from \"@rovixjs/router\";",
+      "import type { routeparametervalue } from \"@rovixjs/router\";",
+      "import type { routeregistrationoptions } from \"@rovixjs/router\";",
+      "import type { routeregistry } from \"@rovixjs/router\";",
       "all",
       "delete",
       "get",
@@ -8510,13 +8531,16 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "post",
       "put",
       "use",
-      "import { routererror } from \"@rovixjs-internal/router\";",
-      "import type { routeroptions } from \"@rovixjs-internal/router\";",
+      "import { routerequesttargeterror } from \"@rovixjs/router\";",
+      "import { routererror } from \"@rovixjs/router\";",
+      "import type { routeroptions } from \"@rovixjs/router\";",
       "autohead",
       "autooptions",
       "methodnotallowed",
       "notfound",
       "trailingslash",
+      "import { standard_http_methods } from \"@rovixjs/router\";",
+      "import type { standardhttpmethod } from \"@rovixjs/router\";",
       "createapplication",
       "[createapplication](#createapplication)",
       "createnodehttpapplication",
@@ -8531,12 +8555,15 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "[nodehttpserveradapter](#nodehttpserveradapter)",
       "nodehttpserveroptions",
       "[nodehttpserveroptions](#nodehttpserveroptions)",
-      "import { createapplication } from \"@rovixjs-internal/node\";",
-      "import { createnodehttpserver } from \"@rovixjs-internal/node\";",
+      "import { createapplication } from \"@rovixjs/node\";",
+      "import { createnodehttpapplication } from \"@rovixjs/node\";",
+      "import { createnodehttpserver } from \"@rovixjs/node\";",
+      "import type { nodehttpapplication } from \"@rovixjs/node\";",
       "router",
       "server",
       "handlerequesterror",
       "onerror",
+      "import type { nodehttpapplicationoptions } from \"@rovixjs/node\";",
       "features",
       "http",
       "initialize",
@@ -8545,9 +8572,12 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "providers",
       "rollbacktimeoutms",
       "shutdowntimeoutms",
-      "import type { nodehttphandler } from \"@rovixjs-internal/node\";",
-      "import type { nodehttprequest } from \"@rovixjs-internal/node\";",
-      "nativeserver"
+      "import type { nodehttperrorhandler } from \"@rovixjs/node\";",
+      "import type { nodehttphandler } from \"@rovixjs/node\";",
+      "import type { nodehttprequest } from \"@rovixjs/node\";",
+      "import type { nodehttpserveradapter } from \"@rovixjs/node\";",
+      "nativeserver",
+      "import type { nodehttpserveroptions } from \"@rovixjs/node\";"
     ],
     "sections": [
       {
@@ -8555,14 +8585,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "title": "Packages Covered"
       },
       {
-        "id": "@rovixjs-internalhttp",
-        "title": "`@rovixjs-internal/http`",
+        "id": "@rovixjshttp",
+        "title": "`@rovixjs/http`",
         "text": "HTTP request/response primitives, RFC 7807 Problem Details errors, middleware composer, and multipart/JSON/urlencoded parsers. Total AST-verified exports: **92** (**92** canonical, **0** re-exports)."
       },
       {
         "id": "badrequesterror",
         "title": "`BadRequestError`",
-        "text": "**Import:** `import { BadRequestError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { BadRequestError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -8576,7 +8606,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "bodyparser",
         "title": "`bodyParser`",
-        "text": "**Import:** `import { bodyParser } from \"@rovixjs-internal/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { bodyParser } from \"@rovixjs/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `createBodyParserMiddleware` · `BodyParserOptions` · `NodeHttpApplicationOptions`"
@@ -8584,7 +8614,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "bodyparseroptions",
         "title": "`BodyParserOptions`",
-        "text": "**Import:** `import type { BodyParserOptions } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { BodyParserOptions } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -8595,7 +8625,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "bodyreaderoptions",
         "title": "`BodyReaderOptions`",
-        "text": "**Import:** `import type { BodyReaderOptions } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { BodyReaderOptions } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -8606,7 +8636,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "composedmiddleware",
         "title": "`ComposedMiddleware`",
-        "text": "**Import:** `import type { ComposedMiddleware } from \"@rovixjs-internal/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ComposedMiddleware } from \"@rovixjs/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `composeMiddleware` · `HttpMiddleware`"
@@ -8614,7 +8644,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "composemiddleware",
         "title": "`composeMiddleware`",
-        "text": "**Import:** `import { composeMiddleware } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { composeMiddleware } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -8628,7 +8658,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "conflicterror",
         "title": "`ConflictError`",
-        "text": "**Import:** `import { ConflictError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ConflictError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -8642,7 +8672,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createbodyparsermiddleware",
         "title": "`createBodyParserMiddleware`",
-        "text": "**Import:** `import { createBodyParserMiddleware } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createBodyParserMiddleware } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -8656,7 +8686,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createhttperrorhandler",
         "title": "`createHttpErrorHandler`",
-        "text": "**Import:** `import { createHttpErrorHandler } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createHttpErrorHandler } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -8670,7 +8700,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createhttperrorhandleroptions",
         "title": "`CreateHttpErrorHandlerOptions`",
-        "text": "**Import:** `import type { CreateHttpErrorHandlerOptions } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { CreateHttpErrorHandlerOptions } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -8681,7 +8711,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaultmaxbodybytes",
         "title": "`DEFAULT_MAX_BODY_BYTES`",
-        "text": "**Import:** `import { DEFAULT_MAX_BODY_BYTES } from \"@rovixjs-internal/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DEFAULT_MAX_BODY_BYTES } from \"@rovixjs/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `readBodyBuffer` · `DEFAULT_MAX_MULTIPART_BYTES`"
@@ -8689,7 +8719,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaultmaxfields",
         "title": "`DEFAULT_MAX_FIELDS`",
-        "text": "**Import:** `import { DEFAULT_MAX_FIELDS } from \"@rovixjs-internal/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DEFAULT_MAX_FIELDS } from \"@rovixjs/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `parseMultipartBuffer` · `MultipartOptions`"
@@ -8697,7 +8727,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaultmaxfieldssize",
         "title": "`DEFAULT_MAX_FIELDS_SIZE`",
-        "text": "**Import:** `import { DEFAULT_MAX_FIELDS_SIZE } from \"@rovixjs-internal/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DEFAULT_MAX_FIELDS_SIZE } from \"@rovixjs/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `parseMultipartBuffer` · `MultipartOptions`"
@@ -8705,7 +8735,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaultmaxfilesize",
         "title": "`DEFAULT_MAX_FILE_SIZE`",
-        "text": "**Import:** `import { DEFAULT_MAX_FILE_SIZE } from \"@rovixjs-internal/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DEFAULT_MAX_FILE_SIZE } from \"@rovixjs/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `parseMultipartBuffer` · `MultipartOptions`"
@@ -8713,7 +8743,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaultmaxfiles",
         "title": "`DEFAULT_MAX_FILES`",
-        "text": "**Import:** `import { DEFAULT_MAX_FILES } from \"@rovixjs-internal/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DEFAULT_MAX_FILES } from \"@rovixjs/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `parseMultipartBuffer` · `MultipartOptions`"
@@ -8721,7 +8751,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaultmaxmultipartbytes",
         "title": "`DEFAULT_MAX_MULTIPART_BYTES`",
-        "text": "**Import:** `import { DEFAULT_MAX_MULTIPART_BYTES } from \"@rovixjs-internal/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DEFAULT_MAX_MULTIPART_BYTES } from \"@rovixjs/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `readMultipartBody` · `DEFAULT_MAX_BODY_BYTES`"
@@ -8729,7 +8759,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaulthttpserverconfiguration",
         "title": "`defaultHttpServerConfiguration`",
-        "text": "**Import:** `import { defaultHttpServerConfiguration } from \"@rovixjs-internal/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { defaultHttpServerConfiguration } from \"@rovixjs/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `HttpServerConfiguration` · `resolveHttpServerConfiguration`"
@@ -8737,7 +8767,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "empty",
         "title": "`empty`",
-        "text": "**Import:** `import { empty } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { empty } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -8751,7 +8781,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "emptyresponse",
         "title": "`emptyResponse`",
-        "text": "**Import:** `import { emptyResponse } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { emptyResponse } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -8762,7 +8792,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "errorlogevent",
         "title": "`ErrorLogEvent`",
-        "text": "**Import:** `import type { ErrorLogEvent } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ErrorLogEvent } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -8773,7 +8803,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "forbiddenerror",
         "title": "`ForbiddenError`",
-        "text": "**Import:** `import { ForbiddenError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ForbiddenError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -8784,7 +8814,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getcachedbody",
         "title": "`getCachedBody`",
-        "text": "**Import:** `import { getCachedBody } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { getCachedBody } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -8795,7 +8825,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getstatustitle",
         "title": "`getStatusTitle`",
-        "text": "**Import:** `import { getStatusTitle } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getStatusTitle } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -8806,7 +8836,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "html",
         "title": "`html`",
-        "text": "**Import:** `import { html } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { html } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -8820,7 +8850,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "htmlresponse",
         "title": "`htmlResponse`",
-        "text": "**Import:** `import { htmlResponse } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { htmlResponse } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -8831,7 +8861,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpadaptererror",
         "title": "`HttpAdapterError`",
-        "text": "**Import:** `import { HttpAdapterError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { HttpAdapterError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -8845,7 +8875,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httperror",
         "title": "`HttpError`",
-        "text": "**Import:** `import { HttpError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { HttpError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -8862,7 +8892,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httperrorhandler",
         "title": "`HttpErrorHandler`",
-        "text": "**Import:** `import type { HttpErrorHandler } from \"@rovixjs-internal/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HttpErrorHandler } from \"@rovixjs/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `createHttpErrorHandler` · `NodeHttpErrorHandler`"
@@ -8870,7 +8900,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httperroroptions",
         "title": "`HttpErrorOptions`",
-        "text": "**Import:** `import type { HttpErrorOptions } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HttpErrorOptions } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -8881,7 +8911,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httphandler",
         "title": "`HttpHandler`",
-        "text": "**Import:** `import type { HttpHandler } from \"@rovixjs-internal/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HttpHandler } from \"@rovixjs/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `HttpRequest` · `HttpResponse` · `HttpErrorHandler`"
@@ -8889,7 +8919,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpmiddleware",
         "title": "`HttpMiddleware`",
-        "text": "**Import:** `import type { HttpMiddleware } from \"@rovixjs-internal/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HttpMiddleware } from \"@rovixjs/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `composeMiddleware` · `MiddlewareNext` · `ComposedMiddleware`"
@@ -8897,7 +8927,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httprequest",
         "title": "`HttpRequest`",
-        "text": "**Import:** `import type { HttpRequest } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HttpRequest } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -8908,7 +8938,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httprequestheadervalue",
         "title": "`HttpRequestHeaderValue`",
-        "text": "**Import:** `import type { HttpRequestHeaderValue } from \"@rovixjs-internal/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HttpRequestHeaderValue } from \"@rovixjs/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `HttpRequest` · `HttpResponseHeaderValue`"
@@ -8916,7 +8946,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpresponse",
         "title": "`HttpResponse`",
-        "text": "**Import:** `import { HttpResponse } from \"@rovixjs-internal/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { HttpResponse } from \"@rovixjs/http\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `HttpResponseInit` · `jsonResponse` · `textResponse` · `htmlResponse` · `emptyResponse` · `redirectResponse`"
@@ -8924,7 +8954,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpresponseerror",
         "title": "`HttpResponseError`",
-        "text": "**Import:** `import { HttpResponseError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { HttpResponseError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -8935,7 +8965,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpresponseheadervalue",
         "title": "`HttpResponseHeaderValue`",
-        "text": "**Import:** `import type { HttpResponseHeaderValue } from \"@rovixjs-internal/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HttpResponseHeaderValue } from \"@rovixjs/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `HttpResponse` · `HttpResponseInit` · `HttpError`"
@@ -8943,7 +8973,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpresponseinit",
         "title": "`HttpResponseInit`",
-        "text": "**Import:** `import type { HttpResponseInit } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HttpResponseInit } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -8954,7 +8984,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpserveradapter",
         "title": "`HttpServerAdapter`",
-        "text": "**Import:** `import type { HttpServerAdapter } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HttpServerAdapter } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -8965,7 +8995,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpserveraddress",
         "title": "`HttpServerAddress`",
-        "text": "**Import:** `import type { HttpServerAddress } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HttpServerAddress } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -8976,7 +9006,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpserverconfiguration",
         "title": "`HttpServerConfiguration`",
-        "text": "**Import:** `import type { HttpServerConfiguration } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HttpServerConfiguration } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -8987,7 +9017,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpserverconfigurationerror",
         "title": "`HttpServerConfigurationError`",
-        "text": "**Import:** `import { HttpServerConfigurationError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { HttpServerConfigurationError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -8998,7 +9028,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpserverconfigurationinput",
         "title": "`HttpServerConfigurationInput`",
-        "text": "**Import:** `import type { HttpServerConfigurationInput } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HttpServerConfigurationInput } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9009,7 +9039,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpservershutdownerror",
         "title": "`HttpServerShutdownError`",
-        "text": "**Import:** `import { HttpServerShutdownError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { HttpServerShutdownError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9020,7 +9050,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpserverstartuperror",
         "title": "`HttpServerStartupError`",
-        "text": "**Import:** `import { HttpServerStartupError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { HttpServerStartupError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9031,7 +9061,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpserverstate",
         "title": "`HttpServerState`",
-        "text": "**Import:** `import type { HttpServerState } from \"@rovixjs-internal/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HttpServerState } from \"@rovixjs/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `HttpServerAdapter` · `HttpServerStateError`"
@@ -9039,7 +9069,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httpserverstateerror",
         "title": "`HttpServerStateError`",
-        "text": "**Import:** `import { HttpServerStateError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { HttpServerStateError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9050,7 +9080,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "internalservererror",
         "title": "`InternalServerError`",
-        "text": "**Import:** `import { InternalServerError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { InternalServerError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9061,7 +9091,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "isjsonmediatype",
         "title": "`isJsonMediaType`",
-        "text": "**Import:** `import { isJsonMediaType } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { isJsonMediaType } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9072,7 +9102,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "ismultipartmediatype",
         "title": "`isMultipartMediaType`",
-        "text": "**Import:** `import { isMultipartMediaType } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { isMultipartMediaType } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9083,7 +9113,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "istextmediatype",
         "title": "`isTextMediaType`",
-        "text": "**Import:** `import { isTextMediaType } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { isTextMediaType } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9094,7 +9124,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "isurlencodedmediatype",
         "title": "`isUrlEncodedMediaType`",
-        "text": "**Import:** `import { isUrlEncodedMediaType } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { isUrlEncodedMediaType } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9105,7 +9135,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "json",
         "title": "`json`",
-        "text": "**Import:** `import { json } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { json } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9119,7 +9149,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "jsonbodyoptions",
         "title": "`JsonBodyOptions`",
-        "text": "**Import:** `import type { JsonBodyOptions } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { JsonBodyOptions } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9130,7 +9160,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "jsonresponse",
         "title": "`jsonResponse`",
-        "text": "**Import:** `import { jsonResponse } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { jsonResponse } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9144,7 +9174,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "methodnotallowederror",
         "title": "`MethodNotAllowedError`",
-        "text": "**Import:** `import { MethodNotAllowedError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { MethodNotAllowedError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9155,7 +9185,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "middlewarecontinuationerror",
         "title": "`MiddlewareContinuationError`",
-        "text": "**Import:** `import { MiddlewareContinuationError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { MiddlewareContinuationError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9169,7 +9199,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "middlewarecontinuationfailure",
         "title": "`MiddlewareContinuationFailure`",
-        "text": "**Import:** `import type { MiddlewareContinuationFailure } from \"@rovixjs-internal/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MiddlewareContinuationFailure } from \"@rovixjs/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `MiddlewareContinuationError` · `composeMiddleware`"
@@ -9177,7 +9207,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "middlewarenext",
         "title": "`MiddlewareNext`",
-        "text": "**Import:** `import type { MiddlewareNext } from \"@rovixjs-internal/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MiddlewareNext } from \"@rovixjs/http\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `HttpMiddleware` · `composeMiddleware` · `MiddlewareContinuationError`"
@@ -9185,7 +9215,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "multipartbodyoptions",
         "title": "`MultipartBodyOptions`",
-        "text": "**Import:** `import type { MultipartBodyOptions } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MultipartBodyOptions } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `readMultipartBody` · `MultipartOptions` · `BodyReaderOptions`"
@@ -9193,7 +9223,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "multipartdata",
         "title": "`MultipartData`",
-        "text": "**Import:** `import type { MultipartData } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MultipartData } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9204,7 +9234,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "multipartfile",
         "title": "`MultipartFile`",
-        "text": "**Import:** `import type { MultipartFile } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MultipartFile } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9215,7 +9245,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "multipartoptions",
         "title": "`MultipartOptions`",
-        "text": "**Import:** `import type { MultipartOptions } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MultipartOptions } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9226,7 +9256,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "notfounderror",
         "title": "`NotFoundError`",
-        "text": "**Import:** `import { NotFoundError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { NotFoundError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9240,7 +9270,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "parsebodyoptions",
         "title": "`ParseBodyOptions`",
-        "text": "**Import:** `import type { ParseBodyOptions } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ParseBodyOptions } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9251,7 +9281,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "parsedmediatype",
         "title": "`ParsedMediaType`",
-        "text": "**Import:** `import type { ParsedMediaType } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ParsedMediaType } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9262,7 +9292,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "parsemediatype",
         "title": "`parseMediaType`",
-        "text": "**Import:** `import { parseMediaType } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { parseMediaType } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9273,7 +9303,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "parsemultipartbuffer",
         "title": "`parseMultipartBuffer`",
-        "text": "**Import:** `import { parseMultipartBuffer } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { parseMultipartBuffer } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9287,7 +9317,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "parsequerystring",
         "title": "`parseQueryString`",
-        "text": "**Import:** `import { parseQueryString } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { parseQueryString } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9301,7 +9331,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "parserequestbody",
         "title": "`parseRequestBody`",
-        "text": "**Import:** `import { parseRequestBody } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { parseRequestBody } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9315,7 +9345,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "payloadtoolargeerror",
         "title": "`PayloadTooLargeError`",
-        "text": "**Import:** `import { PayloadTooLargeError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { PayloadTooLargeError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9326,7 +9356,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "problemdetails",
         "title": "`ProblemDetails`",
-        "text": "**Import:** `import type { ProblemDetails } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ProblemDetails } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9337,7 +9367,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "readbodybuffer",
         "title": "`readBodyBuffer`",
-        "text": "**Import:** `import { readBodyBuffer } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { readBodyBuffer } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9348,7 +9378,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "readjsonbody",
         "title": "`readJsonBody`",
-        "text": "**Import:** `import { readJsonBody } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { readJsonBody } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9362,7 +9392,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "readmultipartbody",
         "title": "`readMultipartBody`",
-        "text": "**Import:** `import { readMultipartBody } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { readMultipartBody } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9376,7 +9406,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "readtextbody",
         "title": "`readTextBody`",
-        "text": "**Import:** `import { readTextBody } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { readTextBody } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9387,7 +9417,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "readurlencodedbody",
         "title": "`readUrlEncodedBody`",
-        "text": "**Import:** `import { readUrlEncodedBody } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { readUrlEncodedBody } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9401,7 +9431,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "redirect",
         "title": "`redirect`",
-        "text": "**Import:** `import { redirect } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { redirect } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9415,7 +9445,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "redirectresponse",
         "title": "`redirectResponse`",
-        "text": "**Import:** `import { redirectResponse } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { redirectResponse } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9429,7 +9459,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "requesttimeouterror",
         "title": "`RequestTimeoutError`",
-        "text": "**Import:** `import { RequestTimeoutError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { RequestTimeoutError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9440,7 +9470,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "resolvehttpserverconfiguration",
         "title": "`resolveHttpServerConfiguration`",
-        "text": "**Import:** `import { resolveHttpServerConfiguration } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { resolveHttpServerConfiguration } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9454,7 +9484,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "sanitizefilename",
         "title": "`sanitizeFilename`",
-        "text": "**Import:** `import { sanitizeFilename } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { sanitizeFilename } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9468,7 +9498,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "serviceunavailableerror",
         "title": "`ServiceUnavailableError`",
-        "text": "**Import:** `import { ServiceUnavailableError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ServiceUnavailableError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9479,7 +9509,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "setcachedbody",
         "title": "`setCachedBody`",
-        "text": "**Import:** `import { setCachedBody } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { setCachedBody } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9490,7 +9520,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "text",
         "title": "`text`",
-        "text": "**Import:** `import { text } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { text } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9504,7 +9534,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "textbodyoptions",
         "title": "`TextBodyOptions`",
-        "text": "**Import:** `import type { TextBodyOptions } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { TextBodyOptions } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9515,7 +9545,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "textresponse",
         "title": "`textResponse`",
-        "text": "**Import:** `import { textResponse } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { textResponse } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9529,7 +9559,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "toomanyrequestserror",
         "title": "`TooManyRequestsError`",
-        "text": "**Import:** `import { TooManyRequestsError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { TooManyRequestsError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9540,7 +9570,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "unauthorizederror",
         "title": "`UnauthorizedError`",
-        "text": "**Import:** `import { UnauthorizedError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { UnauthorizedError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9554,7 +9584,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "unprocessableentityerror",
         "title": "`UnprocessableEntityError`",
-        "text": "**Import:** `import { UnprocessableEntityError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { UnprocessableEntityError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9565,7 +9595,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "unsupportedmediatypeerror",
         "title": "`UnsupportedMediaTypeError`",
-        "text": "**Import:** `import { UnsupportedMediaTypeError } from \"@rovixjs-internal/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { UnsupportedMediaTypeError } from \"@rovixjs/http\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9576,7 +9606,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "urlencodedbodyoptions",
         "title": "`UrlEncodedBodyOptions`",
-        "text": "**Import:** `import type { UrlEncodedBodyOptions } from \"@rovixjs-internal/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { UrlEncodedBodyOptions } from \"@rovixjs/http\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9587,7 +9617,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "validatemultipartboundary",
         "title": "`validateMultipartBoundary`",
-        "text": "**Import:** `import { validateMultipartBoundary } from \"@rovixjs-internal/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { validateMultipartBoundary } from \"@rovixjs/http\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9596,17 +9626,17 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Related APIs:** `readMultipartBody` · `parseMultipartBuffer`"
       },
       {
-        "id": "@rovixjs-internalrouter",
-        "title": "`@rovixjs-internal/router`",
+        "id": "@rovixjsrouter",
+        "title": "`@rovixjs/router`",
         "text": "Radix-trie HTTP router, controller registration, route groups, parameters, and RouteContext helpers. Total AST-verified exports: **69** (**34** canonical, **35** re-exports)."
       },
       {
-        "text": "**Re-exports from Upstream Packages (35):** `@rovixjs-internal/router` convenience-exports these symbols directly from their canonical packages above so callers can import from a single entry point without duplicating AP"
+        "text": "**Re-exports from Upstream Packages (35):** `@rovixjs/router` convenience-exports these symbols directly from their canonical packages above so callers can import from a single entry point without duplicating API definit"
       },
       {
         "id": "classconstructor",
         "title": "`ClassConstructor`",
-        "text": "**Import:** `import type { ClassConstructor } from \"@rovixjs-internal/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ClassConstructor } from \"@rovixjs/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `registerController` · `defineController` · `ControllerOptions`"
@@ -9614,7 +9644,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "controllerdefinitionbrand",
         "title": "`CONTROLLER_DEFINITION_BRAND`",
-        "text": "**Import:** `import { CONTROLLER_DEFINITION_BRAND } from \"@rovixjs-internal/router\";` • **Kind:** `const` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { CONTROLLER_DEFINITION_BRAND } from \"@rovixjs/router\";` • **Kind:** `const` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ControllerDefinition` · `defineController` · `registerController`"
@@ -9622,7 +9652,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "controlleractiondefinition",
         "title": "`ControllerActionDefinition`",
-        "text": "**Import:** `import type { ControllerActionDefinition } from \"@rovixjs-internal/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ControllerActionDefinition } from \"@rovixjs/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ControllerActionMap` · `ControllerActionOptions`"
@@ -9630,7 +9660,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "controlleractionmap",
         "title": "`ControllerActionMap`",
-        "text": "**Import:** `import type { ControllerActionMap } from \"@rovixjs-internal/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ControllerActionMap } from \"@rovixjs/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ControllerActionDefinition` · `ControllerOptions` · `defineController`"
@@ -9638,7 +9668,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "controlleractionoptions",
         "title": "`ControllerActionOptions`",
-        "text": "**Import:** `import type { ControllerActionOptions } from \"@rovixjs-internal/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ControllerActionOptions } from \"@rovixjs/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9649,7 +9679,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "controllerdefinition",
         "title": "`ControllerDefinition`",
-        "text": "**Import:** `import type { ControllerDefinition } from \"@rovixjs-internal/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ControllerDefinition } from \"@rovixjs/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9660,7 +9690,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "controlleroptions",
         "title": "`ControllerOptions`",
-        "text": "**Import:** `import type { ControllerOptions } from \"@rovixjs-internal/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ControllerOptions } from \"@rovixjs/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9671,7 +9701,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createrouter",
         "title": "`createRouter`",
-        "text": "**Import:** `import { createRouter } from \"@rovixjs-internal/router\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createRouter } from \"@rovixjs/router\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9685,7 +9715,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaulthandlercontext",
         "title": "`DefaultHandlerContext`",
-        "text": "**Import:** `import { DefaultHandlerContext } from \"@rovixjs-internal/router\";` • **Kind:** `class` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { DefaultHandlerContext } from \"@rovixjs/router\";` • **Kind:** `class` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9699,7 +9729,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "definecontroller",
         "title": "`defineController`",
-        "text": "**Import:** `import { defineController } from \"@rovixjs-internal/router\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { defineController } from \"@rovixjs/router\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9713,7 +9743,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "extractparamnames",
         "title": "`ExtractParamNames`",
-        "text": "**Import:** `import type { ExtractParamNames } from \"@rovixjs-internal/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ExtractParamNames } from \"@rovixjs/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ExtractRouteParams`"
@@ -9721,7 +9751,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "extractrouteparams",
         "title": "`ExtractRouteParams`",
-        "text": "**Import:** `import type { ExtractRouteParams } from \"@rovixjs-internal/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ExtractRouteParams } from \"@rovixjs/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ExtractParamNames` · `RouteParameters` · `RouteRegistry`"
@@ -9729,7 +9759,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "handlercontext",
         "title": "`HandlerContext`",
-        "text": "**Import:** `import type { HandlerContext } from \"@rovixjs-internal/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HandlerContext } from \"@rovixjs/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `RouteContext` · `RouteHandler` · `RouteMiddleware`"
@@ -9737,7 +9767,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "httprouter",
         "title": "`HttpRouter`",
-        "text": "**Import:** `import type { HttpRouter } from \"@rovixjs-internal/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HttpRouter } from \"@rovixjs/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9748,7 +9778,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "registercontroller",
         "title": "`registerController`",
-        "text": "**Import:** `import { registerController } from \"@rovixjs-internal/router\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { registerController } from \"@rovixjs/router\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9762,7 +9792,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routeconflicterror",
         "title": "`RouteConflictError`",
-        "text": "**Import:** `import { RouteConflictError } from \"@rovixjs-internal/router\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { RouteConflictError } from \"@rovixjs/router\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9776,7 +9806,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routecontext",
         "title": "`RouteContext`",
-        "text": "**Import:** `import type { RouteContext } from \"@rovixjs-internal/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RouteContext } from \"@rovixjs/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9787,7 +9817,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routedefinitionerror",
         "title": "`RouteDefinitionError`",
-        "text": "**Import:** `import { RouteDefinitionError } from \"@rovixjs-internal/router\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { RouteDefinitionError } from \"@rovixjs/router\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9798,7 +9828,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routegroupoptions",
         "title": "`RouteGroupOptions`",
-        "text": "**Import:** `import type { RouteGroupOptions } from \"@rovixjs-internal/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RouteGroupOptions } from \"@rovixjs/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9809,7 +9839,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routehandler",
         "title": "`RouteHandler`",
-        "text": "**Import:** `import type { RouteHandler } from \"@rovixjs-internal/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RouteHandler } from \"@rovixjs/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `HandlerContext` · `RouteMiddleware` · `RouteRegistry`"
@@ -9817,7 +9847,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routeinfo",
         "title": "`RouteInfo`",
-        "text": "**Import:** `import type { RouteInfo } from \"@rovixjs-internal/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RouteInfo } from \"@rovixjs/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9828,7 +9858,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routematch",
         "title": "`RouteMatch`",
-        "text": "**Import:** `import type { RouteMatch } from \"@rovixjs-internal/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RouteMatch } from \"@rovixjs/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9839,7 +9869,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routemetadata",
         "title": "`RouteMetadata`",
-        "text": "**Import:** `import type { RouteMetadata } from \"@rovixjs-internal/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RouteMetadata } from \"@rovixjs/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9850,7 +9880,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routemethodnotallowedhandler",
         "title": "`RouteMethodNotAllowedHandler`",
-        "text": "**Import:** `import type { RouteMethodNotAllowedHandler } from \"@rovixjs-internal/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RouteMethodNotAllowedHandler } from \"@rovixjs/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `RouterOptions` · `createRouter`"
@@ -9858,7 +9888,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routemiddleware",
         "title": "`RouteMiddleware`",
-        "text": "**Import:** `import type { RouteMiddleware } from \"@rovixjs-internal/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RouteMiddleware } from \"@rovixjs/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `HttpMiddleware` · `HandlerContext` · `RouteRegistry`"
@@ -9866,7 +9896,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routeparameters",
         "title": "`RouteParameters`",
-        "text": "**Import:** `import type { RouteParameters } from \"@rovixjs-internal/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RouteParameters } from \"@rovixjs/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `RouteParameterValue` · `ExtractRouteParams` · `RouteMatch`"
@@ -9874,7 +9904,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routeparametervalue",
         "title": "`RouteParameterValue`",
-        "text": "**Import:** `import type { RouteParameterValue } from \"@rovixjs-internal/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RouteParameterValue } from \"@rovixjs/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `RouteParameters` · `ExtractRouteParams`"
@@ -9882,7 +9912,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routeregistrationoptions",
         "title": "`RouteRegistrationOptions`",
-        "text": "**Import:** `import type { RouteRegistrationOptions } from \"@rovixjs-internal/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RouteRegistrationOptions } from \"@rovixjs/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9893,7 +9923,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routeregistry",
         "title": "`RouteRegistry`",
-        "text": "**Import:** `import type { RouteRegistry } from \"@rovixjs-internal/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RouteRegistry } from \"@rovixjs/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9904,7 +9934,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routerequesttargeterror",
         "title": "`RouteRequestTargetError`",
-        "text": "**Import:** `import { RouteRequestTargetError } from \"@rovixjs-internal/router\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { RouteRequestTargetError } from \"@rovixjs/router\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9915,7 +9945,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routererror",
         "title": "`RouterError`",
-        "text": "**Import:** `import { RouterError } from \"@rovixjs-internal/router\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { RouterError } from \"@rovixjs/router\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -9929,7 +9959,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "routeroptions",
         "title": "`RouterOptions`",
-        "text": "**Import:** `import type { RouterOptions } from \"@rovixjs-internal/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RouterOptions } from \"@rovixjs/router\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -9940,7 +9970,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "standardhttpmethods",
         "title": "`STANDARD_HTTP_METHODS`",
-        "text": "**Import:** `import { STANDARD_HTTP_METHODS } from \"@rovixjs-internal/router\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { STANDARD_HTTP_METHODS } from \"@rovixjs/router\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `StandardHttpMethod` · `RouteRegistry`"
@@ -9948,23 +9978,23 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "standardhttpmethod",
         "title": "`StandardHttpMethod`",
-        "text": "**Import:** `import type { StandardHttpMethod } from \"@rovixjs-internal/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { StandardHttpMethod } from \"@rovixjs/router\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `STANDARD_HTTP_METHODS`"
       },
       {
-        "id": "@rovixjs-internalnode",
-        "title": "`@rovixjs-internal/node`",
+        "id": "@rovixjsnode",
+        "title": "`@rovixjs/node`",
         "text": "Native Node.js HTTP server adapter and unified createNodeHttpApplication runtime. Total AST-verified exports: **104** (**11** canonical, **93** re-exports)."
       },
       {
-        "text": "**Re-exports from Upstream Packages (93):** `@rovixjs-internal/node` convenience-exports these symbols directly from their canonical packages above so callers can import from a single entry point without duplicating API "
+        "text": "**Re-exports from Upstream Packages (93):** `@rovixjs/node` convenience-exports these symbols directly from their canonical packages above so callers can import from a single entry point without duplicating API definitio"
       },
       {
         "id": "createapplication",
         "title": "`createApplication`",
-        "text": "**Import:** `import { createApplication } from \"@rovixjs-internal/node\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createApplication } from \"@rovixjs/node\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Example:**"
@@ -9975,7 +10005,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createnodehttpapplication",
         "title": "`createNodeHttpApplication`",
-        "text": "**Import:** `import { createNodeHttpApplication } from \"@rovixjs-internal/node\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createNodeHttpApplication } from \"@rovixjs/node\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -9989,7 +10019,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createnodehttpserver",
         "title": "`createNodeHttpServer`",
-        "text": "**Import:** `import { createNodeHttpServer } from \"@rovixjs-internal/node\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createNodeHttpServer } from \"@rovixjs/node\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10003,7 +10033,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "nodehttpapplication",
         "title": "`NodeHttpApplication`",
-        "text": "**Import:** `import type { NodeHttpApplication } from \"@rovixjs-internal/node\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { NodeHttpApplication } from \"@rovixjs/node\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10014,7 +10044,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "nodehttpapplicationhttpoptions",
         "title": "`NodeHttpApplicationHttpOptions`",
-        "text": "**Import:** `import type { NodeHttpApplicationHttpOptions } from \"@rovixjs-internal/node\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { NodeHttpApplicationHttpOptions } from \"@rovixjs/node\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10025,7 +10055,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "nodehttpapplicationoptions",
         "title": "`NodeHttpApplicationOptions`",
-        "text": "**Import:** `import type { NodeHttpApplicationOptions } from \"@rovixjs-internal/node\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { NodeHttpApplicationOptions } from \"@rovixjs/node\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10036,7 +10066,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "nodehttperrorhandler",
         "title": "`NodeHttpErrorHandler`",
-        "text": "**Import:** `import type { NodeHttpErrorHandler } from \"@rovixjs-internal/node\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { NodeHttpErrorHandler } from \"@rovixjs/node\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `HttpErrorHandler` · `NodeHttpRequest` · `createHttpErrorHandler`"
@@ -10044,7 +10074,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "nodehttphandler",
         "title": "`NodeHttpHandler`",
-        "text": "**Import:** `import type { NodeHttpHandler } from \"@rovixjs-internal/node\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { NodeHttpHandler } from \"@rovixjs/node\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `HttpHandler` · `NodeHttpRequest` · `NodeHttpServerOptions`"
@@ -10052,7 +10082,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "nodehttprequest",
         "title": "`NodeHttpRequest`",
-        "text": "**Import:** `import type { NodeHttpRequest } from \"@rovixjs-internal/node\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { NodeHttpRequest } from \"@rovixjs/node\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10063,7 +10093,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "nodehttpserveradapter",
         "title": "`NodeHttpServerAdapter`",
-        "text": "**Import:** `import type { NodeHttpServerAdapter } from \"@rovixjs-internal/node\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { NodeHttpServerAdapter } from \"@rovixjs/node\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10074,7 +10104,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "nodehttpserveroptions",
         "title": "`NodeHttpServerOptions`",
-        "text": "**Import:** `import type { NodeHttpServerOptions } from \"@rovixjs-internal/node\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { NodeHttpServerOptions } from \"@rovixjs/node\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10098,8 +10128,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "rateLimit"
     ],
     "symbols": [
-      "@rovixjs-internal/validation",
-      "@rovixjs-internal/security",
+      "@rovixjs/validation",
+      "@rovixjs/security",
       "compilevalidator",
       "[compilevalidator](#compilevalidator)",
       "createvalidationmiddleware",
@@ -10131,13 +10161,13 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "[validationschema](#validationschema)",
       "validatorfunction",
       "[validatorfunction](#validatorfunction)",
-      "import { compilevalidator } from \"@rovixjs-internal/validation\";",
+      "import { compilevalidator } from \"@rovixjs/validation\";",
       "function",
       "validator",
       "options",
-      "import { getvalidateddata } from \"@rovixjs-internal/validation\";",
+      "import { getvalidateddata } from \"@rovixjs/validation\";",
       "context",
-      "import { isstandardschema } from \"@rovixjs-internal/validation\";",
+      "import { isstandardschema } from \"@rovixjs/validation\";",
       "value",
       "interface",
       "body",
@@ -10145,16 +10175,24 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "headers",
       "params",
       "query",
+      "import type { schemavalidator } from \"@rovixjs/validation\";",
       "type",
+      "import type { standardschemav1 } from \"@rovixjs/validation\";",
       "\"~standard\"",
       "message",
       "path",
-      "import { validaterequest } from \"@rovixjs-internal/validation\";",
-      "import { validationerror } from \"@rovixjs-internal/validation\";",
+      "import type { validatedcontext } from \"@rovixjs/validation\";",
+      "import type { validatedrequestdata } from \"@rovixjs/validation\";",
+      "import { validaterequest } from \"@rovixjs/validation\";",
+      "import { validationerror } from \"@rovixjs/validation\";",
       "class",
       "issues",
+      "import type { validationissue } from \"@rovixjs/validation\";",
       "code",
+      "import type { validationresult } from \"@rovixjs/validation\";",
+      "import type { validationschema } from \"@rovixjs/validation\";",
       "validate",
+      "import type { validatorfunction } from \"@rovixjs/validation\";",
       "compileproxytrust",
       "[compileproxytrust](#compileproxytrust)",
       "compilesecurityheaders",
@@ -10212,56 +10250,69 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "securitypresetoptions",
       "[securitypresetoptions](#securitypresetoptions)",
       "stricttransportsecurityoptions",
-      "import { compileproxytrust } from \"@rovixjs-internal/security\";",
+      "import { compileproxytrust } from \"@rovixjs/security\";",
       "config",
+      "import { compilesecurityheaders } from \"@rovixjs/security\";",
       "directives",
       "reportonly",
-      "import { cors } from \"@rovixjs-internal/security\";",
-      "import type { corsoptions } from \"@rovixjs-internal/security\";",
+      "import { cors } from \"@rovixjs/security\";",
+      "import type { corsoptions } from \"@rovixjs/security\";",
       "allowedheaders",
       "credentials",
       "exposedheaders",
       "maxage",
       "methods",
       "origin",
-      "import type { corsorigin } from \"@rovixjs-internal/security\";",
-      "import { csrf } from \"@rovixjs-internal/security\";",
+      "import type { corsorigin } from \"@rovixjs/security\";",
+      "import { csrf } from \"@rovixjs/security\";",
+      "import type { csrfcookieoptions } from \"@rovixjs/security\";",
       "domain",
       "httponly",
       "name",
       "samesite",
       "secure",
-      "import type { csrfoptions } from \"@rovixjs-internal/security\";",
+      "import type { csrfoptions } from \"@rovixjs/security\";",
       "cookie",
       "gettoken",
       "ignoredmethods",
+      "import { defaultmaxbodybytes } from \"@rovixjs/security\";",
       "const",
-      "import { generatecsrftoken } from \"@rovixjs-internal/security\";",
+      "import { defaultsecurityheaders } from \"@rovixjs/security\";",
+      "import { generatecsrftoken } from \"@rovixjs/security\";",
+      "import { memoryratelimitstore } from \"@rovixjs/security\";",
       "cleanupintervalms",
       "increment",
       "reset",
       "dispose",
+      "import type { proxytrustconfig } from \"@rovixjs/security\";",
+      "import type { proxytrustoptions } from \"@rovixjs/security\";",
       "trustproxy",
-      "import { ratelimit } from \"@rovixjs-internal/security\";",
+      "import { ratelimit } from \"@rovixjs/security\";",
+      "import type { ratelimitoptions } from \"@rovixjs/security\";",
       "keygenerator",
       "maxrequests",
       "skip",
       "store",
       "windowms",
+      "import type { ratelimitresult } from \"@rovixjs/security\";",
       "islimited",
       "limit",
       "remaining",
       "resetms",
-      "import { readbody } from \"@rovixjs-internal/security\";",
+      "import type { ratelimitstore } from \"@rovixjs/security\";",
+      "import { readbody } from \"@rovixjs/security\";",
       "request",
+      "import type { readbodyoptions } from \"@rovixjs/security\";",
       "maxbytes",
-      "import { readjsonbody } from \"@rovixjs-internal/security\";",
-      "import { readtextbody } from \"@rovixjs-internal/security\";",
-      "import { requesttimeout } from \"@rovixjs-internal/security\";",
+      "import { readjsonbody } from \"@rovixjs/security\";",
+      "import { readtextbody } from \"@rovixjs/security\";",
+      "import { requesttimeout } from \"@rovixjs/security\";",
       "timeoutms",
-      "import { resolveclientip } from \"@rovixjs-internal/security\";",
+      "import { resolveclientip } from \"@rovixjs/security\";",
       "trustconfig",
-      "import { securityheaders } from \"@rovixjs-internal/security\";",
+      "import { resolveclientprotocol } from \"@rovixjs/security\";",
+      "import { securityheaders } from \"@rovixjs/security\";",
+      "import type { securityheadersoptions } from \"@rovixjs/security\";",
       "contentsecuritypolicy",
       "crossoriginembedderpolicy",
       "crossoriginopenerpolicy",
@@ -10274,7 +10325,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "referrerpolicy",
       "stricttransportsecurity",
       "xcontenttypeoptions",
-      "import { securitypreset } from \"@rovixjs-internal/security\";",
+      "import { securitypreset } from \"@rovixjs/security\";",
+      "import type { securitypresetoptions } from \"@rovixjs/security\";",
       "includesubdomains",
       "preload"
     ],
@@ -10284,14 +10336,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "title": "Packages Covered"
       },
       {
-        "id": "@rovixjs-internalvalidation",
-        "title": "`@rovixjs-internal/validation`",
+        "id": "@rovixjsvalidation",
+        "title": "`@rovixjs/validation`",
         "text": "Standard Schema v1 compiler, validation middleware, getValidatedData, and ValidationError. Total AST-verified exports: **17** (**17** canonical, **0** re-exports)."
       },
       {
         "id": "compilevalidator",
         "title": "`compileValidator`",
-        "text": "**Import:** `import { compileValidator } from \"@rovixjs-internal/validation\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { compileValidator } from \"@rovixjs/validation\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10305,7 +10357,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createvalidationmiddleware",
         "title": "`createValidationMiddleware`",
-        "text": "**Import:** `import { createValidationMiddleware } from \"@rovixjs-internal/validation\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createValidationMiddleware } from \"@rovixjs/validation\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10319,7 +10371,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getvalidateddata",
         "title": "`getValidatedData`",
-        "text": "**Import:** `import { getValidatedData } from \"@rovixjs-internal/validation\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getValidatedData } from \"@rovixjs/validation\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10333,7 +10385,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "isstandardschema",
         "title": "`isStandardSchema`",
-        "text": "**Import:** `import { isStandardSchema } from \"@rovixjs-internal/validation\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { isStandardSchema } from \"@rovixjs/validation\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10347,7 +10399,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "requestvalidationoptions",
         "title": "`RequestValidationOptions`",
-        "text": "**Import:** `import type { RequestValidationOptions } from \"@rovixjs-internal/validation\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RequestValidationOptions } from \"@rovixjs/validation\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10358,7 +10410,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "schemavalidator",
         "title": "`SchemaValidator`",
-        "text": "**Import:** `import type { SchemaValidator } from \"@rovixjs-internal/validation\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { SchemaValidator } from \"@rovixjs/validation\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `compileValidator` · `StandardSchemaV1` · `ValidationSchema` · `ValidatorFunction`"
@@ -10366,7 +10418,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "standardschemav1",
         "title": "`StandardSchemaV1`",
-        "text": "**Import:** `import type { StandardSchemaV1 } from \"@rovixjs-internal/validation\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { StandardSchemaV1 } from \"@rovixjs/validation\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10377,7 +10429,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "standardschemav1issue",
         "title": "`StandardSchemaV1Issue`",
-        "text": "**Import:** `import type { StandardSchemaV1Issue } from \"@rovixjs-internal/validation\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { StandardSchemaV1Issue } from \"@rovixjs/validation\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10388,7 +10440,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "standardschemav1result",
         "title": "`StandardSchemaV1Result`",
-        "text": "**Import:** `import type { StandardSchemaV1Result } from \"@rovixjs-internal/validation\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { StandardSchemaV1Result } from \"@rovixjs/validation\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `StandardSchemaV1` · `StandardSchemaV1Issue` · `ValidationResult`"
@@ -10396,7 +10448,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "validatedcontext",
         "title": "`ValidatedContext`",
-        "text": "**Import:** `import type { ValidatedContext } from \"@rovixjs-internal/validation\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ValidatedContext } from \"@rovixjs/validation\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `createValidationMiddleware` · `getValidatedData` · `ValidatedRequestData`"
@@ -10404,7 +10456,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "validatedrequestdata",
         "title": "`ValidatedRequestData`",
-        "text": "**Import:** `import type { ValidatedRequestData } from \"@rovixjs-internal/validation\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ValidatedRequestData } from \"@rovixjs/validation\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10415,7 +10467,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "validaterequest",
         "title": "`validateRequest`",
-        "text": "**Import:** `import { validateRequest } from \"@rovixjs-internal/validation\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { validateRequest } from \"@rovixjs/validation\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10429,7 +10481,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "validationerror",
         "title": "`ValidationError`",
-        "text": "**Import:** `import { ValidationError } from \"@rovixjs-internal/validation\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ValidationError } from \"@rovixjs/validation\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -10446,7 +10498,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "validationissue",
         "title": "`ValidationIssue`",
-        "text": "**Import:** `import type { ValidationIssue } from \"@rovixjs-internal/validation\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ValidationIssue } from \"@rovixjs/validation\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10457,7 +10509,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "validationresult",
         "title": "`ValidationResult`",
-        "text": "**Import:** `import type { ValidationResult } from \"@rovixjs-internal/validation\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ValidationResult } from \"@rovixjs/validation\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ValidationIssue` · `ValidationSchema` · `compileValidator`"
@@ -10465,7 +10517,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "validationschema",
         "title": "`ValidationSchema`",
-        "text": "**Import:** `import type { ValidationSchema } from \"@rovixjs-internal/validation\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ValidationSchema } from \"@rovixjs/validation\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10476,20 +10528,20 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "validatorfunction",
         "title": "`ValidatorFunction`",
-        "text": "**Import:** `import type { ValidatorFunction } from \"@rovixjs-internal/validation\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ValidatorFunction } from \"@rovixjs/validation\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `SchemaValidator` · `compileValidator`"
       },
       {
-        "id": "@rovixjs-internalsecurity",
-        "title": "`@rovixjs-internal/security`",
+        "id": "@rovixjssecurity",
+        "title": "`@rovixjs/security`",
         "text": "Defense-in-depth securityPreset, CSP/HSTS headers, CORS, CSRF, rate limiting, and proxy trust utilities. Total AST-verified exports: **31** (**31** canonical, **0** re-exports)."
       },
       {
         "id": "compileproxytrust",
         "title": "`compileProxyTrust`",
-        "text": "**Import:** `import { compileProxyTrust } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { compileProxyTrust } from \"@rovixjs/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10503,7 +10555,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "compilesecurityheaders",
         "title": "`compileSecurityHeaders`",
-        "text": "**Import:** `import { compileSecurityHeaders } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { compileSecurityHeaders } from \"@rovixjs/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10517,7 +10569,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "contentsecuritypolicyoptions",
         "title": "`ContentSecurityPolicyOptions`",
-        "text": "**Import:** `import type { ContentSecurityPolicyOptions } from \"@rovixjs-internal/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ContentSecurityPolicyOptions } from \"@rovixjs/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10528,7 +10580,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "cors",
         "title": "`cors`",
-        "text": "**Import:** `import { cors } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { cors } from \"@rovixjs/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10542,7 +10594,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "corsoptions",
         "title": "`CorsOptions`",
-        "text": "**Import:** `import type { CorsOptions } from \"@rovixjs-internal/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { CorsOptions } from \"@rovixjs/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10553,7 +10605,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "corsorigin",
         "title": "`CorsOrigin`",
-        "text": "**Import:** `import type { CorsOrigin } from \"@rovixjs-internal/security\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { CorsOrigin } from \"@rovixjs/security\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `cors` · `CorsOptions`"
@@ -10561,7 +10613,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "csrf",
         "title": "`csrf`",
-        "text": "**Import:** `import { csrf } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { csrf } from \"@rovixjs/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10575,7 +10627,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "csrfcookieoptions",
         "title": "`CsrfCookieOptions`",
-        "text": "**Import:** `import type { CsrfCookieOptions } from \"@rovixjs-internal/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { CsrfCookieOptions } from \"@rovixjs/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10586,7 +10638,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "csrfoptions",
         "title": "`CsrfOptions`",
-        "text": "**Import:** `import type { CsrfOptions } from \"@rovixjs-internal/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { CsrfOptions } from \"@rovixjs/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10597,7 +10649,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaultmaxbodybytes",
         "title": "`defaultMaxBodyBytes`",
-        "text": "**Import:** `import { defaultMaxBodyBytes } from \"@rovixjs-internal/security\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { defaultMaxBodyBytes } from \"@rovixjs/security\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ReadBodyOptions` · `readBody` · `readTextBody` · `readJsonBody`"
@@ -10605,7 +10657,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaultsecurityheaders",
         "title": "`defaultSecurityHeaders`",
-        "text": "**Import:** `import { defaultSecurityHeaders } from \"@rovixjs-internal/security\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { defaultSecurityHeaders } from \"@rovixjs/security\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `compileSecurityHeaders` · `securityHeaders` · `SecurityHeadersOptions`"
@@ -10613,7 +10665,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generatecsrftoken",
         "title": "`generateCsrfToken`",
-        "text": "**Import:** `import { generateCsrfToken } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { generateCsrfToken } from \"@rovixjs/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Example:**"
@@ -10624,7 +10676,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "memoryratelimitstore",
         "title": "`MemoryRateLimitStore`",
-        "text": "**Import:** `import { MemoryRateLimitStore } from \"@rovixjs-internal/security\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { MemoryRateLimitStore } from \"@rovixjs/security\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -10641,7 +10693,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "proxytrustconfig",
         "title": "`ProxyTrustConfig`",
-        "text": "**Import:** `import type { ProxyTrustConfig } from \"@rovixjs-internal/security\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ProxyTrustConfig } from \"@rovixjs/security\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ProxyTrustOptions` · `compileProxyTrust` · `resolveClientIp` · `resolveClientProtocol`"
@@ -10649,7 +10701,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "proxytrustoptions",
         "title": "`ProxyTrustOptions`",
-        "text": "**Import:** `import type { ProxyTrustOptions } from \"@rovixjs-internal/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ProxyTrustOptions } from \"@rovixjs/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10660,7 +10712,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "ratelimit",
         "title": "`rateLimit`",
-        "text": "**Import:** `import { rateLimit } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { rateLimit } from \"@rovixjs/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10674,7 +10726,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "ratelimitoptions",
         "title": "`RateLimitOptions`",
-        "text": "**Import:** `import type { RateLimitOptions } from \"@rovixjs-internal/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RateLimitOptions } from \"@rovixjs/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10685,7 +10737,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "ratelimitresult",
         "title": "`RateLimitResult`",
-        "text": "**Import:** `import type { RateLimitResult } from \"@rovixjs-internal/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RateLimitResult } from \"@rovixjs/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10696,7 +10748,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "ratelimitstore",
         "title": "`RateLimitStore`",
-        "text": "**Import:** `import type { RateLimitStore } from \"@rovixjs-internal/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RateLimitStore } from \"@rovixjs/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10707,7 +10759,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "readbody",
         "title": "`readBody`",
-        "text": "**Import:** `import { readBody } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { readBody } from \"@rovixjs/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10718,7 +10770,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "readbodyoptions",
         "title": "`ReadBodyOptions`",
-        "text": "**Import:** `import type { ReadBodyOptions } from \"@rovixjs-internal/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ReadBodyOptions } from \"@rovixjs/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10729,7 +10781,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "readjsonbody",
         "title": "`readJsonBody`",
-        "text": "**Import:** `import { readJsonBody } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { readJsonBody } from \"@rovixjs/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10740,7 +10792,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "readtextbody",
         "title": "`readTextBody`",
-        "text": "**Import:** `import { readTextBody } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { readTextBody } from \"@rovixjs/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10751,7 +10803,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "requesttimeout",
         "title": "`requestTimeout`",
-        "text": "**Import:** `import { requestTimeout } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { requestTimeout } from \"@rovixjs/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10765,7 +10817,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "resolveclientip",
         "title": "`resolveClientIp`",
-        "text": "**Import:** `import { resolveClientIp } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { resolveClientIp } from \"@rovixjs/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10779,7 +10831,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "resolveclientprotocol",
         "title": "`resolveClientProtocol`",
-        "text": "**Import:** `import { resolveClientProtocol } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { resolveClientProtocol } from \"@rovixjs/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10793,7 +10845,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "securityheaders",
         "title": "`securityHeaders`",
-        "text": "**Import:** `import { securityHeaders } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { securityHeaders } from \"@rovixjs/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10807,7 +10859,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "securityheadersoptions",
         "title": "`SecurityHeadersOptions`",
-        "text": "**Import:** `import type { SecurityHeadersOptions } from \"@rovixjs-internal/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { SecurityHeadersOptions } from \"@rovixjs/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10818,7 +10870,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "securitypreset",
         "title": "`securityPreset`",
-        "text": "**Import:** `import { securityPreset } from \"@rovixjs-internal/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { securityPreset } from \"@rovixjs/security\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -10832,7 +10884,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "securitypresetoptions",
         "title": "`SecurityPresetOptions`",
-        "text": "**Import:** `import type { SecurityPresetOptions } from \"@rovixjs-internal/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { SecurityPresetOptions } from \"@rovixjs/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10843,7 +10895,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "stricttransportsecurityoptions",
         "title": "`StrictTransportSecurityOptions`",
-        "text": "**Import:** `import type { StrictTransportSecurityOptions } from \"@rovixjs-internal/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { StrictTransportSecurityOptions } from \"@rovixjs/security\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -10867,10 +10919,10 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "DatabaseRegistry"
     ],
     "symbols": [
-      "@rovixjs-internal/database",
-      "@rovixjs-internal/db-drizzle",
-      "@rovixjs-internal/db-prisma",
-      "@rovixjs-internal/db-mongoose",
+      "@rovixjs/database",
+      "@rovixjs/db-drizzle",
+      "@rovixjs/db-prisma",
+      "@rovixjs/db-mongoose",
       "aggregatedatabasehealth",
       "cleardatabasetokencache",
       "createdatabaseconnection",
@@ -10948,7 +11000,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "status",
       "timestamp",
       "totalconnections",
+      "import { cleardatabasetokencache } from \"@rovixjs/database\";",
       "function",
+      "import { createdatabaseconnection } from \"@rovixjs/database\";",
       "options",
       "client",
       "close",
@@ -10956,46 +11010,71 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "kind",
       "name",
       "ping",
+      "import { createdatabasefeature } from \"@rovixjs/database\";",
+      "import { createdatabasehealthcheck } from \"@rovixjs/database\";",
       "connection",
+      "import { createdatabasehealthchecker } from \"@rovixjs/database\";",
+      "import { createdatabaseregistry } from \"@rovixjs/database\";",
+      "import { createdatabasetoken } from \"@rovixjs/database\";",
+      "import { createmockdatabaseadapter } from \"@rovixjs/database\";",
       "adapteroptions",
+      "import { createunavailableconnection } from \"@rovixjs/database\";",
       "adaptername",
       "cause",
+      "import type { databaseadapter } from \"@rovixjs/database\";",
       "connect",
+      "import type { databaseconnection } from \"@rovixjs/database\";",
       "state",
+      "import { databaseconnectionerror } from \"@rovixjs/database\";",
       "class",
       "message",
       "connecttimeoutms",
       "disconnecttimeoutms",
       "optional",
       "url",
+      "import { databasedisposalerror } from \"@rovixjs/database\";",
       "database connection \"<connectionname>\" is already registered.",
       "connectionname",
-      "import { databaseerror } from \"@rovixjs-internal/database\";",
+      "import { databaseerror } from \"@rovixjs/database\";",
       "code",
       "diagnostic",
       "todiagnostic",
+      "import type { databaseerroroptions } from \"@rovixjs/database\";",
+      "import type { databasefeatureoptions } from \"@rovixjs/database\";",
       "adapter",
       "connectiontoken",
       "global",
       "token",
+      "import type { databasehealthcheck } from \"@rovixjs/database\";",
       "check",
+      "import type { databasehealthchecker } from \"@rovixjs/database\";",
       "checkall",
+      "import type { databasehealthstatus } from \"@rovixjs/database\";",
       "details",
       "error",
       "latencyms",
       "type",
-      "import type { databasekind } from \"@rovixjs-internal/database\";",
+      "import { databaseinitializationerror } from \"@rovixjs/database\";",
+      "import type { databasekind } from \"@rovixjs/database\";",
+      "import type { databaselifecyclestate } from \"@rovixjs/database\";",
+      "import { databasenotfounderror } from \"@rovixjs/database\";",
       "database connection \"<connectionname>\" was not found.",
-      "import { databaseregistry } from \"@rovixjs-internal/database\";",
+      "import type { databaseregistration } from \"@rovixjs/database\";",
+      "import { databaseregistry } from \"@rovixjs/database\";",
       "register",
       "has",
       "get",
       "getnames",
       "clear",
       "tofeature",
+      "import type { databasetransactional } from \"@rovixjs/database\";",
       "transaction",
+      "import { definedatabasefeature } from \"@rovixjs/database\";",
       "const",
-      "import { getdatabasetoken } from \"@rovixjs-internal/database\";",
+      "import { getdatabaseconnectiontoken } from \"@rovixjs/database\";",
+      "import { getdatabasetoken } from \"@rovixjs/database\";",
+      "import type { isolationlevel } from \"@rovixjs/database\";",
+      "import type { mockdatabaseadapter } from \"@rovixjs/database\";",
       "closecalls",
       "connectcalls",
       "lastconnectedoptions",
@@ -11008,12 +11087,18 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "shouldfailclose",
       "shouldfailconnect",
       "shouldfailping",
+      "import type { mockdatabaseclient } from \"@rovixjs/database\";",
       "ismock",
       "queries",
       "query",
+      "import { normalizeconnectionname } from \"@rovixjs/database\";",
+      "import { redactdatabaseerror } from \"@rovixjs/database\";",
+      "import { redactdatabasesecrets } from \"@rovixjs/database\";",
       "text",
-      "import { redactdatabaseurl } from \"@rovixjs-internal/database\";",
+      "import { redactdatabaseurl } from \"@rovixjs/database\";",
+      "import { registerdatabaseconnection } from \"@rovixjs/database\";",
       "registerresource",
+      "import type { transactionoptions } from \"@rovixjs/database\";",
       "maxwaitms",
       "readonly",
       "timeoutms",
@@ -11041,15 +11126,22 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "getdrizzletoken",
       "[getdrizzletoken](#getdrizzletoken)",
       "isdrizzleclientavailable",
+      "import { createdrizzleadapter } from \"@rovixjs/db-drizzle\";",
       "select 1",
+      "import { createdrizzlefeature } from \"@rovixjs/db-drizzle\";",
+      "import { definedrizzlefeature } from \"@rovixjs/db-drizzle\";",
       "db",
       "datasourceurl",
       "schema",
+      "import type { drizzledatabaselike } from \"@rovixjs/db-drizzle\";",
       "$client",
       "execute",
-      "import { getdrizzleclient } from \"@rovixjs-internal/db-drizzle\";",
+      "import type { drizzlesource } from \"@rovixjs/db-drizzle\";",
+      "import { getdrizzleclient } from \"@rovixjs/db-drizzle\";",
       "container",
-      "import { getdrizzletoken } from \"@rovixjs-internal/db-drizzle\";",
+      "import { getdrizzleconnectiontoken } from \"@rovixjs/db-drizzle\";",
+      "import { getdrizzletoken } from \"@rovixjs/db-drizzle\";",
+      "import { isdrizzleclientavailable } from \"@rovixjs/db-drizzle\";",
       "createprismaadapter",
       "[createprismaadapter](#createprismaadapter)",
       "createprismafeature",
@@ -11075,15 +11167,25 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "prismaconnectionoptions",
       "prismafeatureoptions",
       "[prismafeatureoptions](#prismafeatureoptions)",
-      "import { getprismaclient } from \"@rovixjs-internal/db-prisma\";",
-      "import { getprismatoken } from \"@rovixjs-internal/db-prisma\";",
+      "import { createprismaadapter } from \"@rovixjs/db-prisma\";",
+      "import { createprismafeature } from \"@rovixjs/db-prisma\";",
+      "import { defineprismafeature } from \"@rovixjs/db-prisma\";",
+      "import { getprismaclient } from \"@rovixjs/db-prisma\";",
+      "import { getprismaconnectiontoken } from \"@rovixjs/db-prisma\";",
+      "import { getprismatoken } from \"@rovixjs/db-prisma\";",
+      "import { isprismaclientavailable } from \"@rovixjs/db-prisma\";",
+      "import type { prismaadapteroptions } from \"@rovixjs/db-prisma\";",
+      "import type { prismaclientfactory } from \"@rovixjs/db-prisma\";",
+      "import type { prismaclientlike } from \"@rovixjs/db-prisma\";",
       "$connect",
       "$disconnect",
       "$executerawunsafe",
       "$queryrawunsafe",
       "$runcommandraw",
       "$transaction",
+      "import type { prismaclientsource } from \"@rovixjs/db-prisma\";",
       "log",
+      "import type { prismafeatureoptions } from \"@rovixjs/db-prisma\";",
       "createmongooseadapter",
       "[createmongooseadapter](#createmongooseadapter)",
       "createmongoosefeature",
@@ -11120,7 +11222,15 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "registermongoosemodel",
       "[registermongoosemodel](#registermongoosemodel)",
       "registermongoosemodels",
+      "import { createmongooseadapter } from \"@rovixjs/db-mongoose\";",
+      "import { createmongoosefeature } from \"@rovixjs/db-mongoose\";",
       "modelname",
+      "import { definemongoosefeature } from \"@rovixjs/db-mongoose\";",
+      "import { getmongooseclient } from \"@rovixjs/db-mongoose\";",
+      "import { getmongoosemodel } from \"@rovixjs/db-mongoose\";",
+      "import { getmongoosemodeltoken } from \"@rovixjs/db-mongoose\";",
+      "import { getmongoosetoken } from \"@rovixjs/db-mongoose\";",
+      "import { ismongoosemodelavailable } from \"@rovixjs/db-mongoose\";",
       "model",
       "manageconnection",
       "models",
@@ -11147,6 +11257,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "sockettimeoutms",
       "user",
       "collection",
+      "import type { mongoosemodellike } from \"@rovixjs/db-mongoose\";",
       "aggregate",
       "countdocuments",
       "create",
@@ -11157,8 +11268,12 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "findone",
       "updatemany",
       "updateone",
+      "import type { mongooseschemalike } from \"@rovixjs/db-mongoose\";",
+      "import type { mongoosesource } from \"@rovixjs/db-mongoose\";",
+      "import { registermongoosemodel } from \"@rovixjs/db-mongoose\";",
       "definition.name in connection.models",
       "definition",
+      "import { registermongoosemodels } from \"@rovixjs/db-mongoose\";",
       "definitions"
     ],
     "sections": [
@@ -11167,14 +11282,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "title": "Packages Covered"
       },
       {
-        "id": "@rovixjs-internaldatabase",
-        "title": "`@rovixjs-internal/database`",
+        "id": "@rovixjsdatabase",
+        "title": "`@rovixjs/database`",
         "text": "DatabaseRegistry, DatabaseAdapter contracts, health checks, mock adapter, and credential redaction. Total AST-verified exports: **47** (**47** canonical, **0** re-exports)."
       },
       {
         "id": "aggregatedatabasehealth",
         "title": "`AggregateDatabaseHealth`",
-        "text": "**Import:** `import type { AggregateDatabaseHealth } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { AggregateDatabaseHealth } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11185,7 +11300,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "cleardatabasetokencache",
         "title": "`clearDatabaseTokenCache`",
-        "text": "**Import:** `import { clearDatabaseTokenCache } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { clearDatabaseTokenCache } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `getDatabaseToken` · `getDatabaseConnectionToken` · `createDatabaseToken`"
@@ -11193,7 +11308,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createdatabaseconnection",
         "title": "`createDatabaseConnection`",
-        "text": "**Import:** `import { createDatabaseConnection } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createDatabaseConnection } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11207,7 +11322,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createdatabaseconnectionoptions",
         "title": "`CreateDatabaseConnectionOptions`",
-        "text": "**Import:** `import type { CreateDatabaseConnectionOptions } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { CreateDatabaseConnectionOptions } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11218,7 +11333,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createdatabasefeature",
         "title": "`createDatabaseFeature`",
-        "text": "**Import:** `import { createDatabaseFeature } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createDatabaseFeature } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11232,7 +11347,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createdatabasehealthcheck",
         "title": "`createDatabaseHealthCheck`",
-        "text": "**Import:** `import { createDatabaseHealthCheck } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createDatabaseHealthCheck } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11246,7 +11361,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createdatabasehealthchecker",
         "title": "`createDatabaseHealthChecker`",
-        "text": "**Import:** `import { createDatabaseHealthChecker } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createDatabaseHealthChecker } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11260,7 +11375,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createdatabaseregistry",
         "title": "`createDatabaseRegistry`",
-        "text": "**Import:** `import { createDatabaseRegistry } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createDatabaseRegistry } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Example:**"
@@ -11271,7 +11386,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createdatabasetoken",
         "title": "`createDatabaseToken`",
-        "text": "**Import:** `import { createDatabaseToken } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createDatabaseToken } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11282,7 +11397,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createmockdatabaseadapter",
         "title": "`createMockDatabaseAdapter`",
-        "text": "**Import:** `import { createMockDatabaseAdapter } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createMockDatabaseAdapter } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11296,7 +11411,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createunavailableconnection",
         "title": "`createUnavailableConnection`",
-        "text": "**Import:** `import { createUnavailableConnection } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { createUnavailableConnection } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11307,7 +11422,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createunavailableconnectionoptions",
         "title": "`CreateUnavailableConnectionOptions`",
-        "text": "**Import:** `import type { CreateUnavailableConnectionOptions } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import type { CreateUnavailableConnectionOptions } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11318,7 +11433,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databaseadapter",
         "title": "`DatabaseAdapter`",
-        "text": "**Import:** `import type { DatabaseAdapter } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DatabaseAdapter } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11329,7 +11444,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databaseconnection",
         "title": "`DatabaseConnection`",
-        "text": "**Import:** `import type { DatabaseConnection } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DatabaseConnection } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11340,7 +11455,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databaseconnectionerror",
         "title": "`DatabaseConnectionError`",
-        "text": "**Import:** `import { DatabaseConnectionError } from \"@rovixjs-internal/database\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DatabaseConnectionError } from \"@rovixjs/database\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -11351,7 +11466,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databaseconnectionoptions",
         "title": "`DatabaseConnectionOptions`",
-        "text": "**Import:** `import type { DatabaseConnectionOptions } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DatabaseConnectionOptions } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11362,7 +11477,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databasedisposalerror",
         "title": "`DatabaseDisposalError`",
-        "text": "**Import:** `import { DatabaseDisposalError } from \"@rovixjs-internal/database\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DatabaseDisposalError } from \"@rovixjs/database\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -11373,7 +11488,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databaseduplicateconnectionerror",
         "title": "`DatabaseDuplicateConnectionError`",
-        "text": "**Import:** `import { DatabaseDuplicateConnectionError } from \"@rovixjs-internal/database\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DatabaseDuplicateConnectionError } from \"@rovixjs/database\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -11384,7 +11499,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databaseerror",
         "title": "`DatabaseError`",
-        "text": "**Import:** `import { DatabaseError } from \"@rovixjs-internal/database\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DatabaseError } from \"@rovixjs/database\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -11398,7 +11513,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databaseerroroptions",
         "title": "`DatabaseErrorOptions`",
-        "text": "**Import:** `import type { DatabaseErrorOptions } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DatabaseErrorOptions } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11409,7 +11524,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databasefeatureoptions",
         "title": "`DatabaseFeatureOptions`",
-        "text": "**Import:** `import type { DatabaseFeatureOptions } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DatabaseFeatureOptions } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11420,7 +11535,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databasehealthcheck",
         "title": "`DatabaseHealthCheck`",
-        "text": "**Import:** `import type { DatabaseHealthCheck } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DatabaseHealthCheck } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11431,7 +11546,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databasehealthchecker",
         "title": "`DatabaseHealthChecker`",
-        "text": "**Import:** `import type { DatabaseHealthChecker } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DatabaseHealthChecker } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11442,7 +11557,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databasehealthstatus",
         "title": "`DatabaseHealthStatus`",
-        "text": "**Import:** `import type { DatabaseHealthStatus } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DatabaseHealthStatus } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11453,7 +11568,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databasehealthstatustype",
         "title": "`DatabaseHealthStatusType`",
-        "text": "**Import:** `import type { DatabaseHealthStatusType } from \"@rovixjs-internal/database\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DatabaseHealthStatusType } from \"@rovixjs/database\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `DatabaseHealthStatus` · `AggregateDatabaseHealth` · `createDatabaseHealthChecker`"
@@ -11461,7 +11576,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databaseinitializationerror",
         "title": "`DatabaseInitializationError`",
-        "text": "**Import:** `import { DatabaseInitializationError } from \"@rovixjs-internal/database\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DatabaseInitializationError } from \"@rovixjs/database\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -11472,7 +11587,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databasekind",
         "title": "`DatabaseKind`",
-        "text": "**Import:** `import type { DatabaseKind } from \"@rovixjs-internal/database\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DatabaseKind } from \"@rovixjs/database\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `DatabaseAdapter` · `DatabaseConnection` · `CreateDatabaseConnectionOptions`"
@@ -11480,7 +11595,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databaselifecyclestate",
         "title": "`DatabaseLifecycleState`",
-        "text": "**Import:** `import type { DatabaseLifecycleState } from \"@rovixjs-internal/database\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DatabaseLifecycleState } from \"@rovixjs/database\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `DatabaseConnection` · `createDatabaseConnection` · `createUnavailableConnection`"
@@ -11488,7 +11603,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databasenotfounderror",
         "title": "`DatabaseNotFoundError`",
-        "text": "**Import:** `import { DatabaseNotFoundError } from \"@rovixjs-internal/database\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DatabaseNotFoundError } from \"@rovixjs/database\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -11499,7 +11614,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databaseregistration",
         "title": "`DatabaseRegistration`",
-        "text": "**Import:** `import type { DatabaseRegistration } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DatabaseRegistration } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11510,7 +11625,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databaseregistry",
         "title": "`DatabaseRegistry`",
-        "text": "**Import:** `import { DatabaseRegistry } from \"@rovixjs-internal/database\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DatabaseRegistry } from \"@rovixjs/database\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11524,7 +11639,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databasetransactional",
         "title": "`DatabaseTransactional`",
-        "text": "**Import:** `import type { DatabaseTransactional } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DatabaseTransactional } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11535,7 +11650,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "databasetransactioncontext",
         "title": "`DatabaseTransactionContext`",
-        "text": "**Import:** `import type { DatabaseTransactionContext } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DatabaseTransactionContext } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11546,7 +11661,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "definedatabasefeature",
         "title": "`defineDatabaseFeature`",
-        "text": "**Import:** `import { defineDatabaseFeature } from \"@rovixjs-internal/database\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { defineDatabaseFeature } from \"@rovixjs/database\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `createDatabaseFeature` · `DatabaseFeatureOptions`"
@@ -11554,7 +11669,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getdatabaseconnectiontoken",
         "title": "`getDatabaseConnectionToken`",
-        "text": "**Import:** `import { getDatabaseConnectionToken } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getDatabaseConnectionToken } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11565,7 +11680,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getdatabasetoken",
         "title": "`getDatabaseToken`",
-        "text": "**Import:** `import { getDatabaseToken } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getDatabaseToken } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11579,7 +11694,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "isolationlevel",
         "title": "`IsolationLevel`",
-        "text": "**Import:** `import type { IsolationLevel } from \"@rovixjs-internal/database\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { IsolationLevel } from \"@rovixjs/database\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `TransactionOptions` · `DatabaseTransactional`"
@@ -11587,7 +11702,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "mockdatabaseadapter",
         "title": "`MockDatabaseAdapter`",
-        "text": "**Import:** `import type { MockDatabaseAdapter } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MockDatabaseAdapter } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11598,7 +11713,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "mockdatabaseadapteroptions",
         "title": "`MockDatabaseAdapterOptions`",
-        "text": "**Import:** `import type { MockDatabaseAdapterOptions } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MockDatabaseAdapterOptions } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11609,7 +11724,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "mockdatabaseclient",
         "title": "`MockDatabaseClient`",
-        "text": "**Import:** `import type { MockDatabaseClient } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MockDatabaseClient } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11620,7 +11735,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "normalizeconnectionname",
         "title": "`normalizeConnectionName`",
-        "text": "**Import:** `import { normalizeConnectionName } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { normalizeConnectionName } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11631,7 +11746,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "redactdatabaseerror",
         "title": "`redactDatabaseError`",
-        "text": "**Import:** `import { redactDatabaseError } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { redactDatabaseError } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11645,7 +11760,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "redactdatabasesecrets",
         "title": "`redactDatabaseSecrets`",
-        "text": "**Import:** `import { redactDatabaseSecrets } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { redactDatabaseSecrets } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11659,7 +11774,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "redactdatabaseurl",
         "title": "`redactDatabaseUrl`",
-        "text": "**Import:** `import { redactDatabaseUrl } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { redactDatabaseUrl } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11673,7 +11788,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "registerdatabaseconnection",
         "title": "`registerDatabaseConnection`",
-        "text": "**Import:** `import { registerDatabaseConnection } from \"@rovixjs-internal/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { registerDatabaseConnection } from \"@rovixjs/database\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11684,7 +11799,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "registerdatabaseconnectionoptions",
         "title": "`RegisterDatabaseConnectionOptions`",
-        "text": "**Import:** `import type { RegisterDatabaseConnectionOptions } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RegisterDatabaseConnectionOptions } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11695,7 +11810,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "transactionoptions",
         "title": "`TransactionOptions`",
-        "text": "**Import:** `import type { TransactionOptions } from \"@rovixjs-internal/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { TransactionOptions } from \"@rovixjs/database\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11704,14 +11819,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Related APIs:** `IsolationLevel` · `DatabaseTransactional` · `DatabaseTransactionContext`"
       },
       {
-        "id": "@rovixjs-internaldb-drizzle",
-        "title": "`@rovixjs-internal/db-drizzle`",
+        "id": "@rovixjsdb-drizzle",
+        "title": "`@rovixjs/db-drizzle`",
         "text": "Drizzle ORM lifecycle adapter, connection pools, and transaction integration. Total AST-verified exports: **15** (**15** canonical, **0** re-exports)."
       },
       {
         "id": "createdrizzleadapter",
         "title": "`createDrizzleAdapter`",
-        "text": "**Import:** `import { createDrizzleAdapter } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createDrizzleAdapter } from \"@rovixjs/db-drizzle\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11725,7 +11840,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createdrizzlefeature",
         "title": "`createDrizzleFeature`",
-        "text": "**Import:** `import { createDrizzleFeature } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createDrizzleFeature } from \"@rovixjs/db-drizzle\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11739,7 +11854,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createunavailabledrizzleclient",
         "title": "`createUnavailableDrizzleClient`",
-        "text": "**Import:** `import { createUnavailableDrizzleClient } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { createUnavailableDrizzleClient } from \"@rovixjs/db-drizzle\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11750,7 +11865,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "definedrizzlefeature",
         "title": "`defineDrizzleFeature`",
-        "text": "**Import:** `import { defineDrizzleFeature } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { defineDrizzleFeature } from \"@rovixjs/db-drizzle\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `createDrizzleFeature` · `DrizzleFeatureOptions`"
@@ -11758,7 +11873,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "drizzleadapteroptions",
         "title": "`DrizzleAdapterOptions`",
-        "text": "**Import:** `import type { DrizzleAdapterOptions } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DrizzleAdapterOptions } from \"@rovixjs/db-drizzle\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11769,7 +11884,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "drizzleconnectionoptions",
         "title": "`DrizzleConnectionOptions`",
-        "text": "**Import:** `import type { DrizzleConnectionOptions } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DrizzleConnectionOptions } from \"@rovixjs/db-drizzle\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11780,7 +11895,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "drizzledatabasefactory",
         "title": "`DrizzleDatabaseFactory`",
-        "text": "**Import:** `import type { DrizzleDatabaseFactory } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DrizzleDatabaseFactory } from \"@rovixjs/db-drizzle\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `DrizzleInstanceDescriptor` · `DrizzleSource` · `createDrizzleAdapter`"
@@ -11788,7 +11903,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "drizzledatabaselike",
         "title": "`DrizzleDatabaseLike`",
-        "text": "**Import:** `import type { DrizzleDatabaseLike } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DrizzleDatabaseLike } from \"@rovixjs/db-drizzle\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11799,7 +11914,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "drizzlefeatureoptions",
         "title": "`DrizzleFeatureOptions`",
-        "text": "**Import:** `import type { DrizzleFeatureOptions } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DrizzleFeatureOptions } from \"@rovixjs/db-drizzle\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11810,7 +11925,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "drizzleinstancedescriptor",
         "title": "`DrizzleInstanceDescriptor`",
-        "text": "**Import:** `import type { DrizzleInstanceDescriptor } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DrizzleInstanceDescriptor } from \"@rovixjs/db-drizzle\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11821,7 +11936,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "drizzlesource",
         "title": "`DrizzleSource`",
-        "text": "**Import:** `import type { DrizzleSource } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DrizzleSource } from \"@rovixjs/db-drizzle\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `DrizzleDatabaseLike` · `DrizzleInstanceDescriptor` · `DrizzleDatabaseFactory`"
@@ -11829,7 +11944,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getdrizzleclient",
         "title": "`getDrizzleClient`",
-        "text": "**Import:** `import { getDrizzleClient } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getDrizzleClient } from \"@rovixjs/db-drizzle\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11843,7 +11958,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getdrizzleconnectiontoken",
         "title": "`getDrizzleConnectionToken`",
-        "text": "**Import:** `import { getDrizzleConnectionToken } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getDrizzleConnectionToken } from \"@rovixjs/db-drizzle\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11854,7 +11969,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getdrizzletoken",
         "title": "`getDrizzleToken`",
-        "text": "**Import:** `import { getDrizzleToken } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getDrizzleToken } from \"@rovixjs/db-drizzle\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11868,7 +11983,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "isdrizzleclientavailable",
         "title": "`isDrizzleClientAvailable`",
-        "text": "**Import:** `import { isDrizzleClientAvailable } from \"@rovixjs-internal/db-drizzle\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { isDrizzleClientAvailable } from \"@rovixjs/db-drizzle\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11880,14 +11995,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Related APIs:** `createUnavailableDrizzleClient` · `getDrizzleClient`"
       },
       {
-        "id": "@rovixjs-internaldb-prisma",
-        "title": "`@rovixjs-internal/db-prisma`",
+        "id": "@rovixjsdb-prisma",
+        "title": "`@rovixjs/db-prisma`",
         "text": "Prisma client lifecycle adapter, interactive transactions, and feature bindings. Total AST-verified exports: **15** (**15** canonical, **0** re-exports)."
       },
       {
         "id": "createprismaadapter",
         "title": "`createPrismaAdapter`",
-        "text": "**Import:** `import { createPrismaAdapter } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createPrismaAdapter } from \"@rovixjs/db-prisma\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11901,7 +12016,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createprismafeature",
         "title": "`createPrismaFeature`",
-        "text": "**Import:** `import { createPrismaFeature } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createPrismaFeature } from \"@rovixjs/db-prisma\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11915,7 +12030,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createunavailableprismaclient",
         "title": "`createUnavailablePrismaClient`",
-        "text": "**Import:** `import { createUnavailablePrismaClient } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { createUnavailablePrismaClient } from \"@rovixjs/db-prisma\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11926,7 +12041,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defineprismafeature",
         "title": "`definePrismaFeature`",
-        "text": "**Import:** `import { definePrismaFeature } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { definePrismaFeature } from \"@rovixjs/db-prisma\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `createPrismaFeature` · `PrismaFeatureOptions`"
@@ -11934,7 +12049,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getprismaclient",
         "title": "`getPrismaClient`",
-        "text": "**Import:** `import { getPrismaClient } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getPrismaClient } from \"@rovixjs/db-prisma\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11948,7 +12063,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getprismaconnectiontoken",
         "title": "`getPrismaConnectionToken`",
-        "text": "**Import:** `import { getPrismaConnectionToken } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getPrismaConnectionToken } from \"@rovixjs/db-prisma\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11959,7 +12074,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getprismatoken",
         "title": "`getPrismaToken`",
-        "text": "**Import:** `import { getPrismaToken } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getPrismaToken } from \"@rovixjs/db-prisma\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11973,7 +12088,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "isprismaclientavailable",
         "title": "`isPrismaClientAvailable`",
-        "text": "**Import:** `import { isPrismaClientAvailable } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { isPrismaClientAvailable } from \"@rovixjs/db-prisma\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -11987,7 +12102,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "prismaadapteroptions",
         "title": "`PrismaAdapterOptions`",
-        "text": "**Import:** `import type { PrismaAdapterOptions } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { PrismaAdapterOptions } from \"@rovixjs/db-prisma\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -11998,7 +12113,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "prismaclientconstructor",
         "title": "`PrismaClientConstructor`",
-        "text": "**Import:** `import type { PrismaClientConstructor } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { PrismaClientConstructor } from \"@rovixjs/db-prisma\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `PrismaClientSource` · `PrismaClientFactory` · `createPrismaAdapter`"
@@ -12006,7 +12121,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "prismaclientfactory",
         "title": "`PrismaClientFactory`",
-        "text": "**Import:** `import type { PrismaClientFactory } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { PrismaClientFactory } from \"@rovixjs/db-prisma\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `PrismaClientSource` · `PrismaClientConstructor` · `createPrismaAdapter`"
@@ -12014,7 +12129,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "prismaclientlike",
         "title": "`PrismaClientLike`",
-        "text": "**Import:** `import type { PrismaClientLike } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { PrismaClientLike } from \"@rovixjs/db-prisma\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12025,7 +12140,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "prismaclientsource",
         "title": "`PrismaClientSource`",
-        "text": "**Import:** `import type { PrismaClientSource } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { PrismaClientSource } from \"@rovixjs/db-prisma\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `PrismaClientLike` · `PrismaClientConstructor` · `PrismaClientFactory`"
@@ -12033,7 +12148,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "prismaconnectionoptions",
         "title": "`PrismaConnectionOptions`",
-        "text": "**Import:** `import type { PrismaConnectionOptions } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { PrismaConnectionOptions } from \"@rovixjs/db-prisma\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12044,7 +12159,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "prismafeatureoptions",
         "title": "`PrismaFeatureOptions`",
-        "text": "**Import:** `import type { PrismaFeatureOptions } from \"@rovixjs-internal/db-prisma\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { PrismaFeatureOptions } from \"@rovixjs/db-prisma\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12053,14 +12168,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Related APIs:** `createPrismaFeature` · `definePrismaFeature` · `PrismaAdapterOptions`"
       },
       {
-        "id": "@rovixjs-internaldb-mongoose",
-        "title": "`@rovixjs-internal/db-mongoose`",
+        "id": "@rovixjsdb-mongoose",
+        "title": "`@rovixjs/db-mongoose`",
         "text": "Mongoose ODM connection registry, model features, and health diagnostics. Total AST-verified exports: **25** (**25** canonical, **0** re-exports)."
       },
       {
         "id": "createmongooseadapter",
         "title": "`createMongooseAdapter`",
-        "text": "**Import:** `import { createMongooseAdapter } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createMongooseAdapter } from \"@rovixjs/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12074,7 +12189,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createmongoosefeature",
         "title": "`createMongooseFeature`",
-        "text": "**Import:** `import { createMongooseFeature } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createMongooseFeature } from \"@rovixjs/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12088,7 +12203,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createunavailablemongooseclient",
         "title": "`createUnavailableMongooseClient`",
-        "text": "**Import:** `import { createUnavailableMongooseClient } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { createUnavailableMongooseClient } from \"@rovixjs/db-mongoose\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12099,7 +12214,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createunavailablemongoosemodel",
         "title": "`createUnavailableMongooseModel`",
-        "text": "**Import:** `import { createUnavailableMongooseModel } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { createUnavailableMongooseModel } from \"@rovixjs/db-mongoose\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12110,7 +12225,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "definemongoosefeature",
         "title": "`defineMongooseFeature`",
-        "text": "**Import:** `import { defineMongooseFeature } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { defineMongooseFeature } from \"@rovixjs/db-mongoose\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `createMongooseFeature` · `MongooseFeatureOptions`"
@@ -12118,7 +12233,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getmongooseclient",
         "title": "`getMongooseClient`",
-        "text": "**Import:** `import { getMongooseClient } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getMongooseClient } from \"@rovixjs/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12129,7 +12244,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getmongooseconnectiontoken",
         "title": "`getMongooseConnectionToken`",
-        "text": "**Import:** `import { getMongooseConnectionToken } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getMongooseConnectionToken } from \"@rovixjs/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12140,7 +12255,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getmongoosemodel",
         "title": "`getMongooseModel`",
-        "text": "**Import:** `import { getMongooseModel } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getMongooseModel } from \"@rovixjs/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12154,7 +12269,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getmongoosemodeltoken",
         "title": "`getMongooseModelToken`",
-        "text": "**Import:** `import { getMongooseModelToken } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getMongooseModelToken } from \"@rovixjs/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12165,7 +12280,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getmongoosetoken",
         "title": "`getMongooseToken`",
-        "text": "**Import:** `import { getMongooseToken } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getMongooseToken } from \"@rovixjs/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12179,7 +12294,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "ismongooseclientavailable",
         "title": "`isMongooseClientAvailable`",
-        "text": "**Import:** `import { isMongooseClientAvailable } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { isMongooseClientAvailable } from \"@rovixjs/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12190,7 +12305,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "ismongoosemodelavailable",
         "title": "`isMongooseModelAvailable`",
-        "text": "**Import:** `import { isMongooseModelAvailable } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { isMongooseModelAvailable } from \"@rovixjs/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12201,7 +12316,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "mongooseadapteroptions",
         "title": "`MongooseAdapterOptions`",
-        "text": "**Import:** `import type { MongooseAdapterOptions } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MongooseAdapterOptions } from \"@rovixjs/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12212,7 +12327,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "mongooseclientsessionlike",
         "title": "`MongooseClientSessionLike`",
-        "text": "**Import:** `import type { MongooseClientSessionLike } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MongooseClientSessionLike } from \"@rovixjs/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12223,7 +12338,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "mongooseconnectionfactory",
         "title": "`MongooseConnectionFactory`",
-        "text": "**Import:** `import type { MongooseConnectionFactory } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MongooseConnectionFactory } from \"@rovixjs/db-mongoose\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `MongooseSource` · `MongooseInstanceDescriptor` · `createMongooseAdapter`"
@@ -12231,7 +12346,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "mongooseconnectionlike",
         "title": "`MongooseConnectionLike`",
-        "text": "**Import:** `import type { MongooseConnectionLike } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MongooseConnectionLike } from \"@rovixjs/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12242,7 +12357,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "mongooseconnectionoptions",
         "title": "`MongooseConnectionOptions`",
-        "text": "**Import:** `import type { MongooseConnectionOptions } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MongooseConnectionOptions } from \"@rovixjs/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12253,7 +12368,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "mongoosefeatureoptions",
         "title": "`MongooseFeatureOptions`",
-        "text": "**Import:** `import type { MongooseFeatureOptions } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MongooseFeatureOptions } from \"@rovixjs/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12264,7 +12379,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "mongooseinstancedescriptor",
         "title": "`MongooseInstanceDescriptor`",
-        "text": "**Import:** `import type { MongooseInstanceDescriptor } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MongooseInstanceDescriptor } from \"@rovixjs/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12275,7 +12390,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "mongoosemodeldefinition",
         "title": "`MongooseModelDefinition`",
-        "text": "**Import:** `import type { MongooseModelDefinition } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MongooseModelDefinition } from \"@rovixjs/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12286,7 +12401,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "mongoosemodellike",
         "title": "`MongooseModelLike`",
-        "text": "**Import:** `import type { MongooseModelLike } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MongooseModelLike } from \"@rovixjs/db-mongoose\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12297,7 +12412,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "mongooseschemalike",
         "title": "`MongooseSchemaLike`",
-        "text": "**Import:** `import type { MongooseSchemaLike } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MongooseSchemaLike } from \"@rovixjs/db-mongoose\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `MongooseModelDefinition` · `registerMongooseModel`"
@@ -12305,7 +12420,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "mongoosesource",
         "title": "`MongooseSource`",
-        "text": "**Import:** `import type { MongooseSource } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MongooseSource } from \"@rovixjs/db-mongoose\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `MongooseConnectionLike` · `MongooseInstanceDescriptor` · `MongooseConnectionFactory`"
@@ -12313,7 +12428,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "registermongoosemodel",
         "title": "`registerMongooseModel`",
-        "text": "**Import:** `import { registerMongooseModel } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { registerMongooseModel } from \"@rovixjs/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12327,7 +12442,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "registermongoosemodels",
         "title": "`registerMongooseModels`",
-        "text": "**Import:** `import { registerMongooseModels } from \"@rovixjs-internal/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { registerMongooseModels } from \"@rovixjs/db-mongoose\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12351,8 +12466,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "formatPrometheus"
     ],
     "symbols": [
-      "@rovixjs-internal/logger-pino",
-      "@rovixjs-internal/observability",
+      "@rovixjs/logger-pino",
+      "@rovixjs/observability",
       "childloggeroptions",
       "[childloggeroptions](#childloggeroptions)",
       "createerrorserializer",
@@ -12410,25 +12525,33 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "[responseserializer](#responseserializer)",
       "setrequestlogger",
       "[setrequestlogger](#setrequestlogger)",
+      "import type { childloggeroptions } from \"@rovixjs/logger-pino\";",
       "interface",
       "level",
       "redact",
       "serializers",
+      "import { createerrorserializer } from \"@rovixjs/logger-pino\";",
       "function",
       "(err: unknown) => record<string, unknown>",
-      "import { createlogger } from \"@rovixjs-internal/logger-pino\";",
+      "import { createlogger } from \"@rovixjs/logger-pino\";",
       "npm install pino",
       "options",
-      "import { default_censor } from \"@rovixjs-internal/logger-pino\";",
+      "import { createloggingfeature } from \"@rovixjs/logger-pino\";",
+      "import { default_censor } from \"@rovixjs/logger-pino\";",
       "const",
+      "import { default_redact_paths } from \"@rovixjs/logger-pino\";",
+      "import { frameworkerrorserializer } from \"@rovixjs/logger-pino\";",
       "createerrorserializer()",
-      "import { getloggertoken } from \"@rovixjs-internal/logger-pino\";",
+      "import { getloggertoken } from \"@rovixjs/logger-pino\";",
       "name",
+      "import { getrequestlogger } from \"@rovixjs/logger-pino\";",
       "context",
+      "import { hasrequestlogger } from \"@rovixjs/logger-pino\";",
+      "import type { logbindings } from \"@rovixjs/logger-pino\";",
       "type",
-      "import type { logfn } from \"@rovixjs-internal/logger-pino\";",
+      "import type { logfn } from \"@rovixjs/logger-pino\";",
       "(call)",
-      "import type { logger } from \"@rovixjs-internal/logger-pino\";",
+      "import type { logger } from \"@rovixjs/logger-pino\";",
       "raw",
       "trace",
       "debug",
@@ -12439,7 +12562,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "child",
       "flush",
       "ascorelogger",
-      "import { logger_token } from \"@rovixjs-internal/logger-pino\";",
+      "import { logger_token } from \"@rovixjs/logger-pino\";",
+      "import type { loggeroptions } from \"@rovixjs/logger-pino\";",
       "base",
       "destination",
       "enabled",
@@ -12449,7 +12573,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "pretty",
       "timestamp",
       "global",
-      "import type { loglevel } from \"@rovixjs-internal/logger-pino\";",
+      "import type { loglevel } from \"@rovixjs/logger-pino\";",
+      "import type { logserializer } from \"@rovixjs/logger-pino\";",
+      "import type { prettyoptions } from \"@rovixjs/logger-pino\";",
       "colorize",
       "errorlikeobjectkeys",
       "hideobject",
@@ -12458,12 +12584,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "singleline",
       "sync",
       "translatetime",
+      "import type { redactionoptions } from \"@rovixjs/logger-pino\";",
       "censor",
       "paths",
       "remove",
-      "import { redactsecrets } from \"@rovixjs-internal/logger-pino\";",
+      "import { redactsecrets } from \"@rovixjs/logger-pino\";",
       "text",
-      "import { requestlogger } from \"@rovixjs-internal/logger-pino\";",
+      "import { request_logger_token } from \"@rovixjs/logger-pino\";",
+      "import { requestlogger } from \"@rovixjs/logger-pino\";",
       "customerrormessage",
       "customloglevel",
       "customprops",
@@ -12471,8 +12599,13 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "generaterequestid",
       "headername",
       "includeresponseheaders",
+      "import { requestserializer } from \"@rovixjs/logger-pino\";",
       "req",
+      "import type { resolvedredaction } from \"@rovixjs/logger-pino\";",
+      "import { resolveredaction } from \"@rovixjs/logger-pino\";",
+      "import { responseserializer } from \"@rovixjs/logger-pino\";",
       "res",
+      "import { setrequestlogger } from \"@rovixjs/logger-pino\";",
       "always_off",
       "[always_off](#alwaysoff)",
       "always_on",
@@ -12637,12 +12770,16 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "[traceroptions](#traceroptions)",
       "updowncounter",
       "[updowncounter](#updowncounter)",
-      "import { always_off } from \"@rovixjs-internal/observability\";",
-      "import { always_on } from \"@rovixjs-internal/observability\";",
+      "import { always_off } from \"@rovixjs/observability\";",
+      "import { always_on } from \"@rovixjs/observability\";",
+      "import { alwaysoffsampler } from \"@rovixjs/observability\";",
       "class",
       "shouldsample",
+      "import { alwaysonsampler } from \"@rovixjs/observability\";",
       "use",
+      "import { attachobservability } from \"@rovixjs/observability\";",
       "app",
+      "import { batchspanprocessor } from \"@rovixjs/observability\";",
       "exporter",
       "onstart",
       "onend",
@@ -12651,43 +12788,66 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "maxqueuesize",
       "scheduleddelaymillis",
       "maxexportbatchsize",
+      "import { consolemetricexporter } from \"@rovixjs/observability\";",
       "export",
-      "import type { counter } from \"@rovixjs-internal/observability\";",
+      "import { consolespanexporter } from \"@rovixjs/observability\";",
+      "import type { counter } from \"@rovixjs/observability\";",
       "description",
       "unit",
       "add",
       "attributes",
       "value",
       "registry",
+      "import { createroottracecontext } from \"@rovixjs/observability\";",
       "sampled",
+      "import { default_redact_headers } from \"@rovixjs/observability\";",
+      "import { formatprometheus } from \"@rovixjs/observability\";",
       "registryorsnapshots",
-      "import type { gauge } from \"@rovixjs-internal/observability\";",
-      "import { getactivespan } from \"@rovixjs-internal/observability\";",
+      "import type { gauge } from \"@rovixjs/observability\";",
+      "import { generatespanid } from \"@rovixjs/observability\";",
+      "import { generatetraceid } from \"@rovixjs/observability\";",
+      "import { getactivespan } from \"@rovixjs/observability\";",
       "target",
-      "import { hasactivespan } from \"@rovixjs-internal/observability\";",
+      "import { getcurrentspan } from \"@rovixjs/observability\";",
+      "import { getcurrenttracecontext } from \"@rovixjs/observability\";",
+      "import { getmetricsregistry } from \"@rovixjs/observability\";",
+      "import { gettracecontext } from \"@rovixjs/observability\";",
+      "import { hasactivespan } from \"@rovixjs/observability\";",
+      "import type { histogram } from \"@rovixjs/observability\";",
       "boundaries",
       "record",
       "boundary",
       "count",
+      "import type { histogramoptions } from \"@rovixjs/observability\";",
       "sum",
       "min",
       "max",
       "buckets",
+      "import { inmemorymetricexporter } from \"@rovixjs/observability\";",
       "getexportedmetrics",
       "reset",
+      "import { inmemoryspanexporter } from \"@rovixjs/observability\";",
       "getfinishedspans",
-      "import { isvalidspanid } from \"@rovixjs-internal/observability\";",
+      "import { isvalidspanid } from \"@rovixjs/observability\";",
       "spanid",
+      "import { isvalidtraceid } from \"@rovixjs/observability\";",
       "traceid",
-      "import { metrics_token } from \"@rovixjs-internal/observability\";",
+      "import type { metricattributes } from \"@rovixjs/observability\";",
+      "import type { metricexporter } from \"@rovixjs/observability\";",
+      "import type { metricoptions } from \"@rovixjs/observability\";",
+      "import { metrics_token } from \"@rovixjs/observability\";",
+      "import type { metricsnapshot } from \"@rovixjs/observability\";",
       "values",
+      "import { metricsregistry } from \"@rovixjs/observability\";",
       "createcounter",
       "creategauge",
       "createhistogram",
       "getmetrics",
       "maxcardinality",
       "exporters",
-      "import { observability } from \"@rovixjs-internal/observability\";",
+      "import type { metrictype } from \"@rovixjs/observability\";",
+      "import { observability } from \"@rovixjs/observability\";",
+      "import { observability_token } from \"@rovixjs/observability\";",
       "manager",
       "metrics",
       "servicename",
@@ -12701,8 +12861,12 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "recordresponsesize",
       "maxmetriccardinality",
       "asynclocalstorage",
-      "import { parent_based } from \"@rovixjs-internal/observability\";",
+      "import { parent_based } from \"@rovixjs/observability\";",
+      "import { parentbasedsampler } from \"@rovixjs/observability\";",
+      "import { parsetraceparent } from \"@rovixjs/observability\";",
       "headervalue",
+      "import { parsetracestate } from \"@rovixjs/observability\";",
+      "import type { readablespan } from \"@rovixjs/observability\";",
       "kind",
       "spancontext",
       "parentspanid",
@@ -12712,18 +12876,27 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "status",
       "events",
       "ended",
-      "import { runwithspan } from \"@rovixjs-internal/observability\";",
+      "import { redactsecretsinstring } from \"@rovixjs/observability\";",
+      "import { runwithspan } from \"@rovixjs/observability\";",
       "fn",
-      "import type { sampler } from \"@rovixjs-internal/observability\";",
+      "import type { sampler } from \"@rovixjs/observability\";",
+      "import { samplingdecision } from \"@rovixjs/observability\";",
+      "import type { samplingresult } from \"@rovixjs/observability\";",
       "decision",
+      "import { sanitizeheaders } from \"@rovixjs/observability\";",
       "headers",
       "redactheadernames",
+      "import { sanitizequerystring } from \"@rovixjs/observability\";",
       "querystring",
       "redactkeys",
-      "import { sanitizeurl } from \"@rovixjs-internal/observability\";",
+      "import { sanitizeurl } from \"@rovixjs/observability\";",
       "url",
-      "import { setactivespan } from \"@rovixjs-internal/observability\";",
-      "import type { span } from \"@rovixjs-internal/observability\";",
+      "import { serializetraceparent } from \"@rovixjs/observability\";",
+      "import { setactivespan } from \"@rovixjs/observability\";",
+      "import { setmetricsregistry } from \"@rovixjs/observability\";",
+      "import { settracecontext } from \"@rovixjs/observability\";",
+      "import { simplespanprocessor } from \"@rovixjs/observability\";",
+      "import type { span } from \"@rovixjs/observability\";",
       "updatename",
       "setattribute",
       "setattributes",
@@ -12732,22 +12905,34 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "addevent",
       "end",
       "isrecording",
+      "import type { spanattributes } from \"@rovixjs/observability\";",
+      "import type { spanevent } from \"@rovixjs/observability\";",
       "time",
-      "import { spanimpl } from \"@rovixjs-internal/observability\";",
-      "import { spankind } from \"@rovixjs-internal/observability\";",
+      "import type { spanexporter } from \"@rovixjs/observability\";",
+      "import { spanimpl } from \"@rovixjs/observability\";",
+      "import { spankind } from \"@rovixjs/observability\";",
+      "import type { spanoptions } from \"@rovixjs/observability\";",
       "parent",
+      "import type { spanprocessor } from \"@rovixjs/observability\";",
+      "import type { spanstatus } from \"@rovixjs/observability\";",
       "code",
       "message",
+      "import { spanstatuscode } from \"@rovixjs/observability\";",
+      "import { trace_flags_none } from \"@rovixjs/observability\";",
+      "import { trace_flags_sampled } from \"@rovixjs/observability\";",
+      "import type { tracecontext } from \"@rovixjs/observability\";",
       "traceflags",
       "tracestate",
       "isremote",
       "ratio",
-      "import { tracer } from \"@rovixjs-internal/observability\";",
+      "import { tracer } from \"@rovixjs/observability\";",
       "version",
       "startspan",
       "startactivespan",
-      "import { tracer_token } from \"@rovixjs-internal/observability\";",
+      "import { tracer_token } from \"@rovixjs/observability\";",
+      "import type { traceroptions } from \"@rovixjs/observability\";",
       "processors",
+      "import type { updowncounter } from \"@rovixjs/observability\";",
       "set"
     ],
     "sections": [
@@ -12756,14 +12941,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "title": "Packages Covered"
       },
       {
-        "id": "@rovixjs-internallogger-pino",
-        "title": "`@rovixjs-internal/logger-pino`",
+        "id": "@rovixjslogger-pino",
+        "title": "`@rovixjs/logger-pino`",
         "text": "Structured Pino logger wrapper, secret key redaction, serializers, and requestLogger middleware. Total AST-verified exports: **29** (**29** canonical, **0** re-exports)."
       },
       {
         "id": "childloggeroptions",
         "title": "`ChildLoggerOptions`",
-        "text": "**Import:** `import type { ChildLoggerOptions } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ChildLoggerOptions } from \"@rovixjs/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12774,7 +12959,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createerrorserializer",
         "title": "`createErrorSerializer`",
-        "text": "**Import:** `import { createErrorSerializer } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createErrorSerializer } from \"@rovixjs/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `frameworkErrorSerializer` · `redactSecrets` · `createLogger`"
@@ -12782,7 +12967,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createlogger",
         "title": "`createLogger`",
-        "text": "**Import:** `import { createLogger } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createLogger } from \"@rovixjs/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12796,7 +12981,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createloggingfeature",
         "title": "`createLoggingFeature`",
-        "text": "**Import:** `import { createLoggingFeature } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createLoggingFeature } from \"@rovixjs/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12810,7 +12995,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaultcensor",
         "title": "`DEFAULT_CENSOR`",
-        "text": "**Import:** `import { DEFAULT_CENSOR } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DEFAULT_CENSOR } from \"@rovixjs/logger-pino\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `DEFAULT_REDACT_PATHS` · `resolveRedaction`"
@@ -12818,7 +13003,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaultredactpaths",
         "title": "`DEFAULT_REDACT_PATHS`",
-        "text": "**Import:** `import { DEFAULT_REDACT_PATHS } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DEFAULT_REDACT_PATHS } from \"@rovixjs/logger-pino\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `resolveRedaction` · `DEFAULT_CENSOR` · `redactSecrets`"
@@ -12826,7 +13011,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "frameworkerrorserializer",
         "title": "`frameworkErrorSerializer`",
-        "text": "**Import:** `import { frameworkErrorSerializer } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { frameworkErrorSerializer } from \"@rovixjs/logger-pino\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `createErrorSerializer` · `requestSerializer` · `responseSerializer`"
@@ -12834,7 +13019,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getloggertoken",
         "title": "`getLoggerToken`",
-        "text": "**Import:** `import { getLoggerToken } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getLoggerToken } from \"@rovixjs/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12848,7 +13033,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getrequestlogger",
         "title": "`getRequestLogger`",
-        "text": "**Import:** `import { getRequestLogger } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getRequestLogger } from \"@rovixjs/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12859,7 +13044,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "hasrequestlogger",
         "title": "`hasRequestLogger`",
-        "text": "**Import:** `import { hasRequestLogger } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { hasRequestLogger } from \"@rovixjs/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12870,7 +13055,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "logbindings",
         "title": "`LogBindings`",
-        "text": "**Import:** `import type { LogBindings } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { LogBindings } from \"@rovixjs/logger-pino\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `Logger` · `ChildLoggerOptions`"
@@ -12878,7 +13063,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "logfn",
         "title": "`LogFn`",
-        "text": "**Import:** `import type { LogFn } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { LogFn } from \"@rovixjs/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12889,7 +13074,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "logger",
         "title": "`Logger`",
-        "text": "**Import:** `import type { Logger } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { Logger } from \"@rovixjs/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12900,7 +13085,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "loggertoken",
         "title": "`LOGGER_TOKEN`",
-        "text": "**Import:** `import { LOGGER_TOKEN } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { LOGGER_TOKEN } from \"@rovixjs/logger-pino\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `getLoggerToken` · `REQUEST_LOGGER_TOKEN` · `createLoggingFeature`"
@@ -12908,7 +13093,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "loggeroptions",
         "title": "`LoggerOptions`",
-        "text": "**Import:** `import type { LoggerOptions } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { LoggerOptions } from \"@rovixjs/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12919,7 +13104,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "loggingfeatureoptions",
         "title": "`LoggingFeatureOptions`",
-        "text": "**Import:** `import type { LoggingFeatureOptions } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { LoggingFeatureOptions } from \"@rovixjs/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12930,7 +13115,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "loglevel",
         "title": "`LogLevel`",
-        "text": "**Import:** `import type { LogLevel } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { LogLevel } from \"@rovixjs/logger-pino\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `Logger` · `LoggerOptions` · `createLogger`"
@@ -12938,7 +13123,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "logserializer",
         "title": "`LogSerializer`",
-        "text": "**Import:** `import type { LogSerializer } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { LogSerializer } from \"@rovixjs/logger-pino\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `createErrorSerializer` · `requestSerializer` · `responseSerializer`"
@@ -12946,7 +13131,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "prettyoptions",
         "title": "`PrettyOptions`",
-        "text": "**Import:** `import type { PrettyOptions } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { PrettyOptions } from \"@rovixjs/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12957,7 +13142,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "redactionoptions",
         "title": "`RedactionOptions`",
-        "text": "**Import:** `import type { RedactionOptions } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RedactionOptions } from \"@rovixjs/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -12968,7 +13153,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "redactsecrets",
         "title": "`redactSecrets`",
-        "text": "**Import:** `import { redactSecrets } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { redactSecrets } from \"@rovixjs/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -12982,7 +13167,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "requestloggertoken",
         "title": "`REQUEST_LOGGER_TOKEN`",
-        "text": "**Import:** `import { REQUEST_LOGGER_TOKEN } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { REQUEST_LOGGER_TOKEN } from \"@rovixjs/logger-pino\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `LOGGER_TOKEN` · `getLoggerToken` · `createLoggingFeature`"
@@ -12990,7 +13175,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "requestlogger",
         "title": "`requestLogger`",
-        "text": "**Import:** `import { requestLogger } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { requestLogger } from \"@rovixjs/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13004,7 +13189,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "requestloggeroptions",
         "title": "`RequestLoggerOptions`",
-        "text": "**Import:** `import type { RequestLoggerOptions } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { RequestLoggerOptions } from \"@rovixjs/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13015,7 +13200,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "requestserializer",
         "title": "`requestSerializer`",
-        "text": "**Import:** `import { requestSerializer } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { requestSerializer } from \"@rovixjs/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13026,7 +13211,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "resolvedredaction",
         "title": "`ResolvedRedaction`",
-        "text": "**Import:** `import type { ResolvedRedaction } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ResolvedRedaction } from \"@rovixjs/logger-pino\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13037,7 +13222,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "resolveredaction",
         "title": "`resolveRedaction`",
-        "text": "**Import:** `import { resolveRedaction } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { resolveRedaction } from \"@rovixjs/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13051,7 +13236,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "responseserializer",
         "title": "`responseSerializer`",
-        "text": "**Import:** `import { responseSerializer } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { responseSerializer } from \"@rovixjs/logger-pino\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13062,7 +13247,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "setrequestlogger",
         "title": "`setRequestLogger`",
-        "text": "**Import:** `import { setRequestLogger } from \"@rovixjs-internal/logger-pino\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { setRequestLogger } from \"@rovixjs/logger-pino\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13071,14 +13256,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Related APIs:** `getRequestLogger` · `hasRequestLogger` · `requestLogger`"
       },
       {
-        "id": "@rovixjs-internalobservability",
-        "title": "`@rovixjs-internal/observability`",
+        "id": "@rovixjsobservability",
+        "title": "`@rovixjs/observability`",
         "text": "Tracer, W3C propagation, samplers, MetricsRegistry, cardinality capping, and Prometheus handler. Total AST-verified exports: **90** (**90** canonical, **0** re-exports)."
       },
       {
         "id": "alwaysoff",
         "title": "`ALWAYS_OFF`",
-        "text": "**Import:** `import { ALWAYS_OFF } from \"@rovixjs-internal/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ALWAYS_OFF } from \"@rovixjs/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `AlwaysOffSampler` · `ALWAYS_ON` · `PARENT_BASED`"
@@ -13086,7 +13271,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "alwayson",
         "title": "`ALWAYS_ON`",
-        "text": "**Import:** `import { ALWAYS_ON } from \"@rovixjs-internal/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ALWAYS_ON } from \"@rovixjs/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `AlwaysOnSampler` · `ALWAYS_OFF` · `PARENT_BASED` · `createObservabilityManager`"
@@ -13094,7 +13279,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "alwaysoffsampler",
         "title": "`AlwaysOffSampler`",
-        "text": "**Import:** `import { AlwaysOffSampler } from \"@rovixjs-internal/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { AlwaysOffSampler } from \"@rovixjs/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13105,7 +13290,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "alwaysonsampler",
         "title": "`AlwaysOnSampler`",
-        "text": "**Import:** `import { AlwaysOnSampler } from \"@rovixjs-internal/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { AlwaysOnSampler } from \"@rovixjs/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13116,7 +13301,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "applicationwithuse",
         "title": "`ApplicationWithUse`",
-        "text": "**Import:** `import type { ApplicationWithUse } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ApplicationWithUse } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13127,7 +13312,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "attachobservability",
         "title": "`attachObservability`",
-        "text": "**Import:** `import { attachObservability } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { attachObservability } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13138,7 +13323,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "batchspanprocessor",
         "title": "`BatchSpanProcessor`",
-        "text": "**Import:** `import { BatchSpanProcessor } from \"@rovixjs-internal/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { BatchSpanProcessor } from \"@rovixjs/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -13155,7 +13340,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "batchspanprocessoroptions",
         "title": "`BatchSpanProcessorOptions`",
-        "text": "**Import:** `import type { BatchSpanProcessorOptions } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { BatchSpanProcessorOptions } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13166,7 +13351,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "consolemetricexporter",
         "title": "`ConsoleMetricExporter`",
-        "text": "**Import:** `import { ConsoleMetricExporter } from \"@rovixjs-internal/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ConsoleMetricExporter } from \"@rovixjs/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13177,7 +13362,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "consolespanexporter",
         "title": "`ConsoleSpanExporter`",
-        "text": "**Import:** `import { ConsoleSpanExporter } from \"@rovixjs-internal/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ConsoleSpanExporter } from \"@rovixjs/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13188,7 +13373,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "counter",
         "title": "`Counter`",
-        "text": "**Import:** `import type { Counter } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { Counter } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13199,7 +13384,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "countervaluesnapshot",
         "title": "`CounterValueSnapshot`",
-        "text": "**Import:** `import type { CounterValueSnapshot } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { CounterValueSnapshot } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13210,7 +13395,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createobservabilityfeature",
         "title": "`createObservabilityFeature`",
-        "text": "**Import:** `import { createObservabilityFeature } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createObservabilityFeature } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13224,7 +13409,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createobservabilitymanager",
         "title": "`createObservabilityManager`",
-        "text": "**Import:** `import { createObservabilityManager } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createObservabilityManager } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13238,7 +13423,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createprometheusmetricshandler",
         "title": "`createPrometheusMetricsHandler`",
-        "text": "**Import:** `import { createPrometheusMetricsHandler } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createPrometheusMetricsHandler } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13252,7 +13437,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "createroottracecontext",
         "title": "`createRootTraceContext`",
-        "text": "**Import:** `import { createRootTraceContext } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { createRootTraceContext } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13266,7 +13451,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaultredactheaders",
         "title": "`DEFAULT_REDACT_HEADERS`",
-        "text": "**Import:** `import { DEFAULT_REDACT_HEADERS } from \"@rovixjs-internal/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DEFAULT_REDACT_HEADERS } from \"@rovixjs/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `sanitizeHeaders` · `DEFAULT_REDACT_QUERY_KEYS`"
@@ -13274,7 +13459,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "defaultredactquerykeys",
         "title": "`DEFAULT_REDACT_QUERY_KEYS`",
-        "text": "**Import:** `import { DEFAULT_REDACT_QUERY_KEYS } from \"@rovixjs-internal/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { DEFAULT_REDACT_QUERY_KEYS } from \"@rovixjs/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `sanitizeQueryString` · `sanitizeUrl` · `DEFAULT_REDACT_HEADERS` · `observability`"
@@ -13282,7 +13467,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "disableasynclocalstorage",
         "title": "`disableAsyncLocalStorage`",
-        "text": "**Import:** `import { disableAsyncLocalStorage } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { disableAsyncLocalStorage } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `enableAsyncLocalStorage` · `isAsyncLocalStorageEnabled` · `runWithSpan`"
@@ -13290,7 +13475,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "enableasynclocalstorage",
         "title": "`enableAsyncLocalStorage`",
-        "text": "**Import:** `import { enableAsyncLocalStorage } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { enableAsyncLocalStorage } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `disableAsyncLocalStorage` · `isAsyncLocalStorageEnabled` · `runWithSpan` · `getCurrentSpan`"
@@ -13298,7 +13483,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "formatprometheus",
         "title": "`formatPrometheus`",
-        "text": "**Import:** `import { formatPrometheus } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { formatPrometheus } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13312,7 +13497,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "gauge",
         "title": "`Gauge`",
-        "text": "**Import:** `import type { Gauge } from \"@rovixjs-internal/observability\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { Gauge } from \"@rovixjs/observability\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `UpDownCounter` · `MetricsRegistry` · `MetricType`"
@@ -13320,7 +13505,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generatespanid",
         "title": "`generateSpanId`",
-        "text": "**Import:** `import { generateSpanId } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { generateSpanId } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `generateTraceId` · `isValidSpanId` · `createRootTraceContext`"
@@ -13328,7 +13513,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generatetraceid",
         "title": "`generateTraceId`",
-        "text": "**Import:** `import { generateTraceId } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { generateTraceId } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `generateSpanId` · `isValidTraceId` · `createRootTraceContext`"
@@ -13336,7 +13521,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getactivespan",
         "title": "`getActiveSpan`",
-        "text": "**Import:** `import { getActiveSpan } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getActiveSpan } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13350,7 +13535,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getcurrentspan",
         "title": "`getCurrentSpan`",
-        "text": "**Import:** `import { getCurrentSpan } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getCurrentSpan } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `getCurrentTraceContext` · `runWithSpan` · `enableAsyncLocalStorage` · `getActiveSpan`"
@@ -13358,7 +13543,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getcurrenttracecontext",
         "title": "`getCurrentTraceContext`",
-        "text": "**Import:** `import { getCurrentTraceContext } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getCurrentTraceContext } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `getCurrentSpan` · `getTraceContext` · `runWithSpan` · `enableAsyncLocalStorage`"
@@ -13366,7 +13551,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getmetricsregistry",
         "title": "`getMetricsRegistry`",
-        "text": "**Import:** `import { getMetricsRegistry } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getMetricsRegistry } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13377,7 +13562,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "gettracecontext",
         "title": "`getTraceContext`",
-        "text": "**Import:** `import { getTraceContext } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { getTraceContext } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13388,7 +13573,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "hasactivespan",
         "title": "`hasActiveSpan`",
-        "text": "**Import:** `import { hasActiveSpan } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { hasActiveSpan } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13399,7 +13584,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "histogram",
         "title": "`Histogram`",
-        "text": "**Import:** `import type { Histogram } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { Histogram } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13410,7 +13595,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "histogrambucketsnapshot",
         "title": "`HistogramBucketSnapshot`",
-        "text": "**Import:** `import type { HistogramBucketSnapshot } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HistogramBucketSnapshot } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13421,7 +13606,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "histogramoptions",
         "title": "`HistogramOptions`",
-        "text": "**Import:** `import type { HistogramOptions } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HistogramOptions } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13432,7 +13617,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "histogramvaluesnapshot",
         "title": "`HistogramValueSnapshot`",
-        "text": "**Import:** `import type { HistogramValueSnapshot } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { HistogramValueSnapshot } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13443,7 +13628,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "inmemorymetricexporter",
         "title": "`InMemoryMetricExporter`",
-        "text": "**Import:** `import { InMemoryMetricExporter } from \"@rovixjs-internal/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { InMemoryMetricExporter } from \"@rovixjs/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13454,7 +13639,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "inmemoryspanexporter",
         "title": "`InMemorySpanExporter`",
-        "text": "**Import:** `import { InMemorySpanExporter } from \"@rovixjs-internal/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { InMemorySpanExporter } from \"@rovixjs/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13468,7 +13653,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "isasynclocalstorageenabled",
         "title": "`isAsyncLocalStorageEnabled`",
-        "text": "**Import:** `import { isAsyncLocalStorageEnabled } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { isAsyncLocalStorageEnabled } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `enableAsyncLocalStorage` · `disableAsyncLocalStorage` · `runWithSpan`"
@@ -13476,7 +13661,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "isvalidspanid",
         "title": "`isValidSpanId`",
-        "text": "**Import:** `import { isValidSpanId } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { isValidSpanId } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13487,7 +13672,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "isvalidtraceid",
         "title": "`isValidTraceId`",
-        "text": "**Import:** `import { isValidTraceId } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { isValidTraceId } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13498,7 +13683,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "metricattributes",
         "title": "`MetricAttributes`",
-        "text": "**Import:** `import type { MetricAttributes } from \"@rovixjs-internal/observability\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MetricAttributes } from \"@rovixjs/observability\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `MetricAttributeValue` · `Counter` · `UpDownCounter` · `Histogram`"
@@ -13506,7 +13691,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "metricattributevalue",
         "title": "`MetricAttributeValue`",
-        "text": "**Import:** `import type { MetricAttributeValue } from \"@rovixjs-internal/observability\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MetricAttributeValue } from \"@rovixjs/observability\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `MetricAttributes` · `SpanAttributeValue`"
@@ -13514,7 +13699,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "metricexporter",
         "title": "`MetricExporter`",
-        "text": "**Import:** `import type { MetricExporter } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MetricExporter } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13525,7 +13710,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "metricoptions",
         "title": "`MetricOptions`",
-        "text": "**Import:** `import type { MetricOptions } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MetricOptions } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13536,7 +13721,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "metricstoken",
         "title": "`METRICS_TOKEN`",
-        "text": "**Import:** `import { METRICS_TOKEN } from \"@rovixjs-internal/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { METRICS_TOKEN } from \"@rovixjs/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `createObservabilityFeature` · `OBSERVABILITY_TOKEN` · `TRACER_TOKEN` · `MetricsRegistry`"
@@ -13544,7 +13729,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "metricsnapshot",
         "title": "`MetricSnapshot`",
-        "text": "**Import:** `import type { MetricSnapshot } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MetricSnapshot } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13555,7 +13740,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "metricsregistry",
         "title": "`MetricsRegistry`",
-        "text": "**Import:** `import { MetricsRegistry } from \"@rovixjs-internal/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { MetricsRegistry } from \"@rovixjs/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -13572,7 +13757,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "metricsregistryoptions",
         "title": "`MetricsRegistryOptions`",
-        "text": "**Import:** `import type { MetricsRegistryOptions } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MetricsRegistryOptions } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13583,7 +13768,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "metrictype",
         "title": "`MetricType`",
-        "text": "**Import:** `import type { MetricType } from \"@rovixjs-internal/observability\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { MetricType } from \"@rovixjs/observability\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `MetricSnapshot` · `formatPrometheus`"
@@ -13591,7 +13776,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "observability",
         "title": "`observability`",
-        "text": "**Import:** `import { observability } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { observability } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13605,7 +13790,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "observabilitytoken",
         "title": "`OBSERVABILITY_TOKEN`",
-        "text": "**Import:** `import { OBSERVABILITY_TOKEN } from \"@rovixjs-internal/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { OBSERVABILITY_TOKEN } from \"@rovixjs/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `createObservabilityFeature` · `TRACER_TOKEN` · `METRICS_TOKEN` · `ObservabilityManager`"
@@ -13613,7 +13798,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "observabilityfeatureoptions",
         "title": "`ObservabilityFeatureOptions`",
-        "text": "**Import:** `import type { ObservabilityFeatureOptions } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ObservabilityFeatureOptions } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13624,7 +13809,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "observabilitymanager",
         "title": "`ObservabilityManager`",
-        "text": "**Import:** `import type { ObservabilityManager } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ObservabilityManager } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13635,7 +13820,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "observabilityoptions",
         "title": "`ObservabilityOptions`",
-        "text": "**Import:** `import type { ObservabilityOptions } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ObservabilityOptions } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13646,7 +13831,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "parentbased",
         "title": "`PARENT_BASED`",
-        "text": "**Import:** `import { PARENT_BASED } from \"@rovixjs-internal/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { PARENT_BASED } from \"@rovixjs/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `ParentBasedSampler` · `Tracer` · `ALWAYS_ON` · `ALWAYS_OFF`"
@@ -13654,7 +13839,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "parentbasedsampler",
         "title": "`ParentBasedSampler`",
-        "text": "**Import:** `import { ParentBasedSampler } from \"@rovixjs-internal/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { ParentBasedSampler } from \"@rovixjs/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -13668,7 +13853,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "parsetraceparent",
         "title": "`parseTraceParent`",
-        "text": "**Import:** `import { parseTraceParent } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { parseTraceParent } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13679,7 +13864,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "parsetracestate",
         "title": "`parseTraceState`",
-        "text": "**Import:** `import { parseTraceState } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { parseTraceState } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13690,7 +13875,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "readablespan",
         "title": "`ReadableSpan`",
-        "text": "**Import:** `import type { ReadableSpan } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ReadableSpan } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13701,7 +13886,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "redactsecretsinstring",
         "title": "`redactSecretsInString`",
-        "text": "**Import:** `import { redactSecretsInString } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { redactSecretsInString } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13712,7 +13897,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "runwithspan",
         "title": "`runWithSpan`",
-        "text": "**Import:** `import { runWithSpan } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { runWithSpan } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13726,7 +13911,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "sampler",
         "title": "`Sampler`",
-        "text": "**Import:** `import type { Sampler } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { Sampler } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13737,7 +13922,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "samplingdecision",
         "title": "`SamplingDecision`",
-        "text": "**Import:** `import { SamplingDecision } from \"@rovixjs-internal/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { SamplingDecision } from \"@rovixjs/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `SamplingResult` · `Sampler` · `Tracer`"
@@ -13745,7 +13930,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "samplingresult",
         "title": "`SamplingResult`",
-        "text": "**Import:** `import type { SamplingResult } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { SamplingResult } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13756,7 +13941,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "sanitizeheaders",
         "title": "`sanitizeHeaders`",
-        "text": "**Import:** `import { sanitizeHeaders } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { sanitizeHeaders } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13767,7 +13952,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "sanitizequerystring",
         "title": "`sanitizeQueryString`",
-        "text": "**Import:** `import { sanitizeQueryString } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { sanitizeQueryString } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13778,7 +13963,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "sanitizeurl",
         "title": "`sanitizeUrl`",
-        "text": "**Import:** `import { sanitizeUrl } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { sanitizeUrl } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13789,7 +13974,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "serializetraceparent",
         "title": "`serializeTraceParent`",
-        "text": "**Import:** `import { serializeTraceParent } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { serializeTraceParent } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13800,7 +13985,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "setactivespan",
         "title": "`setActiveSpan`",
-        "text": "**Import:** `import { setActiveSpan } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { setActiveSpan } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13811,7 +13996,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "setmetricsregistry",
         "title": "`setMetricsRegistry`",
-        "text": "**Import:** `import { setMetricsRegistry } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { setMetricsRegistry } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13822,7 +14007,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "settracecontext",
         "title": "`setTraceContext`",
-        "text": "**Import:** `import { setTraceContext } from \"@rovixjs-internal/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { setTraceContext } from \"@rovixjs/observability\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -13833,7 +14018,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "simplespanprocessor",
         "title": "`SimpleSpanProcessor`",
-        "text": "**Import:** `import { SimpleSpanProcessor } from \"@rovixjs-internal/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { SimpleSpanProcessor } from \"@rovixjs/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -13847,7 +14032,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "span",
         "title": "`Span`",
-        "text": "**Import:** `import type { Span } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { Span } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13858,7 +14043,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "spanattributes",
         "title": "`SpanAttributes`",
-        "text": "**Import:** `import type { SpanAttributes } from \"@rovixjs-internal/observability\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { SpanAttributes } from \"@rovixjs/observability\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `SpanAttributeValue` · `ReadableSpan` · `SpanOptions`"
@@ -13866,7 +14051,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "spanattributevalue",
         "title": "`SpanAttributeValue`",
-        "text": "**Import:** `import type { SpanAttributeValue } from \"@rovixjs-internal/observability\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { SpanAttributeValue } from \"@rovixjs/observability\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `SpanAttributes` · `MetricAttributeValue`"
@@ -13874,7 +14059,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "spanevent",
         "title": "`SpanEvent`",
-        "text": "**Import:** `import type { SpanEvent } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { SpanEvent } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13885,7 +14070,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "spanexporter",
         "title": "`SpanExporter`",
-        "text": "**Import:** `import type { SpanExporter } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { SpanExporter } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13896,7 +14081,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "spanimpl",
         "title": "`SpanImpl`",
-        "text": "**Import:** `import { SpanImpl } from \"@rovixjs-internal/observability\";` • **Kind:** `class` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { SpanImpl } from \"@rovixjs/observability\";` • **Kind:** `class` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -13910,7 +14095,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "spankind",
         "title": "`SpanKind`",
-        "text": "**Import:** `import { SpanKind } from \"@rovixjs-internal/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { SpanKind } from \"@rovixjs/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `SpanOptions` · `ReadableSpan` · `Tracer` · `observability`"
@@ -13918,7 +14103,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "spanoptions",
         "title": "`SpanOptions`",
-        "text": "**Import:** `import type { SpanOptions } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { SpanOptions } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13929,7 +14114,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "spanprocessor",
         "title": "`SpanProcessor`",
-        "text": "**Import:** `import type { SpanProcessor } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { SpanProcessor } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13940,7 +14125,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "spanstatus",
         "title": "`SpanStatus`",
-        "text": "**Import:** `import type { SpanStatus } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { SpanStatus } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13951,7 +14136,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "spanstatuscode",
         "title": "`SpanStatusCode`",
-        "text": "**Import:** `import { SpanStatusCode } from \"@rovixjs-internal/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { SpanStatusCode } from \"@rovixjs/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `SpanStatus` · `SpanImpl` · `Tracer`"
@@ -13959,7 +14144,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "traceflagsnone",
         "title": "`TRACE_FLAGS_NONE`",
-        "text": "**Import:** `import { TRACE_FLAGS_NONE } from \"@rovixjs-internal/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { TRACE_FLAGS_NONE } from \"@rovixjs/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `TRACE_FLAGS_SAMPLED` · `TraceContext` · `createRootTraceContext`"
@@ -13967,7 +14152,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "traceflagssampled",
         "title": "`TRACE_FLAGS_SAMPLED`",
-        "text": "**Import:** `import { TRACE_FLAGS_SAMPLED } from \"@rovixjs-internal/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { TRACE_FLAGS_SAMPLED } from \"@rovixjs/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `TRACE_FLAGS_NONE` · `TraceContext` · `ParentBasedSampler`"
@@ -13975,7 +14160,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "tracecontext",
         "title": "`TraceContext`",
-        "text": "**Import:** `import type { TraceContext } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { TraceContext } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -13986,7 +14171,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "traceidratiobasedsampler",
         "title": "`TraceIdRatioBasedSampler`",
-        "text": "**Import:** `import { TraceIdRatioBasedSampler } from \"@rovixjs-internal/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { TraceIdRatioBasedSampler } from \"@rovixjs/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -14003,7 +14188,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "tracer",
         "title": "`Tracer`",
-        "text": "**Import:** `import { Tracer } from \"@rovixjs-internal/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { Tracer } from \"@rovixjs/observability\";` • **Kind:** `class` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Constructor Parameters:**"
@@ -14020,7 +14205,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "tracertoken",
         "title": "`TRACER_TOKEN`",
-        "text": "**Import:** `import { TRACER_TOKEN } from \"@rovixjs-internal/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { TRACER_TOKEN } from \"@rovixjs/observability\";` • **Kind:** `const` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `createObservabilityFeature` · `OBSERVABILITY_TOKEN` · `METRICS_TOKEN` · `Tracer`"
@@ -14028,7 +14213,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "traceroptions",
         "title": "`TracerOptions`",
-        "text": "**Import:** `import type { TracerOptions } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { TracerOptions } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -14039,7 +14224,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "updowncounter",
         "title": "`UpDownCounter`",
-        "text": "**Import:** `import type { UpDownCounter } from \"@rovixjs-internal/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { UpDownCounter } from \"@rovixjs/observability\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -14062,7 +14247,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "parseCliArguments"
     ],
     "symbols": [
-      "@rovixjs-internal/cli",
+      "@rovixjs/cli",
       "create-rovixjs",
       "clicommand",
       "[clicommand](#clicommand)",
@@ -14122,16 +14307,16 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "resolveprojectcontext",
       "[resolveprojectcontext](#resolveprojectcontext)",
       "runcli",
-      "[runcli](#runcli-@rovixjs-internalcli)",
+      "[runcli](#runcli-@rovixjscli)",
       "rundoctor",
       "[rundoctor](#rundoctor)",
       "rungenerator",
       "[rungenerator](#rungenerator)",
-      "import type { clicommand } from \"@rovixjs-internal/cli\";",
+      "import type { clicommand } from \"@rovixjs/cli\";",
       "type",
-      "import type { doctorcategory } from \"@rovixjs-internal/cli\";",
+      "import type { doctorcategory } from \"@rovixjs/cli\";",
       "rovix doctor",
-      "import type { doctordiagnostic } from \"@rovixjs-internal/cli\";",
+      "import type { doctordiagnostic } from \"@rovixjs/cli\";",
       "interface",
       "rovix doctor --json",
       "category",
@@ -14140,7 +14325,8 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "remediation",
       "status",
       "title",
-      "import type { doctorreport } from \"@rovixjs-internal/cli\";",
+      "import type { doctordiagnosticstatus } from \"@rovixjs/cli\";",
+      "import type { doctorreport } from \"@rovixjs/cli\";",
       "diagnostics",
       "errorcount",
       "infocount",
@@ -14148,59 +14334,59 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       "passcount",
       "projectroot",
       "warncount",
-      "import { findprojectroot } from \"@rovixjs-internal/cli\";",
+      "import { findprojectroot } from \"@rovixjs/cli\";",
       "function",
       "startdir",
-      "import { generatecontroller } from \"@rovixjs-internal/cli\";",
+      "import { generatecontroller } from \"@rovixjs/cli\";",
       "options",
-      "import type { generatedfile } from \"@rovixjs-internal/cli\";",
+      "import type { generatedfile } from \"@rovixjs/cli\";",
       "content",
       "path",
-      "import { generatefeature } from \"@rovixjs-internal/cli\";",
-      "import { generateguard } from \"@rovixjs-internal/cli\";",
-      "import { generatemiddleware } from \"@rovixjs-internal/cli\";",
-      "import type { generateoptions } from \"@rovixjs-internal/cli\";",
+      "import { generatefeature } from \"@rovixjs/cli\";",
+      "import { generateguard } from \"@rovixjs/cli\";",
+      "import { generatemiddleware } from \"@rovixjs/cli\";",
+      "import type { generateoptions } from \"@rovixjs/cli\";",
       "directory",
       "dryrun",
       "name",
       "overwrite",
       "packagescope",
       "style",
-      "import { generaterepository } from \"@rovixjs-internal/cli\";",
-      "import type { generateresult } from \"@rovixjs-internal/cli\";",
+      "import { generaterepository } from \"@rovixjs/cli\";",
+      "import type { generateresult } from \"@rovixjs/cli\";",
       "error",
       "files",
       "skippedfiles",
       "success",
       "writtenfiles",
-      "import { generateroute } from \"@rovixjs-internal/cli\";",
-      "import { generateservice } from \"@rovixjs-internal/cli\";",
-      "import { generatevalidator } from \"@rovixjs-internal/cli\";",
-      "import { generatormap } from \"@rovixjs-internal/cli\";",
+      "import { generateroute } from \"@rovixjs/cli\";",
+      "import { generateservice } from \"@rovixjs/cli\";",
+      "import { generatevalidator } from \"@rovixjs/cli\";",
+      "import { generatormap } from \"@rovixjs/cli\";",
       "const",
-      "import type { generatortype } from \"@rovixjs-internal/cli\";",
-      "import { getcliversion } from \"@rovixjs-internal/cli\";",
-      "import { handledoctorcommand } from \"@rovixjs-internal/cli\";",
+      "import type { generatortype } from \"@rovixjs/cli\";",
+      "import { getcliversion } from \"@rovixjs/cli\";",
+      "import { handledoctorcommand } from \"@rovixjs/cli\";",
       "argv",
-      "import { handlegeneratecommand } from \"@rovixjs-internal/cli\";",
+      "import { handlegeneratecommand } from \"@rovixjs/cli\";",
       "rovix generate",
-      "import { printcliversion } from \"@rovixjs-internal/cli\";",
+      "import { printcliversion } from \"@rovixjs/cli\";",
       "rovix v<version>",
       "rovix v${version}",
-      "import { printdoctorhelp } from \"@rovixjs-internal/cli\";",
-      "import { printgeneratehelp } from \"@rovixjs-internal/cli\";",
-      "import { printmainhelp } from \"@rovixjs-internal/cli\";",
+      "import { printdoctorhelp } from \"@rovixjs/cli\";",
+      "import { printgeneratehelp } from \"@rovixjs/cli\";",
+      "import { printmainhelp } from \"@rovixjs/cli\";",
       "rovix",
-      "import type { programmingstyle } from \"@rovixjs-internal/cli\";",
-      "import type { projectcontext } from \"@rovixjs-internal/cli\";",
+      "import type { programmingstyle } from \"@rovixjs/cli\";",
+      "import type { projectcontext } from \"@rovixjs/cli\";",
       "hastypescript",
       "packagejson",
       "packagejsonpath",
-      "import { resolveprojectcontext } from \"@rovixjs-internal/cli\";",
+      "import { resolveprojectcontext } from \"@rovixjs/cli\";",
       "targetdir",
-      "import { runcli } from \"@rovixjs-internal/cli\";",
-      "import { rundoctor } from \"@rovixjs-internal/cli\";",
-      "import { rungenerator } from \"@rovixjs-internal/cli\";",
+      "import { runcli } from \"@rovixjs/cli\";",
+      "import { rundoctor } from \"@rovixjs/cli\";",
+      "import { rungenerator } from \"@rovixjs/cli\";",
       "clioptions",
       "[clioptions](#clioptions)",
       "colors",
@@ -14350,14 +14536,14 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "title": "Packages Covered"
       },
       {
-        "id": "@rovixjs-internalcli",
-        "title": "`@rovixjs-internal/cli`",
+        "id": "@rovixjscli",
+        "title": "`@rovixjs/cli`",
         "text": "Programmatic CLI runner, generator templates, and project doctor checkers. Total AST-verified exports: **32** (**32** canonical, **0** re-exports)."
       },
       {
         "id": "clicommand",
         "title": "`CliCommand`",
-        "text": "**Import:** `import type { CliCommand } from \"@rovixjs-internal/cli\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { CliCommand } from \"@rovixjs/cli\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `runCli`"
@@ -14365,7 +14551,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "doctorcategory",
         "title": "`DoctorCategory`",
-        "text": "**Import:** `import type { DoctorCategory } from \"@rovixjs-internal/cli\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DoctorCategory } from \"@rovixjs/cli\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `DoctorDiagnostic` · `runDoctor`"
@@ -14373,7 +14559,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "doctordiagnostic",
         "title": "`DoctorDiagnostic`",
-        "text": "**Import:** `import type { DoctorDiagnostic } from \"@rovixjs-internal/cli\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DoctorDiagnostic } from \"@rovixjs/cli\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -14384,7 +14570,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "doctordiagnosticstatus",
         "title": "`DoctorDiagnosticStatus`",
-        "text": "**Import:** `import type { DoctorDiagnosticStatus } from \"@rovixjs-internal/cli\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DoctorDiagnosticStatus } from \"@rovixjs/cli\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `DoctorDiagnostic` · `DoctorReport` · `handleDoctorCommand`"
@@ -14392,7 +14578,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "doctorreport",
         "title": "`DoctorReport`",
-        "text": "**Import:** `import type { DoctorReport } from \"@rovixjs-internal/cli\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { DoctorReport } from \"@rovixjs/cli\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -14403,7 +14589,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "findprojectroot",
         "title": "`findProjectRoot`",
-        "text": "**Import:** `import { findProjectRoot } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { findProjectRoot } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14414,7 +14600,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generatecontroller",
         "title": "`generateController`",
-        "text": "**Import:** `import { generateController } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { generateController } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14428,7 +14614,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generatedfile",
         "title": "`GeneratedFile`",
-        "text": "**Import:** `import type { GeneratedFile } from \"@rovixjs-internal/cli\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { GeneratedFile } from \"@rovixjs/cli\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -14439,7 +14625,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generatefeature",
         "title": "`generateFeature`",
-        "text": "**Import:** `import { generateFeature } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { generateFeature } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14453,7 +14639,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generateguard",
         "title": "`generateGuard`",
-        "text": "**Import:** `import { generateGuard } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { generateGuard } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14467,7 +14653,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generatemiddleware",
         "title": "`generateMiddleware`",
-        "text": "**Import:** `import { generateMiddleware } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { generateMiddleware } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14478,7 +14664,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generateoptions",
         "title": "`GenerateOptions`",
-        "text": "**Import:** `import type { GenerateOptions } from \"@rovixjs-internal/cli\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { GenerateOptions } from \"@rovixjs/cli\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -14489,7 +14675,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generaterepository",
         "title": "`generateRepository`",
-        "text": "**Import:** `import { generateRepository } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { generateRepository } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14500,7 +14686,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generateresult",
         "title": "`GenerateResult`",
-        "text": "**Import:** `import type { GenerateResult } from \"@rovixjs-internal/cli\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { GenerateResult } from \"@rovixjs/cli\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -14511,7 +14697,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generateroute",
         "title": "`generateRoute`",
-        "text": "**Import:** `import { generateRoute } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { generateRoute } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14522,7 +14708,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generateservice",
         "title": "`generateService`",
-        "text": "**Import:** `import { generateService } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { generateService } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14533,7 +14719,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generatevalidator",
         "title": "`generateValidator`",
-        "text": "**Import:** `import { generateValidator } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { generateValidator } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14544,7 +14730,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generatormap",
         "title": "`generatorMap`",
-        "text": "**Import:** `import { generatorMap } from \"@rovixjs-internal/cli\";` • **Kind:** `const` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { generatorMap } from \"@rovixjs/cli\";` • **Kind:** `const` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `runGenerator` · `GeneratorType`"
@@ -14552,7 +14738,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "generatortype",
         "title": "`GeneratorType`",
-        "text": "**Import:** `import type { GeneratorType } from \"@rovixjs-internal/cli\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { GeneratorType } from \"@rovixjs/cli\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `generatorMap` · `GenerateOptions` · `ProgrammingStyle`"
@@ -14560,7 +14746,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "getcliversion",
         "title": "`getCliVersion`",
-        "text": "**Import:** `import { getCliVersion } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { getCliVersion } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `printCliVersion` · `runCli`"
@@ -14568,7 +14754,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "handledoctorcommand",
         "title": "`handleDoctorCommand`",
-        "text": "**Import:** `import { handleDoctorCommand } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { handleDoctorCommand } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14579,7 +14765,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "handlegeneratecommand",
         "title": "`handleGenerateCommand`",
-        "text": "**Import:** `import { handleGenerateCommand } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { handleGenerateCommand } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14590,7 +14776,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "printcliversion",
         "title": "`printCliVersion`",
-        "text": "**Import:** `import { printCliVersion } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { printCliVersion } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `getCliVersion` · `runCli`"
@@ -14598,7 +14784,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "printdoctorhelp",
         "title": "`printDoctorHelp`",
-        "text": "**Import:** `import { printDoctorHelp } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { printDoctorHelp } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `handleDoctorCommand` · `runDoctor`"
@@ -14606,7 +14792,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "printgeneratehelp",
         "title": "`printGenerateHelp`",
-        "text": "**Import:** `import { printGenerateHelp } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { printGenerateHelp } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `handleGenerateCommand` · `generatorMap`"
@@ -14614,7 +14800,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "printmainhelp",
         "title": "`printMainHelp`",
-        "text": "**Import:** `import { printMainHelp } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { printMainHelp } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `runCli` · `printGenerateHelp` · `printDoctorHelp`"
@@ -14622,7 +14808,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "programmingstyle",
         "title": "`ProgrammingStyle`",
-        "text": "**Import:** `import type { ProgrammingStyle } from \"@rovixjs-internal/cli\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ProgrammingStyle } from \"@rovixjs/cli\";` • **Kind:** `type` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Related APIs:** `GenerateOptions` · `GeneratorType`"
@@ -14630,7 +14816,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "projectcontext",
         "title": "`ProjectContext`",
-        "text": "**Import:** `import type { ProjectContext } from \"@rovixjs-internal/cli\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import type { ProjectContext } from \"@rovixjs/cli\";` • **Kind:** `interface` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Members:**"
@@ -14641,7 +14827,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "resolveprojectcontext",
         "title": "`resolveProjectContext`",
-        "text": "**Import:** `import { resolveProjectContext } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
+        "text": "**Import:** `import { resolveProjectContext } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14650,9 +14836,9 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
         "text": "**Related APIs:** `findProjectRoot` · `ProjectContext` · `runDoctor` · `handleGenerateCommand`"
       },
       {
-        "id": "runcli-@rovixjs-internalcli",
-        "title": "`runCli` (`@rovixjs-internal/cli`)",
-        "text": "**Import:** `import { runCli } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "id": "runcli-@rovixjscli",
+        "title": "`runCli` (`@rovixjs/cli`)",
+        "text": "**Import:** `import { runCli } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14663,7 +14849,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "rundoctor",
         "title": "`runDoctor`",
-        "text": "**Import:** `import { runDoctor } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { runDoctor } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"
@@ -14677,7 +14863,7 @@ const DOCS_SEARCH_INDEX: SearchDocEntry[] = [
       {
         "id": "rungenerator",
         "title": "`runGenerator`",
-        "text": "**Import:** `import { runGenerator } from \"@rovixjs-internal/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
+        "text": "**Import:** `import { runGenerator } from \"@rovixjs/cli\";` • **Kind:** `function` · **Stability:** Public · **Status:** Implemented"
       },
       {
         "text": "**Parameters:**"

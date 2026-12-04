@@ -36,13 +36,13 @@ const doc: DocItem = {
       "level": 2
     },
     {
-      "id": "createconfigurationsnapshot-@rovixjs-internalcore",
-      "text": "`createConfigurationSnapshot` (`@rovixjs-internal/core`)",
+      "id": "createconfigurationsnapshot-@rovixjscore",
+      "text": "`createConfigurationSnapshot` (`@rovixjs/core`)",
       "level": 3
     },
     {
-      "id": "configurationsnapshott-@rovixjs-internalcore",
-      "text": "`ConfigurationSnapshot<T>` (`@rovixjs-internal/core`)",
+      "id": "configurationsnapshott-@rovixjscore",
+      "text": "`ConfigurationSnapshot<T>` (`@rovixjs/core`)",
       "level": 3
     },
     {
@@ -102,7 +102,7 @@ const doc: DocItem = {
       "text": "Reading raw `process.env[\"PORT\"]` strings scattered across route handlers causes silent coercion bugs, late production crashes, and accidental credential leaks in crash diagnostics or JSON dumps."
     },
     {
-      "text": "`@rovixjs-internal/core` handles configuration deterministically through `createConfigurationSnapshot` and `ConfigurationSnapshot<T>` (`ADR-024`): merging defaults safely, validating upfront before ports open, freezing nested objects, and redacting configured `secretPaths` automatically."
+      "text": "`@rovixjs/core` handles configuration deterministically through `createConfigurationSnapshot` and `ConfigurationSnapshot<T>` (`ADR-024`): merging defaults safely, validating upfront before ports open, freezing nested objects, and redacting configured `secretPaths` automatically."
     },
     {
       "title": "2. Understand: Four Snapshot Safety Guarantees",
@@ -121,7 +121,7 @@ const doc: DocItem = {
         "id": "configuration-code-1",
         "language": "typescript",
         "filename": "src/config-quickstart.ts",
-        "content": "import { createConfigurationSnapshot } from \"@rovixjs-internal/core\";\n\ninterface AppConfig {\n  readonly port: number;\n  readonly database: {\n    readonly url: string;\n  };\n}\n\nconst snapshot = await createConfigurationSnapshot<AppConfig>({\n  defaults: { port: 3000 },\n  input: { port: 8080, database: { url: \"postgres://admin:supersecret@db:5432/app\" } },\n  secretPaths: [[\"database\", \"url\"]],\n  validate(raw) {\n    const obj = raw as Record<string, unknown>;\n    const db = obj[\"database\"] as Record<string, unknown> | undefined;\n    if (typeof obj[\"port\"] !== \"number\" || typeof db?.[\"url\"] !== \"string\") {\n      throw new Error(\"Invalid configuration shape\");\n    }\n    return { port: obj[\"port\"], database: { url: db[\"url\"] } };\n  },\n});\n\nconsole.log(\"Runtime port:\", snapshot.get().port);\nconsole.log(\"Safe log output:\", JSON.stringify(snapshot));",
+        "content": "import { createConfigurationSnapshot } from \"@rovixjs/core\";\n\ninterface AppConfig {\n  readonly port: number;\n  readonly database: {\n    readonly url: string;\n  };\n}\n\nconst snapshot = await createConfigurationSnapshot<AppConfig>({\n  defaults: { port: 3000 },\n  input: { port: 8080, database: { url: \"postgres://admin:supersecret@db:5432/app\" } },\n  secretPaths: [[\"database\", \"url\"]],\n  validate(raw) {\n    const obj = raw as Record<string, unknown>;\n    const db = obj[\"database\"] as Record<string, unknown> | undefined;\n    if (typeof obj[\"port\"] !== \"number\" || typeof db?.[\"url\"] !== \"string\") {\n      throw new Error(\"Invalid configuration shape\");\n    }\n    return { port: obj[\"port\"], database: { url: db[\"url\"] } };\n  },\n});\n\nconsole.log(\"Runtime port:\", snapshot.get().port);\nconsole.log(\"Safe log output:\", JSON.stringify(snapshot));",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -143,7 +143,7 @@ const doc: DocItem = {
       "title": "4. Explore API: Functions & `ConfigurationSnapshot<T>`"
     },
     {
-      "title": "`createConfigurationSnapshot` (`@rovixjs-internal/core`)",
+      "title": "`createConfigurationSnapshot` (`@rovixjs/core`)",
       "headingLevel": 3,
       "text": "Single-argument async factory merging optional `defaults` and `input`, running `validate`, and returning an immutable `ConfigurationSnapshot<T>`.",
       "code": {
@@ -182,7 +182,7 @@ const doc: DocItem = {
       ]
     },
     {
-      "title": "`ConfigurationSnapshot<T>` (`@rovixjs-internal/core`)",
+      "title": "`ConfigurationSnapshot<T>` (`@rovixjs/core`)",
       "headingLevel": 3,
       "code": {
         "id": "configuration-code-4",
@@ -209,7 +209,7 @@ const doc: DocItem = {
         "id": "configuration-code-5",
         "language": "typescript",
         "filename": "src/config/load-config.ts",
-        "content": "import { type ConfigurationDefinition } from \"@rovixjs-internal/core\";\n\nexport interface ServiceConfig {\n  readonly env: \"development\" | \"production\" | \"test\";\n  readonly port: number;\n  readonly apiKey: string;\n}\n\nexport function loadServiceConfig(\n  env: Readonly<Record<string, string | undefined>> = process.env,\n): ConfigurationDefinition<ServiceConfig> {\n  return {\n    defaults: {\n      env: \"development\",\n      port: 3000,\n    },\n    input: {\n      ...(env[\"NODE_ENV\"] !== undefined ? { env: env[\"NODE_ENV\"] } : {}),\n      ...(env[\"PORT\"] !== undefined ? { port: Number(env[\"PORT\"]) } : {}),\n      apiKey: env[\"API_KEY\"] ?? \"\",\n    },\n    secretPaths: [[\"apiKey\"]],\n    validate(raw) {\n      const record = raw as Record<string, unknown>;\n      const port = record[\"port\"];\n      const apiKey = record[\"apiKey\"];\n      const nodeEnv = record[\"env\"];\n\n      if (\n        (nodeEnv !== \"development\" && nodeEnv !== \"production\" && nodeEnv !== \"test\") ||\n        typeof port !== \"number\" ||\n        !Number.isInteger(port) ||\n        port < 0 ||\n        port > 65_535 ||\n        typeof apiKey !== \"string\" ||\n        apiKey.length < 8\n      ) {\n        throw new Error(\n          \"Configuration requires valid env, port (0-65535), and apiKey (>= 8 chars).\",\n        );\n      }\n\n      return { apiKey, env: nodeEnv, port };\n    },\n  };\n}",
+        "content": "import { type ConfigurationDefinition } from \"@rovixjs/core\";\n\nexport interface ServiceConfig {\n  readonly env: \"development\" | \"production\" | \"test\";\n  readonly port: number;\n  readonly apiKey: string;\n}\n\nexport function loadServiceConfig(\n  env: Readonly<Record<string, string | undefined>> = process.env,\n): ConfigurationDefinition<ServiceConfig> {\n  return {\n    defaults: {\n      env: \"development\",\n      port: 3000,\n    },\n    input: {\n      ...(env[\"NODE_ENV\"] !== undefined ? { env: env[\"NODE_ENV\"] } : {}),\n      ...(env[\"PORT\"] !== undefined ? { port: Number(env[\"PORT\"]) } : {}),\n      apiKey: env[\"API_KEY\"] ?? \"\",\n    },\n    secretPaths: [[\"apiKey\"]],\n    validate(raw) {\n      const record = raw as Record<string, unknown>;\n      const port = record[\"port\"];\n      const apiKey = record[\"apiKey\"];\n      const nodeEnv = record[\"env\"];\n\n      if (\n        (nodeEnv !== \"development\" && nodeEnv !== \"production\" && nodeEnv !== \"test\") ||\n        typeof port !== \"number\" ||\n        !Number.isInteger(port) ||\n        port < 0 ||\n        port > 65_535 ||\n        typeof apiKey !== \"string\" ||\n        apiKey.length < 8\n      ) {\n        throw new Error(\n          \"Configuration requires valid env, port (0-65535), and apiKey (>= 8 chars).\",\n        );\n      }\n\n      return { apiKey, env: nodeEnv, port };\n    },\n  };\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -284,7 +284,7 @@ const doc: DocItem = {
               "id": "configuration-code-6",
               "language": "typescript",
               "filename": "src/exercises/ex1-redact-array.ts",
-              "content": "import { ConfigurationSnapshot } from \"@rovixjs-internal/core\";\n\nconst snapshot = new ConfigurationSnapshot(\n  { service: \"billing\", webhooks: [{ secret: \"whsec_123\" }] },\n  [[\"webhooks\", 0, \"secret\"]],\n);\n\nconsole.log(\"Internal read:\", snapshot.get().webhooks[0]?.secret);\nconsole.log(\"Serialized JSON:\", JSON.stringify(snapshot));",
+              "content": "import { ConfigurationSnapshot } from \"@rovixjs/core\";\n\nconst snapshot = new ConfigurationSnapshot(\n  { service: \"billing\", webhooks: [{ secret: \"whsec_123\" }] },\n  [[\"webhooks\", 0, \"secret\"]],\n);\n\nconsole.log(\"Internal read:\", snapshot.get().webhooks[0]?.secret);\nconsole.log(\"Serialized JSON:\", JSON.stringify(snapshot));",
               "executable": false,
               "verificationType": "compile",
               "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -296,7 +296,7 @@ const doc: DocItem = {
               "id": "configuration-code-7",
               "language": "typescript",
               "filename": "src/exercises/ex2-invalid-config.ts",
-              "content": "import {\n  ApplicationInitializationError,\n  ConfigurationValidationError,\n  createApplication,\n} from \"@rovixjs-internal/core\";\n\nconst app = createApplication({\n  configuration: {\n    input: { port: -5 },\n    validate(raw) {\n      const obj = raw as { port?: number };\n      if (typeof obj.port !== \"number\" || obj.port < 1) {\n        throw new Error(\"port must be >= 1\");\n      }\n      return { port: obj.port };\n    },\n  },\n});\n\ntry {\n  await app.initialize();\n} catch (error) {\n  console.log(\"Init failed:\", error instanceof ApplicationInitializationError);\n  console.log(\n    \"Validation cause:\",\n    error instanceof ApplicationInitializationError &&\n      error.cause instanceof ConfigurationValidationError,\n  );\n  console.log(\"State:\", app.state);\n}",
+              "content": "import {\n  ApplicationInitializationError,\n  ConfigurationValidationError,\n  createApplication,\n} from \"@rovixjs/core\";\n\nconst app = createApplication({\n  configuration: {\n    input: { port: -5 },\n    validate(raw) {\n      const obj = raw as { port?: number };\n      if (typeof obj.port !== \"number\" || obj.port < 1) {\n        throw new Error(\"port must be >= 1\");\n      }\n      return { port: obj.port };\n    },\n  },\n});\n\ntry {\n  await app.initialize();\n} catch (error) {\n  console.log(\"Init failed:\", error instanceof ApplicationInitializationError);\n  console.log(\n    \"Validation cause:\",\n    error instanceof ApplicationInitializationError &&\n      error.cause instanceof ConfigurationValidationError,\n  );\n  console.log(\"State:\", app.state);\n}",
               "executable": false,
               "verificationType": "compile",
               "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -332,7 +332,7 @@ const doc: DocItem = {
         "id": "configuration-code-9",
         "language": "typescript",
         "filename": "src/server.ts",
-        "content": "import {\n  createToken,\n  defineProvider,\n  type ConfigurationDefinition,\n  type ProviderDefinition,\n} from \"@rovixjs-internal/core\";\nimport { createApplication } from \"@rovixjs-internal/node\";\n\ninterface RuntimeConfig {\n  readonly serviceName: string;\n  readonly signingKey: string;\n}\n\nconst RUNTIME_CONFIG_TOKEN = createToken<RuntimeConfig>(\"RuntimeConfig\");\n\nconst configDefinition: ConfigurationDefinition<RuntimeConfig> = {\n  defaults: { serviceName: \"orders-api\" },\n  input: { signingKey: \"super-secret-hmac-key\" },\n  secretPaths: [[\"signingKey\"]],\n  validate(raw) {\n    const record = raw as Record<string, unknown>;\n    if (\n      typeof record[\"serviceName\"] !== \"string\" ||\n      typeof record[\"signingKey\"] !== \"string\" ||\n      record[\"signingKey\"].length === 0\n    ) {\n      throw new Error(\"serviceName and signingKey must be non-empty strings.\");\n    }\n    return {\n      serviceName: record[\"serviceName\"],\n      signingKey: record[\"signingKey\"],\n    };\n  },\n};\n\nconst app = createApplication<RuntimeConfig>({\n  configuration: configDefinition,\n  providers: [\n    defineProvider({\n      provide: RUNTIME_CONFIG_TOKEN,\n      factory: () => ({\n        serviceName: \"orders-api\",\n        signingKey: \"runtime-token-populated-after-init\",\n      }),\n    }) as ProviderDefinition,\n  ],\n});\n\napp.get(\"/debug/config\", (ctx) => {\n  return ctx.json({\n    redactedSnapshot: app.configuration?.redacted(),\n    liveServiceName: app.configuration?.get().serviceName,\n  });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst res = await fetch(`http://${addr.host}:${String(addr.port)}/debug/config`);\nconsole.log(res.status, await res.json());\nawait app.shutdown();",
+        "content": "import {\n  createToken,\n  defineProvider,\n  type ConfigurationDefinition,\n  type ProviderDefinition,\n} from \"@rovixjs/core\";\nimport { createApplication } from \"@rovixjs/node\";\n\ninterface RuntimeConfig {\n  readonly serviceName: string;\n  readonly signingKey: string;\n}\n\nconst RUNTIME_CONFIG_TOKEN = createToken<RuntimeConfig>(\"RuntimeConfig\");\n\nconst configDefinition: ConfigurationDefinition<RuntimeConfig> = {\n  defaults: { serviceName: \"orders-api\" },\n  input: { signingKey: \"super-secret-hmac-key\" },\n  secretPaths: [[\"signingKey\"]],\n  validate(raw) {\n    const record = raw as Record<string, unknown>;\n    if (\n      typeof record[\"serviceName\"] !== \"string\" ||\n      typeof record[\"signingKey\"] !== \"string\" ||\n      record[\"signingKey\"].length === 0\n    ) {\n      throw new Error(\"serviceName and signingKey must be non-empty strings.\");\n    }\n    return {\n      serviceName: record[\"serviceName\"],\n      signingKey: record[\"signingKey\"],\n    };\n  },\n};\n\nconst app = createApplication<RuntimeConfig>({\n  configuration: configDefinition,\n  providers: [\n    defineProvider({\n      provide: RUNTIME_CONFIG_TOKEN,\n      factory: () => ({\n        serviceName: \"orders-api\",\n        signingKey: \"runtime-token-populated-after-init\",\n      }),\n    }) as ProviderDefinition,\n  ],\n});\n\napp.get(\"/debug/config\", (ctx) => {\n  return ctx.json({\n    redactedSnapshot: app.configuration?.redacted(),\n    liveServiceName: app.configuration?.get().serviceName,\n  });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst res = await fetch(`http://${addr.host}:${String(addr.port)}/debug/config`);\nconsole.log(res.status, await res.json());\nawait app.shutdown();",
         "executable": true,
         "verificationType": "execute",
         "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"

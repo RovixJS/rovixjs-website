@@ -1,6 +1,6 @@
 # Observability, Tracing & Metrics
 
-**Framework Package:** `@rovixjs-internal/observability` (`packages/observability/src/*`)
+**Framework Package:** `@rovixjs/observability` (`packages/observability/src/*`)
 **Audience:** Backend Developers, SREs, Platform Engineers
 **Level:** Intermediate
 **Prerequisites:** [Logging & Error Correlation](./LOGGING_AND_ERRORS.md), [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md)
@@ -10,7 +10,7 @@
 
 ## 1. Learn: The Three Pillars of Telemetry (`ADR-035`)
 
-`@rovixjs-internal/observability` delivers dependency-free (Node built-ins only), OpenTelemetry-aligned distributed tracing, W3C Trace Context propagation (`traceparent`, `tracestate`), cardinality-guarded HTTP metrics, Prometheus text exposition (`/metrics`), and automatic correlation with `@rovixjs-internal/logger-pino`.
+`@rovixjs/observability` delivers dependency-free (Node built-ins only), OpenTelemetry-aligned distributed tracing, W3C Trace Context propagation (`traceparent`, `tracestate`), cardinality-guarded HTTP metrics, Prometheus text exposition (`/metrics`), and automatic correlation with `@rovixjs/logger-pino`.
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -41,16 +41,16 @@
 **File:** `src/observability-quickstart.ts`
 
 ```ts
-import type { HttpRequest } from "@rovixjs-internal/http";
-import { createLogger, getRequestLogger, requestLogger } from "@rovixjs-internal/logger-pino";
-import { createApplication } from "@rovixjs-internal/node";
+import type { HttpRequest } from "@rovixjs/http";
+import { createLogger, getRequestLogger, requestLogger } from "@rovixjs/logger-pino";
+import { createApplication } from "@rovixjs/node";
 import {
   InMemorySpanExporter,
   createObservabilityManager,
   createPrometheusMetricsHandler,
   getActiveSpan,
   observability,
-} from "@rovixjs-internal/observability";
+} from "@rovixjs/observability";
 
 const spanExporter = new InMemorySpanExporter();
 const obsManager = createObservabilityManager({
@@ -96,7 +96,7 @@ await app.shutdown();
 
 ## 3. Explore API: Exported Symbols & Built-In Metrics
 
-### `@rovixjs-internal/observability` Surface
+### `@rovixjs/observability` Surface
 
 | Category | Verified Exports |
 | :--- | :--- |
@@ -131,7 +131,7 @@ import {
   enableAsyncLocalStorage,
   getCurrentSpan,
   runWithSpan,
-} from "@rovixjs-internal/observability";
+} from "@rovixjs/observability";
 
 enableAsyncLocalStorage();
 const exporter = new InMemorySpanExporter();
@@ -177,8 +177,8 @@ console.log("Span events:", exporter.getFinishedSpans()[0]?.events.length);
 **File:** `src/exercises/ex1-redact.ts`
 
 ```ts
-import { redactSecrets } from "@rovixjs-internal/logger-pino";
-import { sanitizeUrl } from "@rovixjs-internal/observability";
+import { redactSecrets } from "@rovixjs/logger-pino";
+import { sanitizeUrl } from "@rovixjs/observability";
 
 console.log(sanitizeUrl("/login?username=ada&password=secret123&token=abc"));
 console.log(redactSecrets("Authorization: Bearer top-secret"));
@@ -187,7 +187,7 @@ console.log(redactSecrets("Authorization: Bearer top-secret"));
 **File:** `src/exercises/ex2-custom-metric.ts`
 
 ```ts
-import { MetricsRegistry, formatPrometheus } from "@rovixjs-internal/observability";
+import { MetricsRegistry, formatPrometheus } from "@rovixjs/observability";
 
 const registry = new MetricsRegistry();
 const ordersCounter = registry.createCounter("orders.created", {
@@ -212,9 +212,9 @@ Combine `observability`, `requestLogger`, custom business child spans (`SpanKind
 
 ```ts
 import { Writable } from "node:stream";
-import type { HttpRequest } from "@rovixjs-internal/http";
-import { createLogger, getRequestLogger, requestLogger } from "@rovixjs-internal/logger-pino";
-import { BadRequestError, createApplication } from "@rovixjs-internal/node";
+import type { HttpRequest } from "@rovixjs/http";
+import { createLogger, getRequestLogger, requestLogger } from "@rovixjs/logger-pino";
+import { BadRequestError, createApplication } from "@rovixjs/node";
 import {
   InMemorySpanExporter,
   SpanKind,
@@ -223,7 +223,7 @@ import {
   createPrometheusMetricsHandler,
   getActiveSpan,
   observability,
-} from "@rovixjs-internal/observability";
+} from "@rovixjs/observability";
 
 const logLines: string[] = [];
 const memoryLogStream = new Writable({

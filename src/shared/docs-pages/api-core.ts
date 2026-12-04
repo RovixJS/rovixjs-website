@@ -21,8 +21,8 @@ const doc: DocItem = {
       "level": 2
     },
     {
-      "id": "@rovixjs-internalcore",
-      "text": "`@rovixjs-internal/core`",
+      "id": "@rovixjscore",
+      "text": "`@rovixjs/core`",
       "level": 2
     },
     {
@@ -410,7 +410,7 @@ const doc: DocItem = {
         ],
         "rows": [
           [
-            "`@rovixjs-internal/core`",
+            "`@rovixjs/core`",
             "74",
             "0",
             "74",
@@ -421,7 +421,7 @@ const doc: DocItem = {
       }
     },
     {
-      "title": "`@rovixjs-internal/core`",
+      "title": "`@rovixjs/core`",
       "text": "Application container, feature boundaries, configuration snapshots, provider lifecycle, and typed runtime errors. Total AST-verified exports: **74** (**74** canonical, **0** re-exports).",
       "table": {
         "headers": [
@@ -882,7 +882,7 @@ const doc: DocItem = {
       "title": "`AliasProvider`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { AliasProvider } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { AliasProvider } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Normalized provider definition mapping one ProviderToken as an alias to another existing ProviderToken.",
         "**Behavior & Lifecycle:** Treated as 'singleton' scope in CompiledProviderGraph and ProviderGraphBuilder."
@@ -942,7 +942,7 @@ const doc: DocItem = {
       "title": "`ApplicationContainer`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ApplicationContainer } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ApplicationContainer } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Root dependency injection container interface extending Container with per-request scope creation.",
         "**Behavior & Lifecycle:** Implemented by CompiledProviderGraph and exposed as CoreApplication.container after graph compilation.",
@@ -985,7 +985,7 @@ const doc: DocItem = {
       "title": "`ApplicationInitializationContext`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ApplicationInitializationContext } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ApplicationInitializationContext } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Context passed to ApplicationOptions.initialize after configuration, providers, compiled routes, and feature initialize hooks succeed.",
         "**Behavior & Lifecycle:** Resources registered here are disposed in LIFO order by ResourceManager on startup failure rollback or shutdown.",
@@ -1046,7 +1046,7 @@ const doc: DocItem = {
       "title": "`ApplicationInitializationError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ApplicationInitializationError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { ApplicationInitializationError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Lifecycle error thrown when application startup fails, capturing the primary cause and any rollback cleanup failures.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_CORE_INITIALIZATION_FAILED', category='lifecycle', context={ cleanupFailureCount }, and freezes cleanupFailures.",
@@ -1114,7 +1114,7 @@ const doc: DocItem = {
       "title": "`ApplicationOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ApplicationOptions } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ApplicationOptions } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration and lifecycle options accepted by createApplication.",
         "**Behavior & Lifecycle:** Shallow-copied and frozen by createApplication.",
@@ -1199,7 +1199,7 @@ const doc: DocItem = {
       "title": "`ApplicationOverride`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ApplicationOverride } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ApplicationOverride } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union type of feature-level and provider-level overrides accepted by ApplicationOptions and GraphBuilderOptions.",
         "**Behavior & Lifecycle:** Combines FeatureOverride and ProviderOverride."
@@ -1222,7 +1222,7 @@ const doc: DocItem = {
       "title": "`ApplicationShutdownError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ApplicationShutdownError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { ApplicationShutdownError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Lifecycle error thrown when one or more resources fail or time out during application shutdown.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_CORE_SHUTDOWN_FAILED', category='lifecycle', cause=cleanupFailures[0]?.cause, context={ cleanupFailureCount }, and freezes cleanupFailures.",
@@ -1284,7 +1284,7 @@ const doc: DocItem = {
       "title": "`ApplicationState`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ApplicationState } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ApplicationState } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union of valid states in the RovixJS core application lifecycle state machine.",
         "**Behavior & Lifecycle:** Values are 'created' | 'initializing' | 'ready' | 'shuttingDown' | 'stopped' | 'failed'."
@@ -1307,7 +1307,7 @@ const doc: DocItem = {
       "title": "`ClassConstructor`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ClassConstructor } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ClassConstructor } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Constructor type representing a class usable both as a DI token and instantiable target.",
         "**Behavior & Lifecycle:** Declared as new (...arguments_: never[]) => T."
@@ -1330,7 +1330,7 @@ const doc: DocItem = {
       "title": "`ClassProvider`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ClassProvider } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ClassProvider } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Normalized provider definition instantiating a class constructor with injected dependencies.",
         "**Behavior & Lifecycle:** Extends ProviderBase<T>. Defaults scope to 'singleton'; falls back to static inject property on useClass if inject is omitted."
@@ -1378,7 +1378,7 @@ const doc: DocItem = {
       "title": "`CleanupFailure`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { CleanupFailure } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { CleanupFailure } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Frozen record describing a single resource disposal error or timeout during rollback or shutdown.",
         "**Behavior & Lifecycle:** Stored in frozen arrays on ApplicationInitializationError and ApplicationShutdownError."
@@ -1432,7 +1432,7 @@ const doc: DocItem = {
       "title": "`CompiledFeatureRoute`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { CompiledFeatureRoute } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { CompiledFeatureRoute } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Normalized, immutable route entry produced by compileFeatureRoutes for mounting into an HTTP router.",
         "**Behavior & Lifecycle:** Returned as frozen objects inside a frozen array from compileFeatureRoutes and CoreApplication.routes."
@@ -1510,7 +1510,7 @@ const doc: DocItem = {
       "title": "`CompiledProviderGraph`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { CompiledProviderGraph } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { CompiledProviderGraph } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Compiled dependency injection container executing topological singleton initialization, synchronous resolution, and per-request scoping.",
         "**Behavior & Lifecycle:** Implements ApplicationContainer. initialize(resources) takes the internal ResourceManager class (not exported from index.ts), awaits async singleton factories and initialize hooks in topological order, registers singleton dispose hooks on resources, and is idempotent. get() resolves cached singletons or constructs transients synchronously; createRequestScope() returns an isolated RequestScopeContainer whose get() constructs request-scoped providers synchronously.",
@@ -1602,7 +1602,7 @@ const doc: DocItem = {
       "title": "`compileFeatureRoutes`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { compileFeatureRoutes } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { compileFeatureRoutes } from \"@rovixjs/core\";`",
         "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Compiles declarative FeatureRoutesMap tables from active features into frozen CompiledFeatureRoute descriptors bound to a DI container.",
         "**Behavior & Lifecycle:** Skips features with undefined or function-form routes. Evaluates feature.context(container) and resolves routes.controller once per feature. Parses 'METHOD /path' keys, normalizes prefix + subpath, prepends feature.middleware before route middleware, binds controller methods to the controller instance, or wraps functional handlers via Object.create(base) with { context: featureContext } plus spread featureContext properties when featureContext is defined.",
@@ -1652,7 +1652,7 @@ const doc: DocItem = {
       "title": "`ConfigurationDefinition`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ConfigurationDefinition } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ConfigurationDefinition } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Declarative specification describing configuration defaults, raw input, validation function, and secret redaction paths.",
         "**Behavior & Lifecycle:** Consumed by createConfigurationSnapshot during application startup.",
@@ -1713,7 +1713,7 @@ const doc: DocItem = {
       "title": "`ConfigurationPath`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ConfigurationPath } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ConfigurationPath } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Readonly path tuple/array of string keys and numeric indices locating a nested value in a configuration object.",
         "**Behavior & Lifecycle:** Used in ConfigurationDefinition.secretPaths; root path [] is disallowed.",
@@ -1737,7 +1737,7 @@ const doc: DocItem = {
       "title": "`ConfigurationPathSegment`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ConfigurationPathSegment } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ConfigurationPathSegment } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Single step (object property name or array index) within a ConfigurationPath.",
         "**Behavior & Lifecycle:** Number segments in secretPaths must be non-negative integers; string segments cannot be '__proto__', 'constructor', or 'prototype'.",
@@ -1761,7 +1761,7 @@ const doc: DocItem = {
       "title": "`ConfigurationSnapshot`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ConfigurationSnapshot } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { ConfigurationSnapshot } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Immutable, deeply frozen configuration container that protects runtime reads via get() and redacts sensitive paths on serialization.",
         "**Behavior & Lifecycle:** Constructor deep-clones value, deep-freezes the clone, validates/freezes secretPaths, and freezes the snapshot instance. get() returns DeepReadonly<T>; redacted() returns a frozen deep clone with existing secretPaths overwritten to '[REDACTED]'; toJSON() calls redacted().",
@@ -1840,7 +1840,7 @@ const doc: DocItem = {
         "id": "api-core-code-19",
         "language": "typescript",
         "filename": "api-core-19.ts",
-        "content": "import { ConfigurationSnapshot } from \"@rovixjs-internal/core\";\n\nconst snapshot = new ConfigurationSnapshot(\n  { port: 3000, apiKey: \"secret-key\" },\n  [[\"apiKey\"]],\n);\nconst port = snapshot.get().port;\nconst safeJson = JSON.stringify(snapshot);",
+        "content": "import { ConfigurationSnapshot } from \"@rovixjs/core\";\n\nconst snapshot = new ConfigurationSnapshot(\n  { port: 3000, apiKey: \"secret-key\" },\n  [[\"apiKey\"]],\n);\nconst port = snapshot.get().port;\nconst safeJson = JSON.stringify(snapshot);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1853,7 +1853,7 @@ const doc: DocItem = {
       "title": "`ConfigurationValidationError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ConfigurationValidationError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { ConfigurationValidationError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Error thrown when ConfigurationDefinition.validate throws or rejects.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_CORE_CONFIGURATION_INVALID', category='configuration', message='Configuration validation failed.', and attaches cause without exposing configuration values.",
@@ -1896,7 +1896,7 @@ const doc: DocItem = {
       "title": "`ConfigurationValueError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ConfigurationValueError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { ConfigurationValueError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Error thrown when configuration input, validated data, or secretPaths violate structural or safety constraints.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_CORE_CONFIGURATION_VALUE_INVALID', category='configuration', and context={ path }.",
@@ -1951,7 +1951,7 @@ const doc: DocItem = {
       "title": "`Container`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { Container } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { Container } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Minimal dependency lookup contract for resolving and checking registered provider tokens.",
         "**Behavior & Lifecycle:** Used across feature context builders, initialize/dispose hooks, ApplicationContainer, and RequestScopeContainer.",
@@ -2000,7 +2000,7 @@ const doc: DocItem = {
       "title": "`CoreApplication`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { CoreApplication } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { CoreApplication } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Engine-neutral application interface exposing lifecycle state, configuration snapshot, DI container, compiled feature routes, and initialize/shutdown controls.",
         "**Behavior & Lifecycle:** initialize() transitions created -> initializing -> ready (idempotent while initializing/ready) in order: config snapshot -> legacy internalProviders if present -> ProviderGraphBuilder.build -> graph.initialize -> compileFeatureRoutes -> feature initialize/dispose registration -> options.initialize. On error, disposes registered resources within rollbackTimeoutMs, sets failure, transitions to failed, and rethrows ApplicationInitializationError. shutdown() awaits in-flight initialization, skips disposal if already stopped or rolled back, transitions to shuttingDown, disposes resources within shutdownTimeoutMs, and transitions to stopped or failed.",
@@ -2079,7 +2079,7 @@ const doc: DocItem = {
       "title": "`CoreLogEvent`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { CoreLogEvent } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { CoreLogEvent } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Structured log payload emitted by CoreApplication during startup, rollback, and shutdown transitions.",
         "**Behavior & Lifecycle:** Shallow-copied and frozen before passing to CoreLogger methods."
@@ -2139,7 +2139,7 @@ const doc: DocItem = {
       "title": "`CoreLogger`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { CoreLogger } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { CoreLogger } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Minimal structured logger adapter interface accepted by ApplicationOptions.logger.",
         "**Behavior & Lifecycle:** Errors thrown by logger methods are caught and ignored so logging cannot alter lifecycle correctness."
@@ -2199,7 +2199,7 @@ const doc: DocItem = {
       "title": "`createApplication`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createApplication } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { createApplication } from \"@rovixjs/core\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates an isolated CoreApplication instance managing configuration snapshots, DI graph, feature routes, and resource lifecycle.",
         "**Behavior & Lifecycle:** Freezes a shallow copy of options with defaulted timeouts; each application maintains private LifecycleMachine, ResourceManager, container, and configuration state.",
@@ -2242,7 +2242,7 @@ const doc: DocItem = {
         "id": "api-core-code-27",
         "language": "typescript",
         "filename": "api-core-27.ts",
-        "content": "import { createApplication, createToken, defineProvider, type ProviderDefinition } from \"@rovixjs-internal/core\";\n\nconst GREETING_TOKEN = createToken<string>(\"GREETING\");\nconst app = createApplication<{ readonly name: string }>({\n  configuration: { input: { name: \"Rovix\" }, validate: (raw) => raw as { readonly name: string } },\n  providers: [defineProvider<unknown>({ provide: GREETING_TOKEN, useValue: \"Hello\" }) as ProviderDefinition],\n});\n\nawait app.initialize();\nconsole.log(app.container?.get(GREETING_TOKEN), app.configuration?.get().name);\nawait app.shutdown();",
+        "content": "import { createApplication, createToken, defineProvider, type ProviderDefinition } from \"@rovixjs/core\";\n\nconst GREETING_TOKEN = createToken<string>(\"GREETING\");\nconst app = createApplication<{ readonly name: string }>({\n  configuration: { input: { name: \"Rovix\" }, validate: (raw) => raw as { readonly name: string } },\n  providers: [defineProvider<unknown>({ provide: GREETING_TOKEN, useValue: \"Hello\" }) as ProviderDefinition],\n});\n\nawait app.initialize();\nconsole.log(app.container?.get(GREETING_TOKEN), app.configuration?.get().name);\nawait app.shutdown();",
         "executable": true,
         "verificationType": "execute",
         "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
@@ -2255,7 +2255,7 @@ const doc: DocItem = {
       "title": "`createConfigurationSnapshot`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createConfigurationSnapshot } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { createConfigurationSnapshot } from \"@rovixjs/core\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Merges defaults with input, runs async or sync validation, and wraps the result in a frozen ConfigurationSnapshot.",
         "**Behavior & Lifecycle:** Recursively deep-merges plain-object defaults and input (when input is undefined, clones defaults; when either is not a plain object, input replaces defaults), passes the clone to await definition.validate(merged), and constructs ConfigurationSnapshot(validated, definition.secretPaths).",
@@ -2298,7 +2298,7 @@ const doc: DocItem = {
         "id": "api-core-code-29",
         "language": "typescript",
         "filename": "api-core-29.ts",
-        "content": "import { createConfigurationSnapshot } from \"@rovixjs-internal/core\";\n\nconst snapshot = await createConfigurationSnapshot({\n  defaults: { port: 3000 },\n  input: { port: 8080, apiKey: \"secret-key\" },\n  secretPaths: [[\"apiKey\"]],\n  validate: (v) => v as { readonly port: number; readonly apiKey: string },\n});\nconsole.log(snapshot.get().port, snapshot.redacted());",
+        "content": "import { createConfigurationSnapshot } from \"@rovixjs/core\";\n\nconst snapshot = await createConfigurationSnapshot({\n  defaults: { port: 3000 },\n  input: { port: 8080, apiKey: \"secret-key\" },\n  secretPaths: [[\"apiKey\"]],\n  validate: (v) => v as { readonly port: number; readonly apiKey: string },\n});\nconsole.log(snapshot.get().port, snapshot.redacted());",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2311,7 +2311,7 @@ const doc: DocItem = {
       "title": "`createToken`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createToken } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { createToken } from \"@rovixjs/core\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates a unique, frozen, branded DI token carrying static type T without string-key collisions.",
         "**Behavior & Lifecycle:** Two calls with identical descriptions return distinct object identities.",
@@ -2354,7 +2354,7 @@ const doc: DocItem = {
         "id": "api-core-code-31",
         "language": "typescript",
         "filename": "api-core-31.ts",
-        "content": "import { createToken, isToken, tokenName } from \"@rovixjs-internal/core\";\n\nexport interface Mailer { send(to: string): Promise<void>; }\nexport const MAILER_TOKEN = createToken<Mailer>(\"Mailer\");\nconsole.log(isToken(MAILER_TOKEN), tokenName(MAILER_TOKEN));",
+        "content": "import { createToken, isToken, tokenName } from \"@rovixjs/core\";\n\nexport interface Mailer { send(to: string): Promise<void>; }\nexport const MAILER_TOKEN = createToken<Mailer>(\"Mailer\");\nconsole.log(isToken(MAILER_TOKEN), tokenName(MAILER_TOKEN));",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2367,7 +2367,7 @@ const doc: DocItem = {
       "title": "`DeepReadonly`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DeepReadonly } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { DeepReadonly } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Recursive TypeScript utility type marking object properties and arrays readonly while leaving functions unchanged.",
         "**Behavior & Lifecycle:** Matches the runtime deep-freezing performed by ConfigurationSnapshot."
@@ -2390,7 +2390,7 @@ const doc: DocItem = {
       "title": "`DefineAliasProviderOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DefineAliasProviderOptions } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { DefineAliasProviderOptions } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Input options for creating an AliasProvider with defineProvider().",
         "**Behavior & Lifecycle:** Produces an AliasProvider with kind: 'alias'."
@@ -2444,7 +2444,7 @@ const doc: DocItem = {
       "title": "`DefineClassProviderOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DefineClassProviderOptions } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { DefineClassProviderOptions } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Input options for creating a ClassProvider with defineProvider().",
         "**Behavior & Lifecycle:** Produces a frozen ClassProvider."
@@ -2510,7 +2510,7 @@ const doc: DocItem = {
       "title": "`DefineFactoryProviderOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DefineFactoryProviderOptions } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { DefineFactoryProviderOptions } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Input options for creating a FactoryProvider with defineProvider().",
         "**Behavior & Lifecycle:** Produces a frozen FactoryProvider."
@@ -2576,7 +2576,7 @@ const doc: DocItem = {
       "title": "`defineFeature`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { defineFeature } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { defineFeature } from \"@rovixjs/core\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Validates and freezes a cohesive FeatureDefinition module declaring providers, exports, dependencies, middleware, routes, and lifecycle hooks.",
         "**Behavior & Lifecycle:** Exposes dependencies via a getter returning a frozen shallow copy so feature references are copied lazily on access.",
@@ -2619,7 +2619,7 @@ const doc: DocItem = {
         "id": "api-core-code-37",
         "language": "typescript",
         "filename": "api-core-37.ts",
-        "content": "import { createToken, defineFeature, defineProvider, type ProviderDefinition } from \"@rovixjs-internal/core\";\n\nconst CLOCK_TOKEN = createToken<() => number>(\"Clock\");\nexport const clockFeature = defineFeature({\n  name: \"clock\",\n  providers: [\n    defineProvider<unknown>({ provide: CLOCK_TOKEN, useValue: () => Date.now() }) as ProviderDefinition,\n  ],\n  exports: [CLOCK_TOKEN],\n});",
+        "content": "import { createToken, defineFeature, defineProvider, type ProviderDefinition } from \"@rovixjs/core\";\n\nconst CLOCK_TOKEN = createToken<() => number>(\"Clock\");\nexport const clockFeature = defineFeature({\n  name: \"clock\",\n  providers: [\n    defineProvider<unknown>({ provide: CLOCK_TOKEN, useValue: () => Date.now() }) as ProviderDefinition,\n  ],\n  exports: [CLOCK_TOKEN],\n});",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2632,7 +2632,7 @@ const doc: DocItem = {
       "title": "`defineProvider`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { defineProvider } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { defineProvider } from \"@rovixjs/core\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Validates and freezes a typed ProviderDefinition from value, alias, factory, or class options.",
         "**Behavior & Lifecycle:** Inspects option keys in order: 'useValue' -> value, 'useExisting' -> alias, 'factory' -> factory, 'useClass' -> class.",
@@ -2675,7 +2675,7 @@ const doc: DocItem = {
         "id": "api-core-code-39",
         "language": "typescript",
         "filename": "api-core-39.ts",
-        "content": "import { createToken, defineProvider, type ProviderDefinition } from \"@rovixjs-internal/core\";\n\nconst PORT_TOKEN = createToken<number>(\"Port\");\nconst LABEL_TOKEN = createToken<string>(\"Label\");\nexport const providers: ProviderDefinition[] = [\n  defineProvider<unknown>({ provide: PORT_TOKEN, useValue: 3000 }) as ProviderDefinition,\n  defineProvider<unknown>({\n    provide: LABEL_TOKEN,\n    inject: [PORT_TOKEN],\n    factory: (port) => `http://127.0.0.1:${String(port)}`,\n  }) as ProviderDefinition,\n];",
+        "content": "import { createToken, defineProvider, type ProviderDefinition } from \"@rovixjs/core\";\n\nconst PORT_TOKEN = createToken<number>(\"Port\");\nconst LABEL_TOKEN = createToken<string>(\"Label\");\nexport const providers: ProviderDefinition[] = [\n  defineProvider<unknown>({ provide: PORT_TOKEN, useValue: 3000 }) as ProviderDefinition,\n  defineProvider<unknown>({\n    provide: LABEL_TOKEN,\n    inject: [PORT_TOKEN],\n    factory: (port) => `http://127.0.0.1:${String(port)}`,\n  }) as ProviderDefinition,\n];",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2688,7 +2688,7 @@ const doc: DocItem = {
       "title": "`DefineProviderOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DefineProviderOptions } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { DefineProviderOptions } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Discriminated union of all four option shapes accepted by defineProvider().",
         "**Behavior & Lifecycle:** Unifies DefineAliasProviderOptions<T>, DefineClassProviderOptions<T>, DefineFactoryProviderOptions<T>, and DefineValueProviderOptions<T>."
@@ -2711,7 +2711,7 @@ const doc: DocItem = {
       "title": "`DefineValueProviderOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DefineValueProviderOptions } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { DefineValueProviderOptions } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Input options for creating a ValueProvider with defineProvider().",
         "**Behavior & Lifecycle:** Produces a frozen ValueProvider always scoped as 'singleton'."
@@ -2765,7 +2765,7 @@ const doc: DocItem = {
       "title": "`DiagnosticContextValue`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DiagnosticContextValue } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { DiagnosticContextValue } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union of primitive metadata types permitted inside RovixError diagnostic context records.",
         "**Behavior & Lifecycle:** Allows only boolean, number, string, or null to avoid leaking arbitrary objects."
@@ -2788,7 +2788,7 @@ const doc: DocItem = {
       "title": "`DisposableResource`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { DisposableResource } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { DisposableResource } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Named cleanup unit registered during initialization and disposed sequentially in reverse order during rollback or shutdown.",
         "**Behavior & Lifecycle:** Registered via ApplicationInitializationContext.registerResource or automatically for providers and features with dispose hooks.",
@@ -2837,7 +2837,7 @@ const doc: DocItem = {
       "title": "`FactoryProvider`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { FactoryProvider } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { FactoryProvider } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Normalized provider definition constructing an instance via a factory function.",
         "**Behavior & Lifecycle:** Extends ProviderBase<T>. Singleton factories are awaited during CompiledProviderGraph.initialize(); transient and request-scoped factories execute synchronously inside get() without awaiting."
@@ -2885,7 +2885,7 @@ const doc: DocItem = {
       "title": "`FeatureActionError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { FeatureActionError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { FeatureActionError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Feature compilation error thrown when a declarative route references a missing or non-callable controller method.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_FEATURE_ACTION_INVALID' and category='feature'.",
@@ -2934,7 +2934,7 @@ const doc: DocItem = {
       "title": "`FeatureCycleError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { FeatureCycleError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { FeatureCycleError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Feature graph error thrown when features form a circular dependency chain.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_FEATURE_CYCLE' and category='feature'.",
@@ -2983,7 +2983,7 @@ const doc: DocItem = {
       "title": "`FeatureDefinition`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { FeatureDefinition } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { FeatureDefinition } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Module contract encapsulating feature providers, cross-feature exports/dependencies, middleware, routes, context builder, and lifecycle hooks.",
         "**Behavior & Lifecycle:** Feature hooks initialize and dispose run in active feature order on startup and reverse resource order on shutdown."
@@ -3079,7 +3079,7 @@ const doc: DocItem = {
       "title": "`FeatureDuplicateError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { FeatureDuplicateError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { FeatureDuplicateError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Feature registration error thrown when two active features share the same name.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_FEATURE_DUPLICATE' and category='feature'.",
@@ -3128,7 +3128,7 @@ const doc: DocItem = {
       "title": "`FeatureHandlerContext`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { FeatureHandlerContext } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { FeatureHandlerContext } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Helper type augmenting a root request context type with a typed readonly context slice from FeatureDefinition.context.",
         "**Behavior & Lifecycle:** Matches the { context: featureContext } property added by compileFeatureRoutes when featureContext is defined."
@@ -3151,7 +3151,7 @@ const doc: DocItem = {
       "title": "`FeatureOverride`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { FeatureOverride } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { FeatureOverride } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Override instruction to either disable a named feature or replace it with another FeatureDefinition.",
         "**Behavior & Lifecycle:** Processed by ProviderGraphBuilder.build before validating the feature graph and registering providers; disabling drops the feature while replacing substitutes 'with' for the matching feature name."
@@ -3174,7 +3174,7 @@ const doc: DocItem = {
       "title": "`FeatureOverrideError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { FeatureOverrideError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { FeatureOverrideError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Feature error subclass representing missing feature override targets.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_FEATURE_OVERRIDE_TARGET_MISSING' and category='feature'; defined and exported in errors.ts with no current throw sites in packages/core/src/.",
@@ -3223,7 +3223,7 @@ const doc: DocItem = {
       "title": "`FeatureRoutesDefinition`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { FeatureRoutesDefinition } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { FeatureRoutesDefinition } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union of declarative FeatureRoutesMap objects or callback route configurators.",
         "**Behavior & Lifecycle:** Note that compileFeatureRoutes currently skips function-form routes and only compiles FeatureRoutesMap objects."
@@ -3246,7 +3246,7 @@ const doc: DocItem = {
       "title": "`FeatureRoutesMap`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { FeatureRoutesMap } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { FeatureRoutesMap } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Declarative route table object mapping 'METHOD /path' entries to handlers, action names, or route option objects.",
         "**Behavior & Lifecycle:** Compiled by compileFeatureRoutes during application initialization."
@@ -3300,7 +3300,7 @@ const doc: DocItem = {
       "title": "`FeatureVisibilityError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { FeatureVisibilityError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { FeatureVisibilityError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Feature encapsulation error thrown when a feature consumes an unexported or undeclared peer feature provider.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_FEATURE_VISIBILITY_ERROR' and category='feature'.",
@@ -3349,7 +3349,7 @@ const doc: DocItem = {
       "title": "`GraphBuilderOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { GraphBuilderOptions } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { GraphBuilderOptions } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Input options accepted by ProviderGraphBuilder.build().",
         "**Behavior & Lifecycle:** Defaults to empty arrays when omitted in ProviderGraphBuilder.build()."
@@ -3403,7 +3403,7 @@ const doc: DocItem = {
       "title": "`isLifecycleTransitionAllowed`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { isLifecycleTransitionAllowed } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { isLifecycleTransitionAllowed } from \"@rovixjs/core\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Checks whether transitioning an application between two ApplicationState values is valid.",
         "**Behavior & Lifecycle:** Permits: created -> initializing|shuttingDown; initializing -> ready|failed; ready -> shuttingDown|failed; failed -> shuttingDown; shuttingDown -> failed|stopped; stopped allows no transitions.",
@@ -3451,7 +3451,7 @@ const doc: DocItem = {
         "id": "api-core-code-57",
         "language": "typescript",
         "filename": "api-core-57.ts",
-        "content": "import { isLifecycleTransitionAllowed } from \"@rovixjs-internal/core\";\n\nconst canBoot = isLifecycleTransitionAllowed(\"created\", \"initializing\");\nconst canRewind = isLifecycleTransitionAllowed(\"ready\", \"created\");",
+        "content": "import { isLifecycleTransitionAllowed } from \"@rovixjs/core\";\n\nconst canBoot = isLifecycleTransitionAllowed(\"created\", \"initializing\");\nconst canRewind = isLifecycleTransitionAllowed(\"ready\", \"created\");",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -3464,7 +3464,7 @@ const doc: DocItem = {
       "title": "`isToken`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { isToken } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { isToken } from \"@rovixjs/core\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Runtime type guard checking whether an unknown value is a branded Rovix Token object.",
         "**Returns:** True when value is a non-null object carrying [Symbol.for('rovix.token')] === true."
@@ -3505,7 +3505,7 @@ const doc: DocItem = {
         "id": "api-core-code-59",
         "language": "typescript",
         "filename": "api-core-59.ts",
-        "content": "import { createToken, isToken } from \"@rovixjs-internal/core\";\n\nconst LOGGER = createToken<string>(\"Logger\");\nconst valid = isToken(LOGGER);",
+        "content": "import { createToken, isToken } from \"@rovixjs/core\";\n\nconst LOGGER = createToken<string>(\"Logger\");\nconst valid = isToken(LOGGER);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -3518,7 +3518,7 @@ const doc: DocItem = {
       "title": "`LifecycleStateError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { LifecycleStateError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { LifecycleStateError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Lifecycle error thrown when an invalid application operation or state transition is attempted.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_CORE_INVALID_LIFECYCLE_STATE', category='lifecycle', and context={ operation, state }.",
@@ -3567,7 +3567,7 @@ const doc: DocItem = {
       "title": "`ProviderBase`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ProviderBase } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ProviderBase } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Shared base metadata interface for class and factory provider definitions.",
         "**Behavior & Lifecycle:** Extends ProviderLifecycle<T>."
@@ -3627,7 +3627,7 @@ const doc: DocItem = {
       "title": "`ProviderCycleError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ProviderCycleError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { ProviderCycleError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** DI graph error thrown when provider dependencies contain a cycle.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_CORE_PROVIDER_CYCLE' and category='provider'.",
@@ -3676,7 +3676,7 @@ const doc: DocItem = {
       "title": "`ProviderDefinition`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ProviderDefinition } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ProviderDefinition } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union of all normalized provider definition shapes consumed by ProviderGraphBuilder and ApplicationOptions.",
         "**Behavior & Lifecycle:** Unifies AliasProvider<T>, ClassProvider<T>, FactoryProvider<T>, and ValueProvider<T>."
@@ -3699,7 +3699,7 @@ const doc: DocItem = {
       "title": "`ProviderDuplicateError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ProviderDuplicateError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { ProviderDuplicateError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** DI graph error thrown when multiple providers register the same token.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_CORE_PROVIDER_DUPLICATE' and category='provider'.",
@@ -3748,7 +3748,7 @@ const doc: DocItem = {
       "title": "`ProviderGraphBuilder`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ProviderGraphBuilder } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { ProviderGraphBuilder } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Validates features, providers, overrides, visibility boundaries, cycles, and scope rules, producing a CompiledProviderGraph.",
         "**Behavior & Lifecycle:** build(options: GraphBuilderOptions = {}) applies feature/provider overrides, rejects duplicate feature names and feature cycles, normalizes bare classes (requiring static inject when Function.length > 0) and providers, enforces final provider protections and cross-feature visibility (exports + dependencies or global: true), topologically sorts tokens, and verifies singletons never depend transitively on request-scoped providers.",
@@ -3790,7 +3790,7 @@ const doc: DocItem = {
         "id": "api-core-code-66",
         "language": "typescript",
         "filename": "api-core-66.ts",
-        "content": "import { createToken, defineProvider, ProviderGraphBuilder, type ProviderDefinition } from \"@rovixjs-internal/core\";\n\nconst TOKEN = createToken<string>(\"Greeting\");\nconst { graph } = new ProviderGraphBuilder().build({\n  providers: [defineProvider<unknown>({ provide: TOKEN, useValue: \"hi\" }) as ProviderDefinition],\n});\nvoid graph;",
+        "content": "import { createToken, defineProvider, ProviderGraphBuilder, type ProviderDefinition } from \"@rovixjs/core\";\n\nconst TOKEN = createToken<string>(\"Greeting\");\nconst { graph } = new ProviderGraphBuilder().build({\n  providers: [defineProvider<unknown>({ provide: TOKEN, useValue: \"hi\" }) as ProviderDefinition],\n});\nvoid graph;",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -3803,7 +3803,7 @@ const doc: DocItem = {
       "title": "`ProviderLifecycle`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ProviderLifecycle } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ProviderLifecycle } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Optional startup initialization and teardown disposal hooks attachable to value, class, and factory providers.",
         "**Behavior & Lifecycle:** Note that transient providers do not register lifecycle hooks."
@@ -3851,7 +3851,7 @@ const doc: DocItem = {
       "title": "`ProviderMetadataError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ProviderMetadataError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { ProviderMetadataError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** DI error thrown when a class provider with constructor parameters lacks dependency injection metadata.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_DI_METADATA_MISSING' and category='provider'.",
@@ -3900,7 +3900,7 @@ const doc: DocItem = {
       "title": "`ProviderMissingError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ProviderMissingError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { ProviderMissingError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** DI error thrown when a requested or depended-upon provider token cannot be found or resolved.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_CORE_PROVIDER_MISSING' and category='provider'.",
@@ -3949,7 +3949,7 @@ const doc: DocItem = {
       "title": "`ProviderOverride`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ProviderOverride } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ProviderOverride } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Override instruction replacing a provider token with a new class, factory, or value binding.",
         "**Behavior & Lifecycle:** Applied by ProviderGraphBuilder.build; defaults scope to 'singleton' and inject to [] on class/factory overrides, and also adds the token if not previously registered. Does not support alias bindings or lifecycle hooks.",
@@ -3973,7 +3973,7 @@ const doc: DocItem = {
       "title": "`ProviderOverrideError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ProviderOverrideError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { ProviderOverrideError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** DI error thrown when an override attempts to replace a provider marked final: true.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_DI_OVERRIDE_FORBIDDEN' and category='provider'.",
@@ -4022,7 +4022,7 @@ const doc: DocItem = {
       "title": "`ProviderScope`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ProviderScope } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ProviderScope } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union of DI lifetime scopes supported by RovixJS providers.",
         "**Behavior & Lifecycle:** 'singleton' is instantiated once at startup; 'transient' is constructed per resolution; 'request' is cached per RequestScopeContainer."
@@ -4045,7 +4045,7 @@ const doc: DocItem = {
       "title": "`ProviderScopeError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ProviderScopeError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { ProviderScopeError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** DI error thrown when provider scope rules are violated at compile time or resolution time.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_DI_SCOPE_VIOLATION' and category='provider'.",
@@ -4094,7 +4094,7 @@ const doc: DocItem = {
       "title": "`ProviderToken`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ProviderToken } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ProviderToken } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union of all valid DI lookup keys accepted by containers and provider definitions.",
         "**Behavior & Lifecycle:** Accepts Token<T>, ClassConstructor<T>, string, or symbol."
@@ -4117,7 +4117,7 @@ const doc: DocItem = {
       "title": "`RequestScopeContainer`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RequestScopeContainer } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { RequestScopeContainer } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Scoped container created per request that caches request-scoped instances and disposes them when finished.",
         "**Behavior & Lifecycle:** Delegates singleton lookups to the parent application container, caches request-scoped instances once per scope, constructs transient providers on every get(), and dispose(signal?) runs registered disposers in reverse order before clearing the cache (idempotent).",
@@ -4160,7 +4160,7 @@ const doc: DocItem = {
       "title": "`ResourceCleanupTimeoutError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ResourceCleanupTimeoutError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { ResourceCleanupTimeoutError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Resource error recorded inside CleanupFailure when a resource disposer exceeds the rollback or shutdown deadline.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_CORE_RESOURCE_CLEANUP_TIMEOUT', category='resource', and context={ resource, timeoutMs }.",
@@ -4209,7 +4209,7 @@ const doc: DocItem = {
       "title": "`ResourceRegistrationError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ResourceRegistrationError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { ResourceRegistrationError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Resource error thrown when registering an invalid resource name or registering after cleanup has started.",
         "**Behavior & Lifecycle:** Sets code='ROVIX_CORE_RESOURCE_REGISTRATION_INVALID' and category='resource'.",
@@ -4252,7 +4252,7 @@ const doc: DocItem = {
       "title": "`RovixDiagnostic`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RovixDiagnostic } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { RovixDiagnostic } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Serializable diagnostic snapshot produced by RovixError.toDiagnostic(), toJSON(), and Node inspect.",
         "**Behavior & Lifecycle:** Returned as a frozen object and attached to CoreLogEvent on initialization/shutdown failures."
@@ -4318,7 +4318,7 @@ const doc: DocItem = {
       "title": "`RovixError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { RovixError } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { RovixError } from \"@rovixjs/core\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Common metadata-only base Error class for all core framework failures.",
         "**Behavior & Lifecycle:** Sets this.name = new.target.name, freezes this.context, forwards cause to Error, and implements toDiagnostic(), toJSON(), and [Symbol.for('nodejs.util.inspect.custom')]() returning frozen RovixDiagnostic records."
@@ -4420,7 +4420,7 @@ const doc: DocItem = {
         "id": "api-core-code-80",
         "language": "typescript",
         "filename": "api-core-80.ts",
-        "content": "import { RovixError } from \"@rovixjs-internal/core\";\n\nconst err = new RovixError(\"APP_CUSTOM_FAIL\", \"Missing required setting.\", {\n  category: \"configuration\",\n  context: { key: \"PORT\" },\n});\nconsole.log(err.toDiagnostic());",
+        "content": "import { RovixError } from \"@rovixjs/core\";\n\nconst err = new RovixError(\"APP_CUSTOM_FAIL\", \"Missing required setting.\", {\n  category: \"configuration\",\n  context: { key: \"PORT\" },\n});\nconsole.log(err.toDiagnostic());",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4433,7 +4433,7 @@ const doc: DocItem = {
       "title": "`RovixErrorCategory`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RovixErrorCategory } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { RovixErrorCategory } from \"@rovixjs/core\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union of error subsystem categories used by RovixError and RovixDiagnostic.",
         "**Behavior & Lifecycle:** Values are 'configuration' | 'feature' | 'lifecycle' | 'provider' | 'resource'."
@@ -4456,7 +4456,7 @@ const doc: DocItem = {
       "title": "`Token`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { Token } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { Token } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Branded opaque token record produced by createToken<T> carrying a phantom type parameter and readable description.",
         "**Behavior & Lifecycle:** Carries an internal symbol brand key (Symbol.for('rovix.token')) and optional phantom __type?: T."
@@ -4516,7 +4516,7 @@ const doc: DocItem = {
       "title": "`tokenName`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { tokenName } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import { tokenName } from \"@rovixjs/core\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Formats any ProviderToken into a readable string for logs and diagnostic errors.",
         "**Returns:** String representation: string directly, 'Symbol(<desc>)' or 'Symbol()' for symbols, class name or '<anonymous class>' for functions, token.description for Token objects, or String(token)."
@@ -4557,7 +4557,7 @@ const doc: DocItem = {
         "id": "api-core-code-84",
         "language": "typescript",
         "filename": "api-core-84.ts",
-        "content": "import { createToken, tokenName } from \"@rovixjs-internal/core\";\n\nconst PORT = createToken<number>(\"Port\");\nconst label = tokenName(PORT);",
+        "content": "import { createToken, tokenName } from \"@rovixjs/core\";\n\nconst PORT = createToken<number>(\"Port\");\nconst label = tokenName(PORT);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4570,7 +4570,7 @@ const doc: DocItem = {
       "title": "`ValueProvider`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ValueProvider } from \"@rovixjs-internal/core\";`",
+        "**Import:** `import type { ValueProvider } from \"@rovixjs/core\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Normalized provider definition binding a precomputed constant or instance directly to a token.",
         "**Behavior & Lifecycle:** Extends ProviderLifecycle<T> and is always treated as 'singleton' scope."

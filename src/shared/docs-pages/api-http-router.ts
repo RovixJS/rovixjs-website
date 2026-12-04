@@ -23,8 +23,8 @@ const doc: DocItem = {
       "level": 2
     },
     {
-      "id": "@rovixjs-internalhttp",
-      "text": "`@rovixjs-internal/http`",
+      "id": "@rovixjshttp",
+      "text": "`@rovixjs/http`",
       "level": 2
     },
     {
@@ -488,8 +488,8 @@ const doc: DocItem = {
       "level": 3
     },
     {
-      "id": "@rovixjs-internalrouter",
-      "text": "`@rovixjs-internal/router`",
+      "id": "@rovixjsrouter",
+      "text": "`@rovixjs/router`",
       "level": 2
     },
     {
@@ -663,8 +663,8 @@ const doc: DocItem = {
       "level": 3
     },
     {
-      "id": "@rovixjs-internalnode",
-      "text": "`@rovixjs-internal/node`",
+      "id": "@rovixjsnode",
+      "text": "`@rovixjs/node`",
       "level": 2
     },
     {
@@ -737,7 +737,7 @@ const doc: DocItem = {
         ],
         "rows": [
           [
-            "`@rovixjs-internal/http`",
+            "`@rovixjs/http`",
             "92",
             "0",
             "92",
@@ -745,7 +745,7 @@ const doc: DocItem = {
             "HTTP request/response primitives, RFC 7807 Problem Details errors, middleware composer, and multipart/JSON/urlencoded parsers."
           ],
           [
-            "`@rovixjs-internal/router`",
+            "`@rovixjs/router`",
             "34",
             "35",
             "69",
@@ -753,7 +753,7 @@ const doc: DocItem = {
             "Radix-trie HTTP router, controller registration, route groups, parameters, and RouteContext helpers."
           ],
           [
-            "`@rovixjs-internal/node`",
+            "`@rovixjs/node`",
             "11",
             "93",
             "104",
@@ -764,7 +764,7 @@ const doc: DocItem = {
       }
     },
     {
-      "title": "`@rovixjs-internal/http`",
+      "title": "`@rovixjs/http`",
       "text": "HTTP request/response primitives, RFC 7807 Problem Details errors, middleware composer, and multipart/JSON/urlencoded parsers. Total AST-verified exports: **92** (**92** canonical, **0** re-exports).",
       "table": {
         "headers": [
@@ -1333,7 +1333,7 @@ const doc: DocItem = {
       "title": "`BadRequestError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { BadRequestError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { BadRequestError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpError subclass representing HTTP 400 Bad Request.",
         "**Behavior & Lifecycle:** Sets statusCode=400; also thrown by body and multipart parsers on malformed payloads.",
@@ -1382,7 +1382,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-2",
         "language": "typescript",
         "filename": "api-http-router-2.ts",
-        "content": "import { BadRequestError } from \"@rovixjs-internal/http\";\n\nfunction requirePositiveLimit(limit: number): number {\n  if (!Number.isInteger(limit) || limit <= 0) {\n    throw new BadRequestError(\"Query parameter 'limit' must be a positive integer.\");\n  }\n  return limit;\n}",
+        "content": "import { BadRequestError } from \"@rovixjs/http\";\n\nfunction requirePositiveLimit(limit: number): number {\n  if (!Number.isInteger(limit) || limit <= 0) {\n    throw new BadRequestError(\"Query parameter 'limit' must be a positive integer.\");\n  }\n  return limit;\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1395,7 +1395,7 @@ const doc: DocItem = {
       "title": "`bodyParser`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { bodyParser } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { bodyParser } from \"@rovixjs/http\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Primary alias export for createBodyParserMiddleware.",
         "**Behavior & Lifecycle:** Identical reference to createBodyParserMiddleware.",
@@ -1420,7 +1420,7 @@ const doc: DocItem = {
       "title": "`BodyParserOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { BodyParserOptions } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { BodyParserOptions } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Options extending ParseBodyOptions for bodyParser/createBodyParserMiddleware adding a limit alias for maxBytes.",
         "**Behavior & Lifecycle:** limit takes precedence over maxBytes when passed to createBodyParserMiddleware.",
@@ -1463,7 +1463,7 @@ const doc: DocItem = {
       "title": "`BodyReaderOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { BodyReaderOptions } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { BodyReaderOptions } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Base options interface for body readers specifying the maximum permitted byte limit.",
         "**Behavior & Lifecycle:** Extended by JsonBodyOptions, TextBodyOptions, UrlEncodedBodyOptions, MultipartBodyOptions, and ParseBodyOptions.",
@@ -1506,7 +1506,7 @@ const doc: DocItem = {
       "title": "`ComposedMiddleware`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ComposedMiddleware } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { ComposedMiddleware } from \"@rovixjs/http\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Compiled async pipeline function produced by composeMiddleware that executes middleware and terminal handler for a context.",
         "**Behavior & Lifecycle:** Represents the precompiled entry point of a middleware chain.",
@@ -1531,7 +1531,7 @@ const doc: DocItem = {
       "title": "`composeMiddleware`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { composeMiddleware } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { composeMiddleware } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Compiles an ordered array of middleware and a terminal function into a single async pipeline with guarded next() continuations.",
         "**Behavior & Lifecycle:** Composes right-to-left once at setup; tracks per-invocation 'active' and 'called' flags, resetting active=false in finally.",
@@ -1580,7 +1580,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-8",
         "language": "typescript",
         "filename": "api-http-router-8.ts",
-        "content": "import { composeMiddleware, jsonResponse, type HttpMiddleware } from \"@rovixjs-internal/http\";\n\nconst addHeader: HttpMiddleware<{ readonly path: string }> = async (_ctx, next) => {\n  const res = await next();\n  return { ...res, headers: { ...(res.headers ?? {}), \"x-composed\": \"1\" } };\n};\nconst pipeline = composeMiddleware([addHeader], (ctx) => jsonResponse({ path: ctx.path }));\nconst out = await pipeline({ path: \"/ping\" });\nconsole.log(out.statusCode);",
+        "content": "import { composeMiddleware, jsonResponse, type HttpMiddleware } from \"@rovixjs/http\";\n\nconst addHeader: HttpMiddleware<{ readonly path: string }> = async (_ctx, next) => {\n  const res = await next();\n  return { ...res, headers: { ...(res.headers ?? {}), \"x-composed\": \"1\" } };\n};\nconst pipeline = composeMiddleware([addHeader], (ctx) => jsonResponse({ path: ctx.path }));\nconst out = await pipeline({ path: \"/ping\" });\nconsole.log(out.statusCode);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1593,7 +1593,7 @@ const doc: DocItem = {
       "title": "`ConflictError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ConflictError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { ConflictError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpError subclass representing HTTP 409 Conflict.",
         "**Behavior & Lifecycle:** Sets statusCode=409.",
@@ -1642,7 +1642,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-10",
         "language": "typescript",
         "filename": "api-http-router-10.ts",
-        "content": "import { ConflictError } from \"@rovixjs-internal/http\";\n\nfunction assertEmailAvailable(taken: boolean, email: string): void {\n  if (taken) {\n    throw new ConflictError(`Email \"${email}\" is already registered.`, { code: \"EMAIL_TAKEN\" });\n  }\n}",
+        "content": "import { ConflictError } from \"@rovixjs/http\";\n\nfunction assertEmailAvailable(taken: boolean, email: string): void {\n  if (taken) {\n    throw new ConflictError(`Email \"${email}\" is already registered.`, { code: \"EMAIL_TAKEN\" });\n  }\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1655,7 +1655,7 @@ const doc: DocItem = {
       "title": "`createBodyParserMiddleware`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createBodyParserMiddleware } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { createBodyParserMiddleware } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates an HttpMiddleware that automatically parses non-GET/HEAD/OPTIONS request bodies and assigns context.body before calling next().",
         "**Behavior & Lifecycle:** Skips parsing for GET, HEAD, OPTIONS, or requests lacking content-length, transfer-encoding, and content-type headers; otherwise sets context.body = await parseRequestBody(context.request, opts) and calls next().",
@@ -1698,7 +1698,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-12",
         "language": "typescript",
         "filename": "api-http-router-12.ts",
-        "content": "import { createBodyParserMiddleware, type HttpRequest } from \"@rovixjs-internal/http\";\n\nconst parser = createBodyParserMiddleware<{ body?: unknown; readonly method: string; readonly request: HttpRequest }>({\n  maxBytes: 262_144,\n});",
+        "content": "import { createBodyParserMiddleware, type HttpRequest } from \"@rovixjs/http\";\n\nconst parser = createBodyParserMiddleware<{ body?: unknown; readonly method: string; readonly request: HttpRequest }>({\n  maxBytes: 262_144,\n});",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1711,7 +1711,7 @@ const doc: DocItem = {
       "title": "`createHttpErrorHandler`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createHttpErrorHandler } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { createHttpErrorHandler } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates an HttpErrorHandler that formats thrown errors into RFC 7807 application/problem+json HttpResponse objects.",
         "**Behavior & Lifecycle:** Resolves correlationId from correlationIdHeader, then x-request-id, then randomUUID(). Handles HttpError (preserving headers and array 'issues' as invalidParams), SyntaxError (400), and plain objects with numeric statusCode/status in 400..599; masks detail/title and omits stack/diagnostics in production for >= 500. Invokes logger in try/catch.",
@@ -1754,7 +1754,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-14",
         "language": "typescript",
         "filename": "api-http-router-14.ts",
-        "content": "import { Readable } from \"node:stream\";\nimport { createHttpErrorHandler, NotFoundError } from \"@rovixjs-internal/http\";\n\nconst handleError = createHttpErrorHandler({ environment: \"production\" });\nconst response = await handleError(new NotFoundError(\"Order not found.\"), {\n  body: Readable.from([]),\n  headers: {},\n  method: \"GET\",\n  signal: new AbortController().signal,\n  url: \"/orders/missing\",\n});\nconsole.log(response.statusCode, response.headers?.[\"content-type\"]);",
+        "content": "import { Readable } from \"node:stream\";\nimport { createHttpErrorHandler, NotFoundError } from \"@rovixjs/http\";\n\nconst handleError = createHttpErrorHandler({ environment: \"production\" });\nconst response = await handleError(new NotFoundError(\"Order not found.\"), {\n  body: Readable.from([]),\n  headers: {},\n  method: \"GET\",\n  signal: new AbortController().signal,\n  url: \"/orders/missing\",\n});\nconsole.log(response.statusCode, response.headers?.[\"content-type\"]);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1767,7 +1767,7 @@ const doc: DocItem = {
       "title": "`CreateHttpErrorHandlerOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { CreateHttpErrorHandlerOptions } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { CreateHttpErrorHandlerOptions } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration options for createHttpErrorHandler controlling correlation header, default message, headers, environment, and logger hook.",
         "**Behavior & Lifecycle:** All fields optional; environment falls back to NODE_ENV === 'production' check.",
@@ -1834,7 +1834,7 @@ const doc: DocItem = {
       "title": "`DEFAULT_MAX_BODY_BYTES`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { DEFAULT_MAX_BODY_BYTES } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { DEFAULT_MAX_BODY_BYTES } from \"@rovixjs/http\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Default maximum request body byte limit (1,048,576 bytes / 1 MB) enforced by readBodyBuffer.",
         "**Behavior & Lifecycle:** Applied whenever maxBytes is not explicitly provided to readBodyBuffer or non-multipart readers.",
@@ -1858,7 +1858,7 @@ const doc: DocItem = {
       "title": "`DEFAULT_MAX_FIELDS`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { DEFAULT_MAX_FIELDS } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { DEFAULT_MAX_FIELDS } from \"@rovixjs/http\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Default maximum number of non-file multipart form fields (1000).",
         "**Behavior & Lifecycle:** Used when MultipartOptions.maxFields is omitted.",
@@ -1882,7 +1882,7 @@ const doc: DocItem = {
       "title": "`DEFAULT_MAX_FIELDS_SIZE`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { DEFAULT_MAX_FIELDS_SIZE } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { DEFAULT_MAX_FIELDS_SIZE } from \"@rovixjs/http\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Default maximum cumulative byte size (1,048,576 bytes / 1 MB) across all non-file multipart form fields.",
         "**Behavior & Lifecycle:** Used when MultipartOptions.maxFieldsSize is omitted.",
@@ -1906,7 +1906,7 @@ const doc: DocItem = {
       "title": "`DEFAULT_MAX_FILE_SIZE`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { DEFAULT_MAX_FILE_SIZE } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { DEFAULT_MAX_FILE_SIZE } from \"@rovixjs/http\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Default maximum byte size (10,485,760 bytes / 10 MB) per uploaded multipart file part.",
         "**Behavior & Lifecycle:** Used when MultipartOptions.maxFileSize is omitted.",
@@ -1930,7 +1930,7 @@ const doc: DocItem = {
       "title": "`DEFAULT_MAX_FILES`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { DEFAULT_MAX_FILES } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { DEFAULT_MAX_FILES } from \"@rovixjs/http\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Default maximum number of uploaded file parts (10) in a multipart payload.",
         "**Behavior & Lifecycle:** Used when MultipartOptions.maxFiles is omitted.",
@@ -1954,7 +1954,7 @@ const doc: DocItem = {
       "title": "`DEFAULT_MAX_MULTIPART_BYTES`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { DEFAULT_MAX_MULTIPART_BYTES } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { DEFAULT_MAX_MULTIPART_BYTES } from \"@rovixjs/http\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Default maximum total byte size (10,485,760 bytes / 10 MB) for multipart request bodies.",
         "**Behavior & Lifecycle:** Used as fallback maxTotalBytes in readMultipartBody when neither maxTotalBytes nor maxBytes is specified.",
@@ -1978,7 +1978,7 @@ const doc: DocItem = {
       "title": "`defaultHttpServerConfiguration`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { defaultHttpServerConfiguration } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { defaultHttpServerConfiguration } from \"@rovixjs/http\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Frozen default HTTP server configuration targeting loopback host '127.0.0.1' and port 3000.",
         "**Behavior & Lifecycle:** Object.freeze({ host: '127.0.0.1', port: 3000 }); used as fallback in resolveHttpServerConfiguration.",
@@ -2002,7 +2002,7 @@ const doc: DocItem = {
       "title": "`empty`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { empty } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { empty } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Direct named alias export of emptyResponse.",
         "**Behavior & Lifecycle:** Identical reference to emptyResponse.",
@@ -2045,7 +2045,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-24",
         "language": "typescript",
         "filename": "api-http-router-24.ts",
-        "content": "import { empty } from \"@rovixjs-internal/http\";\n\nconst res = empty(204);",
+        "content": "import { empty } from \"@rovixjs/http\";\n\nconst res = empty(204);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2058,7 +2058,7 @@ const doc: DocItem = {
       "title": "`emptyResponse`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { emptyResponse } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { emptyResponse } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Builds a frozen bodyless HttpResponse defaulting to status 204 No Content.",
         "**Behavior & Lifecycle:** Only creates a frozen null-prototype headers object when custom headers are provided.",
@@ -2102,7 +2102,7 @@ const doc: DocItem = {
       "title": "`ErrorLogEvent`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ErrorLogEvent } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { ErrorLogEvent } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Structured error log payload passed to the logger callback configured in createHttpErrorHandler.",
         "**Behavior & Lifecycle:** Includes correlationId, raw error, level ('error' for >= 500, 'warn' for < 500), message, and request.",
@@ -2169,7 +2169,7 @@ const doc: DocItem = {
       "title": "`ForbiddenError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ForbiddenError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { ForbiddenError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpError subclass representing HTTP 403 Forbidden.",
         "**Behavior & Lifecycle:** Sets statusCode=403.",
@@ -2219,7 +2219,7 @@ const doc: DocItem = {
       "title": "`getCachedBody`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getCachedBody } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { getCachedBody } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Retrieves any previously parsed body stored for an HttpRequest in the internal WeakMap cache.",
         "**Behavior & Lifecycle:** Performs a non-allocating WeakMap lookup; does not consume the request stream.",
@@ -2263,7 +2263,7 @@ const doc: DocItem = {
       "title": "`getStatusTitle`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getStatusTitle } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { getStatusTitle } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Resolves a canonical HTTP reason phrase for common 4xx and 5xx status codes with 400/500 fallbacks.",
         "**Behavior & Lifecycle:** Covers 31 standard error status codes (400..451, 500..505).",
@@ -2307,7 +2307,7 @@ const doc: DocItem = {
       "title": "`html`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { html } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { html } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Direct named alias export of htmlResponse.",
         "**Behavior & Lifecycle:** Identical reference to htmlResponse.",
@@ -2356,7 +2356,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-31",
         "language": "typescript",
         "filename": "api-http-router-31.ts",
-        "content": "import { html } from \"@rovixjs-internal/http\";\n\nconst res = html(\"<h1>RovixJS Service</h1>\", 200);",
+        "content": "import { html } from \"@rovixjs/http\";\n\nconst res = html(\"<h1>RovixJS Service</h1>\", 200);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2369,7 +2369,7 @@ const doc: DocItem = {
       "title": "`htmlResponse`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { htmlResponse } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { htmlResponse } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Builds a frozen HttpResponse with an HTML string body and default UTF-8 text/html Content-Type header.",
         "**Behavior & Lifecycle:** Sets default content-type to 'text/html; charset=utf-8' and merges validated custom init.headers.",
@@ -2419,7 +2419,7 @@ const doc: DocItem = {
       "title": "`HttpAdapterError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { HttpAdapterError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { HttpAdapterError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Base error class for HTTP adapter configuration, lifecycle state, startup, shutdown, and response validation errors.",
         "**Behavior & Lifecycle:** Sets this.name to new.target.name and exposes readonly code.",
@@ -2494,7 +2494,7 @@ const doc: DocItem = {
       "title": "`HttpError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { HttpError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { HttpError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Base HTTP error class carrying statusCode, stable code, expose flag, Problem Details title, and optional headers.",
         "**Behavior & Lifecycle:** Provides chainable withHeaders(newHeaders) which merges into a frozen headers record on the instance and returns this.",
@@ -2598,7 +2598,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-35",
         "language": "typescript",
         "filename": "api-http-router-35.ts",
-        "content": "import { HttpError } from \"@rovixjs-internal/http\";\n\nconst err = new HttpError(402, \"Account balance insufficient\", {\n  code: \"PAYMENT_REQUIRED\",\n  expose: true,\n});",
+        "content": "import { HttpError } from \"@rovixjs/http\";\n\nconst err = new HttpError(402, \"Account balance insufficient\", {\n  code: \"PAYMENT_REQUIRED\",\n  expose: true,\n});",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2611,7 +2611,7 @@ const doc: DocItem = {
       "title": "`HttpErrorHandler`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HttpErrorHandler } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { HttpErrorHandler } from \"@rovixjs/http\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Function type for translating a thrown error cause and request into an HttpResponse.",
         "**Behavior & Lifecycle:** Returned by createHttpErrorHandler and accepted by NodeHttpServerOptions.handleRequestError.",
@@ -2636,7 +2636,7 @@ const doc: DocItem = {
       "title": "`HttpErrorOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HttpErrorOptions } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { HttpErrorOptions } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Options object for customizing HttpError cause, machine code, exposure flag, response headers, and Problem Details title.",
         "**Behavior & Lifecycle:** Accepted by HttpError constructor and narrowed variants by subclasses.",
@@ -2703,7 +2703,7 @@ const doc: DocItem = {
       "title": "`HttpHandler`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HttpHandler } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { HttpHandler } from \"@rovixjs/http\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Function type for a transport-neutral request handler taking an HttpRequest and returning an HttpResponse synchronously or asynchronously.",
         "**Behavior & Lifecycle:** Implemented by HttpRouter.handle and NodeHttpServerOptions.handler.",
@@ -2728,7 +2728,7 @@ const doc: DocItem = {
       "title": "`HttpMiddleware`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HttpMiddleware } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { HttpMiddleware } from \"@rovixjs/http\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Function type for onion-style middleware receiving a context and a guarded next() continuation.",
         "**Behavior & Lifecycle:** Can short-circuit by returning a result without calling next(), or wrap downstream work via await next().",
@@ -2753,7 +2753,7 @@ const doc: DocItem = {
       "title": "`HttpRequest`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HttpRequest } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { HttpRequest } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Transport-neutral read-only HTTP request contract exposing a streaming body, headers, method, abort signal, and URL.",
         "**Behavior & Lifecycle:** Models body as AsyncIterable<Uint8Array> and cancellation via AbortSignal without importing node:http types.",
@@ -2820,7 +2820,7 @@ const doc: DocItem = {
       "title": "`HttpRequestHeaderValue`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HttpRequestHeaderValue } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { HttpRequestHeaderValue } from \"@rovixjs/http\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Type alias representing an incoming HTTP request header value as a single string, readonly string array, or undefined.",
         "**Behavior & Lifecycle:** Used as the value type of HttpRequest.headers.",
@@ -2844,7 +2844,7 @@ const doc: DocItem = {
       "title": "`HttpResponse`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { HttpResponse } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { HttpResponse } from \"@rovixjs/http\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Merged TypeScript interface (statusCode, optional headers, optional string or Uint8Array body) and frozen companion factory namespace (empty, html, json, redirect, text).",
         "**Behavior & Lifecycle:** Interface defines the transport-neutral response shape; runtime object is Object.freeze({ empty, html, json, redirect, text }).",
@@ -2868,7 +2868,7 @@ const doc: DocItem = {
       "title": "`HttpResponseError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { HttpResponseError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { HttpResponseError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Adapter error thrown when constructing or writing an invalid HTTP response (header CRLF injection, invalid redirect, or invalid statusCode).",
         "**Behavior & Lifecycle:** Sets code to 'ROVIX_HTTP_RESPONSE_INVALID'.",
@@ -2912,7 +2912,7 @@ const doc: DocItem = {
       "title": "`HttpResponseHeaderValue`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HttpResponseHeaderValue } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { HttpResponseHeaderValue } from \"@rovixjs/http\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Type alias representing an outgoing HTTP response header value as a number, string, or readonly string array.",
         "**Behavior & Lifecycle:** Used in HttpResponse.headers, HttpResponseInit.headers, and HttpError.headers.",
@@ -2936,7 +2936,7 @@ const doc: DocItem = {
       "title": "`HttpResponseInit`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HttpResponseInit } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { HttpResponseInit } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Optional configuration object passed to response builder helpers to override statusCode and custom headers.",
         "**Behavior & Lifecycle:** Supports both readonly and mutable header record types; each field is optional.",
@@ -2985,10 +2985,10 @@ const doc: DocItem = {
       "title": "`HttpServerAdapter`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HttpServerAdapter } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { HttpServerAdapter } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Transport-agnostic server adapter interface for observing address, configuration, and state and controlling listen/close lifecycle.",
-        "**Behavior & Lifecycle:** Implemented by NodeHttpServerAdapter in @rovixjs-internal/node.",
+        "**Behavior & Lifecycle:** Implemented by NodeHttpServerAdapter in @rovixjs/node.",
         "**Errors & Edge Cases:** None (compile-time TypeScript interface)."
       ],
       "code": {
@@ -3052,7 +3052,7 @@ const doc: DocItem = {
       "title": "`HttpServerAddress`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HttpServerAddress } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { HttpServerAddress } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Resolved bound TCP socket address interface exposing family, host, and port.",
         "**Behavior & Lifecycle:** Resolved asynchronously by HttpServerAdapter.listen() and exposed on HttpServerAdapter.address.",
@@ -3107,7 +3107,7 @@ const doc: DocItem = {
       "title": "`HttpServerConfiguration`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HttpServerConfiguration } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { HttpServerConfiguration } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Resolved, non-optional server bind configuration interface containing host and port.",
         "**Behavior & Lifecycle:** Returned as a frozen object by resolveHttpServerConfiguration and exposed on HttpServerAdapter.configuration.",
@@ -3156,7 +3156,7 @@ const doc: DocItem = {
       "title": "`HttpServerConfigurationError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { HttpServerConfigurationError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { HttpServerConfigurationError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Adapter error thrown when resolved host or port server configuration fails validation.",
         "**Behavior & Lifecycle:** Always sets code to 'ROVIX_HTTP_CONFIGURATION_INVALID'.",
@@ -3206,7 +3206,7 @@ const doc: DocItem = {
       "title": "`HttpServerConfigurationInput`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HttpServerConfigurationInput } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { HttpServerConfigurationInput } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Optional input configuration interface for specifying server host and port.",
         "**Behavior & Lifecycle:** Passed to resolveHttpServerConfiguration, NodeHttpServerOptions, and NodeHttpServerAdapter.listen.",
@@ -3255,7 +3255,7 @@ const doc: DocItem = {
       "title": "`HttpServerShutdownError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { HttpServerShutdownError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { HttpServerShutdownError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Adapter error wrapping failures encountered while closing the HTTP server.",
         "**Behavior & Lifecycle:** Sets code to 'ROVIX_HTTP_SERVER_SHUTDOWN_FAILED', message 'HTTP server shutdown failed.', and preserves cause.",
@@ -3299,7 +3299,7 @@ const doc: DocItem = {
       "title": "`HttpServerStartupError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { HttpServerStartupError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { HttpServerStartupError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Adapter error wrapping failures encountered while binding and starting the HTTP server.",
         "**Behavior & Lifecycle:** Sets code to 'ROVIX_HTTP_SERVER_STARTUP_FAILED', message 'HTTP server startup failed.', and preserves cause.",
@@ -3343,7 +3343,7 @@ const doc: DocItem = {
       "title": "`HttpServerState`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HttpServerState } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { HttpServerState } from \"@rovixjs/http\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** String literal union representing the six lifecycle states of an HttpServerAdapter: 'idle' | 'starting' | 'listening' | 'closing' | 'closed' | 'failed'.",
         "**Behavior & Lifecycle:** Tracks server readiness and prevents invalid state transitions.",
@@ -3367,7 +3367,7 @@ const doc: DocItem = {
       "title": "`HttpServerStateError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { HttpServerStateError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { HttpServerStateError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Adapter error thrown when an operation is attempted while the HTTP server is in an incompatible HttpServerState.",
         "**Behavior & Lifecycle:** Always sets code to 'ROVIX_HTTP_INVALID_SERVER_STATE' with message 'Cannot <operation> the HTTP server while it is <state>.'.",
@@ -3417,7 +3417,7 @@ const doc: DocItem = {
       "title": "`InternalServerError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { InternalServerError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { InternalServerError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpError subclass representing HTTP 500 Internal Server Error with expose defaulted to false.",
         "**Behavior & Lifecycle:** Sets expose=false before spreading options so explicit options.expose can override.",
@@ -3467,7 +3467,7 @@ const doc: DocItem = {
       "title": "`isJsonMediaType`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { isJsonMediaType } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { isJsonMediaType } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Checks whether a lowercased media type essence represents JSON ('application/json' or '+json' structured suffix).",
         "**Behavior & Lifecycle:** Expects an already-lowercased essence such as ParsedMediaType.essence.",
@@ -3511,7 +3511,7 @@ const doc: DocItem = {
       "title": "`isMultipartMediaType`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { isMultipartMediaType } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { isMultipartMediaType } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Checks whether a lowercased media type essence equals 'multipart/form-data'.",
         "**Behavior & Lifecycle:** Exact string comparison against lowercased essence.",
@@ -3555,7 +3555,7 @@ const doc: DocItem = {
       "title": "`isTextMediaType`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { isTextMediaType } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { isTextMediaType } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Checks whether a lowercased media type essence belongs to the 'text/*' family.",
         "**Behavior & Lifecycle:** Prefix check against lowercased essence.",
@@ -3599,7 +3599,7 @@ const doc: DocItem = {
       "title": "`isUrlEncodedMediaType`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { isUrlEncodedMediaType } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { isUrlEncodedMediaType } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Checks whether a lowercased media type essence equals 'application/x-www-form-urlencoded'.",
         "**Behavior & Lifecycle:** Exact string comparison against lowercased essence.",
@@ -3643,7 +3643,7 @@ const doc: DocItem = {
       "title": "`json`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { json } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { json } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Direct named alias export of jsonResponse.",
         "**Behavior & Lifecycle:** Identical reference to jsonResponse.",
@@ -3692,7 +3692,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-61",
         "language": "typescript",
         "filename": "api-http-router-61.ts",
-        "content": "import { json } from \"@rovixjs-internal/http\";\n\nconst res = json({ created: true, id: \"ord-1\" }, 201);",
+        "content": "import { json } from \"@rovixjs/http\";\n\nconst res = json({ created: true, id: \"ord-1\" }, 201);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -3705,7 +3705,7 @@ const doc: DocItem = {
       "title": "`JsonBodyOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { JsonBodyOptions } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { JsonBodyOptions } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Options extending BodyReaderOptions for readJsonBody supporting empty bodies and strict JSON media-type checking.",
         "**Behavior & Lifecycle:** allowEmpty returns undefined on blank bodies; strictMediaType enforces JSON Content-Type.",
@@ -3754,7 +3754,7 @@ const doc: DocItem = {
       "title": "`jsonResponse`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { jsonResponse } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { jsonResponse } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Builds a frozen HttpResponse with a JSON-serialized body and default UTF-8 application/json Content-Type header.",
         "**Behavior & Lifecycle:** Sets default content-type to 'application/json; charset=utf-8' before applying custom init.headers (lowercased).",
@@ -3803,7 +3803,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-64",
         "language": "typescript",
         "filename": "api-http-router-64.ts",
-        "content": "import { jsonResponse } from \"@rovixjs-internal/http\";\n\nconst res = jsonResponse({ ok: true, items: [1, 2] }, { statusCode: 201, headers: { \"x-request-id\": \"req-1\" } });\nconsole.log(res.statusCode, res.body);",
+        "content": "import { jsonResponse } from \"@rovixjs/http\";\n\nconst res = jsonResponse({ ok: true, items: [1, 2] }, { statusCode: 201, headers: { \"x-request-id\": \"req-1\" } });\nconsole.log(res.statusCode, res.body);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -3816,7 +3816,7 @@ const doc: DocItem = {
       "title": "`MethodNotAllowedError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { MethodNotAllowedError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { MethodNotAllowedError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpError subclass representing HTTP 405 Method Not Allowed.",
         "**Behavior & Lifecycle:** Sets statusCode=405.",
@@ -3866,7 +3866,7 @@ const doc: DocItem = {
       "title": "`MiddlewareContinuationError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { MiddlewareContinuationError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { MiddlewareContinuationError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Error thrown when a middleware invokes next() more than once or after the middleware has already completed.",
         "**Behavior & Lifecycle:** Sets code to 'ROVIX_HTTP_MIDDLEWARE_NEXT_REPEATED' for 'repeated' or 'ROVIX_HTTP_MIDDLEWARE_NEXT_INACTIVE' for 'inactive'.",
@@ -3935,7 +3935,7 @@ const doc: DocItem = {
       "title": "`MiddlewareContinuationFailure`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MiddlewareContinuationFailure } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { MiddlewareContinuationFailure } from \"@rovixjs/http\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Discriminated string union ('inactive' | 'repeated') describing invalid middleware next() calls.",
         "**Behavior & Lifecycle:** Stored on MiddlewareContinuationError.failure.",
@@ -3959,7 +3959,7 @@ const doc: DocItem = {
       "title": "`MiddlewareNext`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MiddlewareNext } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { MiddlewareNext } from \"@rovixjs/http\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Continuation callback type passed to HttpMiddleware to invoke the next middleware or terminal handler.",
         "**Behavior & Lifecycle:** At runtime inside composeMiddleware, next() is guarded against repeated and post-completion invocations.",
@@ -3984,7 +3984,7 @@ const doc: DocItem = {
       "title": "`MultipartBodyOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MultipartBodyOptions } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { MultipartBodyOptions } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Combined options interface merging BodyReaderOptions and MultipartOptions for readMultipartBody.",
         "**Behavior & Lifecycle:** maxTotalBytes takes precedence over maxBytes in readMultipartBody.",
@@ -4008,7 +4008,7 @@ const doc: DocItem = {
       "title": "`MultipartData`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MultipartData } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { MultipartData } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Parsed multipart/form-data result containing frozen form fields and an array of MultipartFile objects.",
         "**Behavior & Lifecycle:** Repeated field names are stored as frozen string arrays.",
@@ -4057,7 +4057,7 @@ const doc: DocItem = {
       "title": "`MultipartFile`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MultipartFile } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { MultipartFile } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Metadata and owned Buffer payload for an uploaded file part extracted from a multipart/form-data request.",
         "**Behavior & Lifecycle:** Frozen object holding contentType (defaults to 'application/octet-stream'), Buffer copy data, sanitized filename, frozen null-prototype part headers, field name, and byte size.",
@@ -4130,7 +4130,7 @@ const doc: DocItem = {
       "title": "`MultipartOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { MultipartOptions } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { MultipartOptions } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Limits configuration for multipart parsing (field count, cumulative field bytes, individual file size, file count, and total body bytes).",
         "**Behavior & Lifecycle:** maxTotalBytes is enforced by readMultipartBody before invoking parseMultipartBuffer; the remaining four limits are enforced in parseMultipartBuffer.",
@@ -4197,7 +4197,7 @@ const doc: DocItem = {
       "title": "`NotFoundError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { NotFoundError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { NotFoundError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpError subclass representing HTTP 404 Not Found.",
         "**Behavior & Lifecycle:** Sets statusCode=404.",
@@ -4246,7 +4246,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-74",
         "language": "typescript",
         "filename": "api-http-router-74.ts",
-        "content": "import { NotFoundError } from \"@rovixjs-internal/http\";\n\nthrow new NotFoundError(\"User not found.\", { code: \"USER_MISSING\" });",
+        "content": "import { NotFoundError } from \"@rovixjs/http\";\n\nthrow new NotFoundError(\"User not found.\", { code: \"USER_MISSING\" });",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4259,7 +4259,7 @@ const doc: DocItem = {
       "title": "`ParseBodyOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ParseBodyOptions } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { ParseBodyOptions } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Options extending BodyReaderOptions for parseRequestBody automatic content-type negotiation.",
         "**Behavior & Lifecycle:** Includes allowEmpty, allowMissingContentType, multipart limit options, and an unused defaultEncoding field declared on the interface.",
@@ -4338,7 +4338,7 @@ const doc: DocItem = {
       "title": "`ParsedMediaType`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ParsedMediaType } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { ParsedMediaType } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Structured representation of a parsed Content-Type header exposing essence, type, and lowercased parameters.",
         "**Behavior & Lifecycle:** Both essence and type contain the lowercased 'type/subtype' string; parameters is a frozen null-prototype record.",
@@ -4393,7 +4393,7 @@ const doc: DocItem = {
       "title": "`parseMediaType`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { parseMediaType } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { parseMediaType } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Parses an HTTP Content-Type header string into its lowercased media type essence and parameters.",
         "**Behavior & Lifecycle:** Supports token and quoted-string parameter values with backslash unescaping; lowercases parameter keys and drops '__proto__', 'constructor', and 'prototype'.",
@@ -4437,7 +4437,7 @@ const doc: DocItem = {
       "title": "`parseMultipartBuffer`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { parseMultipartBuffer } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { parseMultipartBuffer } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Parses a buffered multipart/form-data payload into frozen fields and MultipartFile entries with strict limits and header sanitization.",
         "**Behavior & Lifecycle:** Requires initial '--<boundary>' and '\\r\\n--<boundary>' delimiters; supports immediate '--' empty form termination; skips '__proto__', 'constructor', 'prototype' in part headers and field names; copies file slices via Buffer.from() and freezes all outputs.",
@@ -4492,7 +4492,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-79",
         "language": "typescript",
         "filename": "api-http-router-79.ts",
-        "content": "import { parseMultipartBuffer, validateMultipartBoundary } from \"@rovixjs-internal/http\";\n\nconst boundary = validateMultipartBoundary(\"rovix-boundary\");\nconst body = Buffer.from(\"--rovix-boundary\\r\\nContent-Disposition: form-data; name=\\\"title\\\"\\r\\n\\r\\nHello\\r\\n--rovix-boundary--\\r\\n\");\nconst data = parseMultipartBuffer(body, boundary);\nconsole.log(data.fields[\"title\"]);",
+        "content": "import { parseMultipartBuffer, validateMultipartBoundary } from \"@rovixjs/http\";\n\nconst boundary = validateMultipartBoundary(\"rovix-boundary\");\nconst body = Buffer.from(\"--rovix-boundary\\r\\nContent-Disposition: form-data; name=\\\"title\\\"\\r\\n\\r\\nHello\\r\\n--rovix-boundary--\\r\\n\");\nconst data = parseMultipartBuffer(body, boundary);\nconsole.log(data.fields[\"title\"]);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4505,7 +4505,7 @@ const doc: DocItem = {
       "title": "`parseQueryString`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { parseQueryString } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { parseQueryString } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Parses a URL query string into a frozen null-prototype dictionary with prototype-pollution protection.",
         "**Behavior & Lifecycle:** Returns a shared frozen empty null-prototype object for '' or '?'; parses via URLSearchParams and drops '__proto__', 'constructor', and 'prototype' keys.",
@@ -4548,7 +4548,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-81",
         "language": "typescript",
         "filename": "api-http-router-81.ts",
-        "content": "import { parseQueryString } from \"@rovixjs-internal/http\";\n\nconst q = parseQueryString(\"?page=2&tag=node&tag=ts\");\nconsole.log(q[\"page\"], q[\"tag\"]);",
+        "content": "import { parseQueryString } from \"@rovixjs/http\";\n\nconst q = parseQueryString(\"?page=2&tag=node&tag=ts\");\nconsole.log(q[\"page\"], q[\"tag\"]);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4561,7 +4561,7 @@ const doc: DocItem = {
       "title": "`parseRequestBody`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { parseRequestBody } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { parseRequestBody } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Automatically selects and runs the appropriate body parser based on the request's Content-Type header, returning any cached parsed body immediately.",
         "**Behavior & Lifecycle:** Returns cache.parsed if already populated regardless of type. Without valid Content-Type: returns undefined for Content-Length='0' or GET/HEAD; if allowMissingContentType=true, tries readJsonBody(allowEmpty:true) and falls back on error to readTextBody. Otherwise dispatches JSON, urlencoded, text/* (using header charset), or multipart/form-data.",
@@ -4610,7 +4610,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-83",
         "language": "typescript",
         "filename": "api-http-router-83.ts",
-        "content": "import { parseRequestBody, type HttpRequest } from \"@rovixjs-internal/http\";\n\nasync function readWebhookPayload(request: HttpRequest) {\n  return parseRequestBody(request, { allowMissingContentType: false });\n}",
+        "content": "import { parseRequestBody, type HttpRequest } from \"@rovixjs/http\";\n\nasync function readWebhookPayload(request: HttpRequest) {\n  return parseRequestBody(request, { allowMissingContentType: false });\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4623,7 +4623,7 @@ const doc: DocItem = {
       "title": "`PayloadTooLargeError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { PayloadTooLargeError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { PayloadTooLargeError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpError subclass representing HTTP 413 Payload Too Large.",
         "**Behavior & Lifecycle:** Sets statusCode=413; also thrown with code 'ROVIX_BODY_TOO_LARGE' when stream/file/field byte limits are exceeded.",
@@ -4673,7 +4673,7 @@ const doc: DocItem = {
       "title": "`ProblemDetails`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ProblemDetails } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { ProblemDetails } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** RFC 7807 Problem Details JSON response schema produced by createHttpErrorHandler.",
         "**Behavior & Lifecycle:** Requires status, title, and type; optionally carries code, correlationId, detail, diagnostics, instance, invalidParams, stack, and extension members.",
@@ -4776,7 +4776,7 @@ const doc: DocItem = {
       "title": "`readBodyBuffer`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { readBodyBuffer } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { readBodyBuffer } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Streams, size-limits, coalesces, and caches the raw request body into a single Node.js Buffer.",
         "**Behavior & Lifecycle:** Returns cached buffer or awaits in-flight bufferPromise (re-checking byteLength > maxBytes); fast-fails on finite Content-Length > maxBytes; checks request.signal.aborted initially and per chunk; enforces streaming byte limit and caches concatenated Buffer.",
@@ -4826,7 +4826,7 @@ const doc: DocItem = {
       "title": "`readJsonBody`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { readJsonBody } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { readJsonBody } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Reads, parses, prototype-sanitizes, and caches a JSON request body with single-consumption coalescing.",
         "**Behavior & Lifecycle:** Reuses cached parsed body or coalesces concurrent calls when parsedType === 'json'. When strictMediaType=true, validates Content-Type with isJsonMediaType. Strips '__proto__', 'constructor', and 'prototype' recursively into null-prototype objects and caches parsed result (except empty allowEmpty return).",
@@ -4875,7 +4875,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-88",
         "language": "typescript",
         "filename": "api-http-router-88.ts",
-        "content": "import { readJsonBody, type HttpRequest } from \"@rovixjs-internal/http\";\n\nasync function parseOrderPayload(request: HttpRequest) {\n  return readJsonBody<{ sku: string; quantity: number }>(request, { maxBytes: 16_384 });\n}",
+        "content": "import { readJsonBody, type HttpRequest } from \"@rovixjs/http\";\n\nasync function parseOrderPayload(request: HttpRequest) {\n  return readJsonBody<{ sku: string; quantity: number }>(request, { maxBytes: 16_384 });\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4888,7 +4888,7 @@ const doc: DocItem = {
       "title": "`readMultipartBody`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { readMultipartBody } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { readMultipartBody } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Validates multipart/form-data Content-Type and boundary, buffers up to the multipart byte limit, parses fields/files, and caches the result.",
         "**Behavior & Lifecycle:** Reuses cached parsed body when parsedType === 'multipart'; enforces boundary validation before buffering and caches output under 'multipart'.",
@@ -4937,7 +4937,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-90",
         "language": "typescript",
         "filename": "api-http-router-90.ts",
-        "content": "import { readMultipartBody, type HttpRequest } from \"@rovixjs-internal/http\";\n\nasync function handleAvatarUpload(request: HttpRequest) {\n  return readMultipartBody(request, { maxFiles: 1, maxFileSize: 2 * 1024 * 1024 });\n}",
+        "content": "import { readMultipartBody, type HttpRequest } from \"@rovixjs/http\";\n\nasync function handleAvatarUpload(request: HttpRequest) {\n  return readMultipartBody(request, { maxFiles: 1, maxFileSize: 2 * 1024 * 1024 });\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -4950,7 +4950,7 @@ const doc: DocItem = {
       "title": "`readTextBody`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { readTextBody } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { readTextBody } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Reads the request body buffer and decodes it as text using an explicit encoding, Content-Type charset, or UTF-8 fallback.",
         "**Behavior & Lifecycle:** Delegates streaming/caching to readBodyBuffer; normalizes supported charset aliases (utf8/utf-8, ascii/us-ascii, latin1/iso-8859-1/binary, utf16le/utf-16le/ucs2/ucs-2, base64, hex); does not set cache.parsed.",
@@ -5000,7 +5000,7 @@ const doc: DocItem = {
       "title": "`readUrlEncodedBody`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { readUrlEncodedBody } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { readUrlEncodedBody } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Parses an application/x-www-form-urlencoded body into a frozen null-prototype dictionary with key-count and prototype-pollution guards.",
         "**Behavior & Lifecycle:** Reuses cached parsed body when parsedType === 'urlencoded'; converts '+' to spaces, percent-decodes keys and values, ignores empty keys and '__proto__'/'constructor'/'prototype', freezes repeated arrays and caches result under 'urlencoded'.",
@@ -5049,7 +5049,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-93",
         "language": "typescript",
         "filename": "api-http-router-93.ts",
-        "content": "import { readUrlEncodedBody, type HttpRequest } from \"@rovixjs-internal/http\";\n\nasync function handleFormSubmit(request: HttpRequest) {\n  return readUrlEncodedBody<{ username?: string }>(request, { maxKeys: 50 });\n}",
+        "content": "import { readUrlEncodedBody, type HttpRequest } from \"@rovixjs/http\";\n\nasync function handleFormSubmit(request: HttpRequest) {\n  return readUrlEncodedBody<{ username?: string }>(request, { maxKeys: 50 });\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -5062,7 +5062,7 @@ const doc: DocItem = {
       "title": "`redirect`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { redirect } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { redirect } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Direct named alias export of redirectResponse.",
         "**Behavior & Lifecycle:** Identical reference to redirectResponse.",
@@ -5111,7 +5111,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-95",
         "language": "typescript",
         "filename": "api-http-router-95.ts",
-        "content": "import { redirect } from \"@rovixjs-internal/http\";\n\nconst res = redirect(\"/docs/overview\", 302);",
+        "content": "import { redirect } from \"@rovixjs/http\";\n\nconst res = redirect(\"/docs/overview\", 302);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -5124,7 +5124,7 @@ const doc: DocItem = {
       "title": "`redirectResponse`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { redirectResponse } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { redirectResponse } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Builds a frozen HTTP redirect response with a validated Location header, text fallback body, and redirect status code.",
         "**Behavior & Lifecycle:** Validates location and redirect status code before normalizing default and custom headers.",
@@ -5173,7 +5173,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-97",
         "language": "typescript",
         "filename": "api-http-router-97.ts",
-        "content": "import { redirectResponse } from \"@rovixjs-internal/http\";\n\nconst res = redirectResponse(\"/docs/overview\", { statusCode: 301 });\nconsole.log(res.statusCode, res.headers?.[\"location\"]);",
+        "content": "import { redirectResponse } from \"@rovixjs/http\";\n\nconst res = redirectResponse(\"/docs/overview\", { statusCode: 301 });\nconsole.log(res.statusCode, res.headers?.[\"location\"]);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -5186,7 +5186,7 @@ const doc: DocItem = {
       "title": "`RequestTimeoutError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { RequestTimeoutError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { RequestTimeoutError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpError subclass representing HTTP 408 Request Timeout.",
         "**Behavior & Lifecycle:** Sets statusCode=408; also thrown with code 'ROVIX_REQUEST_ABORTED' if body reading is aborted.",
@@ -5236,7 +5236,7 @@ const doc: DocItem = {
       "title": "`resolveHttpServerConfiguration`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { resolveHttpServerConfiguration } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { resolveHttpServerConfiguration } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Validates optional host and port inputs against defaults and returns a frozen HttpServerConfiguration.",
         "**Behavior & Lifecycle:** Validates host has 1..255 characters with no whitespace/control characters (charCode <= 32 or 127) and port is an integer in 0..65535.",
@@ -5279,7 +5279,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-100",
         "language": "typescript",
         "filename": "api-http-router-100.ts",
-        "content": "import { resolveHttpServerConfiguration } from \"@rovixjs-internal/http\";\n\nconst cfg = resolveHttpServerConfiguration({ port: 0 });\nconsole.log(cfg.host, cfg.port);",
+        "content": "import { resolveHttpServerConfiguration } from \"@rovixjs/http\";\n\nconst cfg = resolveHttpServerConfiguration({ port: 0 });\nconsole.log(cfg.host, cfg.port);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -5292,7 +5292,7 @@ const doc: DocItem = {
       "title": "`sanitizeFilename`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { sanitizeFilename } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { sanitizeFilename } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Sanitizes an uploaded multipart filename against control characters, path traversal separators, and leading dots.",
         "**Behavior & Lifecycle:** Strips control chars (< 32 or 127), takes substring after last '/' or '\\', trims whitespace, and strips leading dots.",
@@ -5335,7 +5335,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-102",
         "language": "typescript",
         "filename": "api-http-router-102.ts",
-        "content": "import { sanitizeFilename } from \"@rovixjs-internal/http\";\n\nconst safe = sanitizeFilename(\"../../etc/passwd\");",
+        "content": "import { sanitizeFilename } from \"@rovixjs/http\";\n\nconst safe = sanitizeFilename(\"../../etc/passwd\");",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -5348,7 +5348,7 @@ const doc: DocItem = {
       "title": "`ServiceUnavailableError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ServiceUnavailableError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { ServiceUnavailableError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpError subclass representing HTTP 503 Service Unavailable with expose defaulted to false.",
         "**Behavior & Lifecycle:** Sets expose=false before spreading options so explicit options.expose can override.",
@@ -5398,7 +5398,7 @@ const doc: DocItem = {
       "title": "`setCachedBody`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { setCachedBody } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { setCachedBody } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Stores a parsed body value (and optional parser type tag) in the WeakMap cache associated with an HttpRequest.",
         "**Behavior & Lifecycle:** Initializes the WeakMap entry if absent and updates cache.parsed (and cache.parsedType when type is provided).",
@@ -5454,7 +5454,7 @@ const doc: DocItem = {
       "title": "`text`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { text } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { text } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Direct named alias export of textResponse.",
         "**Behavior & Lifecycle:** Identical reference to textResponse.",
@@ -5503,7 +5503,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-106",
         "language": "typescript",
         "filename": "api-http-router-106.ts",
-        "content": "import { text } from \"@rovixjs-internal/http\";\n\nconst res = text(\"healthy\", 200);",
+        "content": "import { text } from \"@rovixjs/http\";\n\nconst res = text(\"healthy\", 200);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -5516,7 +5516,7 @@ const doc: DocItem = {
       "title": "`TextBodyOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { TextBodyOptions } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { TextBodyOptions } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Options extending BodyReaderOptions for readTextBody to force a BufferEncoding.",
         "**Behavior & Lifecycle:** When encoding is omitted, readTextBody checks Content-Type charset and falls back to 'utf8'.",
@@ -5559,7 +5559,7 @@ const doc: DocItem = {
       "title": "`textResponse`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { textResponse } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { textResponse } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Builds a frozen HttpResponse with a plain-text string body and default UTF-8 text/plain Content-Type header.",
         "**Behavior & Lifecycle:** Sets default content-type to 'text/plain; charset=utf-8' and merges validated custom init.headers.",
@@ -5608,7 +5608,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-109",
         "language": "typescript",
         "filename": "api-http-router-109.ts",
-        "content": "import { textResponse } from \"@rovixjs-internal/http\";\n\nconst res = textResponse(\"healthy\", 200);\nconsole.log(res.headers?.[\"content-type\"], res.body);",
+        "content": "import { textResponse } from \"@rovixjs/http\";\n\nconst res = textResponse(\"healthy\", 200);\nconsole.log(res.headers?.[\"content-type\"], res.body);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -5621,7 +5621,7 @@ const doc: DocItem = {
       "title": "`TooManyRequestsError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { TooManyRequestsError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { TooManyRequestsError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpError subclass representing HTTP 429 Too Many Requests.",
         "**Behavior & Lifecycle:** Sets statusCode=429.",
@@ -5671,7 +5671,7 @@ const doc: DocItem = {
       "title": "`UnauthorizedError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { UnauthorizedError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { UnauthorizedError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpError subclass representing HTTP 401 Unauthorized.",
         "**Behavior & Lifecycle:** Sets statusCode=401.",
@@ -5720,7 +5720,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-112",
         "language": "typescript",
         "filename": "api-http-router-112.ts",
-        "content": "import { UnauthorizedError } from \"@rovixjs-internal/http\";\n\nfunction assertBearerHeader(authHeader: string | undefined): string {\n  if (!authHeader || !authHeader.startsWith(\"Bearer \")) {\n    throw new UnauthorizedError(\"Bearer token is required.\");\n  }\n  return authHeader.slice(7);\n}",
+        "content": "import { UnauthorizedError } from \"@rovixjs/http\";\n\nfunction assertBearerHeader(authHeader: string | undefined): string {\n  if (!authHeader || !authHeader.startsWith(\"Bearer \")) {\n    throw new UnauthorizedError(\"Bearer token is required.\");\n  }\n  return authHeader.slice(7);\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -5733,7 +5733,7 @@ const doc: DocItem = {
       "title": "`UnprocessableEntityError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { UnprocessableEntityError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { UnprocessableEntityError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpError subclass representing HTTP 422 Unprocessable Entity.",
         "**Behavior & Lifecycle:** Sets statusCode=422.",
@@ -5783,7 +5783,7 @@ const doc: DocItem = {
       "title": "`UnsupportedMediaTypeError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { UnsupportedMediaTypeError } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { UnsupportedMediaTypeError } from \"@rovixjs/http\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpError subclass representing HTTP 415 Unsupported Media Type.",
         "**Behavior & Lifecycle:** Sets statusCode=415; thrown by readJsonBody (strictMediaType), readMultipartBody, and parseRequestBody.",
@@ -5833,7 +5833,7 @@ const doc: DocItem = {
       "title": "`UrlEncodedBodyOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { UrlEncodedBodyOptions } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import type { UrlEncodedBodyOptions } from \"@rovixjs/http\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Options extending BodyReaderOptions for readUrlEncodedBody to cap maximum key-value pairs.",
         "**Behavior & Lifecycle:** maxKeys defaults to 1000 inside readUrlEncodedBody.",
@@ -5876,7 +5876,7 @@ const doc: DocItem = {
       "title": "`validateMultipartBoundary`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { validateMultipartBoundary } from \"@rovixjs-internal/http\";`",
+        "**Import:** `import { validateMultipartBoundary } from \"@rovixjs/http\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Validates and trims a multipart Content-Type boundary parameter against RFC-compatible character and length rules.",
         "**Behavior & Lifecycle:** Requires trimmed length 1..70 matching /^[0-9a-zA-Z'()+_,-./:=? ]{1,70}$/.",
@@ -5917,7 +5917,7 @@ const doc: DocItem = {
       "text": "**Related APIs:** [`readMultipartBody`](#readmultipartbody) · [`parseMultipartBuffer`](#parsemultipartbuffer)"
     },
     {
-      "title": "`@rovixjs-internal/router`",
+      "title": "`@rovixjs/router`",
       "text": "Radix-trie HTTP router, controller registration, route groups, parameters, and RouteContext helpers. Total AST-verified exports: **69** (**34** canonical, **35** re-exports).",
       "table": {
         "headers": [
@@ -5931,19 +5931,19 @@ const doc: DocItem = {
             "[`bodyParser`](#bodyparser)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`BodyParserOptions`](#bodyparseroptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`BodyReaderOptions`](#bodyreaderoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`ClassConstructor`](#classconstructor)",
@@ -5991,7 +5991,7 @@ const doc: DocItem = {
             "[`createBodyParserMiddleware`](#createbodyparsermiddleware)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`createRouter`](#createrouter)",
@@ -6003,37 +6003,37 @@ const doc: DocItem = {
             "[`DEFAULT_MAX_BODY_BYTES`](#defaultmaxbodybytes)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`DEFAULT_MAX_FIELDS`](#defaultmaxfields)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`DEFAULT_MAX_FIELDS_SIZE`](#defaultmaxfieldssize)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`DEFAULT_MAX_FILE_SIZE`](#defaultmaxfilesize)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`DEFAULT_MAX_FILES`](#defaultmaxfiles)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`DEFAULT_MAX_MULTIPART_BYTES`](#defaultmaxmultipartbytes)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`DefaultHandlerContext`](#defaulthandlercontext)",
@@ -6063,7 +6063,7 @@ const doc: DocItem = {
             "[`getCachedBody`](#getcachedbody)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`HandlerContext`](#handlercontext)",
@@ -6081,115 +6081,115 @@ const doc: DocItem = {
             "[`isJsonMediaType`](#isjsonmediatype)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`isMultipartMediaType`](#ismultipartmediatype)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`isTextMediaType`](#istextmediatype)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`isUrlEncodedMediaType`](#isurlencodedmediatype)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`JsonBodyOptions`](#jsonbodyoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`MultipartBodyOptions`](#multipartbodyoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`MultipartData`](#multipartdata)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`MultipartFile`](#multipartfile)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`MultipartOptions`](#multipartoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`ParseBodyOptions`](#parsebodyoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`ParsedMediaType`](#parsedmediatype)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`parseMediaType`](#parsemediatype)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`parseMultipartBuffer`](#parsemultipartbuffer)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`parseRequestBody`](#parserequestbody)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`readBodyBuffer`](#readbodybuffer)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`readJsonBody`](#readjsonbody)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`readMultipartBody`](#readmultipartbody)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`readTextBody`](#readtextbody)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`readUrlEncodedBody`](#readurlencodedbody)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`registerController`](#registercontroller)",
@@ -6303,13 +6303,13 @@ const doc: DocItem = {
             "[`sanitizeFilename`](#sanitizefilename)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`setCachedBody`](#setcachedbody)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`STANDARD_HTTP_METHODS`](#standardhttpmethods)",
@@ -6327,19 +6327,19 @@ const doc: DocItem = {
             "[`TextBodyOptions`](#textbodyoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`UrlEncodedBodyOptions`](#urlencodedbodyoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`validateMultipartBoundary`](#validatemultipartboundary)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ]
         ]
       }
@@ -6347,14 +6347,14 @@ const doc: DocItem = {
     {
       "callout": {
         "type": "note",
-        "text": "**Re-exports from Upstream Packages (35):** `@rovixjs-internal/router` convenience-exports these symbols directly from their canonical packages above so callers can import from a single entry point without duplicating API definitions here."
+        "text": "**Re-exports from Upstream Packages (35):** `@rovixjs/router` convenience-exports these symbols directly from their canonical packages above so callers can import from a single entry point without duplicating API definitions here."
       }
     },
     {
       "title": "`ClassConstructor`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ClassConstructor } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { ClassConstructor } from \"@rovixjs/router\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Generic constructor signature type representing a class constructible with readonly unknown[] arguments.",
         "**Behavior & Lifecycle:** Accepted by RouteRegistry.controller/registerController and NodeHttpApplicationOptions.providers.",
@@ -6378,7 +6378,7 @@ const doc: DocItem = {
       "title": "`CONTROLLER_DEFINITION_BRAND`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { CONTROLLER_DEFINITION_BRAND } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import { CONTROLLER_DEFINITION_BRAND } from \"@rovixjs/router\";`",
         "**Kind:** `const` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Global symbol brand ('rovix.controller_definition') used to tag and identify ControllerDefinition objects.",
         "**Behavior & Lifecycle:** Attached as a non-enumerable/frozen property key on objects returned by defineController and checked by isControllerDefinition.",
@@ -6402,7 +6402,7 @@ const doc: DocItem = {
       "title": "`ControllerActionDefinition`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ControllerActionDefinition } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { ControllerActionDefinition } from \"@rovixjs/router\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Union type for a single controller route mapping value: method name string, inline RouteHandler, or ControllerActionOptions.",
         "**Behavior & Lifecycle:** Evaluated per entry of ControllerActionMap inside registerController.",
@@ -6426,7 +6426,7 @@ const doc: DocItem = {
       "title": "`ControllerActionMap`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ControllerActionMap } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { ControllerActionMap } from \"@rovixjs/router\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Readonly map from 'METHOD /path' route keys to ControllerActionDefinition entries.",
         "**Behavior & Lifecycle:** Used in ControllerOptions.routes, static Class.routes, and defineController({ routes }).",
@@ -6450,7 +6450,7 @@ const doc: DocItem = {
       "title": "`ControllerActionOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ControllerActionOptions } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { ControllerActionOptions } from \"@rovixjs/router\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Detailed controller route entry configuring either an action method name or inline handler, plus optional id, metadata, and middleware.",
         "**Behavior & Lifecycle:** action takes precedence over handler if both are defined inside registerController.",
@@ -6517,7 +6517,7 @@ const doc: DocItem = {
       "title": "`ControllerDefinition`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ControllerDefinition } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { ControllerDefinition } from \"@rovixjs/router\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Interface representing a defined controller with optional brand, prefix, name, middleware, and a register(routes, container?) method.",
         "**Behavior & Lifecycle:** Produced by defineController and consumed by registerController.",
@@ -6584,7 +6584,7 @@ const doc: DocItem = {
       "title": "`ControllerOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ControllerOptions } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { ControllerOptions } from \"@rovixjs/router\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Options passed when registering a controller with registerController or routes.controller().",
         "**Behavior & Lifecycle:** Allows overriding or supplying DI container, middleware, prefix, and routes.",
@@ -6645,7 +6645,7 @@ const doc: DocItem = {
       "title": "`createRouter`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createRouter } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import { createRouter } from \"@rovixjs/router\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Executes a synchronous route registration callback, compiles method-specific radix tries and middleware chains, and returns an immutable HttpRouter.",
         "**Behavior & Lifecycle:** Closes registry after configure(), composes [global+group scopes, route middleware, handler], enforces static > :param > *catchAll precedence independent of registration order. router.handle() returns 400 on RouteRequestTargetError, dispatches matched route, optionally handles HEAD->GET (autoHead) and OPTIONS->204 Allow (autoOptions), 405 Allow (methodNotAllowed), or 404 wrapped in global middleware. match() and findAllowedMethods() do not catch RouteRequestTargetError.",
@@ -6694,7 +6694,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-125",
         "language": "typescript",
         "filename": "api-http-router-125.ts",
-        "content": "import { Readable } from \"node:stream\";\nimport { createRouter } from \"@rovixjs-internal/router\";\n\nconst router = createRouter((routes) => {\n  routes.get(\"/users/:id\", (ctx) => ctx.json({ id: ctx.getParam(\"id\") }));\n});\nconst res = await router.handle({\n  body: Readable.from([]),\n  headers: {},\n  method: \"GET\",\n  signal: new AbortController().signal,\n  url: \"/users/42\",\n});\nconsole.log(res.statusCode, res.body);",
+        "content": "import { Readable } from \"node:stream\";\nimport { createRouter } from \"@rovixjs/router\";\n\nconst router = createRouter((routes) => {\n  routes.get(\"/users/:id\", (ctx) => ctx.json({ id: ctx.getParam(\"id\") }));\n});\nconst res = await router.handle({\n  body: Readable.from([]),\n  headers: {},\n  method: \"GET\",\n  signal: new AbortController().signal,\n  url: \"/users/42\",\n});\nconsole.log(res.statusCode, res.body);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -6707,12 +6707,12 @@ const doc: DocItem = {
       "title": "`DefaultHandlerContext`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { DefaultHandlerContext } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import { DefaultHandlerContext } from \"@rovixjs/router\";`",
         "**Kind:** `class` · **Stability:** Internal / Plumbing · **Status:** Implemented",
         "**Purpose:** Default concrete class implementing RouteContext / HandlerContext with lazy query parsing, null-prototype state, response builders, and cached body readers.",
         "**Behavior & Lifecycle:** Lazily parses query via parseQueryString and lazily allocates null-prototype state. Syncs body getter/setter with WeakMap cache; readText/readJson/readUrlEncoded/readMultipart/parseBody cache into this.body, whereas readBody returns Buffer without setting this.body. Uses ES private # fields (#body, #query, #state, #extra), so Object.create(ctx) wrappers fail if accessing those fields.",
         "**Returns:** DefaultHandlerContext<TRequest, TParams> instance.",
-        "**Errors & Edge Cases:** Delegates body-parsing errors and response validation errors to underlying @rovixjs-internal/http helpers."
+        "**Errors & Edge Cases:** Delegates body-parsing errors and response validation errors to underlying @rovixjs/http helpers."
       ],
       "code": {
         "id": "api-http-router-code-126",
@@ -6854,7 +6854,7 @@ const doc: DocItem = {
             "`raw`",
             "getter",
             "`unknown`",
-            "Underlying transport request object (for example IncomingMessage in @rovixjs-internal/node)."
+            "Underlying transport request object (for example IncomingMessage in @rovixjs/node)."
           ],
           [
             "`metadata`",
@@ -7022,7 +7022,7 @@ const doc: DocItem = {
       "title": "`defineController`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { defineController } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import { defineController } from \"@rovixjs/router\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates an immutable, branded ControllerDefinition from a route-registration callback or declarative object configuration.",
         "**Behavior & Lifecycle:** When routes is a function, register() invokes it directly; when routes is a ControllerActionMap, register() delegates to registerController(routesRegistry, controller ?? {}, { container?, routes }). Note: when routes is a function on the object form, container is not forwarded to it.",
@@ -7065,7 +7065,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-128",
         "language": "typescript",
         "filename": "api-http-router-128.ts",
-        "content": "import { createRouter, defineController, type RouteContext } from \"@rovixjs-internal/router\";\n\nclass HealthController {\n  check(ctx: RouteContext) { return ctx.json({ ok: true }); }\n}\nconst def = defineController({\n  controller: HealthController,\n  prefix: \"/health\",\n  routes: { \"GET /live\": \"check\" },\n});\nconst router = createRouter((r) => r.controller(def));\nvoid router;",
+        "content": "import { createRouter, defineController, type RouteContext } from \"@rovixjs/router\";\n\nclass HealthController {\n  check(ctx: RouteContext) { return ctx.json({ ok: true }); }\n}\nconst def = defineController({\n  controller: HealthController,\n  prefix: \"/health\",\n  routes: { \"GET /live\": \"check\" },\n});\nconst router = createRouter((r) => r.controller(def));\nvoid router;",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -7078,7 +7078,7 @@ const doc: DocItem = {
       "title": "`ExtractParamNames`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ExtractParamNames } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { ExtractParamNames } from \"@rovixjs/router\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Recursive template-literal conditional type that extracts :param and *catchAll parameter names from a route path string type.",
         "**Behavior & Lifecycle:** Used by ExtractRouteParams to infer typed params for route handlers.",
@@ -7102,7 +7102,7 @@ const doc: DocItem = {
       "title": "`ExtractRouteParams`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ExtractRouteParams } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { ExtractRouteParams } from \"@rovixjs/router\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Maps a route path literal type to a typed readonly parameter record, falling back to RouteParameters when no parameters exist.",
         "**Behavior & Lifecycle:** Used on RouteRegistry and NodeHttpApplication route methods for compile-time ctx.params and ctx.getParam() typing.",
@@ -7126,7 +7126,7 @@ const doc: DocItem = {
       "title": "`HandlerContext`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HandlerContext } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { HandlerContext } from \"@rovixjs/router\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Type alias for RouteContext<TRequest, TParams>.",
         "**Behavior & Lifecycle:** Interchangeable with RouteContext across handlers, middleware, and controllers.",
@@ -7150,7 +7150,7 @@ const doc: DocItem = {
       "title": "`HttpRouter`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { HttpRouter } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { HttpRouter } from \"@rovixjs/router\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Compiled immutable router interface exposing routes, match(), findAllowedMethods(), and HttpHandler-compatible handle().",
         "**Behavior & Lifecycle:** Returned as a frozen object by createRouter.",
@@ -7211,7 +7211,7 @@ const doc: DocItem = {
       "title": "`registerController`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { registerController } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import { registerController } from \"@rovixjs/router\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Mounts a functional callback, ControllerDefinition, class constructor, or controller instance onto a RouteRegistry with combined prefix and middleware.",
         "**Behavior & Lifecycle:** Resolves ClassConstructor from options.container.get(cls) if container.has(cls), else calls new cls(). Merges options.prefix/middleware with static/definition prefix/middleware, wraps in routes.group() if non-empty, and binds 'METHOD /path' action methods via actionMethod.call(instance, ctx).",
@@ -7266,7 +7266,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-134",
         "language": "typescript",
         "filename": "api-http-router-134.ts",
-        "content": "import { createRouter, registerController, type RouteContext } from \"@rovixjs-internal/router\";\n\nclass PingController {\n  ping(ctx: RouteContext) { return ctx.text(\"pong\"); }\n}\nconst router = createRouter((routes) => {\n  registerController(routes, new PingController(), {\n    prefix: \"/api\",\n    routes: { \"GET /ping\": \"ping\" },\n  });\n});\nvoid router;",
+        "content": "import { createRouter, registerController, type RouteContext } from \"@rovixjs/router\";\n\nclass PingController {\n  ping(ctx: RouteContext) { return ctx.text(\"pong\"); }\n}\nconst router = createRouter((routes) => {\n  registerController(routes, new PingController(), {\n    prefix: \"/api\",\n    routes: { \"GET /ping\": \"ping\" },\n  });\n});\nvoid router;",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -7279,7 +7279,7 @@ const doc: DocItem = {
       "title": "`RouteConflictError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { RouteConflictError } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import { RouteConflictError } from \"@rovixjs/router\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Router error thrown when two routes occupy the same method-specific radix trie slot (even with different parameter names).",
         "**Behavior & Lifecycle:** Sets code to 'ROVIX_ROUTER_ROUTE_CONFLICT' and exposes method, routeId, and conflictingRouteId.",
@@ -7366,7 +7366,7 @@ const doc: DocItem = {
       "title": "`RouteContext`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RouteContext } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { RouteContext } from \"@rovixjs/router\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Per-request handler and middleware context interface exposing request data, route params/query, response builders, body readers, and optional DI/observability fields.",
         "**Behavior & Lifecycle:** Implemented by DefaultHandlerContext; passed to route handlers, middleware, notFound, and methodNotAllowed handlers.",
@@ -7469,7 +7469,7 @@ const doc: DocItem = {
             "`raw`",
             "Optional",
             "`unknown`",
-            "Underlying transport request object (for example IncomingMessage in @rovixjs-internal/node)."
+            "Underlying transport request object (for example IncomingMessage in @rovixjs/node)."
           ],
           [
             "`request`",
@@ -7619,7 +7619,7 @@ const doc: DocItem = {
       "title": "`RouteDefinitionError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { RouteDefinitionError } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import { RouteDefinitionError } from \"@rovixjs/router\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Router error thrown for invalid route paths, methods, parameters, duplicate route IDs, invalid router options, invalid controllers, or post-compilation mutations.",
         "**Behavior & Lifecycle:** Always sets code to 'ROVIX_ROUTER_ROUTE_INVALID'.",
@@ -7669,7 +7669,7 @@ const doc: DocItem = {
       "title": "`RouteGroupOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RouteGroupOptions } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { RouteGroupOptions } from \"@rovixjs/router\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Options interface for RouteRegistry.group() allowing group-scoped middleware.",
         "**Behavior & Lifecycle:** Group middleware applies to routes registered inside the group and any nested child groups.",
@@ -7712,7 +7712,7 @@ const doc: DocItem = {
       "title": "`RouteHandler`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RouteHandler } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { RouteHandler } from \"@rovixjs/router\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Function type for a route endpoint handler receiving HandlerContext and returning an HttpResponse or Promise<HttpResponse>.",
         "**Behavior & Lifecycle:** Serves as the terminal step of a compiled route middleware chain.",
@@ -7737,7 +7737,7 @@ const doc: DocItem = {
       "title": "`RouteInfo`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RouteInfo } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { RouteInfo } from \"@rovixjs/router\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Immutable descriptor of a compiled route exposing id, metadata, normalized methods, and normalized path.",
         "**Behavior & Lifecycle:** Exposed via HttpRouter.routes, RouteMatch.route, and RouteContext.route.",
@@ -7798,7 +7798,7 @@ const doc: DocItem = {
       "title": "`RouteMatch`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RouteMatch } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { RouteMatch } from \"@rovixjs/router\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Result shape returned by HttpRouter.match() containing extracted params, normalized pathname, raw queryString, and matched RouteInfo.",
         "**Behavior & Lifecycle:** Returned as a frozen object from router.match() when a route matches.",
@@ -7859,7 +7859,7 @@ const doc: DocItem = {
       "title": "`RouteMetadata`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RouteMetadata } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { RouteMetadata } from \"@rovixjs/router\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Readonly arbitrary key-value metadata record attached to registered routes.",
         "**Behavior & Lifecycle:** Shallow-cloned and frozen onto RouteInfo.metadata during route registration.",
@@ -7902,7 +7902,7 @@ const doc: DocItem = {
       "title": "`RouteMethodNotAllowedHandler`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RouteMethodNotAllowedHandler } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { RouteMethodNotAllowedHandler } from \"@rovixjs/router\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Custom 405 handler type receiving HandlerContext and sorted allowedMethods.",
         "**Behavior & Lifecycle:** Wrapped by global router middleware when configured on RouterOptions.methodNotAllowed.",
@@ -7927,7 +7927,7 @@ const doc: DocItem = {
       "title": "`RouteMiddleware`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RouteMiddleware } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { RouteMiddleware } from \"@rovixjs/router\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Type alias specializing HttpMiddleware for HandlerContext<TRequest, TParams>.",
         "**Behavior & Lifecycle:** Used in router.use(), group middleware, route middleware, and controller middleware.",
@@ -7951,7 +7951,7 @@ const doc: DocItem = {
       "title": "`RouteParameters`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RouteParameters } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { RouteParameters } from \"@rovixjs/router\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Readonly dictionary type mapping route parameter names to RouteParameterValue.",
         "**Behavior & Lifecycle:** Created at runtime as a frozen null-prototype object by createParameters.",
@@ -7975,7 +7975,7 @@ const doc: DocItem = {
       "title": "`RouteParameterValue`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RouteParameterValue } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { RouteParameterValue } from \"@rovixjs/router\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Type alias representing an extracted route parameter value: string | undefined.",
         "**Behavior & Lifecycle:** Used as the value type in RouteParameters.",
@@ -7999,7 +7999,7 @@ const doc: DocItem = {
       "title": "`RouteRegistrationOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RouteRegistrationOptions } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { RouteRegistrationOptions } from \"@rovixjs/router\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Optional per-route registration configuration specifying custom id, metadata, and route-level middleware.",
         "**Behavior & Lifecycle:** If id is omitted, defaults to '<SORTED_METHODS.join(\"|\")> <normalizedPath>'.",
@@ -8054,7 +8054,7 @@ const doc: DocItem = {
       "title": "`RouteRegistry`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RouteRegistry } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { RouteRegistry } from \"@rovixjs/router\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Mutable registration interface passed to the createRouter configure callback for declaring middleware, routes, groups, and controllers.",
         "**Behavior & Lifecycle:** Becomes closed as soon as createRouter's configure callback finishes; subsequent calls throw RouteDefinitionError.",
@@ -8229,7 +8229,7 @@ const doc: DocItem = {
       "title": "`RouteRequestTargetError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { RouteRequestTargetError } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import { RouteRequestTargetError } from \"@rovixjs/router\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Router error thrown when an incoming request URL/target contains malformed percent encoding, unsafe paths, fragments, non-HTTP(S) schemes, or credentials.",
         "**Behavior & Lifecycle:** Sets code to 'ROVIX_ROUTER_REQUEST_TARGET_INVALID'; caught by router.handle() to return 400 Bad Request, but propagates from match() and findAllowedMethods().",
@@ -8279,7 +8279,7 @@ const doc: DocItem = {
       "title": "`RouterError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { RouterError } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import { RouterError } from \"@rovixjs/router\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Base error class for all router definition, conflict, and request-target parsing errors.",
         "**Behavior & Lifecycle:** Sets this.name to new.target.name and exposes readonly code.",
@@ -8354,7 +8354,7 @@ const doc: DocItem = {
       "title": "`RouterOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RouterOptions } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { RouterOptions } from \"@rovixjs/router\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration options interface for createRouter controlling trailing slashes, autoHead, autoOptions, methodNotAllowed, notFound, container, and logger.",
         "**Behavior & Lifecycle:** createRouter defaults trailingSlash='ignore' and leaves autoHead/autoOptions/methodNotAllowed disabled unless enabled; createNodeHttpApplication defaults autoHead to true.",
@@ -8433,7 +8433,7 @@ const doc: DocItem = {
       "title": "`STANDARD_HTTP_METHODS`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { STANDARD_HTTP_METHODS } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import { STANDARD_HTTP_METHODS } from \"@rovixjs/router\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Frozen readonly tuple of the 7 standard HTTP methods registered by RouteRegistry.all(): DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT.",
         "**Behavior & Lifecycle:** Used internally by RouteRegistryImplementation.all().",
@@ -8457,7 +8457,7 @@ const doc: DocItem = {
       "title": "`StandardHttpMethod`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { StandardHttpMethod } from \"@rovixjs-internal/router\";`",
+        "**Import:** `import type { StandardHttpMethod } from \"@rovixjs/router\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** String literal union type derived from STANDARD_HTTP_METHODS.",
         "**Behavior & Lifecycle:** Equals 'DELETE' | 'GET' | 'HEAD' | 'OPTIONS' | 'PATCH' | 'POST' | 'PUT'.",
@@ -8478,7 +8478,7 @@ const doc: DocItem = {
       "text": "**Related APIs:** [`STANDARD_HTTP_METHODS`](#standardhttpmethods)"
     },
     {
-      "title": "`@rovixjs-internal/node`",
+      "title": "`@rovixjs/node`",
       "text": "Native Node.js HTTP server adapter and unified createNodeHttpApplication runtime. Total AST-verified exports: **104** (**11** canonical, **93** re-exports).",
       "table": {
         "headers": [
@@ -8492,67 +8492,67 @@ const doc: DocItem = {
             "[`BadRequestError`](#badrequesterror)",
             "`class`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`bodyParser`](#bodyparser)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`BodyParserOptions`](#bodyparseroptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`BodyReaderOptions`](#bodyreaderoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`ClassConstructor`](#classconstructor)",
             "`type`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`ConflictError`](#conflicterror)",
             "`class`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`ControllerActionDefinition`](#controlleractiondefinition)",
             "`type`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`ControllerActionMap`](#controlleractionmap)",
             "`type`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`ControllerActionOptions`](#controlleractionoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`ControllerDefinition`](#controllerdefinition)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`ControllerOptions`](#controlleroptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`createApplication`](#createapplication)",
@@ -8564,25 +8564,25 @@ const doc: DocItem = {
             "[`createBodyParserMiddleware`](#createbodyparsermiddleware)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`createHttpErrorHandler`](#createhttperrorhandler)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`CreateHttpErrorHandlerOptions`](#createhttperrorhandleroptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`createNodeHttpApplication`](#createnodehttpapplication)",
             "`function`",
             "Public",
-            "Creates a lifecycle-managed NodeHttpApplication uniting @rovixjs-internal/core, @rovixjs-internal/router, and createNodeHttpServer."
+            "Creates a lifecycle-managed NodeHttpApplication uniting @rovixjs/core, @rovixjs/router, and createNodeHttpServer."
           ],
           [
             "[`createNodeHttpServer`](#createnodehttpserver)",
@@ -8594,223 +8594,223 @@ const doc: DocItem = {
             "[`createRouter`](#createrouter)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`DEFAULT_MAX_BODY_BYTES`](#defaultmaxbodybytes)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`DEFAULT_MAX_FIELDS`](#defaultmaxfields)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`DEFAULT_MAX_FIELDS_SIZE`](#defaultmaxfieldssize)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`DEFAULT_MAX_FILE_SIZE`](#defaultmaxfilesize)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`DEFAULT_MAX_FILES`](#defaultmaxfiles)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`DEFAULT_MAX_MULTIPART_BYTES`](#defaultmaxmultipartbytes)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`defineController`](#definecontroller)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`empty`](#empty)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`emptyResponse`](#emptyresponse)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`ErrorLogEvent`](#errorlogevent)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`ExtractParamNames`](#extractparamnames)",
             "`type`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`ExtractRouteParams`](#extractrouteparams)",
             "`type`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`ForbiddenError`](#forbiddenerror)",
             "`class`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`getCachedBody`](#getcachedbody)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`getStatusTitle`](#getstatustitle)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`HandlerContext`](#handlercontext)",
             "`type`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`html`](#html)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`htmlResponse`](#htmlresponse)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`HttpError`](#httperror)",
             "`class`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`HttpErrorOptions`](#httperroroptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`HttpResponse`](#httpresponse)",
             "`const`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`HttpResponseInit`](#httpresponseinit)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`HttpRouter`](#httprouter)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`InternalServerError`](#internalservererror)",
             "`class`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`isJsonMediaType`](#isjsonmediatype)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`isMultipartMediaType`](#ismultipartmediatype)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`isTextMediaType`](#istextmediatype)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`isUrlEncodedMediaType`](#isurlencodedmediatype)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`json`](#json)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`JsonBodyOptions`](#jsonbodyoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`jsonResponse`](#jsonresponse)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`MethodNotAllowedError`](#methodnotallowederror)",
             "`class`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`MultipartBodyOptions`](#multipartbodyoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`MultipartData`](#multipartdata)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`MultipartFile`](#multipartfile)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`MultipartOptions`](#multipartoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`NodeHttpApplication`](#nodehttpapplication)",
@@ -8864,253 +8864,253 @@ const doc: DocItem = {
             "[`NotFoundError`](#notfounderror)",
             "`class`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`ParseBodyOptions`](#parsebodyoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`ParsedMediaType`](#parsedmediatype)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`parseMediaType`](#parsemediatype)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`parseMultipartBuffer`](#parsemultipartbuffer)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`parseQueryString`](#parsequerystring)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`parseRequestBody`](#parserequestbody)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`PayloadTooLargeError`](#payloadtoolargeerror)",
             "`class`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`ProblemDetails`](#problemdetails)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`readBodyBuffer`](#readbodybuffer)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`readJsonBody`](#readjsonbody)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`readMultipartBody`](#readmultipartbody)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`readTextBody`](#readtextbody)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`readUrlEncodedBody`](#readurlencodedbody)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`redirect`](#redirect)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`redirectResponse`](#redirectresponse)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`registerController`](#registercontroller)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`RequestTimeoutError`](#requesttimeouterror)",
             "`class`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`RouteContext`](#routecontext)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`RouteGroupOptions`](#routegroupoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`RouteHandler`](#routehandler)",
             "`type`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`RouteInfo`](#routeinfo)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`RouteMatch`](#routematch)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`RouteMetadata`](#routemetadata)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`RouteMiddleware`](#routemiddleware)",
             "`type`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`RouteParameters`](#routeparameters)",
             "`type`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`RouteParameterValue`](#routeparametervalue)",
             "`type`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`RouteRegistrationOptions`](#routeregistrationoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`RouteRegistry`](#routeregistry)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`RouterOptions`](#routeroptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/router`."
+            "Re-exported from `@rovixjs/router`."
           ],
           [
             "[`sanitizeFilename`](#sanitizefilename)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`ServiceUnavailableError`](#serviceunavailableerror)",
             "`class`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`setCachedBody`](#setcachedbody)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`text`](#text)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`TextBodyOptions`](#textbodyoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`textResponse`](#textresponse)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`TooManyRequestsError`](#toomanyrequestserror)",
             "`class`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`UnauthorizedError`](#unauthorizederror)",
             "`class`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`UnprocessableEntityError`](#unprocessableentityerror)",
             "`class`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`UnsupportedMediaTypeError`](#unsupportedmediatypeerror)",
             "`class`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`UrlEncodedBodyOptions`](#urlencodedbodyoptions)",
             "`interface`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ],
           [
             "[`validateMultipartBoundary`](#validatemultipartboundary)",
             "`function`",
             "Re-export",
-            "Re-exported from `@rovixjs-internal/http`."
+            "Re-exported from `@rovixjs/http`."
           ]
         ]
       }
@@ -9118,14 +9118,14 @@ const doc: DocItem = {
     {
       "callout": {
         "type": "note",
-        "text": "**Re-exports from Upstream Packages (93):** `@rovixjs-internal/node` convenience-exports these symbols directly from their canonical packages above so callers can import from a single entry point without duplicating API definitions here."
+        "text": "**Re-exports from Upstream Packages (93):** `@rovixjs/node` convenience-exports these symbols directly from their canonical packages above so callers can import from a single entry point without duplicating API definitions here."
       }
     },
     {
       "title": "`createApplication`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createApplication } from \"@rovixjs-internal/node\";`",
+        "**Import:** `import { createApplication } from \"@rovixjs/node\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Primary developer-facing alias export for createNodeHttpApplication.",
         "**Behavior & Lifecycle:** Identical function reference to createNodeHttpApplication.",
@@ -9149,7 +9149,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-155",
         "language": "typescript",
         "filename": "api-http-router-155.ts",
-        "content": "import { createApplication } from \"@rovixjs-internal/node\";\n\nconst app = createApplication({ http: { port: 0 } });\napp.get(\"/ping\", (ctx) => ctx.text(\"pong\"));\nawait app.initialize();\nawait app.shutdown();",
+        "content": "import { createApplication } from \"@rovixjs/node\";\n\nconst app = createApplication({ http: { port: 0 } });\napp.get(\"/ping\", (ctx) => ctx.text(\"pong\"));\nawait app.initialize();\nawait app.shutdown();",
         "executable": true,
         "verificationType": "execute",
         "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
@@ -9162,9 +9162,9 @@ const doc: DocItem = {
       "title": "`createNodeHttpApplication`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createNodeHttpApplication } from \"@rovixjs-internal/node\";`",
+        "**Import:** `import { createNodeHttpApplication } from \"@rovixjs/node\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
-        "**Purpose:** Creates a lifecycle-managed NodeHttpApplication uniting @rovixjs-internal/core, @rovixjs-internal/router, and createNodeHttpServer.",
+        "**Purpose:** Creates a lifecycle-managed NodeHttpApplication uniting @rovixjs/core, @rovixjs/router, and createNodeHttpServer.",
         "**Behavior & Lifecycle:** compileAppRouter mounts middleware in order: options.observability -> options.bodyParser (if true/object) -> app.use() -> options.routes & fluent app routes -> Core feature routes. Custom options.handler bypasses router/bodyParser/observability during dispatchHandler (used by server and app.handle()). app.handle(req) invokes dispatchHandler directly without NodeHttpServer's error boundary (errors reject directly instead of becoming RFC 7807 Problem Details). listen(port?, host?) initializes Core (compiling router, calling options.initialize, registering 'http:node-server' resource, calling server.listen) when state === 'created'. app.controller forwards application.container, whereas app.group(prefix, g => g.controller(...)) does not.",
         "**Returns:** Frozen NodeHttpApplication<T> in Core state 'created'.",
         "**Errors & Edge Cases:** Fluent registration methods throw LifecycleStateError ('ROVIX_CORE_INVALID_LIFECYCLE_STATE') if state !== 'created'; initialize()/listen() throw ApplicationInitializationError or Core/Router/Http errors; server configuration validated via createNodeHttpServer."
@@ -9205,7 +9205,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-157",
         "language": "typescript",
         "filename": "api-http-router-157.ts",
-        "content": "import { createNodeHttpApplication } from \"@rovixjs-internal/node\";\n\nconst app = createNodeHttpApplication({ http: { port: 0 } });\napp.get(\"/health\", (ctx) => ctx.json({ status: \"ok\" }));\nconst addr = await app.listen();\nconsole.log(addr.host, addr.port);\nawait app.shutdown();",
+        "content": "import { createNodeHttpApplication } from \"@rovixjs/node\";\n\nconst app = createNodeHttpApplication({ http: { port: 0 } });\napp.get(\"/health\", (ctx) => ctx.json({ status: \"ok\" }));\nconst addr = await app.listen();\nconsole.log(addr.host, addr.port);\nawait app.shutdown();",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -9218,7 +9218,7 @@ const doc: DocItem = {
       "title": "`createNodeHttpServer`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createNodeHttpServer } from \"@rovixjs-internal/node\";`",
+        "**Import:** `import { createNodeHttpServer } from \"@rovixjs/node\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates a side-effect-free Node.js HTTP server adapter wrapping node:http Server with deterministic state transitions, error containment, and signal-aware shutdown.",
         "**Behavior & Lifecycle:** Socket creation waits until listen(); listen(override?) coalesces concurrent calls and resolves OS-assigned HttpServerAddress. Per-request #serve creates frozen NodeHttpRequest with AbortController wired to request 'aborted' and premature response 'close', executes handler inside try/catch falling back to onError + handleRequestError or 500 text, strips body for HEAD, and validates statusCode in 100..999. close(signal?) stops accepting connections via server.close() and calls closeAllConnections() if signal aborts.",
@@ -9261,7 +9261,7 @@ const doc: DocItem = {
         "id": "api-http-router-code-159",
         "language": "typescript",
         "filename": "api-http-router-159.ts",
-        "content": "import { HttpResponse, createNodeHttpServer } from \"@rovixjs-internal/node\";\n\nconst server = createNodeHttpServer({\n  host: \"127.0.0.1\",\n  port: 0,\n  handler: (req) => HttpResponse.json({ url: req.url }),\n});\nconst addr = await server.listen();\nconsole.log(addr.port);\nawait server.close();",
+        "content": "import { HttpResponse, createNodeHttpServer } from \"@rovixjs/node\";\n\nconst server = createNodeHttpServer({\n  host: \"127.0.0.1\",\n  port: 0,\n  handler: (req) => HttpResponse.json({ url: req.url }),\n});\nconst addr = await server.listen();\nconsole.log(addr.port);\nawait server.close();",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -9274,7 +9274,7 @@ const doc: DocItem = {
       "title": "`NodeHttpApplication`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { NodeHttpApplication } from \"@rovixjs-internal/node\";`",
+        "**Import:** `import type { NodeHttpApplication } from \"@rovixjs/node\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Full-stack Node.js application interface extending CoreApplication with server access, compiled router, handle(), listen(), close(), and fluent route/middleware registration.",
         "**Behavior & Lifecycle:** Fluent methods (use, all, get, post, put, patch, delete, head, options, on, group, controller, registerController) return this and mutate registration queues only while state === 'created'.",
@@ -9485,7 +9485,7 @@ const doc: DocItem = {
       "title": "`NodeHttpApplicationHttpOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { NodeHttpApplicationHttpOptions } from \"@rovixjs-internal/node\";`",
+        "**Import:** `import type { NodeHttpApplicationHttpOptions } from \"@rovixjs/node\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HTTP server sub-options interface accepted at NodeHttpApplicationOptions.http.",
         "**Behavior & Lifecycle:** Configures host, port, handleRequestError (defaults to createHttpErrorHandler), and onError.",
@@ -9534,7 +9534,7 @@ const doc: DocItem = {
       "title": "`NodeHttpApplicationOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { NodeHttpApplicationOptions } from \"@rovixjs-internal/node\";`",
+        "**Import:** `import type { NodeHttpApplicationOptions } from \"@rovixjs/node\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Top-level configuration interface for createNodeHttpApplication / createApplication uniting Core lifecycle, DI/features, routing, body parsing, observability, and Node HTTP server options.",
         "**Behavior & Lifecycle:** All fields optional; providing handler bypasses internal router compilation during request dispatch; observability expects an HttpMiddleware function (not a boolean); bodyParser accepts boolean or BodyParserOptions.",
@@ -9655,7 +9655,7 @@ const doc: DocItem = {
       "title": "`NodeHttpErrorHandler`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { NodeHttpErrorHandler } from \"@rovixjs-internal/node\";`",
+        "**Import:** `import type { NodeHttpErrorHandler } from \"@rovixjs/node\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Type alias specializing HttpErrorHandler for NodeHttpRequest.",
         "**Behavior & Lifecycle:** Accepted as handleRequestError in NodeHttpServerOptions and NodeHttpApplicationHttpOptions.",
@@ -9679,7 +9679,7 @@ const doc: DocItem = {
       "title": "`NodeHttpHandler`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { NodeHttpHandler } from \"@rovixjs-internal/node\";`",
+        "**Import:** `import type { NodeHttpHandler } from \"@rovixjs/node\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Type alias specializing HttpHandler for NodeHttpRequest.",
         "**Behavior & Lifecycle:** Accepted as NodeHttpServerOptions.handler and NodeHttpApplicationOptions.handler.",
@@ -9703,7 +9703,7 @@ const doc: DocItem = {
       "title": "`NodeHttpRequest`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { NodeHttpRequest } from \"@rovixjs-internal/node\";`",
+        "**Import:** `import type { NodeHttpRequest } from \"@rovixjs/node\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpRequest extension for Node.js that exposes the underlying IncomingMessage as raw.",
         "**Behavior & Lifecycle:** Constructed as a frozen object per incoming request inside NodeHttpServerImplementation.#serve.",
@@ -9746,7 +9746,7 @@ const doc: DocItem = {
       "title": "`NodeHttpServerAdapter`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { NodeHttpServerAdapter } from \"@rovixjs-internal/node\";`",
+        "**Import:** `import type { NodeHttpServerAdapter } from \"@rovixjs/node\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HttpServerAdapter extension for Node.js exposing nativeServer (node:http Server) and listen(override?).",
         "**Behavior & Lifecycle:** Returned by createNodeHttpServer and exposed at app.server.",
@@ -9795,7 +9795,7 @@ const doc: DocItem = {
       "title": "`NodeHttpServerOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { NodeHttpServerOptions } from \"@rovixjs-internal/node\";`",
+        "**Import:** `import type { NodeHttpServerOptions } from \"@rovixjs/node\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Options interface extending HttpServerConfigurationInput for configuring createNodeHttpServer.",
         "**Behavior & Lifecycle:** Requires handler; optionally sets host, port, handleRequestError, and onError diagnostic hook.",

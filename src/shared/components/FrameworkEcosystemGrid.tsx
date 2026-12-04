@@ -26,7 +26,7 @@ interface EcosystemPackage {
 const PACKAGES: EcosystemPackage[] = [
   {
     name: "@rovixjs/core",
-    version: "v0.0.0",
+    version: "v0.1.0",
     category: "core",
     description:
       "Core kernel providing zero-decorator constructor dependency injection, Token<T> type tokens, and deterministic lifecycle hooks.",
@@ -37,7 +37,7 @@ const PACKAGES: EcosystemPackage[] = [
   },
   {
     name: "@rovixjs/node",
-    version: "v0.0.0",
+    version: "v0.1.0",
     category: "core",
     description:
       "Native Node.js HTTP/HTTPS server adapter providing direct TCP socket management and automatic AbortSignal propagation on client disconnect.",
@@ -48,7 +48,7 @@ const PACKAGES: EcosystemPackage[] = [
   },
   {
     name: "@rovixjs/http",
-    version: "v0.0.0",
+    version: "v0.1.0",
     category: "core",
     description:
       "Strict RFC 9110 HTTP primitives, body parser foundation, multipart uploads, typed errors, and response helpers.",
@@ -59,7 +59,7 @@ const PACKAGES: EcosystemPackage[] = [
   },
   {
     name: "@rovixjs/router",
-    version: "v0.0.0",
+    version: "v0.1.0",
     category: "routing",
     description:
       "Precompiled route tries with measured microsecond static, parameterized, and catch-all matching.",
@@ -70,7 +70,7 @@ const PACKAGES: EcosystemPackage[] = [
   },
   {
     name: "@rovixjs/security",
-    version: "v0.0.0",
+    version: "v0.1.0",
     category: "security",
     description:
       "Defense-in-depth security layer featuring per-request cryptographic CSP nonces, sliding-window rate limiters, and CIDR proxy validation.",
@@ -81,7 +81,7 @@ const PACKAGES: EcosystemPackage[] = [
   },
   {
     name: "@rovixjs/validation",
-    version: "v0.0.0",
+    version: "v0.1.0",
     category: "validation",
     description:
       "Standard Schema v1 compliant validation middleware with first-class Zod, TypeBox, and Valibot support for typed request validation.",
@@ -92,7 +92,7 @@ const PACKAGES: EcosystemPackage[] = [
   },
   {
     name: "@rovixjs/logger-pino",
-    version: "v0.0.0",
+    version: "v0.1.0",
     category: "validation",
     description:
       "High-throughput structured JSON logging with Pino, request correlation IDs, child loggers, and automatic secret credential redaction.",
@@ -103,7 +103,7 @@ const PACKAGES: EcosystemPackage[] = [
   },
   {
     name: "@rovixjs/observability",
-    version: "v0.0.0",
+    version: "v0.1.0",
     category: "validation",
     description:
       "Zero-dependency W3C distributed tracing, OpenTelemetry semantic conventions, and Prometheus /metrics text exposition.",
@@ -114,7 +114,7 @@ const PACKAGES: EcosystemPackage[] = [
   },
   {
     name: "@rovixjs/database",
-    version: "v0.0.0",
+    version: "v0.1.0",
     category: "database",
     description:
       "Multi-ORM connection registry with automated health probes, graceful shutdown hooks, and cryptographic redaction of DB credentials.",
@@ -125,7 +125,7 @@ const PACKAGES: EcosystemPackage[] = [
   },
   {
     name: "@rovixjs/db-drizzle",
-    version: "v0.0.0",
+    version: "v0.1.0",
     category: "database",
     description:
       "First-class Drizzle ORM adapter providing type-safe relational schemas, query profiling, and automated pool teardown.",
@@ -136,7 +136,7 @@ const PACKAGES: EcosystemPackage[] = [
   },
   {
     name: "@rovixjs/db-prisma",
-    version: "v0.0.0",
+    version: "v0.1.0",
     category: "database",
     description:
       "Official Prisma database adapter exposing native PrismaClient directly into DI container with transaction support.",
@@ -147,7 +147,7 @@ const PACKAGES: EcosystemPackage[] = [
   },
   {
     name: "@rovixjs/db-mongoose",
-    version: "v0.0.0",
+    version: "v0.1.0",
     category: "database",
     description:
       "Official Mongoose adapter providing isolated connections, model compile-cache safety, and session transactions.",
@@ -158,7 +158,7 @@ const PACKAGES: EcosystemPackage[] = [
   },
   {
     name: "create-rovixjs",
-    version: "v0.0.0",
+    version: "v0.1.0",
     category: "cli",
     description:
       "Standalone interactive and non-interactive project initializer with transactional staging and 4 ready starter templates.",
@@ -169,7 +169,7 @@ const PACKAGES: EcosystemPackage[] = [
   },
   {
     name: "@rovixjs/cli",
-    version: "v0.0.0",
+    version: "v0.1.0",
     category: "cli",
     description:
       "Official developer CLI with 8 dual-style code generators (controllers, services, guards, etc.) and deep doctor diagnostics.",
@@ -262,9 +262,9 @@ export function FrameworkEcosystemGrid() {
               <div className="pt-4 border-t border-[#EAE7E1] dark:border-[#30343E] space-y-2.5">
                 <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#FAF9F6] dark:bg-[#1E2128] border border-[#EAE7E1] dark:border-[#30343E] font-mono text-xs text-[#181A1F] dark:text-[#F5F2ED]">
                   <span className="truncate text-[11px] text-[#D95D39] dark:text-[#E47755]">
-                    {pkg.name.replace("@rovixjs/", "@rovixjs-internal/")} (0.0.0)
+                    {pkg.install}
                   </span>
-                  <CopyButton text={pkg.name.replace("@rovixjs/", "@rovixjs-internal/")} />
+                  <CopyButton text={pkg.install} />
                 </div>
 
                 <Link

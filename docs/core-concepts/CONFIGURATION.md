@@ -1,6 +1,6 @@
 # Configuration & Secret Safety
 
-**Framework Package:** `@rovixjs-internal/core` (`packages/core/src/configuration.ts`)
+**Framework Package:** `@rovixjs/core` (`packages/core/src/configuration.ts`)
 **Audience:** Backend Developers
 **Level:** Beginner
 **Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md)
@@ -12,7 +12,7 @@
 
 Reading raw `process.env["PORT"]` strings scattered across route handlers causes silent coercion bugs, late production crashes, and accidental credential leaks in crash diagnostics or JSON dumps.
 
-`@rovixjs-internal/core` handles configuration deterministically through `createConfigurationSnapshot` and `ConfigurationSnapshot<T>` (`ADR-024`): merging defaults safely, validating upfront before ports open, freezing nested objects, and redacting configured `secretPaths` automatically.
+`@rovixjs/core` handles configuration deterministically through `createConfigurationSnapshot` and `ConfigurationSnapshot<T>` (`ADR-024`): merging defaults safely, validating upfront before ports open, freezing nested objects, and redacting configured `secretPaths` automatically.
 
 ---
 
@@ -30,7 +30,7 @@ Reading raw `process.env["PORT"]` strings scattered across route handlers causes
 **File:** `src/config-quickstart.ts`
 
 ```ts
-import { createConfigurationSnapshot } from "@rovixjs-internal/core";
+import { createConfigurationSnapshot } from "@rovixjs/core";
 
 interface AppConfig {
   readonly port: number;
@@ -68,7 +68,7 @@ Safe log output: {"port":8080,"database":{"url":"[REDACTED]"}}
 
 ## 4. Explore API: Functions & `ConfigurationSnapshot<T>`
 
-### `createConfigurationSnapshot` (`@rovixjs-internal/core`)
+### `createConfigurationSnapshot` (`@rovixjs/core`)
 
 Single-argument async factory merging optional `defaults` and `input`, running `validate`, and returning an immutable `ConfigurationSnapshot<T>`.
 
@@ -85,7 +85,7 @@ export async function createConfigurationSnapshot<T>(
   - `validate` (`(input: unknown) => Promise<T> | T`, **required**): Validation/coercion function returning typed `T`.
 - **Throws**: `ConfigurationValueError` on unsafe input or non-plain objects; `ConfigurationValidationError` when `validate()` throws or rejects.
 
-### `ConfigurationSnapshot<T>` (`@rovixjs-internal/core`)
+### `ConfigurationSnapshot<T>` (`@rovixjs/core`)
 
 ```ts
 export class ConfigurationSnapshot<T> {
@@ -107,7 +107,7 @@ export class ConfigurationSnapshot<T> {
 **File:** `src/config/load-config.ts`
 
 ```ts
-import { type ConfigurationDefinition } from "@rovixjs-internal/core";
+import { type ConfigurationDefinition } from "@rovixjs/core";
 
 export interface ServiceConfig {
   readonly env: "development" | "production" | "test";
@@ -182,7 +182,7 @@ export function loadServiceConfig(
 **File:** `src/exercises/ex1-redact-array.ts`
 
 ```ts
-import { ConfigurationSnapshot } from "@rovixjs-internal/core";
+import { ConfigurationSnapshot } from "@rovixjs/core";
 
 const snapshot = new ConfigurationSnapshot(
   { service: "billing", webhooks: [{ secret: "whsec_123" }] },
@@ -200,7 +200,7 @@ import {
   ApplicationInitializationError,
   ConfigurationValidationError,
   createApplication,
-} from "@rovixjs-internal/core";
+} from "@rovixjs/core";
 
 const app = createApplication({
   configuration: {
@@ -254,8 +254,8 @@ import {
   defineProvider,
   type ConfigurationDefinition,
   type ProviderDefinition,
-} from "@rovixjs-internal/core";
-import { createApplication } from "@rovixjs-internal/node";
+} from "@rovixjs/core";
+import { createApplication } from "@rovixjs/node";
 
 interface RuntimeConfig {
   readonly serviceName: string;

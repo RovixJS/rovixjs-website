@@ -48,13 +48,13 @@ const doc: DocItem = {
       "level": 2
     },
     {
-      "id": "createrouter-@rovixjs-internalrouter-@rovixjs-internalnode",
-      "text": "`createRouter` (`@rovixjs-internal/router` / `@rovixjs-internal/node`)",
+      "id": "createrouter-@rovixjsrouter-@rovixjsnode",
+      "text": "`createRouter` (`@rovixjs/router` / `@rovixjs/node`)",
       "level": 3
     },
     {
-      "id": "definecontroller-&-registercontroller-@rovixjs-internalrouter-@rovixjs-internalnode",
-      "text": "`defineController` & `registerController` (`@rovixjs-internal/router` / `@rovixjs-internal/node`)",
+      "id": "definecontroller-&-registercontroller-@rovixjsrouter-@rovixjsnode",
+      "text": "`defineController` & `registerController` (`@rovixjs/router` / `@rovixjs/node`)",
       "level": 3
     },
     {
@@ -63,8 +63,8 @@ const doc: DocItem = {
       "level": 3
     },
     {
-      "id": "composemiddleware-@rovixjs-internalhttp",
-      "text": "`composeMiddleware` (`@rovixjs-internal/http`)",
+      "id": "composemiddleware-@rovixjshttp",
+      "text": "`composeMiddleware` (`@rovixjs/http`)",
       "level": 3
     },
     {
@@ -141,7 +141,7 @@ const doc: DocItem = {
   "sections": [
     {
       "title": "1. Learn: Precompiled Radix Routing & Guarded Middleware",
-      "text": "**RovixJS** resolves incoming URLs using **method-specific precompiled radix tries** (`@rovixjs-internal/router`) and executes **guarded middleware pipelines** (`composeMiddleware`, `ADR-028`). All route paths, parameter validators, structural conflicts, and middleware chains are compiled once at startup before traffic arrives — so request dispatch executes zero dynamic regex scanning or sorting on hot paths."
+      "text": "**RovixJS** resolves incoming URLs using **method-specific precompiled radix tries** (`@rovixjs/router`) and executes **guarded middleware pipelines** (`composeMiddleware`, `ADR-028`). All route paths, parameter validators, structural conflicts, and middleware chains are compiled once at startup before traffic arrives — so request dispatch executes zero dynamic regex scanning or sorting on hot paths."
     },
     {
       "text": "Use this guide to master route registration, URL parameters and catch-alls, route groups, DI class controllers (`defineController` / `registerController`), middleware ordering, and automatic `405 Method Not Allowed`, `HEAD`, and `OPTIONS` handling."
@@ -187,7 +187,7 @@ const doc: DocItem = {
         "id": "http-and-routing-code-2",
         "language": "typescript",
         "filename": "src/routing-quickstart.ts",
-        "content": "import { createApplication } from \"@rovixjs-internal/node\";\n\nconst app = createApplication({\n  router: { methodNotAllowed: true },\n});\n\napp.use(async (_ctx, next) => {\n  const started = performance.now();\n  const response = await next();\n  const durationMs = (performance.now() - started).toFixed(2);\n  return {\n    ...response,\n    headers: {\n      ...(response.headers ?? {}),\n      \"x-response-time\": `${durationMs}ms`,\n    },\n  };\n});\n\napp.group(\"/api/v1\", (v1) => {\n  v1.get(\"/items/:category/*slug\", (ctx) => {\n    return ctx.json({\n      category: ctx.getParam(\"category\"),\n      slug: ctx.getParam(\"slug\"),\n      filter: ctx.getQuery(\"filter\") ?? null,\n    });\n  });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst res = await fetch(\n  `http://${addr.host}:${String(addr.port)}/api/v1/items/books/ts/handbook?filter=new`,\n);\nconsole.log(res.status, res.headers.get(\"x-response-time\"), await res.json());\nawait app.shutdown();",
+        "content": "import { createApplication } from \"@rovixjs/node\";\n\nconst app = createApplication({\n  router: { methodNotAllowed: true },\n});\n\napp.use(async (_ctx, next) => {\n  const started = performance.now();\n  const response = await next();\n  const durationMs = (performance.now() - started).toFixed(2);\n  return {\n    ...response,\n    headers: {\n      ...(response.headers ?? {}),\n      \"x-response-time\": `${durationMs}ms`,\n    },\n  };\n});\n\napp.group(\"/api/v1\", (v1) => {\n  v1.get(\"/items/:category/*slug\", (ctx) => {\n    return ctx.json({\n      category: ctx.getParam(\"category\"),\n      slug: ctx.getParam(\"slug\"),\n      filter: ctx.getQuery(\"filter\") ?? null,\n    });\n  });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst res = await fetch(\n  `http://${addr.host}:${String(addr.port)}/api/v1/items/books/ts/handbook?filter=new`,\n);\nconsole.log(res.status, res.headers.get(\"x-response-time\"), await res.json());\nawait app.shutdown();",
         "executable": true,
         "verificationType": "execute",
         "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
@@ -197,7 +197,7 @@ const doc: DocItem = {
       "title": "4. Explore API: Router, Controllers & Middleware Composition"
     },
     {
-      "title": "`createRouter` (`@rovixjs-internal/router` / `@rovixjs-internal/node`)",
+      "title": "`createRouter` (`@rovixjs/router` / `@rovixjs/node`)",
       "headingLevel": 3,
       "text": "Creates a standalone precompiled router without opening a network socket — ideal for custom adapters and ultra-fast unit tests.",
       "code": {
@@ -242,7 +242,7 @@ const doc: DocItem = {
       ]
     },
     {
-      "title": "`defineController` & `registerController` (`@rovixjs-internal/router` / `@rovixjs-internal/node`)",
+      "title": "`defineController` & `registerController` (`@rovixjs/router` / `@rovixjs/node`)",
       "headingLevel": 3,
       "text": "`defineController` binds a plain/DI class controller or route callback into `RouteRegistry`; `registerController` mounts a `ControllerDefinition`, controller class, instance, or callback onto a registry (resolving class constructors from `options.container` when registered in DI, or via zero-arg `new controllerClass()` otherwise):",
       "code": {
@@ -259,17 +259,17 @@ const doc: DocItem = {
     {
       "list": [
         "**TypeScript & DI Wiring Notes**:",
-        "`@rovixjs-internal/router` defines `ClassConstructor<T> = new (...args: readonly unknown[]) => T`, so classes whose constructors take typed DI parameters require `MyController as unknown as ClassConstructor` under strict `functionTypes`.",
+        "`@rovixjs/router` defines `ClassConstructor<T> = new (...args: readonly unknown[]) => T`, so classes whose constructors take typed DI parameters require `MyController as unknown as ClassConstructor` under strict `functionTypes`.",
         "Register DI-injected controllers via `providers` + `app.controller(def, { prefix })` (or `defineFeature({ routes: { controller, ... } })`). Calling `.controller()` inside `app.group(...)` does **not** forward `application.container` in nested group helpers.",
-        "`@rovixjs-internal/router` does not re-export `HttpRequest`; import `HttpRequest` from `@rovixjs-internal/http` or `NodeHttpRequest` from `@rovixjs-internal/node`."
+        "`@rovixjs/router` does not re-export `HttpRequest`; import `HttpRequest` from `@rovixjs/http` or `NodeHttpRequest` from `@rovixjs/node`."
       ],
       "listItems": [
         {
           "text": "**TypeScript & DI Wiring Notes**:",
           "children": [
-            "`@rovixjs-internal/router` defines `ClassConstructor<T> = new (...args: readonly unknown[]) => T`, so classes whose constructors take typed DI parameters require `MyController as unknown as ClassConstructor` under strict `functionTypes`.",
+            "`@rovixjs/router` defines `ClassConstructor<T> = new (...args: readonly unknown[]) => T`, so classes whose constructors take typed DI parameters require `MyController as unknown as ClassConstructor` under strict `functionTypes`.",
             "Register DI-injected controllers via `providers` + `app.controller(def, { prefix })` (or `defineFeature({ routes: { controller, ... } })`). Calling `.controller()` inside `app.group(...)` does **not** forward `application.container` in nested group helpers.",
-            "`@rovixjs-internal/router` does not re-export `HttpRequest`; import `HttpRequest` from `@rovixjs-internal/http` or `NodeHttpRequest` from `@rovixjs-internal/node`."
+            "`@rovixjs/router` does not re-export `HttpRequest`; import `HttpRequest` from `@rovixjs/http` or `NodeHttpRequest` from `@rovixjs/node`."
           ]
         }
       ]
@@ -282,14 +282,14 @@ const doc: DocItem = {
         "id": "http-and-routing-code-5",
         "language": "typescript",
         "filename": "src/controllers/health.controller.ts",
-        "content": "import { createToken } from \"@rovixjs-internal/core\";\nimport { defineController, type ClassConstructor, type RouteContext } from \"@rovixjs-internal/node\";\n\nexport interface HealthChecker {\n  check(): { readonly ok: boolean; readonly region: string };\n}\n\nexport const HEALTH_CHECKER_TOKEN = createToken<HealthChecker>(\"HealthChecker\");\n\nexport class HealthController {\n  static readonly inject = [HEALTH_CHECKER_TOKEN] as const;\n  private readonly checker: HealthChecker;\n\n  constructor(checker: HealthChecker) {\n    this.checker = checker;\n  }\n\n  live(ctx: RouteContext) {\n    return ctx.json(this.checker.check());\n  }\n}\n\nexport const healthController = defineController({\n  name: \"health\",\n  prefix: \"/health\",\n  controller: HealthController as unknown as ClassConstructor,\n  routes: {\n    \"GET /live\": \"live\",\n  },\n});",
+        "content": "import { createToken } from \"@rovixjs/core\";\nimport { defineController, type ClassConstructor, type RouteContext } from \"@rovixjs/node\";\n\nexport interface HealthChecker {\n  check(): { readonly ok: boolean; readonly region: string };\n}\n\nexport const HEALTH_CHECKER_TOKEN = createToken<HealthChecker>(\"HealthChecker\");\n\nexport class HealthController {\n  static readonly inject = [HEALTH_CHECKER_TOKEN] as const;\n  private readonly checker: HealthChecker;\n\n  constructor(checker: HealthChecker) {\n    this.checker = checker;\n  }\n\n  live(ctx: RouteContext) {\n    return ctx.json(this.checker.check());\n  }\n}\n\nexport const healthController = defineController({\n  name: \"health\",\n  prefix: \"/health\",\n  controller: HealthController as unknown as ClassConstructor,\n  routes: {\n    \"GET /live\": \"live\",\n  },\n});",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
-      "title": "`composeMiddleware` (`@rovixjs-internal/http`)",
+      "title": "`composeMiddleware` (`@rovixjs/http`)",
       "headingLevel": 3,
       "text": "Composes an ordered array of `HttpMiddleware<TContext, TResult>` around a terminal handler with single-call `next()` enforcement (`MiddlewareContinuationError`):",
       "code": {
@@ -311,7 +311,7 @@ const doc: DocItem = {
         "id": "http-and-routing-code-7",
         "language": "typescript",
         "filename": "http-and-routing-7.ts",
-        "content": "import { composeMiddleware, textResponse, type HttpResponse } from \"@rovixjs-internal/http\";\n\ninterface MiniContext {\n  readonly path: string;\n}\n\nconst pipeline = composeMiddleware<MiniContext, HttpResponse>(\n  [\n    async (_ctx, next) => {\n      const res = await next();\n      return { ...res, headers: { ...(res.headers ?? {}), \"x-pipeline\": \"composed\" } };\n    },\n  ],\n  (ctx) => textResponse(`ok:${ctx.path}`),\n);\n\nconst output = await pipeline({ path: \"/demo\" });\nconsole.log(output.statusCode, output.headers?.[\"x-pipeline\"], output.body);",
+        "content": "import { composeMiddleware, textResponse, type HttpResponse } from \"@rovixjs/http\";\n\ninterface MiniContext {\n  readonly path: string;\n}\n\nconst pipeline = composeMiddleware<MiniContext, HttpResponse>(\n  [\n    async (_ctx, next) => {\n      const res = await next();\n      return { ...res, headers: { ...(res.headers ?? {}), \"x-pipeline\": \"composed\" } };\n    },\n  ],\n  (ctx) => textResponse(`ok:${ctx.path}`),\n);\n\nconst output = await pipeline({ path: \"/demo\" });\nconsole.log(output.statusCode, output.headers?.[\"x-pipeline\"], output.body);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -419,7 +419,7 @@ const doc: DocItem = {
         "id": "http-and-routing-code-8",
         "language": "typescript",
         "filename": "src/middleware-guard.ts",
-        "content": "import { UnauthorizedError, type RouteContext, type RouteMiddleware } from \"@rovixjs-internal/node\";\n\nexport const requireApiKey: RouteMiddleware = async (ctx: RouteContext, next) => {\n  const key = ctx.getHeader(\"x-api-key\");\n  if (key !== \"dev-secret\") {\n    throw new UnauthorizedError(\"Missing or invalid API key.\");\n  }\n  ctx.state[\"caller\"] = \"internal-tool\";\n  return next();\n};",
+        "content": "import { UnauthorizedError, type RouteContext, type RouteMiddleware } from \"@rovixjs/node\";\n\nexport const requireApiKey: RouteMiddleware = async (ctx: RouteContext, next) => {\n  const key = ctx.getHeader(\"x-api-key\");\n  if (key !== \"dev-secret\") {\n    throw new UnauthorizedError(\"Missing or invalid API key.\");\n  }\n  ctx.state[\"caller\"] = \"internal-tool\";\n  return next();\n};",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -433,7 +433,7 @@ const doc: DocItem = {
         "id": "http-and-routing-code-9",
         "language": "typescript",
         "filename": "src/routing-precedence.ts",
-        "content": "import type { HttpRequest } from \"@rovixjs-internal/http\";\nimport { createRouter } from \"@rovixjs-internal/router\";\n\nconst router = createRouter<HttpRequest>((routes) => {\n  routes.get(\"/files/*rest\", (ctx) =>\n    ctx.json({ matched: \"catchAll\", rest: ctx.getParam(\"rest\") }),\n  );\n  routes.get(\"/files/:id\", (ctx) => ctx.json({ matched: \"param\", id: ctx.getParam(\"id\") }));\n  routes.get(\"/files/readme\", (ctx) => ctx.json({ matched: \"static\" }));\n});\n\nconsole.log(router.match(\"GET\", \"/files/readme\")?.route.path); // \"/files/readme\"\nconsole.log(router.match(\"GET\", \"/files/42\")?.route.path); // \"/files/:id\"\nconsole.log(router.match(\"GET\", \"/files/a/b.txt\")?.route.path); // \"/files/*rest\"",
+        "content": "import type { HttpRequest } from \"@rovixjs/http\";\nimport { createRouter } from \"@rovixjs/router\";\n\nconst router = createRouter<HttpRequest>((routes) => {\n  routes.get(\"/files/*rest\", (ctx) =>\n    ctx.json({ matched: \"catchAll\", rest: ctx.getParam(\"rest\") }),\n  );\n  routes.get(\"/files/:id\", (ctx) => ctx.json({ matched: \"param\", id: ctx.getParam(\"id\") }));\n  routes.get(\"/files/readme\", (ctx) => ctx.json({ matched: \"static\" }));\n});\n\nconsole.log(router.match(\"GET\", \"/files/readme\")?.route.path); // \"/files/readme\"\nconsole.log(router.match(\"GET\", \"/files/42\")?.route.path); // \"/files/:id\"\nconsole.log(router.match(\"GET\", \"/files/a/b.txt\")?.route.path); // \"/files/*rest\"",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -508,7 +508,7 @@ const doc: DocItem = {
               "id": "http-and-routing-code-10",
               "language": "typescript",
               "filename": "src/exercises/ex1-query.ts",
-              "content": "import type { HttpRequest } from \"@rovixjs-internal/http\";\nimport { createRouter } from \"@rovixjs-internal/router\";\n\nconst router = createRouter<HttpRequest>((routes) => {\n  routes.get(\"/search\", (ctx) =>\n    ctx.json({\n      q: ctx.getQuery(\"q\") ?? \"\",\n      tags: ctx.getQueryAll(\"tag\"),\n    }),\n  );\n});\n\nconst res = await router.handle({\n  body: (async function* () {})(),\n  headers: {},\n  method: \"GET\",\n  signal: new AbortController().signal,\n  url: \"/search?q=rovix&tag=node&tag=esm\",\n});\n\nconsole.log(res.statusCode, res.body);",
+              "content": "import type { HttpRequest } from \"@rovixjs/http\";\nimport { createRouter } from \"@rovixjs/router\";\n\nconst router = createRouter<HttpRequest>((routes) => {\n  routes.get(\"/search\", (ctx) =>\n    ctx.json({\n      q: ctx.getQuery(\"q\") ?? \"\",\n      tags: ctx.getQueryAll(\"tag\"),\n    }),\n  );\n});\n\nconst res = await router.handle({\n  body: (async function* () {})(),\n  headers: {},\n  method: \"GET\",\n  signal: new AbortController().signal,\n  url: \"/search?q=rovix&tag=node&tag=esm\",\n});\n\nconsole.log(res.statusCode, res.body);",
               "executable": false,
               "verificationType": "compile",
               "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -520,7 +520,7 @@ const doc: DocItem = {
               "id": "http-and-routing-code-11",
               "language": "typescript",
               "filename": "src/exercises/ex2-conflicts-405.ts",
-              "content": "import { RouteConflictError, createRouter } from \"@rovixjs-internal/router\";\nimport type { HttpRequest } from \"@rovixjs-internal/http\";\n\ntry {\n  createRouter<HttpRequest>((routes) => {\n    routes.get(\"/users/:id\", (ctx) => ctx.text(\"a\"));\n    routes.get(\"/users/:name\", (ctx) => ctx.text(\"b\"));\n  });\n} catch (error) {\n  console.log(\"Conflict caught at startup:\", error instanceof RouteConflictError);\n}\n\nconst strictRouter = createRouter<HttpRequest>(\n  (routes) => {\n    routes.get(\"/ping\", (ctx) => ctx.text(\"pong\"));\n  },\n  { methodNotAllowed: true },\n);\n\nconst res405 = await strictRouter.handle({\n  body: (async function* () {})(),\n  headers: {},\n  method: \"POST\",\n  signal: new AbortController().signal,\n  url: \"/ping\",\n});\n\nconsole.log(res405.statusCode, res405.headers?.[\"allow\"]);",
+              "content": "import { RouteConflictError, createRouter } from \"@rovixjs/router\";\nimport type { HttpRequest } from \"@rovixjs/http\";\n\ntry {\n  createRouter<HttpRequest>((routes) => {\n    routes.get(\"/users/:id\", (ctx) => ctx.text(\"a\"));\n    routes.get(\"/users/:name\", (ctx) => ctx.text(\"b\"));\n  });\n} catch (error) {\n  console.log(\"Conflict caught at startup:\", error instanceof RouteConflictError);\n}\n\nconst strictRouter = createRouter<HttpRequest>(\n  (routes) => {\n    routes.get(\"/ping\", (ctx) => ctx.text(\"pong\"));\n  },\n  { methodNotAllowed: true },\n);\n\nconst res405 = await strictRouter.handle({\n  body: (async function* () {})(),\n  headers: {},\n  method: \"POST\",\n  signal: new AbortController().signal,\n  url: \"/ping\",\n});\n\nconsole.log(res405.statusCode, res405.headers?.[\"allow\"]);",
               "executable": false,
               "verificationType": "compile",
               "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -558,7 +558,7 @@ const doc: DocItem = {
         "id": "http-and-routing-code-13",
         "language": "typescript",
         "filename": "src/products.controller.ts",
-        "content": "import { createToken } from \"@rovixjs-internal/core\";\nimport {\n  NotFoundError,\n  defineController,\n  type ClassConstructor,\n  type RouteContext,\n} from \"@rovixjs-internal/node\";\n\nexport interface Product {\n  readonly id: string;\n  readonly name: string;\n  readonly priceCents: number;\n}\n\nexport class ProductCatalog {\n  readonly #items = new Map<string, Product>([\n    [\"p-1\", { id: \"p-1\", name: \"Mechanical Keyboard\", priceCents: 12900 }],\n    [\"p-2\", { id: \"p-2\", name: \"USB-C Dock\", priceCents: 8900 }],\n  ]);\n\n  list(maxPriceCents?: number): readonly Product[] {\n    const all = Array.from(this.#items.values());\n    if (maxPriceCents === undefined) {\n      return all;\n    }\n    return all.filter((item) => item.priceCents <= maxPriceCents);\n  }\n\n  findById(id: string): Product {\n    const product = this.#items.get(id);\n    if (product === undefined) {\n      throw new NotFoundError(`Product \"${id}\" was not found.`);\n    }\n    return product;\n  }\n\n  create(name: string, priceCents: number): Product {\n    const id = `p-${String(this.#items.size + 1)}`;\n    const product: Product = { id, name, priceCents };\n    this.#items.set(id, product);\n    return product;\n  }\n}\n\nexport const PRODUCT_CATALOG_TOKEN = createToken<ProductCatalog>(\"ProductCatalog\");\n\nexport class ProductsController {\n  static readonly inject = [PRODUCT_CATALOG_TOKEN] as const;\n  private readonly catalog: ProductCatalog;\n\n  constructor(catalog: ProductCatalog) {\n    this.catalog = catalog;\n  }\n\n  list(ctx: RouteContext) {\n    const rawMax = ctx.getQuery(\"maxPriceCents\");\n    const max = rawMax !== undefined ? Number(rawMax) : undefined;\n    const validMax = max !== undefined && Number.isFinite(max) ? max : undefined;\n    return ctx.json({ items: this.catalog.list(validMax) });\n  }\n\n  getOne(ctx: RouteContext) {\n    const id = ctx.getParam(\"id\") ?? \"\";\n    return ctx.json(this.catalog.findById(id));\n  }\n\n  async create(ctx: RouteContext) {\n    const body = await ctx.readJson<{ name?: string; priceCents?: number }>();\n    const created = this.catalog.create(body?.name ?? \"Unnamed Item\", body?.priceCents ?? 0);\n    return ctx.json(created, 201);\n  }\n}\n\nexport const productsController = defineController({\n  name: \"products\",\n  prefix: \"/products\",\n  controller: ProductsController as unknown as ClassConstructor,\n  routes: {\n    \"GET /\": \"list\",\n    \"GET /:id\": \"getOne\",\n    \"POST /\": \"create\",\n  },\n});",
+        "content": "import { createToken } from \"@rovixjs/core\";\nimport {\n  NotFoundError,\n  defineController,\n  type ClassConstructor,\n  type RouteContext,\n} from \"@rovixjs/node\";\n\nexport interface Product {\n  readonly id: string;\n  readonly name: string;\n  readonly priceCents: number;\n}\n\nexport class ProductCatalog {\n  readonly #items = new Map<string, Product>([\n    [\"p-1\", { id: \"p-1\", name: \"Mechanical Keyboard\", priceCents: 12900 }],\n    [\"p-2\", { id: \"p-2\", name: \"USB-C Dock\", priceCents: 8900 }],\n  ]);\n\n  list(maxPriceCents?: number): readonly Product[] {\n    const all = Array.from(this.#items.values());\n    if (maxPriceCents === undefined) {\n      return all;\n    }\n    return all.filter((item) => item.priceCents <= maxPriceCents);\n  }\n\n  findById(id: string): Product {\n    const product = this.#items.get(id);\n    if (product === undefined) {\n      throw new NotFoundError(`Product \"${id}\" was not found.`);\n    }\n    return product;\n  }\n\n  create(name: string, priceCents: number): Product {\n    const id = `p-${String(this.#items.size + 1)}`;\n    const product: Product = { id, name, priceCents };\n    this.#items.set(id, product);\n    return product;\n  }\n}\n\nexport const PRODUCT_CATALOG_TOKEN = createToken<ProductCatalog>(\"ProductCatalog\");\n\nexport class ProductsController {\n  static readonly inject = [PRODUCT_CATALOG_TOKEN] as const;\n  private readonly catalog: ProductCatalog;\n\n  constructor(catalog: ProductCatalog) {\n    this.catalog = catalog;\n  }\n\n  list(ctx: RouteContext) {\n    const rawMax = ctx.getQuery(\"maxPriceCents\");\n    const max = rawMax !== undefined ? Number(rawMax) : undefined;\n    const validMax = max !== undefined && Number.isFinite(max) ? max : undefined;\n    return ctx.json({ items: this.catalog.list(validMax) });\n  }\n\n  getOne(ctx: RouteContext) {\n    const id = ctx.getParam(\"id\") ?? \"\";\n    return ctx.json(this.catalog.findById(id));\n  }\n\n  async create(ctx: RouteContext) {\n    const body = await ctx.readJson<{ name?: string; priceCents?: number }>();\n    const created = this.catalog.create(body?.name ?? \"Unnamed Item\", body?.priceCents ?? 0);\n    return ctx.json(created, 201);\n  }\n}\n\nexport const productsController = defineController({\n  name: \"products\",\n  prefix: \"/products\",\n  controller: ProductsController as unknown as ClassConstructor,\n  routes: {\n    \"GET /\": \"list\",\n    \"GET /:id\": \"getOne\",\n    \"POST /\": \"create\",\n  },\n});",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -570,7 +570,7 @@ const doc: DocItem = {
         "id": "http-and-routing-code-14",
         "language": "typescript",
         "filename": "src/server.ts",
-        "content": "import { defineProvider, type ProviderDefinition } from \"@rovixjs-internal/core\";\nimport { createApplication } from \"@rovixjs-internal/node\";\nimport {\n  PRODUCT_CATALOG_TOKEN,\n  ProductCatalog,\n  ProductsController,\n  productsController,\n} from \"./products.controller.js\";\n\nconst app = createApplication({\n  bodyParser: true,\n  router: { methodNotAllowed: true },\n  providers: [\n    defineProvider({\n      provide: PRODUCT_CATALOG_TOKEN,\n      useClass: ProductCatalog,\n    }) as ProviderDefinition,\n    defineProvider({\n      provide: ProductsController,\n      useClass: ProductsController,\n      inject: [PRODUCT_CATALOG_TOKEN],\n    }) as ProviderDefinition,\n  ],\n});\n\napp.use(async (_ctx, next) => {\n  const res = await next();\n  return {\n    ...res,\n    headers: { ...(res.headers ?? {}), \"x-catalog-version\": \"v1\" },\n  };\n});\n\napp.controller(productsController, { prefix: \"/api\" });\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${addr.host}:${String(addr.port)}`;\n\ntry {\n  const listRes = await fetch(`${baseUrl}/api/products?maxPriceCents=10000`);\n  const createRes = await fetch(`${baseUrl}/api/products`, {\n    method: \"POST\",\n    headers: { \"content-type\": \"application/json\" },\n    body: JSON.stringify({ name: \"Trackpad\", priceCents: 7500 }),\n  });\n  const badMethod = await fetch(`${baseUrl}/api/products`, { method: \"DELETE\" });\n\n  console.log(\n    \"Filtered list:\",\n    listRes.status,\n    listRes.headers.get(\"x-catalog-version\"),\n    await listRes.json(),\n  );\n  console.log(\"Created:\", createRes.status, await createRes.json());\n  console.log(\"DELETE /api/products ->\", badMethod.status, badMethod.headers.get(\"allow\"));\n} finally {\n  await app.shutdown();\n}",
+        "content": "import { defineProvider, type ProviderDefinition } from \"@rovixjs/core\";\nimport { createApplication } from \"@rovixjs/node\";\nimport {\n  PRODUCT_CATALOG_TOKEN,\n  ProductCatalog,\n  ProductsController,\n  productsController,\n} from \"./products.controller.js\";\n\nconst app = createApplication({\n  bodyParser: true,\n  router: { methodNotAllowed: true },\n  providers: [\n    defineProvider({\n      provide: PRODUCT_CATALOG_TOKEN,\n      useClass: ProductCatalog,\n    }) as ProviderDefinition,\n    defineProvider({\n      provide: ProductsController,\n      useClass: ProductsController,\n      inject: [PRODUCT_CATALOG_TOKEN],\n    }) as ProviderDefinition,\n  ],\n});\n\napp.use(async (_ctx, next) => {\n  const res = await next();\n  return {\n    ...res,\n    headers: { ...(res.headers ?? {}), \"x-catalog-version\": \"v1\" },\n  };\n});\n\napp.controller(productsController, { prefix: \"/api\" });\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${addr.host}:${String(addr.port)}`;\n\ntry {\n  const listRes = await fetch(`${baseUrl}/api/products?maxPriceCents=10000`);\n  const createRes = await fetch(`${baseUrl}/api/products`, {\n    method: \"POST\",\n    headers: { \"content-type\": \"application/json\" },\n    body: JSON.stringify({ name: \"Trackpad\", priceCents: 7500 }),\n  });\n  const badMethod = await fetch(`${baseUrl}/api/products`, { method: \"DELETE\" });\n\n  console.log(\n    \"Filtered list:\",\n    listRes.status,\n    listRes.headers.get(\"x-catalog-version\"),\n    await listRes.json(),\n  );\n  console.log(\"Created:\", createRes.status, await createRes.json());\n  console.log(\"DELETE /api/products ->\", badMethod.status, badMethod.headers.get(\"allow\"));\n} finally {\n  await app.shutdown();\n}",
         "executable": true,
         "verificationType": "execute",
         "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"

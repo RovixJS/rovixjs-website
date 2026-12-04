@@ -27,8 +27,8 @@ const doc: DocItem = {
       "level": 2
     },
     {
-      "id": "3-explore-api-@rovixjs-internallogger-pino-&-error-correlation",
-      "text": "3. Explore API: `@rovixjs-internal/logger-pino` & Error Correlation",
+      "id": "3-explore-api-@rovixjslogger-pino-&-error-correlation",
+      "text": "3. Explore API: `@rovixjs/logger-pino` & Error Correlation",
       "level": 2
     },
     {
@@ -62,15 +62,15 @@ const doc: DocItem = {
       "title": "1. Learn: Coordinated Client Errors & Server Telemetry",
       "text": "Production backends need two coordinated signals whenever work succeeds or fails:",
       "list": [
-        "**Sanitized Client Error Responses (`@rovixjs-internal/http`)**: Return predictable RFC 7807 Problem Details (`application/problem+json`) with typed HTTP status codes while hiding stack traces, SQL strings, and credentials in production.",
-        "**Structured JSON Server Logs (`@rovixjs-internal/logger-pino`)**: Emit Pino logs bound to `x-request-id` / `x-correlation-id` and W3C `traceId` / `spanId`, automatically redacting passwords, bearer tokens, cookies, and authorization headers (`ADR-035`)."
+        "**Sanitized Client Error Responses (`@rovixjs/http`)**: Return predictable RFC 7807 Problem Details (`application/problem+json`) with typed HTTP status codes while hiding stack traces, SQL strings, and credentials in production.",
+        "**Structured JSON Server Logs (`@rovixjs/logger-pino`)**: Emit Pino logs bound to `x-request-id` / `x-correlation-id` and W3C `traceId` / `spanId`, automatically redacting passwords, bearer tokens, cookies, and authorization headers (`ADR-035`)."
       ],
       "listOrdered": true
     },
     {
       "callout": {
         "type": "important",
-        "text": "**Installing the Optional `pino` Peer Dependency** `@rovixjs-internal/logger-pino` delegates formatting to `pino` at runtime via Node module resolution (and optional `pino-pretty` in development), and is not automatically bundled into the `minimal` starter. Install `pino` explicitly before calling `createLogger()` or `createLoggingFeature()`: ```bash pnpm add pino # or: npm install pino ```"
+        "text": "**Installing the Optional `pino` Peer Dependency** `@rovixjs/logger-pino` delegates formatting to `pino` at runtime via Node module resolution (and optional `pino-pretty` in development), and is not automatically bundled into the `minimal` starter. Install `pino` explicitly before calling `createLogger()` or `createLoggingFeature()`: ```bash pnpm add pino # or: npm install pino ```"
       }
     },
     {
@@ -80,7 +80,7 @@ const doc: DocItem = {
         "id": "logging-and-error-handling-code-1",
         "language": "typescript",
         "filename": "src/logger-quickstart.ts",
-        "content": "import { Writable } from \"node:stream\";\nimport { createLogger, getRequestLogger, requestLogger } from \"@rovixjs-internal/logger-pino\";\nimport { createApplication } from \"@rovixjs-internal/node\";\n\nconst entries: string[] = [];\nconst destination = new Writable({\n  write(chunk: Buffer, _enc, cb) {\n    entries.push(chunk.toString(\"utf8\").trim());\n    cb();\n  },\n});\n\nconst logger = createLogger({\n  destination,\n  level: \"info\",\n  name: \"quickstart-api\",\n});\n\nconst app = createApplication({ logger: logger.asCoreLogger() });\napp.use(requestLogger({ logger }));\n\napp.get(\"/users/:id\", (ctx) => {\n  const reqLog = getRequestLogger(ctx);\n  reqLog.info({ userId: ctx.getParam(\"id\"), authorization: \"Bearer should-redact\" }, \"User read\");\n  return ctx.json({ id: ctx.getParam(\"id\") });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nawait fetch(`http://${addr.host}:${String(addr.port)}/users/42`);\nawait app.shutdown();\nawait logger.flush();\n\nconsole.log(\"Captured log records:\", entries.length);\nconsole.log(\"Last entry:\", entries.at(-1));",
+        "content": "import { Writable } from \"node:stream\";\nimport { createLogger, getRequestLogger, requestLogger } from \"@rovixjs/logger-pino\";\nimport { createApplication } from \"@rovixjs/node\";\n\nconst entries: string[] = [];\nconst destination = new Writable({\n  write(chunk: Buffer, _enc, cb) {\n    entries.push(chunk.toString(\"utf8\").trim());\n    cb();\n  },\n});\n\nconst logger = createLogger({\n  destination,\n  level: \"info\",\n  name: \"quickstart-api\",\n});\n\nconst app = createApplication({ logger: logger.asCoreLogger() });\napp.use(requestLogger({ logger }));\n\napp.get(\"/users/:id\", (ctx) => {\n  const reqLog = getRequestLogger(ctx);\n  reqLog.info({ userId: ctx.getParam(\"id\"), authorization: \"Bearer should-redact\" }, \"User read\");\n  return ctx.json({ id: ctx.getParam(\"id\") });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nawait fetch(`http://${addr.host}:${String(addr.port)}/users/42`);\nawait app.shutdown();\nawait logger.flush();\n\nconsole.log(\"Captured log records:\", entries.length);\nconsole.log(\"Last entry:\", entries.at(-1));",
         "executable": true,
         "verificationType": "execute",
         "requiresExternal": true,
@@ -88,7 +88,7 @@ const doc: DocItem = {
       }
     },
     {
-      "title": "3. Explore API: `@rovixjs-internal/logger-pino` & Error Correlation"
+      "title": "3. Explore API: `@rovixjs/logger-pino` & Error Correlation"
     },
     {
       "title": "Logger Factory, Middleware & DI Feature",
@@ -110,7 +110,7 @@ const doc: DocItem = {
         "id": "logging-and-error-handling-code-2",
         "language": "typescript",
         "filename": "src/correlated-logging.ts",
-        "content": "import { createNodeHttpApplication } from \"@rovixjs-internal/node\";\nimport { createHttpErrorHandler, NotFoundError } from \"@rovixjs-internal/http\";\nimport {\n  createLogger,\n  createLoggingFeature,\n  requestLogger,\n  getRequestLogger,\n  LOGGER_TOKEN,\n} from \"@rovixjs-internal/logger-pino\";\n\nconst rootLogger = createLogger({\n  name: \"billing-api\",\n  level: \"info\",\n  redact: [\"req.headers.authorization\", \"password\", \"token\"],\n});\n\nexport const app = createNodeHttpApplication({\n  logger: rootLogger.asCoreLogger(),\n  features: [\n    createLoggingFeature({\n      logger: rootLogger,\n    }),\n  ],\n  http: {\n    handleRequestError: createHttpErrorHandler({\n      logger: (event) => {\n        rootLogger.error(\n          { err: event.error, correlationId: event.correlationId, level: event.level },\n          event.message,\n        );\n      },\n    }),\n  },\n  routes: (r) => {\n    r.use(requestLogger({ logger: rootLogger }));\n\n    r.get(\"/api/users/:id\", (ctx) => {\n      const log = getRequestLogger(ctx);\n      const id = ctx.getParam(\"id\");\n      log.info({ userId: id }, \"Looking up user\");\n      if (id === \"missing\") {\n        throw new NotFoundError(\"User not found\");\n      }\n      return ctx.json({ id });\n    });\n  },\n});\n\nvoid LOGGER_TOKEN;",
+        "content": "import { createNodeHttpApplication } from \"@rovixjs/node\";\nimport { createHttpErrorHandler, NotFoundError } from \"@rovixjs/http\";\nimport {\n  createLogger,\n  createLoggingFeature,\n  requestLogger,\n  getRequestLogger,\n  LOGGER_TOKEN,\n} from \"@rovixjs/logger-pino\";\n\nconst rootLogger = createLogger({\n  name: \"billing-api\",\n  level: \"info\",\n  redact: [\"req.headers.authorization\", \"password\", \"token\"],\n});\n\nexport const app = createNodeHttpApplication({\n  logger: rootLogger.asCoreLogger(),\n  features: [\n    createLoggingFeature({\n      logger: rootLogger,\n    }),\n  ],\n  http: {\n    handleRequestError: createHttpErrorHandler({\n      logger: (event) => {\n        rootLogger.error(\n          { err: event.error, correlationId: event.correlationId, level: event.level },\n          event.message,\n        );\n      },\n    }),\n  },\n  routes: (r) => {\n    r.use(requestLogger({ logger: rootLogger }));\n\n    r.get(\"/api/users/:id\", (ctx) => {\n      const log = getRequestLogger(ctx);\n      const id = ctx.getParam(\"id\");\n      log.info({ userId: id }, \"Looking up user\");\n      if (id === \"missing\") {\n        throw new NotFoundError(\"User not found\");\n      }\n      return ctx.json({ id });\n    });\n  },\n});\n\nvoid LOGGER_TOKEN;",
         "executable": false,
         "verificationType": "compile",
         "requiresExternal": true,
@@ -134,7 +134,7 @@ const doc: DocItem = {
               "id": "logging-and-error-handling-code-3",
               "language": "typescript",
               "filename": "src/exercises/ex-logging.ts",
-              "content": "import { createApplication } from \"@rovixjs-internal/core\";\nimport { LOGGER_TOKEN, createLoggingFeature, redactSecrets } from \"@rovixjs-internal/logger-pino\";\n\nconsole.log(redactSecrets(\"Authorization: Bearer topsecret\"));\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createLoggingFeature({ options: { level: \"debug\", name: \"worker\" } })],\n});\n\nawait app.initialize();\napp.container!.get(LOGGER_TOKEN).info(\"Worker initialized via DI\");\nawait app.shutdown();",
+              "content": "import { createApplication } from \"@rovixjs/core\";\nimport { LOGGER_TOKEN, createLoggingFeature, redactSecrets } from \"@rovixjs/logger-pino\";\n\nconsole.log(redactSecrets(\"Authorization: Bearer topsecret\"));\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  features: [createLoggingFeature({ options: { level: \"debug\", name: \"worker\" } })],\n});\n\nawait app.initialize();\napp.container!.get(LOGGER_TOKEN).info(\"Worker initialized via DI\");\nawait app.shutdown();",
               "executable": true,
               "verificationType": "execute",
               "requiresExternal": true,

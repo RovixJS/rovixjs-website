@@ -1,6 +1,6 @@
 # Complete Users CRUD Master Tutorial
 
-**Framework Packages:** `@rovixjs-internal/core`, `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/node`, `@rovixjs-internal/validation`, `@rovixjs-internal/security`
+**Framework Packages:** `@rovixjs/core`, `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/node`, `@rovixjs/validation`, `@rovixjs/security`
 **Audience:** Backend Developers
 **Level:** Beginner to Intermediate
 **Prerequisites:** [Installation & Setup](../getting-started/INSTALLATION.md), [Core Concepts (DI & Features)](../core-concepts/DEPENDENCY_INJECTION.md), [Drizzle ORM Guide](../database/DRIZZLE_ORM.md)
@@ -10,7 +10,7 @@
 
 ## 1. Learn: What We Are Building
 
-In this tutorial you will build a feature-oriented, production-structured Users CRUD API (`GET`, `POST`, `PUT`, `DELETE`) backed by RovixJS's dependency injection container, `createValidationMiddleware`, typed `HttpError` RFC 7807 responses, security headers, and automated Vitest integration tests. It starts with a zero-setup in-memory `UsersService` `Map` store so you can run every endpoint and test immediately, and pairs cleanly with `@rovixjs-internal/db-drizzle` or `@rovixjs-internal/db-prisma` repositories.
+In this tutorial you will build a feature-oriented, production-structured Users CRUD API (`GET`, `POST`, `PUT`, `DELETE`) backed by RovixJS's dependency injection container, `createValidationMiddleware`, typed `HttpError` RFC 7807 responses, security headers, and automated Vitest integration tests. It starts with a zero-setup in-memory `UsersService` `Map` store so you can run every endpoint and test immediately, and pairs cleanly with `@rovixjs/db-drizzle` or `@rovixjs/db-prisma` repositories.
 
 Every class uses explicit field declarations (`erasableSyntaxOnly` compatible) and pure ESM `.js` relative imports.
 
@@ -41,7 +41,7 @@ tests/
 **File:** `src/features/users/users.schema.ts`
 
 ```ts
-import type { StandardSchemaV1 } from "@rovixjs-internal/validation";
+import type { StandardSchemaV1 } from "@rovixjs/validation";
 
 export interface CreateUserInput {
   readonly name: string;
@@ -123,7 +123,7 @@ In a Drizzle- or Prisma-backed app, inject `getDrizzleToken()` or `getPrismaToke
 **File:** `src/features/users/users.service.ts`
 
 ```ts
-import { ConflictError, NotFoundError } from "@rovixjs-internal/http";
+import { ConflictError, NotFoundError } from "@rovixjs/http";
 
 export interface UserRecord {
   readonly id: string;
@@ -189,15 +189,15 @@ export class UserService {
 
 ## 5. Step 3: Controller with Single-Argument `(ctx)` Handlers
 
-Every action method accepts **one** `RouteContext<NodeHttpRequest>` parameter (`ctx`) and reads validated payloads using `getValidatedData(...)` from `@rovixjs-internal/validation`:
+Every action method accepts **one** `RouteContext<NodeHttpRequest>` parameter (`ctx`) and reads validated payloads using `getValidatedData(...)` from `@rovixjs/validation`:
 
 **File:** `src/features/users/users.controller.ts`
 
 ```ts
-import { BadRequestError } from "@rovixjs-internal/http";
-import type { NodeHttpRequest } from "@rovixjs-internal/node";
-import type { RouteContext } from "@rovixjs-internal/router";
-import { getValidatedData } from "@rovixjs-internal/validation";
+import { BadRequestError } from "@rovixjs/http";
+import type { NodeHttpRequest } from "@rovixjs/node";
+import type { RouteContext } from "@rovixjs/router";
+import { getValidatedData } from "@rovixjs/validation";
 import type { CreateUserInput, UpdateUserInput } from "./users.schema.js";
 import { UserService } from "./users.service.js";
 
@@ -259,8 +259,8 @@ Wire providers with `defineProvider` and attach `createValidationMiddleware` cle
 **File:** `src/features/users/users.feature.ts`
 
 ```ts
-import { createToken, defineFeature, defineProvider } from "@rovixjs-internal/core";
-import { createValidationMiddleware } from "@rovixjs-internal/validation";
+import { createToken, defineFeature, defineProvider } from "@rovixjs/core";
+import { createValidationMiddleware } from "@rovixjs/validation";
 import { CreateUserSchema, UpdateUserSchema } from "./users.schema.js";
 import { UserService } from "./users.service.js";
 import { UserController } from "./users.controller.js";
@@ -307,8 +307,8 @@ Separating `createUsersApp()` from `app.listen()` keeps test harnesses fast and 
 **File:** `src/app.ts`
 
 ```ts
-import { createNodeHttpApplication } from "@rovixjs-internal/node";
-import { securityPreset } from "@rovixjs-internal/security";
+import { createNodeHttpApplication } from "@rovixjs/node";
+import { securityPreset } from "@rovixjs/security";
 import { usersFeature } from "./features/users/users.feature.js";
 
 export function createUsersApp() {

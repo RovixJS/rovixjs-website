@@ -3,7 +3,7 @@
 **Section:** 11 — CLI & Tooling
 **Command:** `rovix generate <type> <name> [options]` (`alias: rovix g <type> <name>`)
 
-`@rovixjs-internal/cli` accelerates feature authoring across both Functional and Class-Based codebases by emitting strict-TypeScript modules matching your workspace scope (`@rovixjs-internal/*` or `@rovixjs/*`).
+`@rovixjs/cli` accelerates feature authoring across both Functional and Class-Based codebases by emitting strict-TypeScript modules matching your workspace scope (`@rovixjs/*` or `@rovixjs/*`).
 
 ---
 
@@ -29,22 +29,22 @@
 | `--cwd <path>` | Target project root (defaults to `process.cwd()`) |
 | `--overwrite` | Overwrite existing destination file (fails safely by default if file exists) |
 | `--dry-run` | Print planned path without modifying disk |
-| `--package-scope <scope>` | Emit `@rovixjs` or `@rovixjs-internal` imports |
+| `--package-scope <scope>` | Emit `@rovixjs` or `@rovixjs` imports |
 | `--help`, `-h` | Show generator help |
 
 ---
 
 ## Verified Functional vs. Class Generated Templates
 
-Every template below reflects live output emitted by `@rovixjs-internal/cli`:
+Every template below reflects live output emitted by `@rovixjs/cli`:
 
 ### 1. Feature (`rovix g feature orders`)
 
 ```ts
-import { defineFeature } from "@rovixjs-internal/core";
-import type { HttpResponse } from "@rovixjs-internal/http";
-import type { NodeHttpRequest } from "@rovixjs-internal/node";
-import type { RouteRegistry } from "@rovixjs-internal/router";
+import { defineFeature } from "@rovixjs/core";
+import type { HttpResponse } from "@rovixjs/http";
+import type { NodeHttpRequest } from "@rovixjs/node";
+import type { RouteRegistry } from "@rovixjs/router";
 
 export const ordersFeature = defineFeature({ name: "orders" });
 
@@ -101,19 +101,19 @@ export class OrdersController {
 
 > [!NOTE]
 > **Pre-Release Package Execution Note**
-> `@rovixjs-internal/*` packages are currently pre-release (`0.0.0`, unpublished on public npm; see [Package Identity](../getting-started/PACKAGE_IDENTITY.md)). Outside the monorepo, invoke your local `create-rovixjs` / `rovix` binary and pass `--skip-install` unless installing from your `.packages/*.tgz` archive or local workspace.
+> `@rovixjs/*` packages are currently pre-release (`0.0.0`, unpublished on public npm; see [Package Identity](../getting-started/PACKAGE_IDENTITY.md)). Outside the monorepo, invoke your local `create-rovixjs` / `rovix` binary and pass `--skip-install` unless installing from your `.packages/*.tgz` archive or local workspace.
 
 ### Tutorial 1: Minimal API Creation (Non-Interactive)
 ```bash
 node packages/create-rovixjs/bin/create-rovixjs.js payments-api --starter minimal --package-manager pnpm --skip-install --yes
-# After linking @rovixjs-internal/* workspace packages or .packages/*.tgz tarballs:
+# After linking @rovixjs/* workspace packages or .packages/*.tgz tarballs:
 cd payments-api && pnpm install && pnpm run dev
 ```
 
 ### Tutorial 2: Database App Creation with Drizzle PostgreSQL
 ```bash
 node packages/create-rovixjs/bin/create-rovixjs.js billing-api --starter database --database drizzle --dialect postgresql --skip-install --yes
-# After linking @rovixjs-internal/* workspace packages or .packages/*.tgz tarballs:
+# After linking @rovixjs/* workspace packages or .packages/*.tgz tarballs:
 cd billing-api && pnpm install && cp .env.example .env && pnpm run db:generate && pnpm run dev
 ```
 

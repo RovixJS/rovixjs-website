@@ -2,7 +2,7 @@
 
 **Section:** 05 — Programming Styles
 **Learning Track:** Functional Architecture (Zero Classes Required)
-**Verified Packages:** `@rovixjs-internal/core`, `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/node`, `@rovixjs-internal/validation`
+**Verified Packages:** `@rovixjs/core`, `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/node`, `@rovixjs/validation`
 
 RovixJS treats **functional programming** as a first-class architectural paradigm, not a stripped-down demo mode. Every framework primitive—tokens, factories, feature boundaries, route handlers, middleware, guards, validators, repository functions, and tests—works naturally with plain functions, immutable closures, and explicit TypeScript types.
 
@@ -41,7 +41,7 @@ import {
   defineFeature,
   defineProvider,
   type ProviderDefinition,
-} from "@rovixjs-internal/core";
+} from "@rovixjs/core";
 
 export interface ClockService {
   nowIso(): string;
@@ -86,7 +86,7 @@ You can organize functional HTTP endpoints in two ways:
 > [!WARNING]
 > **Critical Runtime Rule for `feature.context` Handlers**
 > When a feature defines `context(container)` AND declares object-form `routes`, RovixJS wraps `RouteContext` with `Object.create(baseContext)`. Because internal `DefaultHandlerContext` stores `#body`, `#query`, `#state`, and `#extra` in JavaScript private `#fields`, calling `ctx.readJson()` or `ctx.getQuery()` inside a `feature.context` route throws a private-field `TypeError`.
-> **Always use `readJsonBody(ctx.request)`** (from `@rovixjs-internal/http`) and `new URL(ctx.request.url, "http://localhost").searchParams` inside `feature.context` routes, OR register your functional route helpers with `app.get/post(...)` directly where full `DefaultHandlerContext` methods work natively.
+> **Always use `readJsonBody(ctx.request)`** (from `@rovixjs/http`) and `new URL(ctx.request.url, "http://localhost").searchParams` inside `feature.context` routes, OR register your functional route helpers with `app.get/post(...)` directly where full `DefaultHandlerContext` methods work natively.
 
 Here is the safe `feature.context` pattern:
 
@@ -99,8 +99,8 @@ import {
   defineProvider,
   type FeatureHandlerContext,
   type ProviderDefinition,
-} from "@rovixjs-internal/core";
-import { readJsonBody, type NodeHttpRequest, type RouteContext } from "@rovixjs-internal/node";
+} from "@rovixjs/core";
+import { readJsonBody, type NodeHttpRequest, type RouteContext } from "@rovixjs/node";
 
 interface GreetingContext {
   readonly prefix: string;
@@ -141,8 +141,8 @@ In RovixJS, **middleware** (`HttpMiddleware<RouteContext>`), **guards**, and **v
 ### Functional Middleware
 
 ```ts
-import type { HttpMiddleware } from "@rovixjs-internal/http";
-import type { RouteContext } from "@rovixjs-internal/router";
+import type { HttpMiddleware } from "@rovixjs/http";
+import type { RouteContext } from "@rovixjs/router";
 
 export function createTimingMiddleware(): HttpMiddleware<RouteContext> {
   return async (ctx, next) => {
@@ -163,8 +163,8 @@ export function createTimingMiddleware(): HttpMiddleware<RouteContext> {
 ### Functional Guard
 
 ```ts
-import { ForbiddenError, UnauthorizedError, type HttpMiddleware } from "@rovixjs-internal/http";
-import type { RouteContext } from "@rovixjs-internal/router";
+import { ForbiddenError, UnauthorizedError, type HttpMiddleware } from "@rovixjs/http";
+import type { RouteContext } from "@rovixjs/router";
 
 export function requireRole(expectedRole: "admin" | "member"): HttpMiddleware<RouteContext> {
   return async (ctx, next) => {
@@ -186,7 +186,7 @@ export function requireRole(expectedRole: "admin" | "member"): HttpMiddleware<Ro
 Functions taking `(value: unknown) => Output` (or objects implementing `ValidationSchema` or Standard Schema v1) plug directly into `validateRequest` or `createValidationMiddleware`:
 
 ```ts
-import { ValidationError, validateRequest } from "@rovixjs-internal/validation";
+import { ValidationError, validateRequest } from "@rovixjs/validation";
 
 export interface CreateTaskInput {
   readonly title: string;
@@ -215,7 +215,7 @@ Instead of stateful classes, pass your Drizzle/Prisma/Mongoose client (or `Datab
 **File:** `src/functional/user-repository-pattern.ts`
 
 ```ts
-import { ConflictError, NotFoundError } from "@rovixjs-internal/http";
+import { ConflictError, NotFoundError } from "@rovixjs/http";
 
 export interface UserEntity {
   readonly id: string;
@@ -322,10 +322,10 @@ import {
   defineFeature,
   defineProvider,
   type ProviderDefinition,
-} from "@rovixjs-internal/core";
-import { NotFoundError, createHttpErrorHandler } from "@rovixjs-internal/http";
-import { createNodeHttpApplication } from "@rovixjs-internal/node";
-import { ValidationError, validateRequest } from "@rovixjs-internal/validation";
+} from "@rovixjs/core";
+import { NotFoundError, createHttpErrorHandler } from "@rovixjs/http";
+import { createNodeHttpApplication } from "@rovixjs/node";
+import { ValidationError, validateRequest } from "@rovixjs/validation";
 import {
   createUserRepository,
   type NewUserData,
@@ -506,7 +506,7 @@ import assert from "node:assert/strict";
 import { IncomingMessage } from "node:http";
 import { Socket } from "node:net";
 import { Readable } from "node:stream";
-import type { NodeHttpRequest } from "@rovixjs-internal/node";
+import type { NodeHttpRequest } from "@rovixjs/node";
 import { buildFunctionalUsersApp } from "./users-api.js";
 
 function mockRequest(method: string, url: string, json?: unknown): NodeHttpRequest {

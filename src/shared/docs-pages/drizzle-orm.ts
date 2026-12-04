@@ -17,13 +17,13 @@ const doc: DocItem = {
   "status": "stable",
   "headings": [
     {
-      "id": "1-learn-why-@rovixjs-internaldb-drizzle-exists",
-      "text": "1. Learn: Why `@rovixjs-internal/db-drizzle` Exists",
+      "id": "1-learn-why-@rovixjsdb-drizzle-exists",
+      "text": "1. Learn: Why `@rovixjs/db-drizzle` Exists",
       "level": 2
     },
     {
-      "id": "2-explore-api-exported-contracts-@rovixjs-internaldb-drizzle",
-      "text": "2. Explore API: Exported Contracts (`@rovixjs-internal/db-drizzle`)",
+      "id": "2-explore-api-exported-contracts-@rovixjsdb-drizzle",
+      "text": "2. Explore API: Exported Contracts (`@rovixjs/db-drizzle`)",
       "level": 2
     },
     {
@@ -84,8 +84,8 @@ const doc: DocItem = {
   ],
   "sections": [
     {
-      "title": "1. Learn: Why `@rovixjs-internal/db-drizzle` Exists",
-      "text": "`@rovixjs-internal/db-drizzle` connects Drizzle ORM (`drizzle-orm/node-postgres`, `drizzle-orm/mysql2`, `drizzle-orm/better-sqlite3`) into RovixJS's DI container, health probes, secret redaction, and reverse-order shutdown (`ADR-017`, `ADR-031`) while leaving Drizzle's native schema and query builder 100% untouched."
+      "title": "1. Learn: Why `@rovixjs/db-drizzle` Exists",
+      "text": "`@rovixjs/db-drizzle` connects Drizzle ORM (`drizzle-orm/node-postgres`, `drizzle-orm/mysql2`, `drizzle-orm/better-sqlite3`) into RovixJS's DI container, health probes, secret redaction, and reverse-order shutdown (`ADR-017`, `ADR-031`) while leaving Drizzle's native schema and query builder 100% untouched."
     },
     {
       "callout": {
@@ -94,7 +94,7 @@ const doc: DocItem = {
       }
     },
     {
-      "title": "2. Explore API: Exported Contracts (`@rovixjs-internal/db-drizzle`)",
+      "title": "2. Explore API: Exported Contracts (`@rovixjs/db-drizzle`)",
       "table": {
         "headers": [
           "Export",
@@ -138,7 +138,7 @@ const doc: DocItem = {
         "id": "drizzle-orm-code-1",
         "language": "typescript",
         "filename": "src/drizzle-quickstart.example.ts",
-        "content": "import { Pool } from \"pg\";\nimport { drizzle } from \"drizzle-orm/node-postgres\";\nimport { createDrizzleFeature, getDrizzleToken } from \"@rovixjs-internal/db-drizzle\";\nimport { createApplication } from \"@rovixjs-internal/node\";\n\nconst DB_TOKEN = getDrizzleToken<ReturnType<typeof drizzle>>(\"default\");\n\nconst drizzleFeature = createDrizzleFeature({\n  name: \"default\",\n  db: (opts) => {\n    const pool = new Pool({ connectionString: opts?.datasourceUrl });\n    const db = drizzle(pool);\n    return {\n      db,\n      close: () => pool.end(),\n    };\n  },\n  options: { datasourceUrl: process.env[\"DATABASE_URL\"] },\n});\n\nconst app = createApplication({ bodyParser: true, features: [drizzleFeature] });\n\napp.get(\"/health/db\", async (ctx) => {\n  const db = app.container!.get(DB_TOKEN);\n  await db.execute(\"SELECT 1\");\n  return ctx.json({ ok: true });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconsole.log(`Listening on http://${addr.host}:${String(addr.port)}`);\nawait app.shutdown();",
+        "content": "import { Pool } from \"pg\";\nimport { drizzle } from \"drizzle-orm/node-postgres\";\nimport { createDrizzleFeature, getDrizzleToken } from \"@rovixjs/db-drizzle\";\nimport { createApplication } from \"@rovixjs/node\";\n\nconst DB_TOKEN = getDrizzleToken<ReturnType<typeof drizzle>>(\"default\");\n\nconst drizzleFeature = createDrizzleFeature({\n  name: \"default\",\n  db: (opts) => {\n    const pool = new Pool({ connectionString: opts?.datasourceUrl });\n    const db = drizzle(pool);\n    return {\n      db,\n      close: () => pool.end(),\n    };\n  },\n  options: { datasourceUrl: process.env[\"DATABASE_URL\"] },\n});\n\nconst app = createApplication({ bodyParser: true, features: [drizzleFeature] });\n\napp.get(\"/health/db\", async (ctx) => {\n  const db = app.container!.get(DB_TOKEN);\n  await db.execute(\"SELECT 1\");\n  return ctx.json({ ok: true });\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconsole.log(`Listening on http://${addr.host}:${String(addr.port)}`);\nawait app.shutdown();",
         "executable": false,
         "verificationType": "compile",
         "requiresExternal": true,
@@ -156,7 +156,7 @@ const doc: DocItem = {
         "id": "drizzle-orm-code-2",
         "language": "typescript",
         "filename": "src/drizzle-structural.ts",
-        "content": "import { defineFeature, type FeatureHandlerContext } from \"@rovixjs-internal/core\";\nimport {\n  createDrizzleFeature,\n  getDrizzleClient,\n  isDrizzleClientAvailable,\n  type DrizzleDatabaseLike,\n} from \"@rovixjs-internal/db-drizzle\";\nimport {\n  createApplication,\n  readJsonBody,\n  type NodeHttpRequest,\n  type RouteContext,\n} from \"@rovixjs-internal/node\";\n\ninterface MemoryDrizzle extends DrizzleDatabaseLike {\n  readonly records: Array<{ readonly title: string }>;\n}\n\nlet poolClosed = false;\nconst memoryDb: MemoryDrizzle = {\n  records: [],\n  async execute() {\n    return { ok: 1 };\n  },\n};\n\nconst dbFeature = createDrizzleFeature<MemoryDrizzle>({\n  name: \"default\",\n  db: () => ({\n    db: memoryDb,\n    close: () => {\n      poolClosed = true;\n    },\n  }),\n});\n\nconst notesFeature = defineFeature<{ readonly db: MemoryDrizzle }>({\n  name: \"notes\",\n  dependencies: [dbFeature],\n  context: (c) => ({ db: getDrizzleClient<MemoryDrizzle>(c, \"default\") }),\n  routes: {\n    routes: {\n      \"POST /notes\": async (\n        ctx: FeatureHandlerContext<{ readonly db: MemoryDrizzle }, RouteContext<NodeHttpRequest>>,\n      ) => {\n        const body = await readJsonBody<{ title?: unknown }>(ctx.request);\n        const title = typeof body?.title === \"string\" ? body.title : \"Untitled\";\n        ctx.context.db.records.push({ title });\n        return ctx.json({ saved: title, available: isDrizzleClientAvailable(ctx.context.db) }, 201);\n      },\n    },\n  },\n});\n\nconst app = createApplication({ bodyParser: true, features: [dbFeature, notesFeature] });\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst res = await fetch(`http://${addr.host}:${String(addr.port)}/notes`, {\n  method: \"POST\",\n  headers: { \"content-type\": \"application/json\" },\n  body: JSON.stringify({ title: \"Drizzle lifecycle note\" }),\n});\nconsole.log(res.status, await res.json());\nawait app.shutdown();\nconsole.log(\"Pool closed at shutdown:\", poolClosed);",
+        "content": "import { defineFeature, type FeatureHandlerContext } from \"@rovixjs/core\";\nimport {\n  createDrizzleFeature,\n  getDrizzleClient,\n  isDrizzleClientAvailable,\n  type DrizzleDatabaseLike,\n} from \"@rovixjs/db-drizzle\";\nimport {\n  createApplication,\n  readJsonBody,\n  type NodeHttpRequest,\n  type RouteContext,\n} from \"@rovixjs/node\";\n\ninterface MemoryDrizzle extends DrizzleDatabaseLike {\n  readonly records: Array<{ readonly title: string }>;\n}\n\nlet poolClosed = false;\nconst memoryDb: MemoryDrizzle = {\n  records: [],\n  async execute() {\n    return { ok: 1 };\n  },\n};\n\nconst dbFeature = createDrizzleFeature<MemoryDrizzle>({\n  name: \"default\",\n  db: () => ({\n    db: memoryDb,\n    close: () => {\n      poolClosed = true;\n    },\n  }),\n});\n\nconst notesFeature = defineFeature<{ readonly db: MemoryDrizzle }>({\n  name: \"notes\",\n  dependencies: [dbFeature],\n  context: (c) => ({ db: getDrizzleClient<MemoryDrizzle>(c, \"default\") }),\n  routes: {\n    routes: {\n      \"POST /notes\": async (\n        ctx: FeatureHandlerContext<{ readonly db: MemoryDrizzle }, RouteContext<NodeHttpRequest>>,\n      ) => {\n        const body = await readJsonBody<{ title?: unknown }>(ctx.request);\n        const title = typeof body?.title === \"string\" ? body.title : \"Untitled\";\n        ctx.context.db.records.push({ title });\n        return ctx.json({ saved: title, available: isDrizzleClientAvailable(ctx.context.db) }, 201);\n      },\n    },\n  },\n});\n\nconst app = createApplication({ bodyParser: true, features: [dbFeature, notesFeature] });\nconst addr = await app.listen(0, \"127.0.0.1\");\nconst res = await fetch(`http://${addr.host}:${String(addr.port)}/notes`, {\n  method: \"POST\",\n  headers: { \"content-type\": \"application/json\" },\n  body: JSON.stringify({ title: \"Drizzle lifecycle note\" }),\n});\nconsole.log(res.status, await res.json());\nawait app.shutdown();\nconsole.log(\"Pool closed at shutdown:\", poolClosed);",
         "executable": true,
         "verificationType": "execute",
         "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
@@ -170,7 +170,7 @@ const doc: DocItem = {
         "id": "drizzle-orm-code-3",
         "language": "typescript",
         "filename": "src/health-service-drizzle.ts",
-        "content": "import { defineProvider, type ProviderDefinition } from \"@rovixjs-internal/core\";\nimport {\n  createDrizzleFeature,\n  getDrizzleToken,\n  type DrizzleDatabaseLike,\n} from \"@rovixjs-internal/db-drizzle\";\nimport { createNodeHttpApplication } from \"@rovixjs-internal/node\";\n\nexport const PRIMARY_DB_TOKEN = getDrizzleToken<DrizzleDatabaseLike>(\"primary\");\n\nexport function createPrimaryDatabaseFeature(connectionString: string) {\n  return createDrizzleFeature<DrizzleDatabaseLike>({\n    name: \"primary\",\n    token: PRIMARY_DB_TOKEN,\n    options: { url: connectionString },\n    db: async () => ({\n      db: {\n        execute: async () => ({ rows: [{ ok: 1 }] }),\n      },\n      close: async () => {\n        // Call await pool.end() here when backed by pg/mysql2\n      },\n    }),\n    ping: async (db) => {\n      await db.execute?.(\"SELECT 1\");\n    },\n  });\n}\n\nexport class HealthService {\n  static readonly inject = [PRIMARY_DB_TOKEN] as const;\n  private readonly db: DrizzleDatabaseLike;\n\n  constructor(db: DrizzleDatabaseLike) {\n    this.db = db;\n  }\n\n  async checkSql(): Promise<boolean> {\n    await this.db.execute?.(\"SELECT 1\");\n    return true;\n  }\n}\n\nexport const app = createNodeHttpApplication({\n  features: [createPrimaryDatabaseFeature(\"postgresql://user:pass@localhost:5432/app\")],\n  providers: [\n    defineProvider({\n      provide: HealthService,\n      inject: [PRIMARY_DB_TOKEN],\n      useClass: HealthService,\n    }) as ProviderDefinition,\n  ],\n  routes: (r) => {\n    r.get(\"/api/sql-ping\", async (ctx) => {\n      const svc = app.container?.get(HealthService);\n      return ctx.json({ sqlOk: await svc?.checkSql() });\n    });\n  },\n});",
+        "content": "import { defineProvider, type ProviderDefinition } from \"@rovixjs/core\";\nimport {\n  createDrizzleFeature,\n  getDrizzleToken,\n  type DrizzleDatabaseLike,\n} from \"@rovixjs/db-drizzle\";\nimport { createNodeHttpApplication } from \"@rovixjs/node\";\n\nexport const PRIMARY_DB_TOKEN = getDrizzleToken<DrizzleDatabaseLike>(\"primary\");\n\nexport function createPrimaryDatabaseFeature(connectionString: string) {\n  return createDrizzleFeature<DrizzleDatabaseLike>({\n    name: \"primary\",\n    token: PRIMARY_DB_TOKEN,\n    options: { url: connectionString },\n    db: async () => ({\n      db: {\n        execute: async () => ({ rows: [{ ok: 1 }] }),\n      },\n      close: async () => {\n        // Call await pool.end() here when backed by pg/mysql2\n      },\n    }),\n    ping: async (db) => {\n      await db.execute?.(\"SELECT 1\");\n    },\n  });\n}\n\nexport class HealthService {\n  static readonly inject = [PRIMARY_DB_TOKEN] as const;\n  private readonly db: DrizzleDatabaseLike;\n\n  constructor(db: DrizzleDatabaseLike) {\n    this.db = db;\n  }\n\n  async checkSql(): Promise<boolean> {\n    await this.db.execute?.(\"SELECT 1\");\n    return true;\n  }\n}\n\nexport const app = createNodeHttpApplication({\n  features: [createPrimaryDatabaseFeature(\"postgresql://user:pass@localhost:5432/app\")],\n  providers: [\n    defineProvider({\n      provide: HealthService,\n      inject: [PRIMARY_DB_TOKEN],\n      useClass: HealthService,\n    }) as ProviderDefinition,\n  ],\n  routes: (r) => {\n    r.get(\"/api/sql-ping\", async (ctx) => {\n      const svc = app.container?.get(HealthService);\n      return ctx.json({ sqlOk: await svc?.checkSql() });\n    });\n  },\n});",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -195,7 +195,7 @@ const doc: DocItem = {
         "id": "drizzle-orm-code-4",
         "language": "typescript",
         "filename": "drizzle-orm-4.ts",
-        "content": "import { Pool } from \"pg\";\nimport { drizzle } from \"drizzle-orm/node-postgres\";\nimport { createDrizzleFeature } from \"@rovixjs-internal/db-drizzle\";\n\nexport const pgDatabaseFeature = createDrizzleFeature({\n  global: true,\n  db: (opts) => {\n    const pool = new Pool({ connectionString: opts?.datasourceUrl ?? process.env[\"DATABASE_URL\"] });\n    return { db: drizzle(pool), client: pool, close: () => pool.end() };\n  },\n  ping: (db) => db.execute?.(\"SELECT 1\"),\n});",
+        "content": "import { Pool } from \"pg\";\nimport { drizzle } from \"drizzle-orm/node-postgres\";\nimport { createDrizzleFeature } from \"@rovixjs/db-drizzle\";\n\nexport const pgDatabaseFeature = createDrizzleFeature({\n  global: true,\n  db: (opts) => {\n    const pool = new Pool({ connectionString: opts?.datasourceUrl ?? process.env[\"DATABASE_URL\"] });\n    return { db: drizzle(pool), client: pool, close: () => pool.end() };\n  },\n  ping: (db) => db.execute?.(\"SELECT 1\"),\n});",
         "executable": false,
         "verificationType": "compile",
         "requiresExternal": true,
@@ -209,7 +209,7 @@ const doc: DocItem = {
         "id": "drizzle-orm-code-5",
         "language": "typescript",
         "filename": "drizzle-orm-5.ts",
-        "content": "import mysql from \"mysql2/promise\";\nimport { drizzle } from \"drizzle-orm/mysql2\";\nimport { createDrizzleFeature } from \"@rovixjs-internal/db-drizzle\";\n\nexport const mysqlDatabaseFeature = createDrizzleFeature({\n  global: true,\n  db: async (opts) => {\n    const pool = mysql.createPool(opts?.datasourceUrl ?? process.env[\"DATABASE_URL\"] ?? \"\");\n    return { db: drizzle(pool), client: pool, close: () => pool.end() };\n  },\n  ping: (db) => db.execute?.(\"SELECT 1\"),\n});",
+        "content": "import mysql from \"mysql2/promise\";\nimport { drizzle } from \"drizzle-orm/mysql2\";\nimport { createDrizzleFeature } from \"@rovixjs/db-drizzle\";\n\nexport const mysqlDatabaseFeature = createDrizzleFeature({\n  global: true,\n  db: async (opts) => {\n    const pool = mysql.createPool(opts?.datasourceUrl ?? process.env[\"DATABASE_URL\"] ?? \"\");\n    return { db: drizzle(pool), client: pool, close: () => pool.end() };\n  },\n  ping: (db) => db.execute?.(\"SELECT 1\"),\n});",
         "executable": false,
         "verificationType": "compile",
         "requiresExternal": true,
@@ -223,7 +223,7 @@ const doc: DocItem = {
         "id": "drizzle-orm-code-6",
         "language": "typescript",
         "filename": "drizzle-orm-6.ts",
-        "content": "import Database from \"better-sqlite3\";\nimport { drizzle } from \"drizzle-orm/better-sqlite3\";\nimport { createDrizzleFeature } from \"@rovixjs-internal/db-drizzle\";\n\nexport const sqliteDatabaseFeature = createDrizzleFeature({\n  global: true,\n  db: (opts) => {\n    const sqlite = new Database(opts?.datasourceUrl ?? \"./data/app.db\");\n    return { db: drizzle(sqlite), client: sqlite, close: () => { sqlite.close(); } };\n  },\n  ping: (db) => db.execute?.(\"SELECT 1\"),\n});",
+        "content": "import Database from \"better-sqlite3\";\nimport { drizzle } from \"drizzle-orm/better-sqlite3\";\nimport { createDrizzleFeature } from \"@rovixjs/db-drizzle\";\n\nexport const sqliteDatabaseFeature = createDrizzleFeature({\n  global: true,\n  db: (opts) => {\n    const sqlite = new Database(opts?.datasourceUrl ?? \"./data/app.db\");\n    return { db: drizzle(sqlite), client: sqlite, close: () => { sqlite.close(); } };\n  },\n  ping: (db) => db.execute?.(\"SELECT 1\"),\n});",
         "executable": false,
         "verificationType": "compile",
         "requiresExternal": true,

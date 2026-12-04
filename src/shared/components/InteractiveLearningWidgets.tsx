@@ -67,7 +67,7 @@ export function DocsLandingHub() {
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="font-mono text-sm uppercase tracking-wider text-[var(--accent-primary)]">
-            Workspace Pre-Release · @rovixjs-internal/* 0.0.0
+            Public Release · @rovixjs/* v0.1.0
           </p>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             Learn RovixJS Step by Step
@@ -309,7 +309,7 @@ const REQUEST_STEPS: readonly LifecycleStep[] = [
   {
     number: "01",
     name: "Socket & Frozen HttpRequest",
-    pkg: "@rovixjs-internal/node",
+    pkg: "@rovixjs/node",
     summary: "Converts IncomingMessage into an immutable NodeHttpRequest with AbortController signal.",
     detail:
       "Premature client disconnects abort request.signal immediately so downstream streams and database calls can cancel cleanly.",
@@ -317,7 +317,7 @@ const REQUEST_STEPS: readonly LifecycleStep[] = [
   {
     number: "02",
     name: "Observability & Body Limits",
-    pkg: "@rovixjs-internal/observability · http",
+    pkg: "@rovixjs/observability · http",
     summary: "Extracts W3C traceparent headers, starts root SERVER span, and wires body limits.",
     detail:
       "Note: Passing custom options.handler skips automatic observability/bodyParser wiring unless attached manually on createRouter().",
@@ -325,7 +325,7 @@ const REQUEST_STEPS: readonly LifecycleStep[] = [
   {
     number: "03",
     name: "Global Security Middleware",
-    pkg: "@rovixjs-internal/security",
+    pkg: "@rovixjs/security",
     summary: "Applies securityHeaders, CORS origin validation, rateLimit buckets, and CSRF cookie checks.",
     detail:
       "Throws ForbiddenError / TooManyRequestsError before expensive business work runs, preserving CORS/security headers on error unwind.",
@@ -333,7 +333,7 @@ const REQUEST_STEPS: readonly LifecycleStep[] = [
   {
     number: "04",
     name: "Radix Trie Matching",
-    pkg: "@rovixjs-internal/router",
+    pkg: "@rovixjs/router",
     summary: "Matches exact static table O(1) → :param → /*wildcard, or dispatches 405 / 404.",
     detail:
       "Compiled once at app.initialize() time. Automatically handles HEAD via GET when autoHead is enabled.",
@@ -341,7 +341,7 @@ const REQUEST_STEPS: readonly LifecycleStep[] = [
   {
     number: "05",
     name: "Feature / Route Middleware & Context",
-    pkg: "@rovixjs-internal/router · validation",
+    pkg: "@rovixjs/router · validation",
     summary: "Runs route middleware (createValidationMiddleware) and injects DefaultHandlerContext.",
     detail:
       "Caveat: Object-form feature.routes with feature.context wraps context using Object.create(base); read payloads with readJsonBody(ctx.request).",
@@ -349,7 +349,7 @@ const REQUEST_STEPS: readonly LifecycleStep[] = [
   {
     number: "06",
     name: "Handler Response or RFC 7807 Boundary",
-    pkg: "@rovixjs-internal/http",
+    pkg: "@rovixjs/http",
     summary: "Returns immutable HttpResponse or catches HttpError/unknown throw → problem+json.",
     detail:
       "Correlation ID attached cleanly; 5xx internal error messages and stack traces are redacted automatically when environment === 'production'.",

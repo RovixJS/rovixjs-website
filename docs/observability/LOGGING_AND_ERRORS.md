@@ -1,6 +1,6 @@
 # Logging & Error Correlation
 
-**Framework Packages:** `@rovixjs-internal/logger-pino`, `@rovixjs-internal/http`
+**Framework Packages:** `@rovixjs/logger-pino`, `@rovixjs/http`
 **Audience:** Backend Developers, SREs
 **Level:** Beginner to Intermediate
 **Prerequisites:** [HTTP Contracts & Error Handling](../http-routing/HTTP_AND_ERROR_HANDLING.md), [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md)
@@ -12,12 +12,12 @@
 
 Production backends need two coordinated signals whenever work succeeds or fails:
 
-1. **Sanitized Client Error Responses (`@rovixjs-internal/http`)**: Return predictable RFC 7807 Problem Details (`application/problem+json`) with typed HTTP status codes while hiding stack traces, SQL strings, and credentials in production.
-2. **Structured JSON Server Logs (`@rovixjs-internal/logger-pino`)**: Emit Pino logs bound to `x-request-id` / `x-correlation-id` and W3C `traceId` / `spanId`, automatically redacting passwords, bearer tokens, cookies, and authorization headers (`ADR-035`).
+1. **Sanitized Client Error Responses (`@rovixjs/http`)**: Return predictable RFC 7807 Problem Details (`application/problem+json`) with typed HTTP status codes while hiding stack traces, SQL strings, and credentials in production.
+2. **Structured JSON Server Logs (`@rovixjs/logger-pino`)**: Emit Pino logs bound to `x-request-id` / `x-correlation-id` and W3C `traceId` / `spanId`, automatically redacting passwords, bearer tokens, cookies, and authorization headers (`ADR-035`).
 
 > [!IMPORTANT]
 > **Installing the Optional `pino` Peer Dependency**
-> `@rovixjs-internal/logger-pino` delegates formatting to `pino` at runtime via Node module resolution (and optional `pino-pretty` in development), and is not automatically bundled into the `minimal` starter. Install `pino` explicitly before calling `createLogger()` or `createLoggingFeature()`:
+> `@rovixjs/logger-pino` delegates formatting to `pino` at runtime via Node module resolution (and optional `pino-pretty` in development), and is not automatically bundled into the `minimal` starter. Install `pino` explicitly before calling `createLogger()` or `createLoggingFeature()`:
 > ```bash
 > pnpm add pino
 > # or: npm install pino
@@ -31,8 +31,8 @@ Production backends need two coordinated signals whenever work succeeds or fails
 
 ```ts
 import { Writable } from "node:stream";
-import { createLogger, getRequestLogger, requestLogger } from "@rovixjs-internal/logger-pino";
-import { createApplication } from "@rovixjs-internal/node";
+import { createLogger, getRequestLogger, requestLogger } from "@rovixjs/logger-pino";
+import { createApplication } from "@rovixjs/node";
 
 const entries: string[] = [];
 const destination = new Writable({
@@ -68,7 +68,7 @@ console.log("Last entry:", entries.at(-1));
 
 ---
 
-## 3. Explore API: `@rovixjs-internal/logger-pino` & Error Correlation
+## 3. Explore API: `@rovixjs/logger-pino` & Error Correlation
 
 ### Logger Factory, Middleware & DI Feature
 
@@ -84,15 +84,15 @@ console.log("Last entry:", entries.at(-1));
 **File:** `src/correlated-logging.ts`
 
 ```ts
-import { createNodeHttpApplication } from "@rovixjs-internal/node";
-import { createHttpErrorHandler, NotFoundError } from "@rovixjs-internal/http";
+import { createNodeHttpApplication } from "@rovixjs/node";
+import { createHttpErrorHandler, NotFoundError } from "@rovixjs/http";
 import {
   createLogger,
   createLoggingFeature,
   requestLogger,
   getRequestLogger,
   LOGGER_TOKEN,
-} from "@rovixjs-internal/logger-pino";
+} from "@rovixjs/logger-pino";
 
 const rootLogger = createLogger({
   name: "billing-api",
@@ -148,8 +148,8 @@ void LOGGER_TOKEN;
 **File:** `src/exercises/ex-logging.ts`
 
 ```ts
-import { createApplication } from "@rovixjs-internal/core";
-import { LOGGER_TOKEN, createLoggingFeature, redactSecrets } from "@rovixjs-internal/logger-pino";
+import { createApplication } from "@rovixjs/core";
+import { LOGGER_TOKEN, createLoggingFeature, redactSecrets } from "@rovixjs/logger-pino";
 
 console.log(redactSecrets("Authorization: Bearer topsecret"));
 

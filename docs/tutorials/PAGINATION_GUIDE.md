@@ -1,6 +1,6 @@
 # Query Parameter Pagination, Sorting & Filtering Guide
 
-**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/validation`, `@rovixjs-internal/node`
+**Framework Packages:** `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/validation`, `@rovixjs/node`
 **Audience:** Backend Developers
 **Level:** Intermediate
 **Prerequisites:** [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md), [Validation & Standard Schema](../validation/VALIDATION.md)
@@ -23,10 +23,10 @@ Unbounded list endpoints return entire tables at once, causing memory spikes and
 **File:** `src/pagination-app.ts`
 
 ```ts
-import { createHttpErrorHandler } from "@rovixjs-internal/http";
-import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs-internal/node";
-import type { RouteContext } from "@rovixjs-internal/router";
-import { createValidationMiddleware, getValidatedData, type ValidationSchema } from "@rovixjs-internal/validation";
+import { createHttpErrorHandler } from "@rovixjs/http";
+import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs/node";
+import type { RouteContext } from "@rovixjs/router";
+import { createValidationMiddleware, getValidatedData, type ValidationSchema } from "@rovixjs/validation";
 
 export const ALLOWED_SORT_FIELDS = ["createdAt", "price", "title"] as const;
 export type SortField = (typeof ALLOWED_SORT_FIELDS)[number];

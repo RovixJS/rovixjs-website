@@ -1,10 +1,10 @@
 # API Reference — CLI & Project Initializer
 
 - **Section:** 15 — API Reference
-- **Verified Scope:** `@rovixjs-internal/*` `0.0.0` (Private pre-release) · **AST Exports:** 69 (69 canonical, 0 re-exports) · **Documented:** 69/69
+- **Verified Scope:** `@rovixjs/*` `0.0.0` (Private pre-release) · **AST Exports:** 69 (69 canonical, 0 re-exports) · **Documented:** 69/69
 - **Companion Guide:** [CLI & Tooling](../cli/CLI_AND_GENERATORS.md) · [All Packages Portal](./API_REFERENCE.md)
 
-Complete AST-verified API reference for @rovixjs-internal/cli and create-rovixjs: programmatic code generation, project health diagnostics, argument parsing, plan compilation, and safe staging utilities.
+Complete AST-verified API reference for @rovixjs/cli and create-rovixjs: programmatic code generation, project health diagnostics, argument parsing, plan compilation, and safe staging utilities.
 
 ---
 
@@ -12,12 +12,12 @@ Complete AST-verified API reference for @rovixjs-internal/cli and create-rovixjs
 
 | Package | Canonical | Re-exports | Total AST | Status | Role |
 | --- | ---: | ---: | ---: | --- | --- |
-| `@rovixjs-internal/cli` | 32 | 0 | 32 | Implemented | Programmatic CLI runner, generator templates, and project doctor checkers. |
+| `@rovixjs/cli` | 32 | 0 | 32 | Implemented | Programmatic CLI runner, generator templates, and project doctor checkers. |
 | `create-rovixjs` | 37 | 0 | 37 | Implemented | Programmatic project initializer, CLI plan parser, wizard prompts, templates, and safe staging. |
 
 ---
 
-## `@rovixjs-internal/cli`
+## `@rovixjs/cli`
 
 Programmatic CLI runner, generator templates, and project doctor checkers. Total AST-verified exports: **32** (**32** canonical, **0** re-exports).
 
@@ -51,14 +51,14 @@ Programmatic CLI runner, generator templates, and project doctor checkers. Total
 | [`printMainHelp`](#printmainhelp) | `function` | Internal / Plumbing | Prints top-level `rovix` CLI usage, commands, and global flags to stdout. |
 | [`ProgrammingStyle`](#programmingstyle) | `type` | Public | Union selecting generated template style: "functional" or "class". |
 | [`ProjectContext`](#projectcontext) | `interface` | Public | Resolved metadata about a RovixJS project including root directory, parsed package.json, detected package scope, and TypeScript presence. |
-| [`resolveProjectContext`](#resolveprojectcontext) | `function` | Internal / Plumbing | Discovers the project root, parses package.json, checks tsconfig.json, and infers @rovixjs vs @rovixjs-internal package scope. |
-| [`runCli`](#runcli-@rovixjs-internalcli) | `function` | Public | Primary entrypoint for the rovix CLI that dispatches commands and flags to help, version, generate, or doctor handlers. |
+| [`resolveProjectContext`](#resolveprojectcontext) | `function` | Internal / Plumbing | Discovers the project root, parses package.json, checks tsconfig.json, and infers @rovixjs vs @rovixjs package scope. |
+| [`runCli`](#runcli-@rovixjscli) | `function` | Public | Primary entrypoint for the rovix CLI that dispatches commands and flags to help, version, generate, or doctor handlers. |
 | [`runDoctor`](#rundoctor) | `function` | Public | Runs read-only project diagnostics across project detection, dependencies, configuration, structure, and runtime compatibility. |
 | [`runGenerator`](#rungenerator) | `function` | Public | Dispatches a GenerateOptions payload to the generator function registered in generatorMap for options.type. |
 
 ### `CliCommand`
 
-- **Import:** `import type { CliCommand } from "@rovixjs-internal/cli";`
+- **Import:** `import type { CliCommand } from "@rovixjs/cli";`
 - **Kind:** `type` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Union type of supported top-level CLI command names: "generate", "doctor", "help", or "version".
 - **Behavior & Lifecycle:** Enumerates canonical command names handled by runCli().
@@ -68,11 +68,11 @@ Programmatic CLI runner, generator templates, and project doctor checkers. Total
 export type CliCommand = "generate" | "doctor" | "help" | "version";
 ```
 
-**Related APIs:** [`runCli`](#runcli-@rovixjs-internalcli)
+**Related APIs:** [`runCli`](#runcli-@rovixjscli)
 
 ### `DoctorCategory`
 
-- **Import:** `import type { DoctorCategory } from "@rovixjs-internal/cli";`
+- **Import:** `import type { DoctorCategory } from "@rovixjs/cli";`
 - **Kind:** `type` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Union type categorizing diagnostics emitted by `rovix doctor`: "project", "dependencies", "configuration", "structure", or "runtime".
 - **Behavior & Lifecycle:** Assigned on every DoctorDiagnostic object returned by runDoctor().
@@ -86,7 +86,7 @@ export type DoctorCategory = "project" | "dependencies" | "configuration" | "str
 
 ### `DoctorDiagnostic`
 
-- **Import:** `import type { DoctorDiagnostic } from "@rovixjs-internal/cli";`
+- **Import:** `import type { DoctorDiagnostic } from "@rovixjs/cli";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Single audit finding returned by `rovix doctor` describing category, status, title, message, optional file path, and remediation.
 - **Behavior & Lifecycle:** Collected in DoctorReport.diagnostics and serialized directly by `rovix doctor --json`.
@@ -118,7 +118,7 @@ export interface DoctorDiagnostic {
 
 ### `DoctorDiagnosticStatus`
 
-- **Import:** `import type { DoctorDiagnosticStatus } from "@rovixjs-internal/cli";`
+- **Import:** `import type { DoctorDiagnosticStatus } from "@rovixjs/cli";`
 - **Kind:** `type` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Severity/outcome union for doctor diagnostics: "pass", "warn", "error", or "info".
 - **Behavior & Lifecycle:** Determines badge formatting ([PASS]/[WARN]/[ERROR]/[INFO]) and DoctorReport counts; only "error" sets isHealthy to false.
@@ -132,7 +132,7 @@ export type DoctorDiagnosticStatus = "pass" | "warn" | "error" | "info";
 
 ### `DoctorReport`
 
-- **Import:** `import type { DoctorReport } from "@rovixjs-internal/cli";`
+- **Import:** `import type { DoctorReport } from "@rovixjs/cli";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Aggregated diagnostic report returned by runDoctor() and emitted as JSON by `rovix doctor --json`.
 - **Behavior & Lifecycle:** Contains diagnostics[], passCount, warnCount, errorCount, infoCount, isHealthy (errorCount === 0), and projectRoot.
@@ -166,7 +166,7 @@ export interface DoctorReport {
 
 ### `findProjectRoot`
 
-- **Import:** `import { findProjectRoot } from "@rovixjs-internal/cli";`
+- **Import:** `import { findProjectRoot } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Walks upward from startDir to locate the nearest directory containing a package.json file.
 - **Behavior & Lifecycle:** Resolves startDir and iterates parent directories via path.dirname() until access(package.json) succeeds or parent === current.
@@ -187,10 +187,10 @@ export declare function findProjectRoot(startDir?: string): Promise<string | und
 
 ### `generateController`
 
-- **Import:** `import { generateController } from "@rovixjs-internal/cli";`
+- **Import:** `import { generateController } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Generates a typed RovixJS controller file in class style (default) or functional route-registration style.
-- **Behavior & Lifecycle:** Validates options.name, outputs <kebab>.controller.ts in options.directory or src/features/<kebab>, using @rovixjs or @rovixjs-internal imports, and writes atomically per file unless skipped or dry-run.
+- **Behavior & Lifecycle:** Validates options.name, outputs <kebab>.controller.ts in options.directory or src/features/<kebab>, using @rovixjs or @rovixjs imports, and writes atomically per file unless skipped or dry-run.
 - **Returns:** Promise resolving to a GenerateResult with generated content, writtenFiles, and skippedFiles.
 - **Errors & Edge Cases:** Throws Error on invalid identifier names (empty, null bytes, path separators, "..", Windows reserved names) or directory traversal outside projectRoot; returns success: false on existing-file conflict without overwrite.
 
@@ -207,7 +207,7 @@ export declare function generateController(options: GenerateOptions): Promise<Ge
 **Example:**
 
 ```ts
-import { generateController } from "@rovixjs-internal/cli";
+import { generateController } from "@rovixjs/cli";
 
 const out = await generateController({
   name: "users",
@@ -222,7 +222,7 @@ const out = await generateController({
 
 ### `GeneratedFile`
 
-- **Import:** `import type { GeneratedFile } from "@rovixjs-internal/cli";`
+- **Import:** `import type { GeneratedFile } from "@rovixjs/cli";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Represents a single generated file entry with its relative/target path and rendered string content.
 - **Behavior & Lifecycle:** Returned inside GenerateResult.files even during --dry-run.
@@ -246,7 +246,7 @@ export interface GeneratedFile {
 
 ### `generateFeature`
 
-- **Import:** `import { generateFeature } from "@rovixjs-internal/cli";`
+- **Import:** `import { generateFeature } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Generates a RovixJS feature module file combining defineFeature() and a functional route registration helper.
 - **Behavior & Lifecycle:** Outputs <camel>Feature and register<Pascal>Routes into options.directory or src/features/<kebab>/<kebab>.feature.ts using erasableSyntaxOnly-compatible TypeScript.
@@ -266,7 +266,7 @@ export declare function generateFeature(options: GenerateOptions): Promise<Gener
 **Example:**
 
 ```ts
-import { generateFeature } from "@rovixjs-internal/cli";
+import { generateFeature } from "@rovixjs/cli";
 
 const out = await generateFeature({
   name: "billing",
@@ -281,7 +281,7 @@ const out = await generateFeature({
 
 ### `generateGuard`
 
-- **Import:** `import { generateGuard } from "@rovixjs-internal/cli";`
+- **Import:** `import { generateGuard } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Generates a Bearer-token authorization guard middleware in functional style (default) or class style.
 - **Behavior & Lifecycle:** Outputs into options.directory or src/guards/<kebab>.guard.ts importing UnauthorizedError from <scope>/http. Both functional and class templates use erasableSyntaxOnly-compatible explicit field declarations.
@@ -301,7 +301,7 @@ export declare function generateGuard(options: GenerateOptions): Promise<Generat
 **Example:**
 
 ```ts
-import { generateGuard } from "@rovixjs-internal/cli";
+import { generateGuard } from "@rovixjs/cli";
 
 const preview = await generateGuard({
   name: "admin-auth",
@@ -316,7 +316,7 @@ const preview = await generateGuard({
 
 ### `generateMiddleware`
 
-- **Import:** `import { generateMiddleware } from "@rovixjs-internal/cli";`
+- **Import:** `import { generateMiddleware } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Generates transport-neutral HTTP middleware timing templates in functional style (default) or class style.
 - **Behavior & Lifecycle:** Outputs create<Pascal>Middleware() or <Pascal>Middleware into options.directory or src/middleware/<kebab>.middleware.ts using erasableSyntaxOnly-compatible TypeScript.
@@ -337,7 +337,7 @@ export declare function generateMiddleware(options: GenerateOptions): Promise<Ge
 
 ### `GenerateOptions`
 
-- **Import:** `import type { GenerateOptions } from "@rovixjs-internal/cli";`
+- **Import:** `import type { GenerateOptions } from "@rovixjs/cli";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Input options controlling generator type, identifier name, target root, programming style, package scope, dry-run, and overwrite behavior.
 - **Behavior & Lifecycle:** Passed to runGenerator() and individual generate* functions.
@@ -349,7 +349,7 @@ export interface GenerateOptions {
     readonly dryRun?: boolean | undefined;
     readonly name: string;
     readonly overwrite?: boolean | undefined;
-    readonly packageScope?: "@rovixjs" | "@rovixjs-internal" | undefined;
+    readonly packageScope?: "@rovixjs" | "@rovixjs" | undefined;
     readonly projectRoot: string;
     readonly style?: ProgrammingStyle | undefined;
     readonly type: GeneratorType;
@@ -364,7 +364,7 @@ export interface GenerateOptions {
 | `dryRun` | Optional | `boolean \| undefined` | When true, computes generated files without writing to disk. |
 | `name` | Required | `string` | Component identifier (validated against traversal and normalized to kebab/Pascal case). |
 | `overwrite` | Optional | `boolean \| undefined` | Permits replacing existing destination files when true (default false). |
-| `packageScope` | Optional | `"@rovixjs" \| "@rovixjs-internal" \| undefined` | Import scope written into generated files ("@rovixjs" or "@rovixjs-internal"). |
+| `packageScope` | Optional | `"@rovixjs" \| "@rovixjs" \| undefined` | Import scope written into generated files ("@rovixjs" or "@rovixjs"). |
 | `projectRoot` | Required | `string` | Project root boundary path enforced by generator path guards. |
 | `style` | Optional | `ProgrammingStyle \| undefined` | Code generation track: "functional" or "class". |
 | `type` | Required | `GeneratorType` | GeneratorType target (controller \| route \| service \| repository \| middleware \| guard \| validator \| feature). |
@@ -373,7 +373,7 @@ export interface GenerateOptions {
 
 ### `generateRepository`
 
-- **Import:** `import { generateRepository } from "@rovixjs-internal/cli";`
+- **Import:** `import { generateRepository } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Generates a persistence-agnostic data access repository scaffold in class style (default) or functional factory style.
 - **Behavior & Lifecycle:** Outputs <Pascal>Entity and <Pascal>Repository (or create<Pascal>Repository) with findById, save, and delete stubs into options.directory or src/features/<kebab>.
@@ -394,7 +394,7 @@ export declare function generateRepository(options: GenerateOptions): Promise<Ge
 
 ### `GenerateResult`
 
-- **Import:** `import type { GenerateResult } from "@rovixjs-internal/cli";`
+- **Import:** `import type { GenerateResult } from "@rovixjs/cli";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Outcome summary returned by all CLI generators detailing success status, generated files, writtenFiles, skippedFiles, and optional error.
 - **Behavior & Lifecycle:** When existing files are skipped and writtenFiles is empty, success is false and error describes the --overwrite conflict.
@@ -424,7 +424,7 @@ export interface GenerateResult {
 
 ### `generateRoute`
 
-- **Import:** `import { generateRoute } from "@rovixjs-internal/cli";`
+- **Import:** `import { generateRoute } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Generates a route module with list, getById, and create stubs in functional style (default) or class style.
 - **Behavior & Lifecycle:** Outputs register<Pascal>Routes() or <Pascal>Route (with static prefix/routes) into options.directory or src/features/<kebab> using erasableSyntaxOnly-compatible TypeScript.
@@ -445,7 +445,7 @@ export declare function generateRoute(options: GenerateOptions): Promise<Generat
 
 ### `generateService`
 
-- **Import:** `import { generateService } from "@rovixjs-internal/cli";`
+- **Import:** `import { generateService } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Generates a domain service scaffold with findAll, findById, and create stubs in class style (default) or functional style.
 - **Behavior & Lifecycle:** Outputs <Pascal>Item and <Pascal>Service (or create<Pascal>Service) into options.directory or src/features/<kebab> using erasableSyntaxOnly-compatible TypeScript.
@@ -466,7 +466,7 @@ export declare function generateService(options: GenerateOptions): Promise<Gener
 
 ### `generateValidator`
 
-- **Import:** `import { generateValidator } from "@rovixjs-internal/cli";`
+- **Import:** `import { generateValidator } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Generates a payload validation module in functional throwing style (default) or ValidationSchema class style.
 - **Behavior & Lifecycle:** Outputs validate<Pascal>() throwing ValidationError or <Pascal>Validator implementing ValidationSchema into options.directory or src/validators using erasableSyntaxOnly-compatible TypeScript.
@@ -487,7 +487,7 @@ export declare function generateValidator(options: GenerateOptions): Promise<Gen
 
 ### `generatorMap`
 
-- **Import:** `import { generatorMap } from "@rovixjs-internal/cli";`
+- **Import:** `import { generatorMap } from "@rovixjs/cli";`
 - **Kind:** `const` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Lookup table mapping each GeneratorType string to its corresponding generator function.
 - **Behavior & Lifecycle:** Maps controller, feature, guard, middleware, repository, route, service, and validator to generate* functions; used by runGenerator().
@@ -501,7 +501,7 @@ export declare const generatorMap: Record<GeneratorType, (options: GenerateOptio
 
 ### `GeneratorType`
 
-- **Import:** `import type { GeneratorType } from "@rovixjs-internal/cli";`
+- **Import:** `import type { GeneratorType } from "@rovixjs/cli";`
 - **Kind:** `type` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Union of the 8 supported generator types: controller, route, service, repository, middleware, guard, validator, or feature.
 - **Behavior & Lifecycle:** Keys generatorMap and configures GenerateOptions.type.
@@ -515,7 +515,7 @@ export type GeneratorType = "controller" | "route" | "service" | "repository" | 
 
 ### `getCliVersion`
 
-- **Import:** `import { getCliVersion } from "@rovixjs-internal/cli";`
+- **Import:** `import { getCliVersion } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Reads the CLI package version string from the package.json manifest relative to the compiled module.
 - **Behavior & Lifecycle:** Reads ../../package.json relative to import.meta.url and parses its version property.
@@ -526,11 +526,11 @@ export type GeneratorType = "controller" | "route" | "service" | "repository" | 
 export declare function getCliVersion(): Promise<string>;
 ```
 
-**Related APIs:** [`printCliVersion`](#printcliversion) · [`runCli`](#runcli-@rovixjs-internalcli)
+**Related APIs:** [`printCliVersion`](#printcliversion) · [`runCli`](#runcli-@rovixjscli)
 
 ### `handleDoctorCommand`
 
-- **Import:** `import { handleDoctorCommand } from "@rovixjs-internal/cli";`
+- **Import:** `import { handleDoctorCommand } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Executes the `rovix doctor` subcommand, parsing flags and printing either JSON or formatted human-readable diagnostics.
 - **Behavior & Lifecycle:** Supports --help/-h, --cwd <path> / --cwd=<path> (default process.cwd()), and --json. Human-readable output prints header, Project Root, [PASS]/[WARN]/[ERROR]/[INFO] badges with title, message, optional File and Remediation, and a Summary count line.
@@ -547,14 +547,14 @@ export declare function handleDoctorCommand(argv: readonly string[]): Promise<nu
 | --- | --- | --- | --- |
 | `argv` | Required | `readonly string[]` | CLI arguments following the "doctor" subcommand. |
 
-**Related APIs:** [`runDoctor`](#rundoctor) · [`printDoctorHelp`](#printdoctorhelp) · [`DoctorReport`](#doctorreport) · [`runCli`](#runcli-@rovixjs-internalcli)
+**Related APIs:** [`runDoctor`](#rundoctor) · [`printDoctorHelp`](#printdoctorhelp) · [`DoctorReport`](#doctorreport) · [`runCli`](#runcli-@rovixjscli)
 
 ### `handleGenerateCommand`
 
-- **Import:** `import { handleGenerateCommand } from "@rovixjs-internal/cli";`
+- **Import:** `import { handleGenerateCommand } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Parses `rovix generate` (or `g`) arguments, resolves ProjectContext, invokes the matching generator, and logs results.
-- **Behavior & Lifecycle:** Parses --style/-s (functional|class), --directory/-d, --cwd, --overwrite, --dry-run, --package-scope (@rovixjs|@rovixjs-internal), and positional <type> <name> via TYPE_ALIASES (c, controller, f, feature, guard, m, middleware, r, repo, repository, rt, route, s, service, v, validator); defaults packageScope to --package-scope ?? projectContext?.packageScope ?? "@rovixjs".
+- **Behavior & Lifecycle:** Parses --style/-s (functional|class), --directory/-d, --cwd, --overwrite, --dry-run, --package-scope (@rovixjs|@rovixjs), and positional <type> <name> via TYPE_ALIASES (c, controller, f, feature, guard, m, middleware, r, repo, repository, rt, route, s, service, v, validator); defaults packageScope to --package-scope ?? projectContext?.packageScope ?? "@rovixjs".
 - **Returns:** Promise resolving to 0 on help or successful generation/dry-run, or 1 on invalid flags, missing args, unknown type, or file conflicts.
 - **Errors & Edge Cases:** Logs errors and returns 1 on missing <type>/<name>, invalid --style or --package-scope values, unknown generator type, conflict/generation failure, or thrown exceptions; unrecognized flags starting with "-" are ignored.
 
@@ -572,7 +572,7 @@ export declare function handleGenerateCommand(argv: readonly string[]): Promise<
 
 ### `printCliVersion`
 
-- **Import:** `import { printCliVersion } from "@rovixjs-internal/cli";`
+- **Import:** `import { printCliVersion } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Prints the formatted `rovix v<version>` string to stdout.
 - **Behavior & Lifecycle:** Awaits getCliVersion() and logs `rovix v${version}`.
@@ -583,11 +583,11 @@ export declare function handleGenerateCommand(argv: readonly string[]): Promise<
 export declare function printCliVersion(): Promise<void>;
 ```
 
-**Related APIs:** [`getCliVersion`](#getcliversion) · [`runCli`](#runcli-@rovixjs-internalcli)
+**Related APIs:** [`getCliVersion`](#getcliversion) · [`runCli`](#runcli-@rovixjscli)
 
 ### `printDoctorHelp`
 
-- **Import:** `import { printDoctorHelp } from "@rovixjs-internal/cli";`
+- **Import:** `import { printDoctorHelp } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Prints usage, description, and available flags for the `rovix doctor` command to stdout.
 - **Behavior & Lifecycle:** Documents --cwd <path>, --json, and --help/-h using TTY-aware ANSI colors.
@@ -602,7 +602,7 @@ export declare function printDoctorHelp(): void;
 
 ### `printGenerateHelp`
 
-- **Import:** `import { printGenerateHelp } from "@rovixjs-internal/cli";`
+- **Import:** `import { printGenerateHelp } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Prints usage, supported generator aliases, options, and examples for `rovix generate` to stdout.
 - **Behavior & Lifecycle:** Documents all 8 generator types, --style, --directory, --cwd, --overwrite, --dry-run, --package-scope, and --help/-h.
@@ -617,7 +617,7 @@ export declare function printGenerateHelp(): void;
 
 ### `printMainHelp`
 
-- **Import:** `import { printMainHelp } from "@rovixjs-internal/cli";`
+- **Import:** `import { printMainHelp } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
 - **Purpose:** Prints top-level `rovix` CLI usage, commands, and global flags to stdout.
 - **Behavior & Lifecycle:** Invoked by runCli() for empty arguments, help/--help/-h, or after unknown-command errors.
@@ -628,11 +628,11 @@ export declare function printGenerateHelp(): void;
 export declare function printMainHelp(): void;
 ```
 
-**Related APIs:** [`runCli`](#runcli-@rovixjs-internalcli) · [`printGenerateHelp`](#printgeneratehelp) · [`printDoctorHelp`](#printdoctorhelp)
+**Related APIs:** [`runCli`](#runcli-@rovixjscli) · [`printGenerateHelp`](#printgeneratehelp) · [`printDoctorHelp`](#printdoctorhelp)
 
 ### `ProgrammingStyle`
 
-- **Import:** `import type { ProgrammingStyle } from "@rovixjs-internal/cli";`
+- **Import:** `import type { ProgrammingStyle } from "@rovixjs/cli";`
 - **Kind:** `type` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Union selecting generated template style: "functional" or "class".
 - **Behavior & Lifecycle:** Defaults differ by generator: class for controller/service/repository, functional for route/middleware/guard/validator, and ignored by feature.
@@ -646,7 +646,7 @@ export type ProgrammingStyle = "functional" | "class";
 
 ### `ProjectContext`
 
-- **Import:** `import type { ProjectContext } from "@rovixjs-internal/cli";`
+- **Import:** `import type { ProjectContext } from "@rovixjs/cli";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Resolved metadata about a RovixJS project including root directory, parsed package.json, detected package scope, and TypeScript presence.
 - **Behavior & Lifecycle:** Returned by resolveProjectContext() and consumed by handleGenerateCommand() and runDoctor().
@@ -657,7 +657,7 @@ export interface ProjectContext {
     readonly hasTypeScript: boolean;
     readonly packageJson: Record<string, unknown>;
     readonly packageJsonPath: string;
-    readonly packageScope: "@rovixjs" | "@rovixjs-internal";
+    readonly packageScope: "@rovixjs" | "@rovixjs";
     readonly projectRoot: string;
 }
 ```
@@ -669,17 +669,17 @@ export interface ProjectContext {
 | `hasTypeScript` | Required | `boolean` | True when tsconfig.json exists or typescript is declared. |
 | `packageJson` | Required | `Record<string, unknown>` | Parsed root package.json manifest object. |
 | `packageJsonPath` | Required | `string` | Absolute path to the detected package.json. |
-| `packageScope` | Required | `"@rovixjs" \| "@rovixjs-internal"` | Inferred package scope ("@rovixjs" vs "@rovixjs-internal"). |
+| `packageScope` | Required | `"@rovixjs" \| "@rovixjs"` | Inferred package scope ("@rovixjs" vs "@rovixjs"). |
 | `projectRoot` | Required | `string` | Absolute path of the discovered project root directory. |
 
 **Related APIs:** [`resolveProjectContext`](#resolveprojectcontext) · [`findProjectRoot`](#findprojectroot)
 
 ### `resolveProjectContext`
 
-- **Import:** `import { resolveProjectContext } from "@rovixjs-internal/cli";`
+- **Import:** `import { resolveProjectContext } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
-- **Purpose:** Discovers the project root, parses package.json, checks tsconfig.json, and infers @rovixjs vs @rovixjs-internal package scope.
-- **Behavior & Lifecycle:** Checks dependencies/devDependencies for @rovixjs-internal/{core,node,cli} then @rovixjs/{core,node,cli}, then ROVIXJS_PUBLIC_PACKAGES / ROVIXJS_INTERNAL_PACKAGES env vars, defaulting to "@rovixjs".
+- **Purpose:** Discovers the project root, parses package.json, checks tsconfig.json, and infers @rovixjs vs @rovixjs package scope.
+- **Behavior & Lifecycle:** Checks dependencies/devDependencies for @rovixjs/{core,node,cli} then @rovixjs/{core,node,cli}, then ROVIXJS_PUBLIC_PACKAGES / ROVIXJS_INTERNAL_PACKAGES env vars, defaulting to "@rovixjs".
 - **Returns:** Promise resolving to a ProjectContext, or undefined if no package.json exists or package.json fails JSON parsing.
 - **Errors & Edge Cases:** Returns undefined on missing or malformed JSON in package.json.
 
@@ -695,9 +695,9 @@ export declare function resolveProjectContext(targetDir?: string): Promise<Proje
 
 **Related APIs:** [`findProjectRoot`](#findprojectroot) · [`ProjectContext`](#projectcontext) · [`runDoctor`](#rundoctor) · [`handleGenerateCommand`](#handlegeneratecommand)
 
-### `runCli` (`@rovixjs-internal/cli`)
+### `runCli` (`@rovixjs/cli`)
 
-- **Import:** `import { runCli } from "@rovixjs-internal/cli";`
+- **Import:** `import { runCli } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Primary entrypoint for the rovix CLI that dispatches commands and flags to help, version, generate, or doctor handlers.
 - **Behavior & Lifecycle:** Routes empty/"--help"/"-h"/"help" to printMainHelp(), "--version"/"-v"/"version" to printCliVersion(), "generate"/"g" to handleGenerateCommand(), and "doctor" to handleDoctorCommand(); prints error and main help for unknown commands.
@@ -718,7 +718,7 @@ export declare function runCli(argv?: readonly string[]): Promise<number>;
 
 ### `runDoctor`
 
-- **Import:** `import { runDoctor } from "@rovixjs-internal/cli";`
+- **Import:** `import { runDoctor } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Runs read-only project diagnostics across project detection, dependencies, configuration, structure, and runtime compatibility.
 - **Behavior & Lifecycle:** Resolves ProjectContext; always runs detectProject, and if context exists runs checkDependencies (core/node/router, scope consistency, Prisma/Drizzle/Mongoose/Pino/Observability/Security/Validation), checkConfiguration (tsconfig strictness & NodeNext/Node16/ESNext module, .env/.env.example existence without reading secrets), checkProjectStructure (src/, entrypoints, src/features/), and checkRuntime (Node >= 18.3.0, package manager, TypeScript dependency).
@@ -738,7 +738,7 @@ export declare function runDoctor(targetDir?: string): Promise<DoctorReport>;
 **Example:**
 
 ```ts
-import { runDoctor } from "@rovixjs-internal/cli";
+import { runDoctor } from "@rovixjs/cli";
 
 const report = await runDoctor(process.cwd());
 console.log(report.isHealthy, report.passCount, report.errorCount);
@@ -748,7 +748,7 @@ console.log(report.isHealthy, report.passCount, report.errorCount);
 
 ### `runGenerator`
 
-- **Import:** `import { runGenerator } from "@rovixjs-internal/cli";`
+- **Import:** `import { runGenerator } from "@rovixjs/cli";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Dispatches a GenerateOptions payload to the generator function registered in generatorMap for options.type.
 - **Behavior & Lifecycle:** Looks up generatorMap[options.type] and awaits handler(options).
@@ -768,7 +768,7 @@ export declare function runGenerator(options: GenerateOptions): Promise<Generate
 **Example:**
 
 ```ts
-import { runGenerator } from "@rovixjs-internal/cli";
+import { runGenerator } from "@rovixjs/cli";
 
 const result = await runGenerator({
   type: "service",
@@ -801,7 +801,7 @@ Programmatic project initializer, CLI plan parser, wizard prompts, templates, an
 | [`DirectoryEvaluation`](#directoryevaluation) | `interface` | Public | Evaluation result describing whether a target directory exists, is empty, and is allowed for scaffolding. |
 | [`evaluateDestinationDirectory`](#evaluatedestinationdirectory) | `function` | Internal / Plumbing | Enforces destination directory policy allowing only non-existent or completely empty directories. |
 | [`generateProject`](#generateproject) | `function` | Public | Executes the full scaffolding pipeline: destination validation, dry-run or atomic staging/publish, dependency install, and git init. |
-| [`getPackageScope`](#getpackagescope) | `function` | Internal / Plumbing | Resolves the npm package scope ("@rovixjs" or "@rovixjs-internal") used inside generated imports and package.json. |
+| [`getPackageScope`](#getpackagescope) | `function` | Internal / Plumbing | Resolves the npm package scope ("@rovixjs" or "@rovixjs") used inside generated imports and package.json. |
 | [`GitResult`](#gitresult) | `interface` | Public | Outcome object returned by initializeGitRepository() indicating success and optional error details. |
 | [`initializeGitRepository`](#initializegitrepository) | `function` | Internal / Plumbing | Initializes a Git repository in the scaffolded project and creates an initial commit. |
 | [`InstallResult`](#installresult) | `interface` | Public | Outcome object returned by runPackageManagerInstall() indicating install success and optional failure message. |
@@ -849,7 +849,7 @@ export interface CliOptions {
     readonly planPath?: string | undefined;
     readonly yes?: boolean | undefined;
     readonly dryRun?: boolean | undefined;
-    readonly packageScope?: "@rovixjs" | "@rovixjs-internal" | undefined;
+    readonly packageScope?: "@rovixjs" | "@rovixjs" | undefined;
     readonly help?: boolean | undefined;
     readonly version?: boolean | undefined;
 }
@@ -870,7 +870,7 @@ export interface CliOptions {
 | `planPath` | Optional | `string \| undefined` | Optional JSON plan file path supplied via --plan. |
 | `yes` | Optional | `boolean \| undefined` | Skips interactive wizard prompts using compiled defaults when true. |
 | `dryRun` | Optional | `boolean \| undefined` | Simulates scaffolding and prints plan without creating files. |
-| `packageScope` | Optional | `"@rovixjs" \| "@rovixjs-internal" \| undefined` | Explicit package import scope ("@rovixjs" \| "@rovixjs-internal"). |
+| `packageScope` | Optional | `"@rovixjs" \| "@rovixjs" \| undefined` | Explicit package import scope ("@rovixjs" \| "@rovixjs"). |
 | `help` | Optional | `boolean \| undefined` | Displays CLI usage instructions when true. |
 | `version` | Optional | `boolean \| undefined` | Displays create-rovixjs version string when true. |
 
@@ -902,7 +902,7 @@ export declare const colors: {
 - **Import:** `import { compileProjectPlan } from "create-rovixjs";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Validates CliOptions and fills in all defaults to produce a deterministic ProjectPlan.
-- **Behavior & Lifecycle:** Defaults projectName to "my-app", validates via validateProjectName(), preserves options.targetDirectory or resolves from projectName, defaults starter to "minimal" (or database="prisma", dialect="postgresql" for "database", omitting dialect for "mongoose"), auto-detects packageManager, defaults installDependencies/initializeGit to true, and resolves packageScope via options.packageScope ?? (ROVIXJS_PUBLIC_PACKAGES === "true" ? "@rovixjs" : "@rovixjs-internal").
+- **Behavior & Lifecycle:** Defaults projectName to "my-app", validates via validateProjectName(), preserves options.targetDirectory or resolves from projectName, defaults starter to "minimal" (or database="prisma", dialect="postgresql" for "database", omitting dialect for "mongoose"), auto-detects packageManager, defaults installDependencies/initializeGit to true, and resolves packageScope via options.packageScope ?? (ROVIXJS_PUBLIC_PACKAGES === "true" ? "@rovixjs" : "@rovixjs").
 - **Returns:** A validated ProjectPlan ready for generateProject().
 - **Errors & Edge Cases:** Throws Error if validateProjectName(projectName) fails or resolveProjectPath() rejects the name.
 
@@ -1117,9 +1117,9 @@ export declare function generateProject(plan: ProjectPlan): Promise<ProjectScaff
 
 - **Import:** `import { getPackageScope } from "create-rovixjs";`
 - **Kind:** `function` · **Stability:** Internal / Plumbing · **Status:** Implemented
-- **Purpose:** Resolves the npm package scope ("@rovixjs" or "@rovixjs-internal") used inside generated imports and package.json.
+- **Purpose:** Resolves the npm package scope ("@rovixjs" or "@rovixjs") used inside generated imports and package.json.
 - **Behavior & Lifecycle:** Invoked by composePackageJson() and starter template generators (minimal, prisma, drizzle, mongoose).
-- **Returns:** plan.packageScope if defined; otherwise "@rovixjs" when process.env.ROVIXJS_PUBLIC_PACKAGES === "true", else "@rovixjs-internal".
+- **Returns:** plan.packageScope if defined; otherwise "@rovixjs" when process.env.ROVIXJS_PUBLIC_PACKAGES === "true", else "@rovixjs".
 - **Errors & Edge Cases:** Throws no runtime errors.
 
 ```ts
@@ -1222,7 +1222,7 @@ export type PackageManager = "npm" | "pnpm" | "yarn";
 - **Import:** `import { parseCliArguments } from "create-rovixjs";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Parses create-rovixjs CLI flags, positional project name, or a --plan JSON file into CliOptions.
-- **Behavior & Lifecycle:** Uses node:util parseArgs(); handles --help/-h and --version/-v early; when --plan <file> is non-empty, reads and parses JSON ProjectPlan, sets yes: true, and allows --dry-run override; accepts --package-scope only when equal to "@rovixjs" or "@rovixjs-internal"; maps --no-install/--skip-install and --no-git/--skip-git.
+- **Behavior & Lifecycle:** Uses node:util parseArgs(); handles --help/-h and --version/-v early; when --plan <file> is non-empty, reads and parses JSON ProjectPlan, sets yes: true, and allows --dry-run override; accepts --package-scope only when equal to "@rovixjs" or "@rovixjs"; maps --no-install/--skip-install and --no-git/--skip-git.
 - **Returns:** Promise resolving to CliOptions.
 - **Errors & Edge Cases:** parseArgs throws TypeError (ERR_PARSE_ARGS_*) on unknown flags or missing option values; readFile/JSON.parse throw on missing or malformed --plan files.
 
@@ -1337,7 +1337,7 @@ export interface ProjectPlan {
     readonly installDependencies: boolean;
     readonly initializeGit: boolean;
     readonly dryRun?: boolean | undefined;
-    readonly packageScope?: "@rovixjs" | "@rovixjs-internal" | undefined;
+    readonly packageScope?: "@rovixjs" | "@rovixjs" | undefined;
 }
 ```
 
@@ -1354,7 +1354,7 @@ export interface ProjectPlan {
 | `installDependencies` | Required | `boolean` | Whether dependency installation executes after publishing templates. |
 | `initializeGit` | Required | `boolean` | Whether an initial Git repository is initialized. |
 | `dryRun` | Optional | `boolean \| undefined` | Optional dry-run simulation toggle. |
-| `packageScope` | Optional | `"@rovixjs" \| "@rovixjs-internal" \| undefined` | Target import scope written across starter dependencies and source files. |
+| `packageScope` | Optional | `"@rovixjs" \| "@rovixjs" \| undefined` | Target import scope written across starter dependencies and source files. |
 
 **Related APIs:** [`CliOptions`](#clioptions) · [`compileProjectPlan`](#compileprojectplan) · [`generateProject`](#generateproject) · [`ProjectScaffoldResult`](#projectscaffoldresult)
 

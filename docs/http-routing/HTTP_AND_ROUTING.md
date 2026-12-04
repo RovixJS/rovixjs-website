@@ -1,6 +1,6 @@
 # HTTP and Routing
 
-**Framework Packages:** `@rovixjs-internal/router`, `@rovixjs-internal/http`, `@rovixjs-internal/node`
+**Framework Packages:** `@rovixjs/router`, `@rovixjs/http`, `@rovixjs/node`
 **Audience:** Backend Developers
 **Level:** Beginner to Intermediate
 **Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md), [HTTP Contracts & Error Handling](./HTTP_AND_ERROR_HANDLING.md)
@@ -10,7 +10,7 @@
 
 ## 1. Learn: Precompiled Radix Routing & Guarded Middleware
 
-**RovixJS** resolves incoming URLs using **method-specific precompiled radix tries** (`@rovixjs-internal/router`) and executes **guarded middleware pipelines** (`composeMiddleware`, `ADR-028`). All route paths, parameter validators, structural conflicts, and middleware chains are compiled once at startup before traffic arrives — so request dispatch executes zero dynamic regex scanning or sorting on hot paths.
+**RovixJS** resolves incoming URLs using **method-specific precompiled radix tries** (`@rovixjs/router`) and executes **guarded middleware pipelines** (`composeMiddleware`, `ADR-028`). All route paths, parameter validators, structural conflicts, and middleware chains are compiled once at startup before traffic arrives — so request dispatch executes zero dynamic regex scanning or sorting on hot paths.
 
 Use this guide to master route registration, URL parameters and catch-alls, route groups, DI class controllers (`defineController` / `registerController`), middleware ordering, and automatic `405 Method Not Allowed`, `HEAD`, and `OPTIONS` handling.
 
@@ -47,7 +47,7 @@ Calling `next()` more than once or calling `next()` after the middleware functio
 **File:** `src/routing-quickstart.ts`
 
 ```ts
-import { createApplication } from "@rovixjs-internal/node";
+import { createApplication } from "@rovixjs/node";
 
 const app = createApplication({
   router: { methodNotAllowed: true },
@@ -88,7 +88,7 @@ await app.shutdown();
 
 ## 4. Explore API: Router, Controllers & Middleware Composition
 
-### `createRouter` (`@rovixjs-internal/router` / `@rovixjs-internal/node`)
+### `createRouter` (`@rovixjs/router` / `@rovixjs/node`)
 
 Creates a standalone precompiled router without opening a network socket — ideal for custom adapters and ultra-fast unit tests.
 
@@ -109,7 +109,7 @@ export function createRouter<TRequest extends HttpRequest = HttpRequest>(
   - `logger` (`unknown`, optional): Logger forwarded onto `RouteContext.logger`.
 - **Throws**: `RouteDefinitionError`, `RouteConflictError`.
 
-### `defineController` & `registerController` (`@rovixjs-internal/router` / `@rovixjs-internal/node`)
+### `defineController` & `registerController` (`@rovixjs/router` / `@rovixjs/node`)
 
 `defineController` binds a plain/DI class controller or route callback into `RouteRegistry`; `registerController` mounts a `ControllerDefinition`, controller class, instance, or callback onto a registry (resolving class constructors from `options.container` when registered in DI, or via zero-arg `new controllerClass()` otherwise):
 
@@ -139,17 +139,17 @@ export function registerController<TRequest extends HttpRequest = HttpRequest>(
 ```
 
 - **TypeScript & DI Wiring Notes**:
-  - `@rovixjs-internal/router` defines `ClassConstructor<T> = new (...args: readonly unknown[]) => T`, so classes whose constructors take typed DI parameters require `MyController as unknown as ClassConstructor` under strict `functionTypes`.
+  - `@rovixjs/router` defines `ClassConstructor<T> = new (...args: readonly unknown[]) => T`, so classes whose constructors take typed DI parameters require `MyController as unknown as ClassConstructor` under strict `functionTypes`.
   - Register DI-injected controllers via `providers` + `app.controller(def, { prefix })` (or `defineFeature({ routes: { controller, ... } })`). Calling `.controller()` inside `app.group(...)` does **not** forward `application.container` in nested group helpers.
-  - `@rovixjs-internal/router` does not re-export `HttpRequest`; import `HttpRequest` from `@rovixjs-internal/http` or `NodeHttpRequest` from `@rovixjs-internal/node`.
+  - `@rovixjs/router` does not re-export `HttpRequest`; import `HttpRequest` from `@rovixjs/http` or `NodeHttpRequest` from `@rovixjs/node`.
 
 ### Independent Class Controller Example
 
 **File:** `src/controllers/health.controller.ts`
 
 ```ts
-import { createToken } from "@rovixjs-internal/core";
-import { defineController, type ClassConstructor, type RouteContext } from "@rovixjs-internal/node";
+import { createToken } from "@rovixjs/core";
+import { defineController, type ClassConstructor, type RouteContext } from "@rovixjs/node";
 
 export interface HealthChecker {
   check(): { readonly ok: boolean; readonly region: string };
@@ -180,7 +180,7 @@ export const healthController = defineController({
 });
 ```
 
-### `composeMiddleware` (`@rovixjs-internal/http`)
+### `composeMiddleware` (`@rovixjs/http`)
 
 Composes an ordered array of `HttpMiddleware<TContext, TResult>` around a terminal handler with single-call `next()` enforcement (`MiddlewareContinuationError`):
 
@@ -194,7 +194,7 @@ export function composeMiddleware<TContext, TResult = HttpResponse>(
 - **File:** `src/compose-demo.ts`
 
 ```ts
-import { composeMiddleware, textResponse, type HttpResponse } from "@rovixjs-internal/http";
+import { composeMiddleware, textResponse, type HttpResponse } from "@rovixjs/http";
 
 interface MiniContext {
   readonly path: string;
@@ -254,7 +254,7 @@ Every route handler and middleware receives a frozen single-argument `RouteConte
 **File:** `src/middleware-guard.ts`
 
 ```ts
-import { UnauthorizedError, type RouteContext, type RouteMiddleware } from "@rovixjs-internal/node";
+import { UnauthorizedError, type RouteContext, type RouteMiddleware } from "@rovixjs/node";
 
 export const requireApiKey: RouteMiddleware = async (ctx: RouteContext, next) => {
   const key = ctx.getHeader("x-api-key");
@@ -271,8 +271,8 @@ export const requireApiKey: RouteMiddleware = async (ctx: RouteContext, next) =>
 **File:** `src/routing-precedence.ts`
 
 ```ts
-import type { HttpRequest } from "@rovixjs-internal/http";
-import { createRouter } from "@rovixjs-internal/router";
+import type { HttpRequest } from "@rovixjs/http";
+import { createRouter } from "@rovixjs/router";
 
 const router = createRouter<HttpRequest>((routes) => {
   routes.get("/files/*rest", (ctx) =>
@@ -314,8 +314,8 @@ console.log(router.match("GET", "/files/a/b.txt")?.route.path); // "/files/*rest
 **File:** `src/exercises/ex1-query.ts`
 
 ```ts
-import type { HttpRequest } from "@rovixjs-internal/http";
-import { createRouter } from "@rovixjs-internal/router";
+import type { HttpRequest } from "@rovixjs/http";
+import { createRouter } from "@rovixjs/router";
 
 const router = createRouter<HttpRequest>((routes) => {
   routes.get("/search", (ctx) =>
@@ -340,8 +340,8 @@ console.log(res.statusCode, res.body);
 **File:** `src/exercises/ex2-conflicts-405.ts`
 
 ```ts
-import { RouteConflictError, createRouter } from "@rovixjs-internal/router";
-import type { HttpRequest } from "@rovixjs-internal/http";
+import { RouteConflictError, createRouter } from "@rovixjs/router";
+import type { HttpRequest } from "@rovixjs/http";
 
 try {
   createRouter<HttpRequest>((routes) => {
@@ -394,13 +394,13 @@ product-catalog/
 **File:** `src/products.controller.ts`
 
 ```ts
-import { createToken } from "@rovixjs-internal/core";
+import { createToken } from "@rovixjs/core";
 import {
   NotFoundError,
   defineController,
   type ClassConstructor,
   type RouteContext,
-} from "@rovixjs-internal/node";
+} from "@rovixjs/node";
 
 export interface Product {
   readonly id: string;
@@ -482,8 +482,8 @@ export const productsController = defineController({
 **File:** `src/server.ts`
 
 ```ts
-import { defineProvider, type ProviderDefinition } from "@rovixjs-internal/core";
-import { createApplication } from "@rovixjs-internal/node";
+import { defineProvider, type ProviderDefinition } from "@rovixjs/core";
+import { createApplication } from "@rovixjs/node";
 import {
   PRODUCT_CATALOG_TOKEN,
   ProductCatalog,

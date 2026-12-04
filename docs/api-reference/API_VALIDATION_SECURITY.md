@@ -1,10 +1,10 @@
 # API Reference — Validation & Security
 
 - **Section:** 15 — API Reference
-- **Verified Scope:** `@rovixjs-internal/*` `0.0.0` (Private pre-release) · **AST Exports:** 48 (48 canonical, 0 re-exports) · **Documented:** 48/48
+- **Verified Scope:** `@rovixjs/*` `0.0.0` (Private pre-release) · **AST Exports:** 48 (48 canonical, 0 re-exports) · **Documented:** 48/48
 - **Companion Guide:** [Validation & Security](../validation/VALIDATION.md) · [All Packages Portal](./API_REFERENCE.md)
 
-Complete AST-verified API reference for @rovixjs-internal/validation and @rovixjs-internal/security: Standard Schema v1 validation, security headers, CORS, CSRF, rate limiting, trusted proxy resolution, size limits, and timeouts.
+Complete AST-verified API reference for @rovixjs/validation and @rovixjs/security: Standard Schema v1 validation, security headers, CORS, CSRF, rate limiting, trusted proxy resolution, size limits, and timeouts.
 
 ---
 
@@ -12,12 +12,12 @@ Complete AST-verified API reference for @rovixjs-internal/validation and @rovixj
 
 | Package | Canonical | Re-exports | Total AST | Status | Role |
 | --- | ---: | ---: | ---: | --- | --- |
-| `@rovixjs-internal/validation` | 17 | 0 | 17 | Implemented | Standard Schema v1 compiler, validation middleware, getValidatedData, and ValidationError. |
-| `@rovixjs-internal/security` | 31 | 0 | 31 | Implemented | Defense-in-depth securityPreset, CSP/HSTS headers, CORS, CSRF, rate limiting, and proxy trust utilities. |
+| `@rovixjs/validation` | 17 | 0 | 17 | Implemented | Standard Schema v1 compiler, validation middleware, getValidatedData, and ValidationError. |
+| `@rovixjs/security` | 31 | 0 | 31 | Implemented | Defense-in-depth securityPreset, CSP/HSTS headers, CORS, CSRF, rate limiting, and proxy trust utilities. |
 
 ---
 
-## `@rovixjs-internal/validation`
+## `@rovixjs/validation`
 
 Standard Schema v1 compiler, validation middleware, getValidatedData, and ValidationError. Total AST-verified exports: **17** (**17** canonical, **0** re-exports).
 
@@ -28,7 +28,7 @@ Standard Schema v1 compiler, validation middleware, getValidatedData, and Valida
 | [`getValidatedData`](#getvalidateddata) | `function` | Public | Retrieves validated request data attached to a context by createValidationMiddleware. |
 | [`isStandardSchema`](#isstandardschema) | `function` | Public | Type guard detecting objects implementing the Standard Schema v1 ('~standard') contract. |
 | [`RequestValidationOptions`](#requestvalidationoptions) | `interface` | Public | Configuration object specifying optional validators for body, query, params, and headers in createValidationMiddleware. |
-| [`SchemaValidator`](#schemavalidator) | `type` | Public | Union of all schema and validator representations accepted across @rovixjs-internal/validation. |
+| [`SchemaValidator`](#schemavalidator) | `type` | Public | Union of all schema and validator representations accepted across @rovixjs/validation. |
 | [`StandardSchemaV1`](#standardschemav1) | `interface` | Public | Structural interface matching the Standard Schema v1 specification for third-party schema interoperability. |
 | [`StandardSchemaV1Issue`](#standardschemav1issue) | `interface` | Public | Issue entry shape returned inside a StandardSchemaV1Result failure. |
 | [`StandardSchemaV1Result`](#standardschemav1result) | `type` | Public | Result union returned by StandardSchemaV1['~standard'].validate(). |
@@ -43,7 +43,7 @@ Standard Schema v1 compiler, validation middleware, getValidatedData, and Valida
 
 ### `compileValidator`
 
-- **Import:** `import { compileValidator } from "@rovixjs-internal/validation";`
+- **Import:** `import { compileValidator } from "@rovixjs/validation";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Adapts a StandardSchemaV1, ValidationSchema, or ValidatorFunction into a uniform async validation function.
 - **Behavior & Lifecycle:** For StandardSchemaV1, awaits ~standard.validate and converts non-empty issues with normalized (string | number)[] paths and frozen issues array. For ValidationSchema, delegates directly to schema.validate(value). For ValidatorFunction, awaits fn(value) and catches thrown values into { success: false, issues: Object.freeze([{ message }]) }.
@@ -63,7 +63,7 @@ export declare function compileValidator<TOutput>(validator: SchemaValidator<unk
 **Example:**
 
 ```ts
-import { compileValidator } from "@rovixjs-internal/validation";
+import { compileValidator } from "@rovixjs/validation";
 
 const checkPositive = compileValidator<number>((raw) => {
   if (typeof raw !== "number" || raw <= 0) throw new Error("Must be > 0");
@@ -76,7 +76,7 @@ console.log(await checkPositive(5));
 
 ### `createValidationMiddleware`
 
-- **Import:** `import { createValidationMiddleware } from "@rovixjs-internal/validation";`
+- **Import:** `import { createValidationMiddleware } from "@rovixjs/validation";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Builds HTTP middleware that validates request body, query, params, and headers, storing frozen validated data on the context.
 - **Behavior & Lifecycle:** Compiles validators eagerly at setup. Resolves body via options.getBody(context), else context.body, else context.parseBody() if present. Parses context.queryString into a null-prototype object; defaults missing params/headers to null-prototype empty objects. Collects issues across all sections with path prefixes ('body', 'query', 'params', 'headers'), stores frozen ValidatedRequestData in a WeakMap, and assigns context.validated if context is unfrozen.
@@ -101,8 +101,8 @@ export declare function createValidationMiddleware<TContext extends {
 **Example:**
 
 ```ts
-import { createRouter } from "@rovixjs-internal/router";
-import { createValidationMiddleware, getValidatedData } from "@rovixjs-internal/validation";
+import { createRouter } from "@rovixjs/router";
+import { createValidationMiddleware, getValidatedData } from "@rovixjs/validation";
 
 const router = createRouter((routes) => {
   routes.post(
@@ -127,7 +127,7 @@ void router;
 
 ### `getValidatedData`
 
-- **Import:** `import { getValidatedData } from "@rovixjs-internal/validation";`
+- **Import:** `import { getValidatedData } from "@rovixjs/validation";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Retrieves validated request data attached to a context by createValidationMiddleware.
 - **Behavior & Lifecycle:** Works even when context is frozen because middleware always records the payload in a WeakMap.
@@ -147,7 +147,7 @@ export declare function getValidatedData<T = ValidatedRequestData>(context: obje
 **Example:**
 
 ```ts
-import { getValidatedData, type ValidatedContext } from "@rovixjs-internal/validation";
+import { getValidatedData, type ValidatedContext } from "@rovixjs/validation";
 
 function handler(ctx: ValidatedContext<unknown, { readonly params: { readonly id: string } }>) {
   const data = getValidatedData<{ readonly params: { readonly id: string } }>(ctx);
@@ -160,7 +160,7 @@ void handler;
 
 ### `isStandardSchema`
 
-- **Import:** `import { isStandardSchema } from "@rovixjs-internal/validation";`
+- **Import:** `import { isStandardSchema } from "@rovixjs/validation";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Type guard detecting objects implementing the Standard Schema v1 ('~standard') contract.
 - **Returns:** True when value is a non-null, non-array object whose '~standard' property is a non-null, non-array object with a function validate.
@@ -178,7 +178,7 @@ export declare function isStandardSchema(value: unknown): value is StandardSchem
 **Example:**
 
 ```ts
-import { isStandardSchema } from "@rovixjs-internal/validation";
+import { isStandardSchema } from "@rovixjs/validation";
 
 const check = isStandardSchema({ "~standard": { vendor: "custom", version: 1, validate: (v: unknown) => ({ value: v }) } });
 ```
@@ -187,7 +187,7 @@ const check = isStandardSchema({ "~standard": { vendor: "custom", version: 1, va
 
 ### `RequestValidationOptions`
 
-- **Import:** `import type { RequestValidationOptions } from "@rovixjs-internal/validation";`
+- **Import:** `import type { RequestValidationOptions } from "@rovixjs/validation";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Configuration object specifying optional validators for body, query, params, and headers in createValidationMiddleware.
 
@@ -215,9 +215,9 @@ export interface RequestValidationOptions<TBody = unknown, TQuery = unknown, TPa
 
 ### `SchemaValidator`
 
-- **Import:** `import type { SchemaValidator } from "@rovixjs-internal/validation";`
+- **Import:** `import type { SchemaValidator } from "@rovixjs/validation";`
 - **Kind:** `type` · **Stability:** Public · **Status:** Implemented
-- **Purpose:** Union of all schema and validator representations accepted across @rovixjs-internal/validation.
+- **Purpose:** Union of all schema and validator representations accepted across @rovixjs/validation.
 - **Behavior & Lifecycle:** Accepts StandardSchemaV1<TInput, TOutput>, ValidationSchema<TInput, TOutput>, or ValidatorFunction<TOutput>.
 
 ```ts
@@ -228,7 +228,7 @@ export type SchemaValidator<TInput = unknown, TOutput = TInput> = StandardSchema
 
 ### `StandardSchemaV1`
 
-- **Import:** `import type { StandardSchemaV1 } from "@rovixjs-internal/validation";`
+- **Import:** `import type { StandardSchemaV1 } from "@rovixjs/validation";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Structural interface matching the Standard Schema v1 specification for third-party schema interoperability.
 - **Behavior & Lifecycle:** Recognized at runtime via isStandardSchema().
@@ -253,7 +253,7 @@ export interface StandardSchemaV1<TInput = unknown, TOutput = TInput> {
 
 ### `StandardSchemaV1Issue`
 
-- **Import:** `import type { StandardSchemaV1Issue } from "@rovixjs-internal/validation";`
+- **Import:** `import type { StandardSchemaV1Issue } from "@rovixjs/validation";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Issue entry shape returned inside a StandardSchemaV1Result failure.
 
@@ -277,7 +277,7 @@ export interface StandardSchemaV1Issue {
 
 ### `StandardSchemaV1Result`
 
-- **Import:** `import type { StandardSchemaV1Result } from "@rovixjs-internal/validation";`
+- **Import:** `import type { StandardSchemaV1Result } from "@rovixjs/validation";`
 - **Kind:** `type` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Result union returned by StandardSchemaV1['~standard'].validate().
 - **Behavior & Lifecycle:** Either { value: T, issues?: undefined } on success or { issues: readonly StandardSchemaV1Issue[], value?: undefined } on failure.
@@ -296,7 +296,7 @@ export type StandardSchemaV1Result<T> = {
 
 ### `ValidatedContext`
 
-- **Import:** `import type { ValidatedContext } from "@rovixjs-internal/validation";`
+- **Import:** `import type { ValidatedContext } from "@rovixjs/validation";`
 - **Kind:** `type` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Type utility intersecting a context type with a readonly validated payload property.
 - **Behavior & Lifecycle:** Useful when contexts are mutable and assigned context.validated directly; frozen contexts should use getValidatedData().
@@ -311,7 +311,7 @@ export type ValidatedContext<TContext, TValidated> = TContext & {
 
 ### `ValidatedRequestData`
 
-- **Import:** `import type { ValidatedRequestData } from "@rovixjs-internal/validation";`
+- **Import:** `import type { ValidatedRequestData } from "@rovixjs/validation";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Frozen container object holding validated body, headers, params, and query sections produced by createValidationMiddleware.
 
@@ -337,7 +337,7 @@ export interface ValidatedRequestData<TBody = unknown, TQuery = unknown, TParams
 
 ### `validateRequest`
 
-- **Import:** `import { validateRequest } from "@rovixjs-internal/validation";`
+- **Import:** `import { validateRequest } from "@rovixjs/validation";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Standalone async helper validating an arbitrary value against any SchemaValidator.
 - **Behavior & Lifecycle:** Compiles validator via compileValidator and runs it once against value.
@@ -358,7 +358,7 @@ export declare function validateRequest<TOutput>(value: unknown, validator: Sche
 **Example:**
 
 ```ts
-import { ValidationError, validateRequest } from "@rovixjs-internal/validation";
+import { ValidationError, validateRequest } from "@rovixjs/validation";
 
 function parseName(raw: unknown): { readonly name: string } {
   const obj = raw as { readonly name?: unknown };
@@ -375,10 +375,10 @@ console.log(parsed.name);
 
 ### `ValidationError`
 
-- **Import:** `import { ValidationError } from "@rovixjs-internal/validation";`
+- **Import:** `import { ValidationError } from "@rovixjs/validation";`
 - **Kind:** `class` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** HTTP 400 BadRequestError subclass thrown on validation failure with frozen structured issue details.
-- **Behavior & Lifecycle:** Extends @rovixjs-internal/http BadRequestError with statusCode=400, code='ROVIX_VALIDATION_ERROR', expose=true, title='Bad Request', and name='ValidationError'.
+- **Behavior & Lifecycle:** Extends @rovixjs/http BadRequestError with statusCode=400, code='ROVIX_VALIDATION_ERROR', expose=true, title='Bad Request', and name='ValidationError'.
 
 ```ts
 export declare class ValidationError extends BadRequestError {
@@ -403,7 +403,7 @@ export declare class ValidationError extends BadRequestError {
 **Example:**
 
 ```ts
-import { ValidationError } from "@rovixjs-internal/validation";
+import { ValidationError } from "@rovixjs/validation";
 
 const err = new ValidationError([{ message: "Invalid email", path: ["email"] }]);
 console.log(err.statusCode, err.issues.length);
@@ -413,7 +413,7 @@ console.log(err.statusCode, err.issues.length);
 
 ### `ValidationIssue`
 
-- **Import:** `import type { ValidationIssue } from "@rovixjs-internal/validation";`
+- **Import:** `import type { ValidationIssue } from "@rovixjs/validation";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Normalized validation error item attached to failed ValidationResult objects and ValidationError.issues.
 
@@ -437,7 +437,7 @@ export interface ValidationIssue {
 
 ### `ValidationResult`
 
-- **Import:** `import type { ValidationResult } from "@rovixjs-internal/validation";`
+- **Import:** `import type { ValidationResult } from "@rovixjs/validation";`
 - **Kind:** `type` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Discriminated result union returned by ValidationSchema.validate() and compileValidator().
 - **Behavior & Lifecycle:** { success: true, data: T } when valid, or { success: false, issues: readonly ValidationIssue[] } when invalid.
@@ -458,7 +458,7 @@ export type ValidationResult<T> = {
 
 ### `ValidationSchema`
 
-- **Import:** `import type { ValidationSchema } from "@rovixjs-internal/validation";`
+- **Import:** `import type { ValidationSchema } from "@rovixjs/validation";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Native RovixJS schema object interface exposing a validate() method.
 
@@ -478,7 +478,7 @@ export interface ValidationSchema<TInput = unknown, TOutput = TInput> {
 
 ### `ValidatorFunction`
 
-- **Import:** `import type { ValidatorFunction } from "@rovixjs-internal/validation";`
+- **Import:** `import type { ValidatorFunction } from "@rovixjs/validation";`
 - **Kind:** `type` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Simple function validator signature returning parsed output or throwing on invalid input.
 - **Behavior & Lifecycle:** Wrapped by compileValidator so thrown Errors become a failed ValidationResult with a single issue.
@@ -491,7 +491,7 @@ export type ValidatorFunction<TOutput> = (value: unknown) => Promise<TOutput> | 
 
 ---
 
-## `@rovixjs-internal/security`
+## `@rovixjs/security`
 
 Defense-in-depth securityPreset, CSP/HSTS headers, CORS, CSRF, rate limiting, and proxy trust utilities. Total AST-verified exports: **31** (**31** canonical, **0** re-exports).
 
@@ -506,7 +506,7 @@ Defense-in-depth securityPreset, CSP/HSTS headers, CORS, CSRF, rate limiting, an
 | [`csrf`](#csrf) | `function` | Public | Creates Double Submit Cookie CSRF middleware using constant-time token comparison and automatic cookie issuance. |
 | [`CsrfCookieOptions`](#csrfcookieoptions) | `interface` | Public | Cookie attribute configuration for the CSRF token cookie issued by csrf(). |
 | [`CsrfOptions`](#csrfoptions) | `interface` | Public | Configuration object for csrf() middleware. |
-| [`defaultMaxBodyBytes`](#defaultmaxbodybytes) | `const` | Public | Default maximum request body size in bytes (1048576 / 1 MiB) re-exported from @rovixjs-internal/http. |
+| [`defaultMaxBodyBytes`](#defaultmaxbodybytes) | `const` | Public | Default maximum request body size in bytes (1048576 / 1 MiB) re-exported from @rovixjs/http. |
 | [`defaultSecurityHeaders`](#defaultsecurityheaders) | `const` | Public | Precomputed frozen header record returned by compileSecurityHeaders({}). |
 | [`generateCsrfToken`](#generatecsrftoken) | `function` | Public | Generates a cryptographically random CSRF token string. |
 | [`MemoryRateLimitStore`](#memoryratelimitstore) | `class` | Public | In-memory fixed-window RateLimitStore implementation with periodic unref'd expiration sweeps. |
@@ -531,7 +531,7 @@ Defense-in-depth securityPreset, CSP/HSTS headers, CORS, CSRF, rate limiting, an
 
 ### `compileProxyTrust`
 
-- **Import:** `import { compileProxyTrust } from "@rovixjs-internal/security";`
+- **Import:** `import { compileProxyTrust } from "@rovixjs/security";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Compiles a ProxyTrustConfig into a synchronous IP predicate function.
 - **Behavior & Lifecycle:** Booleans return constant predicates; functions are returned as-is; numbers return () => true (hop count handled in resolveClientIp); string arrays normalize '::ffff:' prefixes, strip IPv4 port suffixes, match '127.0.0.1' against '::1', and evaluate IPv4 CIDR masks; other values return () => false.
@@ -551,7 +551,7 @@ export declare function compileProxyTrust(config?: ProxyTrustConfig): (ip: strin
 
 ```ts
 import { Readable } from "node:stream";
-import { compileProxyTrust, resolveClientIp } from "@rovixjs-internal/security";
+import { compileProxyTrust, resolveClientIp } from "@rovixjs/security";
 
 const trustMatcher = compileProxyTrust(["127.0.0.1", "10.0.0.0/8"]);
 const req = {
@@ -570,7 +570,7 @@ console.log(ip);
 
 ### `compileSecurityHeaders`
 
-- **Import:** `import { compileSecurityHeaders } from "@rovixjs-internal/security";`
+- **Import:** `import { compileSecurityHeaders } from "@rovixjs/security";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Compiles SecurityHeadersOptions into a frozen map of lowercase security header names and values.
 - **Behavior & Lifecycle:** Emits 9 default headers (nosniff, DENY, no-referrer, COOP same-origin, CORP same-origin, origin-agent-cluster ?1, dns-prefetch off, download noopen, permitted-cross-domain none) unless set to false. COEP, HSTS, and CSP are only emitted when explicitly configured (not undefined or false).
@@ -589,7 +589,7 @@ export declare function compileSecurityHeaders(options?: SecurityHeadersOptions)
 **Example:**
 
 ```ts
-import { compileSecurityHeaders } from "@rovixjs-internal/security";
+import { compileSecurityHeaders } from "@rovixjs/security";
 
 const headers = compileSecurityHeaders({ xContentTypeOptions: "nosniff", frameOptions: "DENY" });
 ```
@@ -598,7 +598,7 @@ const headers = compileSecurityHeaders({ xContentTypeOptions: "nosniff", frameOp
 
 ### `ContentSecurityPolicyOptions`
 
-- **Import:** `import type { ContentSecurityPolicyOptions } from "@rovixjs-internal/security";`
+- **Import:** `import type { ContentSecurityPolicyOptions } from "@rovixjs/security";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Options configuring Content-Security-Policy or Report-Only header directives.
 - **Behavior & Lifecycle:** Empty directive source arrays emit the bare directive name without trailing space.
@@ -621,7 +621,7 @@ export interface ContentSecurityPolicyOptions {
 
 ### `cors`
 
-- **Import:** `import { cors } from "@rovixjs-internal/security";`
+- **Import:** `import { cors } from "@rovixjs/security";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Creates CORS middleware enforcing origin checks, handling OPTIONS preflight responses, and attaching Access-Control headers to responses and HttpErrors.
 - **Behavior & Lifecycle:** Extracts HttpRequest from context.request or context; passes through untouched when request, non-empty Origin header, or origin match is absent. Reflects requestOrigin unless origin is '*' with credentials=false; sets Vary: Origin (deduplicated) when not '*'. On OPTIONS preflight with access-control-request-method, short-circuits with 204 (reflecting access-control-request-headers if allowedHeaders is unset). On downstream HttpError, mutates error headers via cause.withHeaders() and rethrows.
@@ -641,8 +641,8 @@ export declare function cors<TContext>(options?: CorsOptions): HttpMiddleware<TC
 **Example:**
 
 ```ts
-import { createRouter } from "@rovixjs-internal/router";
-import { cors } from "@rovixjs-internal/security";
+import { createRouter } from "@rovixjs/router";
+import { cors } from "@rovixjs/security";
 
 const router = createRouter((r) => {
   r.use(cors({ origin: ["https://example.com"], credentials: true }));
@@ -654,7 +654,7 @@ void router;
 
 ### `CorsOptions`
 
-- **Import:** `import type { CorsOptions } from "@rovixjs-internal/security";`
+- **Import:** `import type { CorsOptions } from "@rovixjs/security";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Options object configuring allowed origins, methods, headers, credentials, and preflight cache age for cors().
 
@@ -684,7 +684,7 @@ export interface CorsOptions {
 
 ### `CorsOrigin`
 
-- **Import:** `import type { CorsOrigin } from "@rovixjs-internal/security";`
+- **Import:** `import type { CorsOrigin } from "@rovixjs/security";`
 - **Kind:** `type` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Allowed origin specification type supporting booleans, exact strings, string lists, RegExp, or async/sync predicates.
 - **Behavior & Lifecycle:** true and '*' match any non-empty Origin; false rejects all; predicates receive the trimmed request Origin header.
@@ -697,7 +697,7 @@ export type CorsOrigin = boolean | string | readonly string[] | RegExp | ((origi
 
 ### `csrf`
 
-- **Import:** `import { csrf } from "@rovixjs-internal/security";`
+- **Import:** `import { csrf } from "@rovixjs/security";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Creates Double Submit Cookie CSRF middleware using constant-time token comparison and automatic cookie issuance.
 - **Behavior & Lifecycle:** Extracts HttpRequest from context.request or context. Parses Cookie header; if cookieToken is missing/blank, generates one via generateCsrfToken(). For methods outside ignoredMethods, extracts submitted token from options.getToken(context) or trimmed x-csrf-token/x-xsrf-token header and compares UTF-8 buffers with timingSafeEqual. Appends Set-Cookie onto the frozen response only when a new token was generated and next() resolves.
@@ -717,8 +717,8 @@ export declare function csrf<TContext>(options?: CsrfOptions): HttpMiddleware<TC
 **Example:**
 
 ```ts
-import { createRouter } from "@rovixjs-internal/router";
-import { csrf, generateCsrfToken } from "@rovixjs-internal/security";
+import { createRouter } from "@rovixjs/router";
+import { csrf, generateCsrfToken } from "@rovixjs/security";
 
 const token = generateCsrfToken();
 const router = createRouter((r) => {
@@ -732,7 +732,7 @@ void router;
 
 ### `CsrfCookieOptions`
 
-- **Import:** `import type { CsrfCookieOptions } from "@rovixjs-internal/security";`
+- **Import:** `import type { CsrfCookieOptions } from "@rovixjs/security";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Cookie attribute configuration for the CSRF token cookie issued by csrf().
 
@@ -764,7 +764,7 @@ export interface CsrfCookieOptions {
 
 ### `CsrfOptions`
 
-- **Import:** `import type { CsrfOptions } from "@rovixjs-internal/security";`
+- **Import:** `import type { CsrfOptions } from "@rovixjs/security";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Configuration object for csrf() middleware.
 
@@ -788,9 +788,9 @@ export interface CsrfOptions {
 
 ### `defaultMaxBodyBytes`
 
-- **Import:** `import { defaultMaxBodyBytes } from "@rovixjs-internal/security";`
+- **Import:** `import { defaultMaxBodyBytes } from "@rovixjs/security";`
 - **Kind:** `const` · **Stability:** Public · **Status:** Implemented
-- **Purpose:** Default maximum request body size in bytes (1048576 / 1 MiB) re-exported from @rovixjs-internal/http.
+- **Purpose:** Default maximum request body size in bytes (1048576 / 1 MiB) re-exported from @rovixjs/http.
 - **Behavior & Lifecycle:** Equals DEFAULT_MAX_BODY_BYTES (1_048_576).
 
 ```ts
@@ -801,7 +801,7 @@ export declare const defaultMaxBodyBytes = 1048576;
 
 ### `defaultSecurityHeaders`
 
-- **Import:** `import { defaultSecurityHeaders } from "@rovixjs-internal/security";`
+- **Import:** `import { defaultSecurityHeaders } from "@rovixjs/security";`
 - **Kind:** `const` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Precomputed frozen header record returned by compileSecurityHeaders({}).
 - **Behavior & Lifecycle:** Contains the 9 default security headers and excludes opt-in COEP, HSTS, and CSP headers.
@@ -814,7 +814,7 @@ export declare const defaultSecurityHeaders: Readonly<Record<string, string>>;
 
 ### `generateCsrfToken`
 
-- **Import:** `import { generateCsrfToken } from "@rovixjs-internal/security";`
+- **Import:** `import { generateCsrfToken } from "@rovixjs/security";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Generates a cryptographically random CSRF token string.
 - **Returns:** 64-character lowercase hex string created from crypto.randomBytes(32).
@@ -826,7 +826,7 @@ export declare function generateCsrfToken(): string;
 **Example:**
 
 ```ts
-import { generateCsrfToken } from "@rovixjs-internal/security";
+import { generateCsrfToken } from "@rovixjs/security";
 
 const csrfToken = generateCsrfToken();
 ```
@@ -835,7 +835,7 @@ const csrfToken = generateCsrfToken();
 
 ### `MemoryRateLimitStore`
 
-- **Import:** `import { MemoryRateLimitStore } from "@rovixjs-internal/security";`
+- **Import:** `import { MemoryRateLimitStore } from "@rovixjs/security";`
 - **Kind:** `class` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** In-memory fixed-window RateLimitStore implementation with periodic unref'd expiration sweeps.
 - **Behavior & Lifecycle:** Tracks per-key { count, resetTime } buckets reset when Date.now() >= resetTime. increment() computes isLimited = count > maxRequests and remaining = max(0, maxRequests - count); reset(key) deletes a bucket; dispose() clears the unref'd sweep timer and clears all buckets.
@@ -867,7 +867,7 @@ export declare class MemoryRateLimitStore implements RateLimitStore {
 **Example:**
 
 ```ts
-import { MemoryRateLimitStore } from "@rovixjs-internal/security";
+import { MemoryRateLimitStore } from "@rovixjs/security";
 
 const store = new MemoryRateLimitStore();
 const decision = store.increment("127.0.0.1", 60_000, 100);
@@ -878,7 +878,7 @@ store.dispose();
 
 ### `ProxyTrustConfig`
 
-- **Import:** `import type { ProxyTrustConfig } from "@rovixjs-internal/security";`
+- **Import:** `import type { ProxyTrustConfig } from "@rovixjs/security";`
 - **Kind:** `type` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Policy type defining how upstream reverse proxies are trusted for client IP and protocol extraction.
 - **Behavior & Lifecycle:** Accepts boolean, trusted hop count number, readonly string[] of IPs/IPv4 CIDRs, or (ip: string) => boolean predicate.
@@ -891,7 +891,7 @@ export type ProxyTrustConfig = boolean | number | readonly string[] | ((ip: stri
 
 ### `ProxyTrustOptions`
 
-- **Import:** `import type { ProxyTrustOptions } from "@rovixjs-internal/security";`
+- **Import:** `import type { ProxyTrustOptions } from "@rovixjs/security";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Shared option interface carrying an optional trustProxy policy.
 
@@ -911,7 +911,7 @@ export interface ProxyTrustOptions {
 
 ### `rateLimit`
 
-- **Import:** `import { rateLimit } from "@rovixjs-internal/security";`
+- **Import:** `import { rateLimit } from "@rovixjs/security";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Creates rate-limiting middleware tracking request counts per key and emitting standard RateLimit-* headers.
 - **Behavior & Lifecycle:** Checks skip(context) first; derives key from keyGenerator(context) or resolveClientIp(request, trustProxy) (defaulting to '127.0.0.1' if no request exists); increments store and converts resetMs via Math.ceil(resetMs / 1000). Sets ratelimit-limit, ratelimit-remaining, and ratelimit-reset.
@@ -931,8 +931,8 @@ export declare function rateLimit<TContext>(options?: RateLimitOptions<TContext>
 **Example:**
 
 ```ts
-import { createRouter } from "@rovixjs-internal/router";
-import { MemoryRateLimitStore, rateLimit } from "@rovixjs-internal/security";
+import { createRouter } from "@rovixjs/router";
+import { MemoryRateLimitStore, rateLimit } from "@rovixjs/security";
 
 const store = new MemoryRateLimitStore();
 const router = createRouter((r) => {
@@ -946,7 +946,7 @@ void router;
 
 ### `RateLimitOptions`
 
-- **Import:** `import type { RateLimitOptions } from "@rovixjs-internal/security";`
+- **Import:** `import type { RateLimitOptions } from "@rovixjs/security";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Configuration options for rateLimit() middleware.
 
@@ -978,7 +978,7 @@ export interface RateLimitOptions<TContext = unknown> {
 
 ### `RateLimitResult`
 
-- **Import:** `import type { RateLimitResult } from "@rovixjs-internal/security";`
+- **Import:** `import type { RateLimitResult } from "@rovixjs/security";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Decision payload returned by RateLimitStore.increment() describing remaining quota and reset timing.
 
@@ -1004,7 +1004,7 @@ export interface RateLimitResult {
 
 ### `RateLimitStore`
 
-- **Import:** `import type { RateLimitStore } from "@rovixjs-internal/security";`
+- **Import:** `import type { RateLimitStore } from "@rovixjs/security";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Pluggable persistence contract enabling in-memory or distributed backends for rateLimit().
 
@@ -1028,10 +1028,10 @@ export interface RateLimitStore {
 
 ### `readBody`
 
-- **Import:** `import { readBody } from "@rovixjs-internal/security";`
+- **Import:** `import { readBody } from "@rovixjs/security";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Streams and caches a bounded request body Buffer, failing immediately if maxBytes is exceeded or the request aborts.
-- **Behavior & Lifecycle:** Delegates to @rovixjs-internal/http readBodyBuffer, caching the Buffer and in-flight promise per request in a WeakMap and checking content-length plus cumulative chunk bytes.
+- **Behavior & Lifecycle:** Delegates to @rovixjs/http readBodyBuffer, caching the Buffer and in-flight promise per request in a WeakMap and checking content-length plus cumulative chunk bytes.
 - **Returns:** Promise<Buffer> containing the request body.
 - **Errors & Edge Cases:** Throws PayloadTooLargeError (ROVIX_BODY_TOO_LARGE) when exceeding maxBytes and RequestTimeoutError (ROVIX_REQUEST_ABORTED) if request.signal.aborted is true.
 
@@ -1050,7 +1050,7 @@ export declare function readBody(request: HttpRequest, options?: ReadBodyOptions
 
 ### `ReadBodyOptions`
 
-- **Import:** `import type { ReadBodyOptions } from "@rovixjs-internal/security";`
+- **Import:** `import type { ReadBodyOptions } from "@rovixjs/security";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Options configuring the maximum byte limit when reading request bodies.
 
@@ -1070,10 +1070,10 @@ export interface ReadBodyOptions {
 
 ### `readJsonBody`
 
-- **Import:** `import { readJsonBody } from "@rovixjs-internal/security";`
+- **Import:** `import { readJsonBody } from "@rovixjs/security";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Reads, parses, and prototype-pollution-sanitizes a bounded JSON request body.
-- **Behavior & Lifecycle:** Delegates to @rovixjs-internal/http readJsonBody, caching the parsed JSON result per request.
+- **Behavior & Lifecycle:** Delegates to @rovixjs/http readJsonBody, caching the parsed JSON result per request.
 - **Returns:** Promise<T> containing parsed JSON with '__proto__', 'constructor', and 'prototype' keys stripped into null-prototype objects.
 - **Errors & Edge Cases:** Throws PayloadTooLargeError (ROVIX_BODY_TOO_LARGE), RequestTimeoutError (ROVIX_REQUEST_ABORTED), or BadRequestError (ROVIX_UNSUPPORTED_ENCODING, ROVIX_BODY_EMPTY on blank body, ROVIX_INVALID_JSON on syntax error).
 
@@ -1092,10 +1092,10 @@ export declare function readJsonBody<T = unknown>(request: HttpRequest, options?
 
 ### `readTextBody`
 
-- **Import:** `import { readTextBody } from "@rovixjs-internal/security";`
+- **Import:** `import { readTextBody } from "@rovixjs/security";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Reads and decodes a bounded request body string using explicit or Content-Type charset encoding.
-- **Behavior & Lifecycle:** Delegates to @rovixjs-internal/http readTextBody, validating encoding against supported Node encodings.
+- **Behavior & Lifecycle:** Delegates to @rovixjs/http readTextBody, validating encoding against supported Node encodings.
 - **Returns:** Promise<string> (empty string when body length is 0).
 - **Errors & Edge Cases:** Throws PayloadTooLargeError (ROVIX_BODY_TOO_LARGE), RequestTimeoutError (ROVIX_REQUEST_ABORTED), or BadRequestError (ROVIX_UNSUPPORTED_ENCODING).
 
@@ -1116,7 +1116,7 @@ export declare function readTextBody(request: HttpRequest, options?: ReadBodyOpt
 
 ### `requestTimeout`
 
-- **Import:** `import { requestTimeout } from "@rovixjs-internal/security";`
+- **Import:** `import { requestTimeout } from "@rovixjs/security";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Creates middleware enforcing a maximum execution duration for downstream handlers.
 - **Behavior & Lifecycle:** Schedules an unref'd setTimeout per invocation, races it against next(), and clears the timer in finally. Does not abort request.signal.
@@ -1136,8 +1136,8 @@ export declare function requestTimeout<TContext>(timeoutMs: number): HttpMiddlew
 **Example:**
 
 ```ts
-import { createRouter } from "@rovixjs-internal/router";
-import { requestTimeout } from "@rovixjs-internal/security";
+import { createRouter } from "@rovixjs/router";
+import { requestTimeout } from "@rovixjs/security";
 
 const router = createRouter((r) => {
   r.use(requestTimeout(5_000));
@@ -1149,7 +1149,7 @@ void router;
 
 ### `resolveClientIp`
 
-- **Import:** `import { resolveClientIp } from "@rovixjs-internal/security";`
+- **Import:** `import { resolveClientIp } from "@rovixjs/security";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Resolves the client IP address from socket metadata and X-Forwarded-For according to a ProxyTrustConfig.
 - **Behavior & Lifecycle:** Returns raw socket IP directly when trustConfig is false or x-forwarded-for is missing/blank. When trustConfig is true, returns the leftmost hop; when a number n, steps back Math.max(1, n) hops from the right; when a predicate or IP/CIDR list, verifies socket IP is trusted and walks hops right-to-left returning the first untrusted hop (or hops[0] if all are trusted).
@@ -1169,8 +1169,8 @@ export declare function resolveClientIp(request: HttpRequest, trustConfig?: Prox
 **Example:**
 
 ```ts
-import { resolveClientIp, type ProxyTrustConfig } from "@rovixjs-internal/security";
-import type { HttpRequest } from "@rovixjs-internal/http";
+import { resolveClientIp, type ProxyTrustConfig } from "@rovixjs/security";
+import type { HttpRequest } from "@rovixjs/http";
 
 function getIp(req: HttpRequest, trust: ProxyTrustConfig): string {
   return resolveClientIp(req, trust);
@@ -1181,7 +1181,7 @@ function getIp(req: HttpRequest, trust: ProxyTrustConfig): string {
 
 ### `resolveClientProtocol`
 
-- **Import:** `import { resolveClientProtocol } from "@rovixjs-internal/security";`
+- **Import:** `import { resolveClientProtocol } from "@rovixjs/security";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Resolves the client protocol ('http' or 'https') from X-Forwarded-Proto when trusted or socket encryption state.
 - **Behavior & Lifecycle:** When trustConfig !== false (including numeric 0 or empty array), parses the first comma-separated x-forwarded-proto token case-insensitively if 'http' or 'https'; otherwise returns 'https' iff request.raw.socket.encrypted === true, else 'http'.
@@ -1201,8 +1201,8 @@ export declare function resolveClientProtocol(request: HttpRequest, trustConfig?
 **Example:**
 
 ```ts
-import { resolveClientProtocol, type ProxyTrustConfig } from "@rovixjs-internal/security";
-import type { HttpRequest } from "@rovixjs-internal/http";
+import { resolveClientProtocol, type ProxyTrustConfig } from "@rovixjs/security";
+import type { HttpRequest } from "@rovixjs/http";
 
 function getScheme(req: HttpRequest, trust: ProxyTrustConfig): "http" | "https" {
   return resolveClientProtocol(req, trust);
@@ -1213,7 +1213,7 @@ function getScheme(req: HttpRequest, trust: ProxyTrustConfig): "http" | "https" 
 
 ### `securityHeaders`
 
-- **Import:** `import { securityHeaders } from "@rovixjs-internal/security";`
+- **Import:** `import { securityHeaders } from "@rovixjs/security";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Creates middleware that injects precompiled security headers onto responses and unwinds them onto thrown HttpErrors.
 - **Behavior & Lifecycle:** Precompiles headers once at creation. Existing response.headers override compiled defaults on normal returns; on downstream HttpError, attaches compiled headers via cause.withHeaders(compiled) and rethrows.
@@ -1233,8 +1233,8 @@ export declare function securityHeaders<TContext>(options?: SecurityHeadersOptio
 **Example:**
 
 ```ts
-import { createRouter } from "@rovixjs-internal/router";
-import { securityHeaders } from "@rovixjs-internal/security";
+import { createRouter } from "@rovixjs/router";
+import { securityHeaders } from "@rovixjs/security";
 
 const router = createRouter((r) => {
   r.use(securityHeaders({ frameOptions: "DENY", xContentTypeOptions: "nosniff" }));
@@ -1246,7 +1246,7 @@ void router;
 
 ### `SecurityHeadersOptions`
 
-- **Import:** `import type { SecurityHeadersOptions } from "@rovixjs-internal/security";`
+- **Import:** `import type { SecurityHeadersOptions } from "@rovixjs/security";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Configuration options controlling each HTTP security header emitted by compileSecurityHeaders and securityHeaders.
 
@@ -1288,7 +1288,7 @@ export interface SecurityHeadersOptions {
 
 ### `securityPreset`
 
-- **Import:** `import { securityPreset } from "@rovixjs-internal/security";`
+- **Import:** `import { securityPreset } from "@rovixjs/security";`
 - **Kind:** `function` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Composes securityHeaders, optional cors, and optional rateLimit into a single security middleware.
 - **Returns:** HttpMiddleware<TContext> running enabled middleware in order [securityHeaders, cors, rateLimit] via composeMiddleware.
@@ -1307,8 +1307,8 @@ export declare function securityPreset<TContext>(options?: SecurityPresetOptions
 **Example:**
 
 ```ts
-import { createNodeHttpApplication } from "@rovixjs-internal/node";
-import { securityPreset } from "@rovixjs-internal/security";
+import { createNodeHttpApplication } from "@rovixjs/node";
+import { securityPreset } from "@rovixjs/security";
 
 const app = createNodeHttpApplication();
 app.use(securityPreset({
@@ -1321,7 +1321,7 @@ app.use(securityPreset({
 
 ### `SecurityPresetOptions`
 
-- **Import:** `import type { SecurityPresetOptions } from "@rovixjs-internal/security";`
+- **Import:** `import type { SecurityPresetOptions } from "@rovixjs/security";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Options object enabling, configuring, or disabling headers, CORS, and rate limiting in securityPreset().
 
@@ -1345,7 +1345,7 @@ export interface SecurityPresetOptions<TContext = unknown> {
 
 ### `StrictTransportSecurityOptions`
 
-- **Import:** `import type { StrictTransportSecurityOptions } from "@rovixjs-internal/security";`
+- **Import:** `import type { StrictTransportSecurityOptions } from "@rovixjs/security";`
 - **Kind:** `interface` · **Stability:** Public · **Status:** Implemented
 - **Purpose:** Options configuring the Strict-Transport-Security (HSTS) response header.
 

@@ -61,8 +61,8 @@ const doc: DocItem = {
       "level": 2
     },
     {
-      "id": "createapplication-@rovixjs-internalnode",
-      "text": "`createApplication` (`@rovixjs-internal/node`)",
+      "id": "createapplication-@rovixjsnode",
+      "text": "`createApplication` (`@rovixjs/node`)",
       "level": 3
     },
     {
@@ -162,7 +162,7 @@ const doc: DocItem = {
     {
       "callout": {
         "type": "note",
-        "text": "**Workspace Package Imports**: Runnable examples on this documentation site use `@rovixjs-internal/*` imports (matching local workspace packages and the default `create-rovixjs` scope). See [Package Identity & Status](/docs/package-identity) for how `@rovixjs-internal/*` maps to the planned public `@rovixjs/*` scope."
+        "text": "**Workspace Package Imports**: Runnable examples on this documentation site use `@rovixjs/*` imports (matching local workspace packages and the default `create-rovixjs` scope). See [Package Identity & Status](/docs/package-identity) for how `@rovixjs/*` maps to the planned public `@rovixjs/*` scope."
       }
     },
     {
@@ -171,7 +171,7 @@ const doc: DocItem = {
       "code": {
         "id": "getting-started-code-1",
         "language": "text",
-        "content": "  Node.js Socket (IncomingMessage / ServerResponse)\n         │\n         ▼\n  @rovixjs-internal/node   ──  Normalizes HTTP requests, manages listen/close, catches errors as RFC 7807 JSON\n         │\n         ▼\n  @rovixjs-internal/router ──  Matches routes in a precompiled radix trie and builds frozen RouteContext\n         │\n         ▼\n  Your Handler / Feature   ──  Reads params/query/body and returns HttpResponse (ctx.json, ctx.text, etc.)",
+        "content": "  Node.js Socket (IncomingMessage / ServerResponse)\n         │\n         ▼\n  @rovixjs/node   ──  Normalizes HTTP requests, manages listen/close, catches errors as RFC 7807 JSON\n         │\n         ▼\n  @rovixjs/router ──  Matches routes in a precompiled radix trie and builds frozen RouteContext\n         │\n         ▼\n  Your Handler / Feature   ──  Reads params/query/body and returns HttpResponse (ctx.json, ctx.text, etc.)",
         "executable": false,
         "verificationType": "none",
         "skipReason": "non-code-artifact",
@@ -208,7 +208,7 @@ const doc: DocItem = {
       "code": {
         "id": "getting-started-code-2",
         "language": "bash",
-        "content": "node /path/to/rovixjs/packages/create-rovixjs/bin/create-rovixjs.js hello-rovix \\\n  --starter minimal \\\n  --skip-install \\\n  --package-scope @rovixjs-internal \\\n  --yes",
+        "content": "node /path/to/rovixjs/packages/create-rovixjs/bin/create-rovixjs.js hello-rovix \\\n  --starter minimal \\\n  --skip-install \\\n  --package-scope @rovixjs \\\n  --yes",
         "executable": false,
         "verificationType": "cli",
         "verificationNotes": "Verified against live CLI parser, execution, and help output"
@@ -220,7 +220,7 @@ const doc: DocItem = {
     {
       "title": "Minimal HTTP Server in TypeScript",
       "headingLevel": 3,
-      "text": "You can also create a standalone server in one TypeScript file using `createApplication` (an alias of `createNodeHttpApplication`) from `@rovixjs-internal/node`:"
+      "text": "You can also create a standalone server in one TypeScript file using `createApplication` (an alias of `createNodeHttpApplication`) from `@rovixjs/node`:"
     },
     {
       "text": "**File:** `src/quick-start.ts`",
@@ -228,7 +228,7 @@ const doc: DocItem = {
         "id": "getting-started-code-3",
         "language": "typescript",
         "filename": "src/quick-start.ts",
-        "content": "import { createApplication } from \"@rovixjs-internal/node\";\n\nconst app = createApplication({\n  bodyParser: true,\n});\n\napp.get(\"/hello\", (ctx) => {\n  return ctx.json({\n    framework: \"RovixJS\",\n    message: \"Hello from your first RovixJS endpoint!\",\n  });\n});\n\napp.get(\"/users/:id\", (ctx) => {\n  const userId = ctx.getParam(\"id\");\n  const role = ctx.getQuery(\"role\") ?? \"member\";\n  return ctx.json({ userId, role });\n});\n\nconst address = await app.listen(3000, \"127.0.0.1\");\nconsole.log(`Server running at http://${address.host}:${String(address.port)}`);\n\n// Attach explicit OS shutdown handlers in server entry points\nconst shutdown = async (): Promise<void> => {\n  await app.shutdown();\n};\nprocess.once(\"SIGINT\", () => void shutdown());\nprocess.once(\"SIGTERM\", () => void shutdown());",
+        "content": "import { createApplication } from \"@rovixjs/node\";\n\nconst app = createApplication({\n  bodyParser: true,\n});\n\napp.get(\"/hello\", (ctx) => {\n  return ctx.json({\n    framework: \"RovixJS\",\n    message: \"Hello from your first RovixJS endpoint!\",\n  });\n});\n\napp.get(\"/users/:id\", (ctx) => {\n  const userId = ctx.getParam(\"id\");\n  const role = ctx.getQuery(\"role\") ?? \"member\";\n  return ctx.json({ userId, role });\n});\n\nconst address = await app.listen(3000, \"127.0.0.1\");\nconsole.log(`Server running at http://${address.host}:${String(address.port)}`);\n\n// Attach explicit OS shutdown handlers in server entry points\nconst shutdown = async (): Promise<void> => {\n  await app.shutdown();\n};\nprocess.once(\"SIGINT\", () => void shutdown());\nprocess.once(\"SIGTERM\", () => void shutdown());",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -285,13 +285,13 @@ const doc: DocItem = {
         ],
         "rows": [
           [
-            "`@rovixjs-internal/node`",
+            "`@rovixjs/node`",
             "`createApplication` (`createNodeHttpApplication`)",
             "**Yes** (`listen`)",
             "No (defaults provided)"
           ],
           [
-            "`@rovixjs-internal/core`",
+            "`@rovixjs/core`",
             "`createApplication`",
             "No (engine-free)",
             "**Yes**"
@@ -300,10 +300,10 @@ const doc: DocItem = {
       }
     },
     {
-      "text": "For HTTP web APIs and REST services, import `createApplication` from `@rovixjs-internal/node`."
+      "text": "For HTTP web APIs and REST services, import `createApplication` from `@rovixjs/node`."
     },
     {
-      "title": "`createApplication` (`@rovixjs-internal/node`)",
+      "title": "`createApplication` (`@rovixjs/node`)",
       "headingLevel": 3,
       "text": "Creates a Node.js HTTP application combining Core lifecycle/DI ownership, precompiled routing, RFC 7807 error handling, and graceful socket drain.",
       "code": {
@@ -325,7 +325,7 @@ const doc: DocItem = {
         "`features` (`readonly FeatureDefinition[]`, optional): Feature modules providing scoped DI services and feature routes.",
         "`providers` (`readonly (ClassConstructor | ProviderDefinition)[]`, optional): Top-level DI providers.",
         "`routes` (`(routes: RouteRegistry<NodeHttpRequest>) => void`, optional): Declarative route callback executed prior to compilation.",
-        "`observability` (`RouteMiddleware | HttpMiddleware`, optional): Telemetry middleware returned by `observability()` from `@rovixjs-internal/observability`.",
+        "`observability` (`RouteMiddleware | HttpMiddleware`, optional): Telemetry middleware returned by `observability()` from `@rovixjs/observability`.",
         "`rollbackTimeoutMs` (`number`, default: `10_000`): Bounded startup failure rollback timeout in milliseconds.",
         "`shutdownTimeoutMs` (`number`, default: `10_000`): Graceful shutdown deadline in milliseconds.",
         "**Returns**: Frozen `NodeHttpApplication<T>` instance exposing fluent route registration (`get`, `post`, `put`, `patch`, `delete`, `group`, `use`, `controller`), lifecycle methods (`initialize`, `listen`, `shutdown`, `close`), state accessors (`app.state`, `app.server.state`), and in-memory request dispatch (`app.handle`)."
@@ -339,7 +339,7 @@ const doc: DocItem = {
             "`features` (`readonly FeatureDefinition[]`, optional): Feature modules providing scoped DI services and feature routes.",
             "`providers` (`readonly (ClassConstructor | ProviderDefinition)[]`, optional): Top-level DI providers.",
             "`routes` (`(routes: RouteRegistry<NodeHttpRequest>) => void`, optional): Declarative route callback executed prior to compilation.",
-            "`observability` (`RouteMiddleware | HttpMiddleware`, optional): Telemetry middleware returned by `observability()` from `@rovixjs-internal/observability`.",
+            "`observability` (`RouteMiddleware | HttpMiddleware`, optional): Telemetry middleware returned by `observability()` from `@rovixjs/observability`.",
             "`rollbackTimeoutMs` (`number`, default: `10_000`): Bounded startup failure rollback timeout in milliseconds.",
             "`shutdownTimeoutMs` (`number`, default: `10_000`): Graceful shutdown deadline in milliseconds."
           ]
@@ -365,14 +365,14 @@ const doc: DocItem = {
         "id": "getting-started-code-8",
         "language": "typescript",
         "filename": "src/echo-app.ts",
-        "content": "import { BadRequestError, createApplication } from \"@rovixjs-internal/node\";\n\ninterface GreetingInput {\n  readonly name?: unknown;\n  readonly uppercase?: unknown;\n}\n\nexport function buildEchoApp() {\n  const app = createApplication({ bodyParser: true });\n\n  app.post(\"/api/echo/:channel\", async (ctx) => {\n    const channel = ctx.getParam(\"channel\") ?? \"general\";\n    const format = ctx.getQuery(\"format\") ?? \"json\";\n    const payload = await ctx.readJson<GreetingInput>();\n\n    if (typeof payload?.name !== \"string\" || payload.name.trim().length === 0) {\n      throw new BadRequestError(\"Field 'name' must be a non-empty string.\");\n    }\n\n    const rawGreeting = `Hello, ${payload.name.trim()} on #${channel}!`;\n    const message = payload.uppercase === true ? rawGreeting.toUpperCase() : rawGreeting;\n\n    if (format === \"text\") {\n      return ctx.text(message, 200);\n    }\n\n    return ctx.json({ channel, message }, 201);\n  });\n\n  return app;\n}",
+        "content": "import { BadRequestError, createApplication } from \"@rovixjs/node\";\n\ninterface GreetingInput {\n  readonly name?: unknown;\n  readonly uppercase?: unknown;\n}\n\nexport function buildEchoApp() {\n  const app = createApplication({ bodyParser: true });\n\n  app.post(\"/api/echo/:channel\", async (ctx) => {\n    const channel = ctx.getParam(\"channel\") ?? \"general\";\n    const format = ctx.getQuery(\"format\") ?? \"json\";\n    const payload = await ctx.readJson<GreetingInput>();\n\n    if (typeof payload?.name !== \"string\" || payload.name.trim().length === 0) {\n      throw new BadRequestError(\"Field 'name' must be a non-empty string.\");\n    }\n\n    const rawGreeting = `Hello, ${payload.name.trim()} on #${channel}!`;\n    const message = payload.uppercase === true ? rawGreeting.toUpperCase() : rawGreeting;\n\n    if (format === \"text\") {\n      return ctx.text(message, 200);\n    }\n\n    return ctx.json({ channel, message }, 201);\n  });\n\n  return app;\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
       }
     },
     {
-      "text": "Throwing `BadRequestError` is automatically caught by `@rovixjs-internal/node`'s default `createHttpErrorHandler` and formatted as RFC 7807 `application/problem+json` with status `400`."
+      "text": "Throwing `BadRequestError` is automatically caught by `@rovixjs/node`'s default `createHttpErrorHandler` and formatted as RFC 7807 `application/problem+json` with status `400`."
     },
     {
       "title": "6. Practice: Progressive Exercises",
@@ -450,7 +450,7 @@ const doc: DocItem = {
               "id": "getting-started-code-9",
               "language": "typescript",
               "filename": "src/exercises/ex1-status.ts",
-              "content": "import { createApplication } from \"@rovixjs-internal/node\";\n\nconst app = createApplication();\n\napp.get(\"/ping\", (ctx) => ctx.text(\"pong\"));\n\napp.get(\"/status\", (ctx) =>\n  ctx.json(\n    { service: \"starter-api\", status: \"healthy\" },\n    { statusCode: 200, headers: { \"x-service-mode\": \"learning\" } },\n  ),\n);\n\nconst address = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${address.host}:${String(address.port)}`;\nconst pingRes = await fetch(`${baseUrl}/ping`);\nconst statusRes = await fetch(`${baseUrl}/status`);\n\nconsole.log(pingRes.status, await pingRes.text());\nconsole.log(statusRes.headers.get(\"x-service-mode\"), await statusRes.json());\n\nawait app.shutdown();",
+              "content": "import { createApplication } from \"@rovixjs/node\";\n\nconst app = createApplication();\n\napp.get(\"/ping\", (ctx) => ctx.text(\"pong\"));\n\napp.get(\"/status\", (ctx) =>\n  ctx.json(\n    { service: \"starter-api\", status: \"healthy\" },\n    { statusCode: 200, headers: { \"x-service-mode\": \"learning\" } },\n  ),\n);\n\nconst address = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${address.host}:${String(address.port)}`;\nconst pingRes = await fetch(`${baseUrl}/ping`);\nconst statusRes = await fetch(`${baseUrl}/status`);\n\nconsole.log(pingRes.status, await pingRes.text());\nconsole.log(statusRes.headers.get(\"x-service-mode\"), await statusRes.json());\n\nawait app.shutdown();",
               "executable": true,
               "verificationType": "execute",
               "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
@@ -462,7 +462,7 @@ const doc: DocItem = {
               "id": "getting-started-code-10",
               "language": "typescript",
               "filename": "src/exercises/ex2-notes.ts",
-              "content": "import { NotFoundError, createApplication } from \"@rovixjs-internal/node\";\n\nconst notes = new Map([\n  [\"1\", { id: \"1\", title: \"Read Getting Started\" }],\n  [\"2\", { id: \"2\", title: \"Build Greeting API\" }],\n]);\n\nconst app = createApplication();\n\napp.get(\"/notes/:id\", (ctx) => {\n  const id = ctx.getParam(\"id\") ?? \"\";\n  const note = notes.get(id);\n  if (note === undefined) {\n    throw new NotFoundError(`Note \"${id}\" was not found.`);\n  }\n  return ctx.json(note);\n});\n\nconst address = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${address.host}:${String(address.port)}`;\nconsole.log(\"Found:\", (await fetch(`${baseUrl}/notes/1`)).status);\nconsole.log(\"Missing:\", (await fetch(`${baseUrl}/notes/999`)).status);\nawait app.shutdown();",
+              "content": "import { NotFoundError, createApplication } from \"@rovixjs/node\";\n\nconst notes = new Map([\n  [\"1\", { id: \"1\", title: \"Read Getting Started\" }],\n  [\"2\", { id: \"2\", title: \"Build Greeting API\" }],\n]);\n\nconst app = createApplication();\n\napp.get(\"/notes/:id\", (ctx) => {\n  const id = ctx.getParam(\"id\") ?? \"\";\n  const note = notes.get(id);\n  if (note === undefined) {\n    throw new NotFoundError(`Note \"${id}\" was not found.`);\n  }\n  return ctx.json(note);\n});\n\nconst address = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${address.host}:${String(address.port)}`;\nconsole.log(\"Found:\", (await fetch(`${baseUrl}/notes/1`)).status);\nconsole.log(\"Missing:\", (await fetch(`${baseUrl}/notes/999`)).status);\nawait app.shutdown();",
               "executable": true,
               "verificationType": "execute",
               "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
@@ -506,7 +506,7 @@ const doc: DocItem = {
         "id": "getting-started-code-12",
         "language": "typescript",
         "filename": "src/greeting.routes.ts",
-        "content": "import { BadRequestError, type RouteRegistry } from \"@rovixjs-internal/node\";\n\ninterface CreateGreetingPayload {\n  readonly name?: unknown;\n  readonly language?: unknown;\n}\n\nconst greetingsByLanguage: Readonly<Record<string, string>> = Object.freeze({\n  en: \"Hello\",\n  es: \"Hola\",\n  fr: \"Bonjour\",\n});\n\nexport function registerGreetingRoutes(routes: RouteRegistry): void {\n  routes.get(\"/health\", (ctx) => {\n    return ctx.json({\n      service: \"greeting-api\",\n      status: \"ok\",\n    });\n  });\n\n  routes.get(\"/greet/:name\", (ctx) => {\n    const name = ctx.getParam(\"name\");\n    if (name === undefined || name.trim().length === 0) {\n      throw new BadRequestError(\"Route parameter 'name' is required.\");\n    }\n\n    const tone = ctx.getQuery(\"tone\") ?? \"casual\";\n    const message = tone === \"formal\" ? `Good day, ${name}.` : `Hey ${name}!`;\n\n    return ctx.json({ message, tone });\n  });\n\n  routes.post(\"/greet\", async (ctx) => {\n    const body = await ctx.readJson<CreateGreetingPayload>();\n    if (typeof body?.name !== \"string\" || body.name.trim().length === 0) {\n      throw new BadRequestError(\"JSON body field 'name' must be a non-empty string.\");\n    }\n\n    const lang = typeof body.language === \"string\" ? body.language : \"en\";\n    const prefix = greetingsByLanguage[lang] ?? greetingsByLanguage[\"en\"] ?? \"Hello\";\n\n    return ctx.json(\n      {\n        greeting: `${prefix}, ${body.name.trim()}!`,\n        language: lang in greetingsByLanguage ? lang : \"en\",\n      },\n      201,\n    );\n  });\n}",
+        "content": "import { BadRequestError, type RouteRegistry } from \"@rovixjs/node\";\n\ninterface CreateGreetingPayload {\n  readonly name?: unknown;\n  readonly language?: unknown;\n}\n\nconst greetingsByLanguage: Readonly<Record<string, string>> = Object.freeze({\n  en: \"Hello\",\n  es: \"Hola\",\n  fr: \"Bonjour\",\n});\n\nexport function registerGreetingRoutes(routes: RouteRegistry): void {\n  routes.get(\"/health\", (ctx) => {\n    return ctx.json({\n      service: \"greeting-api\",\n      status: \"ok\",\n    });\n  });\n\n  routes.get(\"/greet/:name\", (ctx) => {\n    const name = ctx.getParam(\"name\");\n    if (name === undefined || name.trim().length === 0) {\n      throw new BadRequestError(\"Route parameter 'name' is required.\");\n    }\n\n    const tone = ctx.getQuery(\"tone\") ?? \"casual\";\n    const message = tone === \"formal\" ? `Good day, ${name}.` : `Hey ${name}!`;\n\n    return ctx.json({ message, tone });\n  });\n\n  routes.post(\"/greet\", async (ctx) => {\n    const body = await ctx.readJson<CreateGreetingPayload>();\n    if (typeof body?.name !== \"string\" || body.name.trim().length === 0) {\n      throw new BadRequestError(\"JSON body field 'name' must be a non-empty string.\");\n    }\n\n    const lang = typeof body.language === \"string\" ? body.language : \"en\";\n    const prefix = greetingsByLanguage[lang] ?? greetingsByLanguage[\"en\"] ?? \"Hello\";\n\n    return ctx.json(\n      {\n        greeting: `${prefix}, ${body.name.trim()}!`,\n        language: lang in greetingsByLanguage ? lang : \"en\",\n      },\n      201,\n    );\n  });\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -518,7 +518,7 @@ const doc: DocItem = {
         "id": "getting-started-code-13",
         "language": "typescript",
         "filename": "src/main.ts",
-        "content": "import { createApplication } from \"@rovixjs-internal/node\";\nimport { registerGreetingRoutes } from \"./greeting.routes.js\";\n\nconst app = createApplication({\n  bodyParser: true,\n  routes: registerGreetingRoutes,\n});\n\nconst address = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${address.host}:${String(address.port)}`;\n\ntry {\n  const healthRes = await fetch(`${baseUrl}/health`);\n  const formalRes = await fetch(`${baseUrl}/greet/Ada?tone=formal`);\n  const createRes = await fetch(`${baseUrl}/greet`, {\n    method: \"POST\",\n    headers: { \"content-type\": \"application/json\" },\n    body: JSON.stringify({ name: \"Grace\", language: \"fr\" }),\n  });\n  const invalidRes = await fetch(`${baseUrl}/greet`, {\n    method: \"POST\",\n    headers: { \"content-type\": \"application/json\" },\n    body: JSON.stringify({ name: \"\" }),\n  });\n\n  console.log(\"HEALTH:\", healthRes.status, await healthRes.json());\n  console.log(\"GET /greet/Ada:\", formalRes.status, await formalRes.json());\n  console.log(\"POST /greet:\", createRes.status, await createRes.json());\n  console.log(\"POST /greet (invalid):\", invalidRes.status, await invalidRes.json());\n} finally {\n  await app.shutdown();\n}",
+        "content": "import { createApplication } from \"@rovixjs/node\";\nimport { registerGreetingRoutes } from \"./greeting.routes.js\";\n\nconst app = createApplication({\n  bodyParser: true,\n  routes: registerGreetingRoutes,\n});\n\nconst address = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${address.host}:${String(address.port)}`;\n\ntry {\n  const healthRes = await fetch(`${baseUrl}/health`);\n  const formalRes = await fetch(`${baseUrl}/greet/Ada?tone=formal`);\n  const createRes = await fetch(`${baseUrl}/greet`, {\n    method: \"POST\",\n    headers: { \"content-type\": \"application/json\" },\n    body: JSON.stringify({ name: \"Grace\", language: \"fr\" }),\n  });\n  const invalidRes = await fetch(`${baseUrl}/greet`, {\n    method: \"POST\",\n    headers: { \"content-type\": \"application/json\" },\n    body: JSON.stringify({ name: \"\" }),\n  });\n\n  console.log(\"HEALTH:\", healthRes.status, await healthRes.json());\n  console.log(\"GET /greet/Ada:\", formalRes.status, await formalRes.json());\n  console.log(\"POST /greet:\", createRes.status, await createRes.json());\n  console.log(\"POST /greet (invalid):\", invalidRes.status, await invalidRes.json());\n} finally {\n  await app.shutdown();\n}",
         "executable": true,
         "verificationType": "execute",
         "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
@@ -578,8 +578,8 @@ const doc: DocItem = {
           ],
           [
             "`createApplication` complains `configuration` missing",
-            "Imported `createApplication` from `@rovixjs-internal/core` by mistake",
-            "Import `createApplication` from `@rovixjs-internal/node` for HTTP servers."
+            "Imported `createApplication` from `@rovixjs/core` by mistake",
+            "Import `createApplication` from `@rovixjs/node` for HTTP servers."
           ]
         ]
       }
@@ -652,7 +652,7 @@ const doc: DocItem = {
     {
       "title": "TypeScript vs. JavaScript Usage",
       "headingLevel": 3,
-      "text": "RovixJS framework packages are compiled under strict settings (`strict: true`, `exactOptionalPropertyTypes: true`, `erasableSyntaxOnly: true`), and starter templates configure `\"strict\": true` with `\"module\": \"NodeNext\"` (you can also enable `\"erasableSyntaxOnly\": true` for native Node.js type stripping). While plain Node.js ESM JavaScript can import built `.js` entry points from `@rovixjs-internal/*`, you lose compile-time `Token<T>` checking and validated context inference, and generator templates (`create-rovixjs`, `rovix generate`) emit `.ts` files exclusively."
+      "text": "RovixJS framework packages are compiled under strict settings (`strict: true`, `exactOptionalPropertyTypes: true`, `erasableSyntaxOnly: true`), and starter templates configure `\"strict\": true` with `\"module\": \"NodeNext\"` (you can also enable `\"erasableSyntaxOnly\": true` for native Node.js type stripping). While plain Node.js ESM JavaScript can import built `.js` entry points from `@rovixjs/*`, you lose compile-time `Token<T>` checking and validated context inference, and generator templates (`create-rovixjs`, `rovix generate`) emit `.ts` files exclusively."
     },
     {
       "title": "Five Common Beginner Mistakes",
@@ -661,7 +661,7 @@ const doc: DocItem = {
         "**Omitting `.js` in relative ESM TypeScript imports**: Under `\"moduleResolution\": \"NodeNext\"`, write `import { createApp } from \"./app.js\"`, even though the source file on disk is `src/app.ts`.",
         "**Opening sockets inside `src/app.ts`**: Keep `app.listen()` strictly inside `src/server.ts` so Vitest and `app.handle(req)` can boot `createApp()` cleanly on `port: 0`.",
         "**Mixing `options.handler` with `app.get()`**: Passing a custom `handler` to `createNodeHttpApplication({ handler })` replaces the internal router (`options.observability`, `options.bodyParser`, and `app.get(...)` are bypassed unless wired manually).",
-        "**Calling `ctx.readJson()` inside a `feature.context` route**: Use `readJsonBody(ctx.request)` from `@rovixjs-internal/http` when `feature.context` is attached (see [Functional Development](/docs/functional-development)).",
+        "**Calling `ctx.readJson()` inside a `feature.context` route**: Use `readJsonBody(ctx.request)` from `@rovixjs/http` when `feature.context` is attached (see [Functional Development](/docs/functional-development)).",
         "**Checking `\"running\"` or calling nonexistent start helpers**: Use `await app.listen()` / `await app.initialize()` and check `app.state === \"ready\"` plus `app.server.state === \"listening\"`."
       ],
       "listOrdered": true

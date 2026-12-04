@@ -1,6 +1,6 @@
 # Getting Started with RovixJS
 
-**Framework Packages:** `@rovixjs-internal/node`, `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/core`
+**Framework Packages:** `@rovixjs/node`, `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/core`
 **Audience:** Complete Beginners & Backend Developers
 **Level:** Beginner
 **Prerequisites:** Node.js `>= 18.3.0` (verified on `v20`–`v24`), TypeScript 5+ (`ESM`, `"type": "module"`), local workspace packages or packed `.packages/*.tgz` tarballs ([Package Identity](./PACKAGE_IDENTITY.md))
@@ -19,7 +19,7 @@ Use this guide when you are:
 - Deciding between scaffolding via `create-rovixjs` or assembling a server manually from workspace packages.
 
 > [!NOTE]
-> **Workspace Package Imports**: Runnable examples on this documentation site use `@rovixjs-internal/*` imports (matching local workspace packages and the default `create-rovixjs` scope). See [Package Identity & Status](./PACKAGE_IDENTITY.md) for how `@rovixjs-internal/*` maps to the planned public `@rovixjs/*` scope.
+> **Workspace Package Imports**: Runnable examples on this documentation site use `@rovixjs/*` imports (matching local workspace packages and the default `create-rovixjs` scope). See [Package Identity & Status](./PACKAGE_IDENTITY.md) for how `@rovixjs/*` maps to the planned public `@rovixjs/*` scope.
 
 ---
 
@@ -31,10 +31,10 @@ A RovixJS HTTP service connects three layers cleanly:
   Node.js Socket (IncomingMessage / ServerResponse)
          │
          ▼
-  @rovixjs-internal/node   ──  Normalizes HTTP requests, manages listen/close, catches errors as RFC 7807 JSON
+  @rovixjs/node   ──  Normalizes HTTP requests, manages listen/close, catches errors as RFC 7807 JSON
          │
          ▼
-  @rovixjs-internal/router ──  Matches routes in a precompiled radix trie and builds frozen RouteContext
+  @rovixjs/router ──  Matches routes in a precompiled radix trie and builds frozen RouteContext
          │
          ▼
   Your Handler / Feature   ──  Reads params/query/body and returns HttpResponse (ctx.json, ctx.text, etc.)
@@ -65,7 +65,7 @@ The fastest way to bootstrap a full starter project (including configuration sna
 node /path/to/rovixjs/packages/create-rovixjs/bin/create-rovixjs.js hello-rovix \
   --starter minimal \
   --skip-install \
-  --package-scope @rovixjs-internal \
+  --package-scope @rovixjs \
   --yes
 ```
 
@@ -73,12 +73,12 @@ See [Installation & Setup](./INSTALLATION.md) and [CLI & Generators](../cli/CLI_
 
 ### Minimal HTTP Server in TypeScript
 
-You can also create a standalone server in one TypeScript file using `createApplication` (an alias of `createNodeHttpApplication`) from `@rovixjs-internal/node`:
+You can also create a standalone server in one TypeScript file using `createApplication` (an alias of `createNodeHttpApplication`) from `@rovixjs/node`:
 
 **File:** `src/quick-start.ts`
 
 ```ts
-import { createApplication } from "@rovixjs-internal/node";
+import { createApplication } from "@rovixjs/node";
 
 const app = createApplication({
   bodyParser: true,
@@ -139,12 +139,12 @@ Two functions share the name `createApplication` in RovixJS — picking the righ
 
 | Package | Exported Function | Starts HTTP Server? | Configuration Required? |
 | :--- | :--- | :--- | :--- |
-| `@rovixjs-internal/node` | `createApplication` (`createNodeHttpApplication`) | **Yes** (`listen`) | No (defaults provided) |
-| `@rovixjs-internal/core` | `createApplication` | No (engine-free) | **Yes** |
+| `@rovixjs/node` | `createApplication` (`createNodeHttpApplication`) | **Yes** (`listen`) | No (defaults provided) |
+| `@rovixjs/core` | `createApplication` | No (engine-free) | **Yes** |
 
-For HTTP web APIs and REST services, import `createApplication` from `@rovixjs-internal/node`.
+For HTTP web APIs and REST services, import `createApplication` from `@rovixjs/node`.
 
-### `createApplication` (`@rovixjs-internal/node`)
+### `createApplication` (`@rovixjs/node`)
 
 Creates a Node.js HTTP application combining Core lifecycle/DI ownership, precompiled routing, RFC 7807 error handling, and graceful socket drain.
 
@@ -160,7 +160,7 @@ export function createNodeHttpApplication<T = unknown>(
   - `features` (`readonly FeatureDefinition[]`, optional): Feature modules providing scoped DI services and feature routes.
   - `providers` (`readonly (ClassConstructor | ProviderDefinition)[]`, optional): Top-level DI providers.
   - `routes` (`(routes: RouteRegistry<NodeHttpRequest>) => void`, optional): Declarative route callback executed prior to compilation.
-  - `observability` (`RouteMiddleware | HttpMiddleware`, optional): Telemetry middleware returned by `observability()` from `@rovixjs-internal/observability`.
+  - `observability` (`RouteMiddleware | HttpMiddleware`, optional): Telemetry middleware returned by `observability()` from `@rovixjs/observability`.
   - `rollbackTimeoutMs` (`number`, default: `10_000`): Bounded startup failure rollback timeout in milliseconds.
   - `shutdownTimeoutMs` (`number`, default: `10_000`): Graceful shutdown deadline in milliseconds.
 - **Returns**: Frozen `NodeHttpApplication<T>` instance exposing fluent route registration (`get`, `post`, `put`, `patch`, `delete`, `group`, `use`, `controller`), lifecycle methods (`initialize`, `listen`, `shutdown`, `close`), state accessors (`app.state`, `app.server.state`), and in-memory request dispatch (`app.handle`).
@@ -177,7 +177,7 @@ This helper builds an echo application demonstrating single-argument `ctx` inspe
 **File:** `src/echo-app.ts`
 
 ```ts
-import { BadRequestError, createApplication } from "@rovixjs-internal/node";
+import { BadRequestError, createApplication } from "@rovixjs/node";
 
 interface GreetingInput {
   readonly name?: unknown;
@@ -210,7 +210,7 @@ export function buildEchoApp() {
 }
 ```
 
-Throwing `BadRequestError` is automatically caught by `@rovixjs-internal/node`'s default `createHttpErrorHandler` and formatted as RFC 7807 `application/problem+json` with status `400`.
+Throwing `BadRequestError` is automatically caught by `@rovixjs/node`'s default `createHttpErrorHandler` and formatted as RFC 7807 `application/problem+json` with status `400`.
 
 ---
 
@@ -243,7 +243,7 @@ Complete both exercises before opening the solutions below.
 **File:** `src/exercises/ex1-status.ts`
 
 ```ts
-import { createApplication } from "@rovixjs-internal/node";
+import { createApplication } from "@rovixjs/node";
 
 const app = createApplication();
 
@@ -270,7 +270,7 @@ await app.shutdown();
 **File:** `src/exercises/ex2-notes.ts`
 
 ```ts
-import { NotFoundError, createApplication } from "@rovixjs-internal/node";
+import { NotFoundError, createApplication } from "@rovixjs/node";
 
 const notes = new Map([
   ["1", { id: "1", title: "Read Getting Started" }],
@@ -324,7 +324,7 @@ greeting-api/
 **File:** `src/greeting.routes.ts`
 
 ```ts
-import { BadRequestError, type RouteRegistry } from "@rovixjs-internal/node";
+import { BadRequestError, type RouteRegistry } from "@rovixjs/node";
 
 interface CreateGreetingPayload {
   readonly name?: unknown;
@@ -380,7 +380,7 @@ export function registerGreetingRoutes(routes: RouteRegistry): void {
 **File:** `src/main.ts`
 
 ```ts
-import { createApplication } from "@rovixjs-internal/node";
+import { createApplication } from "@rovixjs/node";
 import { registerGreetingRoutes } from "./greeting.routes.js";
 
 const app = createApplication({
@@ -438,7 +438,7 @@ Expected responses:
 | `LifecycleStateError` when adding a route | Calling `app.get(...)` after `await app.listen(...)` or `initialize()` | Register all routes and middleware before calling `listen()` or `initialize()`. |
 | `ctx.readJson()` throws or `ctx.body` is undefined | `ctx.readJson()` fails on non-JSON `Content-Type`, invalid JSON, oversized payload, or wrapped `feature.context` routes; `ctx.body` stays `undefined` without `bodyParser: true` | Send `content-type: application/json` with valid JSON (`ctx.readJson()` reads the raw stream without `bodyParser: true`), use `readJsonBody(ctx.request)` in `feature.context` routes, or enable `bodyParser: true` when reading `ctx.body`. |
 | Node `ERR_MODULE_NOT_FOUND` on relative imports | Missing `.js` suffix on TypeScript ESM import (`"./greeting.routes"`) | Always append `.js` in relative TypeScript imports (`"./greeting.routes.js"`). |
-| `createApplication` complains `configuration` missing | Imported `createApplication` from `@rovixjs-internal/core` by mistake | Import `createApplication` from `@rovixjs-internal/node` for HTTP servers. |
+| `createApplication` complains `configuration` missing | Imported `createApplication` from `@rovixjs/core` by mistake | Import `createApplication` from `@rovixjs/node` for HTTP servers. |
 
 ---
 
@@ -478,12 +478,12 @@ yarn create rovixjs my-api --starter minimal --skip-install
 
 ### TypeScript vs. JavaScript Usage
 
-RovixJS framework packages are compiled under strict settings (`strict: true`, `exactOptionalPropertyTypes: true`, `erasableSyntaxOnly: true`), and starter templates configure `"strict": true` with `"module": "NodeNext"` (you can also enable `"erasableSyntaxOnly": true` for native Node.js type stripping). While plain Node.js ESM JavaScript can import built `.js` entry points from `@rovixjs-internal/*`, you lose compile-time `Token<T>` checking and validated context inference, and generator templates (`create-rovixjs`, `rovix generate`) emit `.ts` files exclusively.
+RovixJS framework packages are compiled under strict settings (`strict: true`, `exactOptionalPropertyTypes: true`, `erasableSyntaxOnly: true`), and starter templates configure `"strict": true` with `"module": "NodeNext"` (you can also enable `"erasableSyntaxOnly": true` for native Node.js type stripping). While plain Node.js ESM JavaScript can import built `.js` entry points from `@rovixjs/*`, you lose compile-time `Token<T>` checking and validated context inference, and generator templates (`create-rovixjs`, `rovix generate`) emit `.ts` files exclusively.
 
 ### Five Common Beginner Mistakes
 
 1. **Omitting `.js` in relative ESM TypeScript imports**: Under `"moduleResolution": "NodeNext"`, write `import { createApp } from "./app.js"`, even though the source file on disk is `src/app.ts`.
 2. **Opening sockets inside `src/app.ts`**: Keep `app.listen()` strictly inside `src/server.ts` so Vitest and `app.handle(req)` can boot `createApp()` cleanly on `port: 0`.
 3. **Mixing `options.handler` with `app.get()`**: Passing a custom `handler` to `createNodeHttpApplication({ handler })` replaces the internal router (`options.observability`, `options.bodyParser`, and `app.get(...)` are bypassed unless wired manually).
-4. **Calling `ctx.readJson()` inside a `feature.context` route**: Use `readJsonBody(ctx.request)` from `@rovixjs-internal/http` when `feature.context` is attached (see [Functional Development](../programming-styles/FUNCTIONAL_DEVELOPMENT.md)).
+4. **Calling `ctx.readJson()` inside a `feature.context` route**: Use `readJsonBody(ctx.request)` from `@rovixjs/http` when `feature.context` is attached (see [Functional Development](../programming-styles/FUNCTIONAL_DEVELOPMENT.md)).
 5. **Checking `"running"` or calling nonexistent start helpers**: Use `await app.listen()` / `await app.initialize()` and check `app.state === "ready"` plus `app.server.state === "listening"`.

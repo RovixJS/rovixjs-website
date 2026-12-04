@@ -1,6 +1,6 @@
 # HTTP Contracts & Error Handling
 
-**Framework Packages:** `@rovixjs-internal/http`, `@rovixjs-internal/node`
+**Framework Packages:** `@rovixjs/http`, `@rovixjs/node`
 **Audience:** Backend Developers
 **Level:** Beginner to Intermediate
 **Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md)
@@ -10,7 +10,7 @@
 
 ## 1. Learn: Transport-Neutral HTTP & RFC 7807 Errors
 
-**RovixJS** separates transport-neutral HTTP semantics (`@rovixjs-internal/http`) from the Node.js socket server (`@rovixjs-internal/node`) and radix-trie router (`@rovixjs-internal/router`). Route handlers never mutate Node's raw `ServerResponse` directly; instead, they read an immutable `HttpRequest` and return a frozen `HttpResponse`.
+**RovixJS** separates transport-neutral HTTP semantics (`@rovixjs/http`) from the Node.js socket server (`@rovixjs/node`) and radix-trie router (`@rovixjs/router`). Route handlers never mutate Node's raw `ServerResponse` directly; instead, they read an immutable `HttpRequest` and return a frozen `HttpResponse`.
 
 When anything throws — whether a typed `BadRequestError`, malformed JSON `SyntaxError`, or an unexpected runtime exception — a centralized RFC 7807 error boundary (`createHttpErrorHandler`) serializes clean `application/problem+json` responses while redacting internal details in production (`ADR-010`, `ADR-026`, `ADR-030`).
 
@@ -36,7 +36,7 @@ When anything throws — whether a typed `BadRequestError`, malformed JSON `Synt
 **File:** `src/http-errors-quickstart.ts`
 
 ```ts
-import { ConflictError, HttpResponse, createApplication } from "@rovixjs-internal/node";
+import { ConflictError, HttpResponse, createApplication } from "@rovixjs/node";
 
 const usedEmails = new Set(["ada@rovixjs.dev"]);
 const app = createApplication({ bodyParser: true });
@@ -78,7 +78,7 @@ await app.shutdown();
 
 ## 4. Explore API: HTTP Contracts & Error Handlers
 
-### Response Builders (`@rovixjs-internal/http` / `@rovixjs-internal/node`)
+### Response Builders (`@rovixjs/http` / `@rovixjs/node`)
 
 All response builders accept either a numeric status code or `{ statusCode?, headers? }`:
 
@@ -96,7 +96,7 @@ Short aliases `json`, `text`, `html`, `empty`, `redirect` and namespace `HttpRes
 - `emptyResponse`: default `statusCode = 204`.
 - `redirectResponse`: default `statusCode = 302`; rejects any status code outside `{301, 302, 303, 307, 308}` or empty/CRLF `location` with `HttpResponseError`.
 
-### `parseQueryString` (`@rovixjs-internal/http` / `@rovixjs-internal/node`)
+### `parseQueryString` (`@rovixjs/http` / `@rovixjs/node`)
 
 Parses a query string into a frozen null-prototype dictionary, stripping dangerous keys (`__proto__`, `constructor`, `prototype`):
 
@@ -109,7 +109,7 @@ export function parseQueryString(
 **File:** `src/query-helper.ts`
 
 ```ts
-import { parseQueryString } from "@rovixjs-internal/http";
+import { parseQueryString } from "@rovixjs/http";
 
 const parsed = parseQueryString("?tag=ts&tag=node&page=2");
 console.log(parsed["tag"]); // ["ts", "node"]
@@ -141,7 +141,7 @@ export function createHttpErrorHandler<TRequest extends HttpRequest = HttpReques
 **File:** `src/custom-error-handler.ts`
 
 ```ts
-import { BadRequestError, createHttpErrorHandler, type HttpRequest } from "@rovixjs-internal/http";
+import { BadRequestError, createHttpErrorHandler, type HttpRequest } from "@rovixjs/http";
 
 const handler = createHttpErrorHandler({
   environment: "production",
@@ -183,7 +183,7 @@ export class HttpError extends Error {
 }
 ```
 
-### Built-In Subclasses (`@rovixjs-internal/http` & `@rovixjs-internal/node`)
+### Built-In Subclasses (`@rovixjs/http` & `@rovixjs/node`)
 
 | Class | Status | Default Code | Default `expose` |
 | :--- | :--- | :--- | :--- |
@@ -206,7 +206,7 @@ export class HttpError extends Error {
 **File:** `src/domain/payment-error.ts`
 
 ```ts
-import { HttpError } from "@rovixjs-internal/http";
+import { HttpError } from "@rovixjs/http";
 
 export class PaymentGatewayError extends HttpError {
   constructor(providerMessage: string, cause?: unknown) {
@@ -250,7 +250,7 @@ In production, `createHttpErrorHandler` preserves `status: 502` and `code: "PAYM
 **File:** `src/exercises/ex1-responses.ts`
 
 ```ts
-import { HttpResponse, HttpResponseError } from "@rovixjs-internal/http";
+import { HttpResponse, HttpResponseError } from "@rovixjs/http";
 
 const redir = HttpResponse.redirect("/v2/docs", 301);
 const cleared = HttpResponse.empty({ statusCode: 204, headers: { "x-session-cleared": "true" } });
@@ -271,7 +271,7 @@ import {
   InternalServerError,
   createHttpErrorHandler,
   type HttpRequest,
-} from "@rovixjs-internal/http";
+} from "@rovixjs/http";
 
 const req: HttpRequest = {
   body: (async function* () {})(),
@@ -316,7 +316,7 @@ account-errors-api/
 **File:** `src/account.errors.ts`
 
 ```ts
-import { ConflictError, NotFoundError } from "@rovixjs-internal/node";
+import { ConflictError, NotFoundError } from "@rovixjs/node";
 
 export class AccountNotFoundError extends NotFoundError {
   constructor(accountId: string) {
@@ -344,7 +344,7 @@ import {
   createApplication,
   createHttpErrorHandler,
   type NodeHttpRequest,
-} from "@rovixjs-internal/node";
+} from "@rovixjs/node";
 import { AccountNotFoundError, InsufficientFundsError } from "./account.errors.js";
 
 const balances = new Map<string, number>([
@@ -434,7 +434,7 @@ try {
 | :--- | :--- | :--- |
 | `500` response hides custom message in production | `InternalServerError` defaults `expose: false` and prod redacts 5xx | Keep secrets out of client details; inspect internal causes in `logger(event)`. |
 | Returning `null` or `undefined` fails TypeScript | Handlers must always return `HttpResponse` | Return `ctx.empty(204)` or `HttpResponse.empty(204)` for empty bodies. |
-| Headers dropped when throwing inside middleware | Middleware did not attach headers during unwind | Catch, call `err.withHeaders(...)`, and rethrow — or use `@rovixjs-internal/security` helpers. |
+| Headers dropped when throwing inside middleware | Middleware did not attach headers during unwind | Catch, call `err.withHeaders(...)`, and rethrow — or use `@rovixjs/security` helpers. |
 
 ---
 
@@ -442,4 +442,4 @@ try {
 
 - [HTTP & Routing](./HTTP_AND_ROUTING.md) — Radix-trie matching, groups, class controllers, and middleware guards.
 - [Request Body Parsing](./REQUEST_BODY_PARSING.md) — Streaming JSON, text, URL-encoded, and multipart limits.
-- [Logging & Error Correlation](../observability/LOGGING_AND_ERRORS.md) — Wire `@rovixjs-internal/logger-pino` with `X-Request-Id`.
+- [Logging & Error Correlation](../observability/LOGGING_AND_ERRORS.md) — Wire `@rovixjs/logger-pino` with `X-Request-Id`.

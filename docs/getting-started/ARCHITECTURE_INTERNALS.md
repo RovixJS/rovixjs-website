@@ -1,7 +1,7 @@
 # How RovixJS Works Internally
 
 **Section:** 01 — Introduction
-**Applies to:** `@rovixjs-internal/core`, `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/node`, `@rovixjs-internal/observability`
+**Applies to:** `@rovixjs/core`, `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/node`, `@rovixjs/observability`
 
 Understanding how RovixJS boots, compiles routes, wires dependency injection, and executes HTTP requests removes guesswork when debugging startup failures, request middleware ordering, or graceful shutdowns.
 
@@ -15,7 +15,7 @@ RovixJS is intentionally split into focused layers where **core** knows nothing 
 Incoming TCP Socket (node:http.IncomingMessage / ServerResponse)
   │
   ▼
-[@rovixjs-internal/node] NodeHttpServerImplementation
+[@rovixjs/node] NodeHttpServerImplementation
   ├─ Freezes immutable HttpRequest (headers, method, url, signal, body stream)
   ├─ Wraps request in AbortController (aborts on premature close / client disconnect)
   └─ Invokes single compiled handler -> catches unhandled errors -> HTTP error boundary
@@ -27,7 +27,7 @@ Global Pipeline (compiled once during app.initialize())
   ├─ 3. Global app.use(...) middleware (securityPreset, logger, CORS, custom)
   │
   ▼
-[@rovixjs-internal/router] Compiled Radix Trie Router
+[@rovixjs/router] Compiled Radix Trie Router
   ├─ Resolves route table built from app.* + feature.routes (static > param > wildcard)
   ├─ Wraps matched route handler in feature + route middleware chain (composeMiddleware)
   ├─ Dispatches DefaultHandlerContext or Controller instance method
@@ -71,7 +71,7 @@ Understanding two internal subtleties saves hours of debugging:
 
 ### 1. Functional `feature.routes` vs Callback Form
 
-In `@rovixjs-internal/core` (`features.ts`), `compileFeatureRoutes` processes object-form route definitions:
+In `@rovixjs/core` (`features.ts`), `compileFeatureRoutes` processes object-form route definitions:
 
 - **Supported**: Object definitions (`{ prefix, middleware, controller, routes: [...] }`).
 - **Not Auto-Compiled**: Callback-style `feature.routes` functions when passed through core's generic route collector. Register functional feature routes via object definitions (`routes: { routes: [...] }`), top-level `app.get(...)` / `app.group(...)`, or a `registerXRoutes(routes)` helper called during router setup.
@@ -83,7 +83,7 @@ When a functional `feature` defines `context(container)` **and** `routes` using 
 Because `DefaultHandlerContext` uses JavaScript private `#fields` (`#body`, `#query`, `#state`, `#extra`), calling prototype methods directly on an `Object.create(base)` wrapper throws a runtime `TypeError` (`Cannot read private member from an object whose class did not declare it`) for methods like `ctx.readJson()`, `ctx.getQuery()`, `ctx.state`, `ctx.logger`, and `ctx.container`.
 
 **Safe solutions:**
-- Inside `feature.context` POST/PUT/PATCH handlers, read raw JSON payloads using `readJsonBody(ctx.request)` from `@rovixjs-internal/http` (since `ctx.request` is an own frozen property chainable without `#private` field access), OR
+- Inside `feature.context` POST/PUT/PATCH handlers, read raw JSON payloads using `readJsonBody(ctx.request)` from `@rovixjs/http` (since `ctx.request` is an own frozen property chainable without `#private` field access), OR
 - Read query parameters from `new URL(ctx.request.url, "http://localhost").searchParams`, OR
 - Register routes via `app.get/post(...)` or class-based `defineController(...)` where the authentic `DefaultHandlerContext` instance is passed directly without `Object.create` wrapping.
 

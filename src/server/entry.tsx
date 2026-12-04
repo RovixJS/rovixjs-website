@@ -6,8 +6,8 @@ import { Document } from "../shared/Document.js";
 import { DOCS_DATA } from "../shared/docs-data.js";
 import { toFetchRequest, convertFetchResponse } from "./bridge.js";
 import { generateCspNonce, createPerRequestCsp } from "./csp.js";
-import type { NodeHttpRequest } from "@rovixjs-internal/node";
-import type { HttpResponse } from "@rovixjs-internal/http";
+import type { NodeHttpRequest } from "@rovixjs/node";
+import type { HttpResponse } from "@rovixjs/http";
 
 const staticHandler = createStaticHandler(routes);
 

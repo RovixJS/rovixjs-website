@@ -174,7 +174,7 @@ const doc: DocItem = {
           ],
           [
             "Validators (`*.validator.ts`)",
-            "Defines schemas for `body`, `query`, `params`, and `headers` via `@rovixjs-internal/validation`.",
+            "Defines schemas for `body`, `query`, `params`, and `headers` via `@rovixjs/validation`.",
             "Validate at the HTTP boundary once; downstream services trust the typed validated payload."
           ],
           [

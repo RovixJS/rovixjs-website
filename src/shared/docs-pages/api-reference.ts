@@ -46,42 +46,42 @@ const doc: DocItem = {
         "rows": [
           [
             "[Core Kernel & DI](/docs/api-core)",
-            "`@rovixjs-internal/core`",
+            "`@rovixjs/core`",
             "74",
             "74",
             "[Open Reference](/docs/api-core)"
           ],
           [
             "[HTTP, Router & Node Adapter](/docs/api-http-router)",
-            "`@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/node`",
+            "`@rovixjs/http`, `@rovixjs/router`, `@rovixjs/node`",
             "137",
             "265",
             "[Open Reference](/docs/api-http-router)"
           ],
           [
             "[Validation & Security](/docs/api-validation-security)",
-            "`@rovixjs-internal/validation`, `@rovixjs-internal/security`",
+            "`@rovixjs/validation`, `@rovixjs/security`",
             "48",
             "48",
             "[Open Reference](/docs/api-validation-security)"
           ],
           [
             "[Database & ORM Adapters](/docs/api-database)",
-            "`@rovixjs-internal/database`, `@rovixjs-internal/db-drizzle`, `@rovixjs-internal/db-prisma`, `@rovixjs-internal/db-mongoose`",
+            "`@rovixjs/database`, `@rovixjs/db-drizzle`, `@rovixjs/db-prisma`, `@rovixjs/db-mongoose`",
             "102",
             "102",
             "[Open Reference](/docs/api-database)"
           ],
           [
             "[Logging & Observability](/docs/api-observability-logging)",
-            "`@rovixjs-internal/logger-pino`, `@rovixjs-internal/observability`",
+            "`@rovixjs/logger-pino`, `@rovixjs/observability`",
             "119",
             "119",
             "[Open Reference](/docs/api-observability-logging)"
           ],
           [
             "[CLI & Project Initializer](/docs/api-cli)",
-            "`@rovixjs-internal/cli`, `create-rovixjs`",
+            "`@rovixjs/cli`, `create-rovixjs`",
             "69",
             "69",
             "[Open Reference](/docs/api-cli)"
@@ -103,7 +103,7 @@ const doc: DocItem = {
         "rows": [
           [
             "1",
-            "`@rovixjs-internal/core`",
+            "`@rovixjs/core`",
             "9 / 22 / 26 / 17 / 0",
             "74 / 74",
             "74/74",
@@ -111,7 +111,7 @@ const doc: DocItem = {
           ],
           [
             "2",
-            "`@rovixjs-internal/http`",
+            "`@rovixjs/http`",
             "32 / 21 / 21 / 9 / 9",
             "92 / 92",
             "92/92",
@@ -119,7 +119,7 @@ const doc: DocItem = {
           ],
           [
             "3",
-            "`@rovixjs-internal/router`",
+            "`@rovixjs/router`",
             "20 / 5 / 23 / 12 / 9",
             "34 / 69",
             "34/34",
@@ -127,7 +127,7 @@ const doc: DocItem = {
           ],
           [
             "4",
-            "`@rovixjs-internal/node`",
+            "`@rovixjs/node`",
             "35 / 14 / 34 / 12 / 9",
             "11 / 104",
             "11/11",
@@ -135,7 +135,7 @@ const doc: DocItem = {
           ],
           [
             "5",
-            "`@rovixjs-internal/validation`",
+            "`@rovixjs/validation`",
             "5 / 1 / 6 / 5 / 0",
             "17 / 17",
             "17/17",
@@ -143,7 +143,7 @@ const doc: DocItem = {
           ],
           [
             "6",
-            "`@rovixjs-internal/security`",
+            "`@rovixjs/security`",
             "14 / 1 / 12 / 2 / 2",
             "31 / 31",
             "31/31",
@@ -151,7 +151,7 @@ const doc: DocItem = {
           ],
           [
             "7",
-            "`@rovixjs-internal/database`",
+            "`@rovixjs/database`",
             "16 / 7 / 19 / 4 / 1",
             "47 / 47",
             "47/47",
@@ -159,7 +159,7 @@ const doc: DocItem = {
           ],
           [
             "8",
-            "`@rovixjs-internal/db-drizzle`",
+            "`@rovixjs/db-drizzle`",
             "7 / 0 / 5 / 2 / 1",
             "15 / 15",
             "15/15",
@@ -167,7 +167,7 @@ const doc: DocItem = {
           ],
           [
             "9",
-            "`@rovixjs-internal/db-prisma`",
+            "`@rovixjs/db-prisma`",
             "7 / 0 / 4 / 3 / 1",
             "15 / 15",
             "15/15",
@@ -175,7 +175,7 @@ const doc: DocItem = {
           ],
           [
             "10",
-            "`@rovixjs-internal/db-mongoose`",
+            "`@rovixjs/db-mongoose`",
             "13 / 0 / 8 / 3 / 1",
             "25 / 25",
             "25/25",
@@ -183,7 +183,7 @@ const doc: DocItem = {
           ],
           [
             "11",
-            "`@rovixjs-internal/logger-pino`",
+            "`@rovixjs/logger-pino`",
             "12 / 0 / 9 / 3 / 5",
             "29 / 29",
             "29/29",
@@ -191,7 +191,7 @@ const doc: DocItem = {
           ],
           [
             "12",
-            "`@rovixjs-internal/observability`",
+            "`@rovixjs/observability`",
             "31 / 13 / 27 / 6 / 13",
             "90 / 90",
             "90/90",
@@ -199,7 +199,7 @@ const doc: DocItem = {
           ],
           [
             "13",
-            "`@rovixjs-internal/cli`",
+            "`@rovixjs/cli`",
             "20 / 0 / 6 / 5 / 1",
             "32 / 32",
             "32/32",
@@ -218,9 +218,9 @@ const doc: DocItem = {
     },
     {
       "title": "Unimplemented & Planned Symbols Notice",
-      "text": "The following names do **not** exist in any `@rovixjs-internal/*` `.d.ts` declaration today and must not be imported:",
+      "text": "The following names do **not** exist in any `@rovixjs/*` `.d.ts` declaration today and must not be imported:",
       "list": [
-        "`@rovixjs/*` public scoped packages (`0.0.0` packages remain workspace-private under `@rovixjs-internal/*`)",
+        "`@rovixjs/*` public scoped packages (`0.0.0` packages remain workspace-private under `@rovixjs/*`)",
         "`@rovixjs/testing`, `@rovixjs/auth`, `@rovixjs/cache`, TypeORM / MikroORM adapters, decorator syntax (`@Controller`, `@Injectable`)"
       ]
     },

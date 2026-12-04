@@ -1,6 +1,6 @@
 # Drizzle ORM Integration Guide
 
-**Framework Package:** `@rovixjs-internal/db-drizzle` (`packages/db-drizzle/src/*`)
+**Framework Package:** `@rovixjs/db-drizzle` (`packages/db-drizzle/src/*`)
 **Audience:** Backend Developers
 **Level:** Beginner to Intermediate
 **Prerequisites:** [Database Integration](./DATABASE_INTEGRATION.md), familiarity with Drizzle ORM
@@ -8,16 +8,16 @@
 
 ---
 
-## 1. Learn: Why `@rovixjs-internal/db-drizzle` Exists
+## 1. Learn: Why `@rovixjs/db-drizzle` Exists
 
-`@rovixjs-internal/db-drizzle` connects Drizzle ORM (`drizzle-orm/node-postgres`, `drizzle-orm/mysql2`, `drizzle-orm/better-sqlite3`) into RovixJS's DI container, health probes, secret redaction, and reverse-order shutdown (`ADR-017`, `ADR-031`) while leaving Drizzle's native schema and query builder 100% untouched.
+`@rovixjs/db-drizzle` connects Drizzle ORM (`drizzle-orm/node-postgres`, `drizzle-orm/mysql2`, `drizzle-orm/better-sqlite3`) into RovixJS's DI container, health probes, secret redaction, and reverse-order shutdown (`ADR-017`, `ADR-031`) while leaving Drizzle's native schema and query builder 100% untouched.
 
 > [!NOTE]
 > **Optional Peer Dependencies**: Production usage requires installing `drizzle-orm` and your SQL driver (`pg`, `mysql2`, or `better-sqlite3`) plus `drizzle-kit` for migrations. Structural mocks matching `DrizzleDatabaseLike` run with zero database server.
 
 ---
 
-## 2. Explore API: Exported Contracts (`@rovixjs-internal/db-drizzle`)
+## 2. Explore API: Exported Contracts (`@rovixjs/db-drizzle`)
 
 | Export | Purpose |
 | :--- | :--- |
@@ -39,8 +39,8 @@ Pass a factory returning `{ db, close }` so `app.shutdown()` drains and closes t
 ```ts
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { createDrizzleFeature, getDrizzleToken } from "@rovixjs-internal/db-drizzle";
-import { createApplication } from "@rovixjs-internal/node";
+import { createDrizzleFeature, getDrizzleToken } from "@rovixjs/db-drizzle";
+import { createApplication } from "@rovixjs/node";
 
 const DB_TOKEN = getDrizzleToken<ReturnType<typeof drizzle>>("default");
 
@@ -79,19 +79,19 @@ await app.shutdown();
 **File:** `src/drizzle-structural.ts`
 
 ```ts
-import { defineFeature, type FeatureHandlerContext } from "@rovixjs-internal/core";
+import { defineFeature, type FeatureHandlerContext } from "@rovixjs/core";
 import {
   createDrizzleFeature,
   getDrizzleClient,
   isDrizzleClientAvailable,
   type DrizzleDatabaseLike,
-} from "@rovixjs-internal/db-drizzle";
+} from "@rovixjs/db-drizzle";
 import {
   createApplication,
   readJsonBody,
   type NodeHttpRequest,
   type RouteContext,
-} from "@rovixjs-internal/node";
+} from "@rovixjs/node";
 
 interface MemoryDrizzle extends DrizzleDatabaseLike {
   readonly records: Array<{ readonly title: string }>;
@@ -150,13 +150,13 @@ console.log("Pool closed at shutdown:", poolClosed);
 **File:** `src/health-service-drizzle.ts`
 
 ```ts
-import { defineProvider, type ProviderDefinition } from "@rovixjs-internal/core";
+import { defineProvider, type ProviderDefinition } from "@rovixjs/core";
 import {
   createDrizzleFeature,
   getDrizzleToken,
   type DrizzleDatabaseLike,
-} from "@rovixjs-internal/db-drizzle";
-import { createNodeHttpApplication } from "@rovixjs-internal/node";
+} from "@rovixjs/db-drizzle";
+import { createNodeHttpApplication } from "@rovixjs/node";
 
 export const PRIMARY_DB_TOKEN = getDrizzleToken<DrizzleDatabaseLike>("primary");
 
@@ -230,7 +230,7 @@ When scaffolding with `create-rovixjs --starter database --database drizzle --di
 ```ts
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { createDrizzleFeature } from "@rovixjs-internal/db-drizzle";
+import { createDrizzleFeature } from "@rovixjs/db-drizzle";
 
 export const pgDatabaseFeature = createDrizzleFeature({
   global: true,
@@ -247,7 +247,7 @@ export const pgDatabaseFeature = createDrizzleFeature({
 ```ts
 import mysql from "mysql2/promise";
 import { drizzle } from "drizzle-orm/mysql2";
-import { createDrizzleFeature } from "@rovixjs-internal/db-drizzle";
+import { createDrizzleFeature } from "@rovixjs/db-drizzle";
 
 export const mysqlDatabaseFeature = createDrizzleFeature({
   global: true,
@@ -264,7 +264,7 @@ export const mysqlDatabaseFeature = createDrizzleFeature({
 ```ts
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import { createDrizzleFeature } from "@rovixjs-internal/db-drizzle";
+import { createDrizzleFeature } from "@rovixjs/db-drizzle";
 
 export const sqliteDatabaseFeature = createDrizzleFeature({
   global: true,

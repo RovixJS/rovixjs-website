@@ -28,15 +28,18 @@ export default defineConfig({
     rollupOptions: {
       external: [
         /^node:/,
-        "@rovixjs-internal/core",
-        "@rovixjs-internal/http",
-        "@rovixjs-internal/router",
-        "@rovixjs-internal/node",
-        "@rovixjs-internal/security",
-        "@rovixjs-internal/database",
-        "@rovixjs-internal/db-drizzle",
-        "@rovixjs-internal/validation",
+        "@rovixjs/core",
+        "@rovixjs/http",
+        "@rovixjs/router",
+        "@rovixjs/node",
+        "@rovixjs/security",
+        "@rovixjs/database",
+        "@rovixjs/db-drizzle",
+        "@rovixjs/validation",
       ],
     },
+  },
+  ssr: {
+    noExternal: ["gsap"],
   },
 });

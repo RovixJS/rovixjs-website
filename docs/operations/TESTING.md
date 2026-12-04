@@ -1,6 +1,6 @@
 # Testing Guide
 
-**Framework Packages:** `@rovixjs-internal/node`, `@rovixjs-internal/core`, `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/database`, `@rovixjs-internal/observability`
+**Framework Packages:** `@rovixjs/node`, `@rovixjs/core`, `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/database`, `@rovixjs/observability`
 **Audience:** Backend Developers, QA Engineers
 **Level:** Beginner to Intermediate
 **Prerequisites:** [Getting Started](../getting-started/QUICKSTART.md), [Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md)
@@ -34,7 +34,7 @@ Passing port `0` asks the operating system for a free ephemeral port so parallel
 
 ```ts
 import assert from "node:assert/strict";
-import { createApplication } from "@rovixjs-internal/node";
+import { createApplication } from "@rovixjs/node";
 
 const app = createApplication();
 app.get("/health", (ctx) => ctx.json({ ok: true }));
@@ -61,7 +61,7 @@ Because `static readonly inject` adds zero runtime reflection hooks, instantiate
 **File:** `src/orders.service.ts`
 
 ```ts
-import { createToken } from "@rovixjs-internal/core";
+import { createToken } from "@rovixjs/core";
 
 export interface PaymentClient {
   charge(amount: number): Promise<boolean>;
@@ -112,7 +112,7 @@ import {
   defineFeature,
   defineProvider,
   type ProviderDefinition,
-} from "@rovixjs-internal/core";
+} from "@rovixjs/core";
 import { OrdersService, PAYMENT_TOKEN } from "./orders.service.js";
 
 const ORDERS_SERVICE_TOKEN = createToken<OrdersService>("OrdersService");
@@ -159,8 +159,8 @@ Build synthetic `HttpRequest` payloads directly without binding sockets:
 **File:** `src/test-router-helper.ts`
 
 ```ts
-import type { HttpRequest } from "@rovixjs-internal/http";
-import { createRouter } from "@rovixjs-internal/router";
+import type { HttpRequest } from "@rovixjs/http";
+import { createRouter } from "@rovixjs/router";
 
 export function buildRequest(method: string, url: string, jsonPayload?: unknown): HttpRequest {
   const bytes =
@@ -194,7 +194,7 @@ And with Vitest `app.handle(...)` (`tests/in-memory-vitest.test.ts`):
 ```ts
 import { Readable } from "node:stream";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { createNodeHttpApplication } from "@rovixjs-internal/node";
+import { createNodeHttpApplication } from "@rovixjs/node";
 
 describe("In-memory route dispatch", () => {
   const app = createNodeHttpApplication({
@@ -248,7 +248,7 @@ describe("In-memory route dispatch", () => {
 
 ```ts
 import assert from "node:assert/strict";
-import { ApplicationInitializationError, createApplication } from "@rovixjs-internal/core";
+import { ApplicationInitializationError, createApplication } from "@rovixjs/core";
 
 const app = createApplication({
   configuration: {
@@ -271,14 +271,14 @@ assert.equal(app.state, "failed");
 
 ```ts
 import assert from "node:assert/strict";
-import { createDatabaseHealthCheck, createMockDatabaseAdapter } from "@rovixjs-internal/database";
-import type { HttpRequest } from "@rovixjs-internal/http";
-import { createApplication } from "@rovixjs-internal/node";
+import { createDatabaseHealthCheck, createMockDatabaseAdapter } from "@rovixjs/database";
+import type { HttpRequest } from "@rovixjs/http";
+import { createApplication } from "@rovixjs/node";
 import {
   InMemorySpanExporter,
   createObservabilityManager,
   observability,
-} from "@rovixjs-internal/observability";
+} from "@rovixjs/observability";
 
 const adapter = createMockDatabaseAdapter({ name: "test-db", shouldFailPing: true });
 const conn = await adapter.connect({});
@@ -327,19 +327,19 @@ import {
   type ApplicationOverride,
   type FeatureHandlerContext,
   type ProviderDefinition,
-} from "@rovixjs-internal/core";
+} from "@rovixjs/core";
 import {
   NotFoundError,
   createApplication,
   type NodeHttpRequest,
   type RouteContext,
-} from "@rovixjs-internal/node";
+} from "@rovixjs/node";
 import {
   createValidationMiddleware,
   getValidatedData,
   type ValidatedRequestData,
   type ValidationSchema,
-} from "@rovixjs-internal/validation";
+} from "@rovixjs/validation";
 
 export interface Task {
   readonly id: string;

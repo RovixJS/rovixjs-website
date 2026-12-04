@@ -12,8 +12,8 @@ This page provides a quick side-by-side reference card for structuring CRUD endp
 ### 1. Functional Repository + Factory Route Group (`app.group`)
 
 ```ts
-import { createNodeHttpApplication } from "@rovixjs-internal/node";
-import { NotFoundError, createHttpErrorHandler } from "@rovixjs-internal/http";
+import { createNodeHttpApplication } from "@rovixjs/node";
+import { NotFoundError, createHttpErrorHandler } from "@rovixjs/http";
 
 export function createNotesApp() {
   const notes = new Map<string, { id: string; title: string }>();
@@ -45,12 +45,12 @@ export function createNotesApp() {
 ### 2. Class-Based Controller + `defineController`
 
 ```ts
-import { NotFoundError } from "@rovixjs-internal/http";
+import { NotFoundError } from "@rovixjs/http";
 import {
   defineController,
   type ClassConstructor,
   type RouteContext,
-} from "@rovixjs-internal/router";
+} from "@rovixjs/router";
 
 export class NotesService {
   readonly #notes = new Map<string, { id: string; title: string }>();
@@ -110,7 +110,7 @@ export const notesControllerDef = defineController({
 ## Key Rules to Remember Across Both Patterns
 
 1. **Always handle DI controller mounting cleanly**: Register controllers using `app.controller(def)` or `feature.routes` rather than inside `app.group(...)`.
-2. **Never trust unvalidated payloads**: Pair JSON reading with `@rovixjs-internal/validation` (`validateRequest` or `createValidationMiddleware`).
+2. **Never trust unvalidated payloads**: Pair JSON reading with `@rovixjs/validation` (`validateRequest` or `createValidationMiddleware`).
 3. **Throw typed `HttpError`s**: Throw `NotFoundError` (404), `ConflictError` (409), or `ValidationError` (400) and let `createHttpErrorHandler` produce consistent RFC 7807 Problem Details.
 
 ---

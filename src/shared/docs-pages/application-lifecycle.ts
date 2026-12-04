@@ -53,13 +53,13 @@ const doc: DocItem = {
       "level": 2
     },
     {
-      "id": "createapplication-@rovixjs-internalcore",
-      "text": "`createApplication` (`@rovixjs-internal/core`)",
+      "id": "createapplication-@rovixjscore",
+      "text": "`createApplication` (`@rovixjs/core`)",
       "level": 3
     },
     {
-      "id": "islifecycletransitionallowed-@rovixjs-internalcore",
-      "text": "`isLifecycleTransitionAllowed` (`@rovixjs-internal/core`)",
+      "id": "islifecycletransitionallowed-@rovixjscore",
+      "text": "`isLifecycleTransitionAllowed` (`@rovixjs/core`)",
       "level": 3
     },
     {
@@ -136,8 +136,8 @@ const doc: DocItem = {
     {
       "text": "RovixJS achieves this through `ADR-023` and `ADR-027` by **decoupling Core application orchestration from HTTP transport**:",
       "list": [
-        "**Core Lifecycle (`@rovixjs-internal/core`)** manages configuration validation, DI initialization, provider hooks, registered resources, startup rollback, and reverse-order disposal — **without importing `node:http`**. Use Core directly for headless workers or CLI runners.",
-        "**Node HTTP Server Lifecycle (`@rovixjs-internal/node` & `@rovixjs-internal/http`)** manages TCP socket creation, binding, listening, error containment, and socket connection draining on its own `HttpServerState` machine."
+        "**Core Lifecycle (`@rovixjs/core`)** manages configuration validation, DI initialization, provider hooks, registered resources, startup rollback, and reverse-order disposal — **without importing `node:http`**. Use Core directly for headless workers or CLI runners.",
+        "**Node HTTP Server Lifecycle (`@rovixjs/node` & `@rovixjs/http`)** manages TCP socket creation, binding, listening, error containment, and socket connection draining on its own `HttpServerState` machine."
       ]
     },
     {
@@ -260,7 +260,7 @@ const doc: DocItem = {
         "id": "application-lifecycle-code-3",
         "language": "typescript",
         "filename": "src/lifecycle-quickstart.ts",
-        "content": "import { createApplication } from \"@rovixjs-internal/core\";\n\nconst events: string[] = [];\n\nconst app = createApplication({\n  configuration: {\n    input: { workerName: \"email-dispatcher\" },\n    validate: (raw) => raw as { readonly workerName: string },\n  },\n  initialize(context) {\n    events.push(`init:${context.configuration.get().workerName}`);\n    context.registerResource({\n      name: \"queue-channel\",\n      dispose() {\n        events.push(\"dispose:queue-channel\");\n      },\n    });\n  },\n});\n\nconsole.log(\"Initial state:\", app.state); // \"created\"\nawait app.initialize();\nconsole.log(\"Running state:\", app.state); // \"ready\"\nawait app.shutdown();\nconsole.log(\"Final state:\", app.state); // \"stopped\"\nconsole.log(\"Events:\", events);",
+        "content": "import { createApplication } from \"@rovixjs/core\";\n\nconst events: string[] = [];\n\nconst app = createApplication({\n  configuration: {\n    input: { workerName: \"email-dispatcher\" },\n    validate: (raw) => raw as { readonly workerName: string },\n  },\n  initialize(context) {\n    events.push(`init:${context.configuration.get().workerName}`);\n    context.registerResource({\n      name: \"queue-channel\",\n      dispose() {\n        events.push(\"dispose:queue-channel\");\n      },\n    });\n  },\n});\n\nconsole.log(\"Initial state:\", app.state); // \"created\"\nawait app.initialize();\nconsole.log(\"Running state:\", app.state); // \"ready\"\nawait app.shutdown();\nconsole.log(\"Final state:\", app.state); // \"stopped\"\nconsole.log(\"Events:\", events);",
         "executable": true,
         "verificationType": "execute",
         "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
@@ -282,7 +282,7 @@ const doc: DocItem = {
       "title": "4. Explore API: Lifecycle Functions & Application Contracts"
     },
     {
-      "title": "`createApplication` (`@rovixjs-internal/core`)",
+      "title": "`createApplication` (`@rovixjs/core`)",
       "headingLevel": 3,
       "code": {
         "id": "application-lifecycle-code-5",
@@ -305,14 +305,14 @@ const doc: DocItem = {
       ]
     },
     {
-      "title": "`isLifecycleTransitionAllowed` (`@rovixjs-internal/core`)",
+      "title": "`isLifecycleTransitionAllowed` (`@rovixjs/core`)",
       "headingLevel": 3,
       "text": "**File:** `src/check-transitions.ts`",
       "code": {
         "id": "application-lifecycle-code-6",
         "language": "typescript",
         "filename": "src/check-transitions.ts",
-        "content": "import { isLifecycleTransitionAllowed } from \"@rovixjs-internal/core\";\n\nconsole.log(isLifecycleTransitionAllowed(\"created\", \"initializing\")); // true\nconsole.log(isLifecycleTransitionAllowed(\"ready\", \"shuttingDown\")); // true\nconsole.log(isLifecycleTransitionAllowed(\"stopped\", \"initializing\")); // false",
+        "content": "import { isLifecycleTransitionAllowed } from \"@rovixjs/core\";\n\nconsole.log(isLifecycleTransitionAllowed(\"created\", \"initializing\")); // true\nconsole.log(isLifecycleTransitionAllowed(\"ready\", \"shuttingDown\")); // true\nconsole.log(isLifecycleTransitionAllowed(\"stopped\", \"initializing\")); // false",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -342,7 +342,7 @@ const doc: DocItem = {
         "id": "application-lifecycle-code-7",
         "language": "typescript",
         "filename": "src/rollback-demo.ts",
-        "content": "import { ApplicationInitializationError, createApplication } from \"@rovixjs-internal/core\";\n\nconst log: string[] = [];\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  initialize(context) {\n    context.registerResource({\n      name: \"primary-cache\",\n      dispose() {\n        log.push(\"rolled-back:primary-cache\");\n      },\n    });\n    log.push(\"registered:primary-cache\");\n    throw new Error(\"Upstream license check failed\");\n  },\n});\n\ntry {\n  await app.initialize();\n} catch (error) {\n  console.log(\"Is init error:\", error instanceof ApplicationInitializationError);\n  console.log(\"App state:\", app.state); // \"failed\"\n  console.log(\"Rollback log:\", log);\n}",
+        "content": "import { ApplicationInitializationError, createApplication } from \"@rovixjs/core\";\n\nconst log: string[] = [];\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  initialize(context) {\n    context.registerResource({\n      name: \"primary-cache\",\n      dispose() {\n        log.push(\"rolled-back:primary-cache\");\n      },\n    });\n    log.push(\"registered:primary-cache\");\n    throw new Error(\"Upstream license check failed\");\n  },\n});\n\ntry {\n  await app.initialize();\n} catch (error) {\n  console.log(\"Is init error:\", error instanceof ApplicationInitializationError);\n  console.log(\"App state:\", app.state); // \"failed\"\n  console.log(\"Rollback log:\", log);\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -356,7 +356,7 @@ const doc: DocItem = {
         "id": "application-lifecycle-code-8",
         "language": "typescript",
         "filename": "src/signal-shutdown.ts",
-        "content": "import { createApplication } from \"@rovixjs-internal/node\";\n\nconst app = createApplication({ shutdownTimeoutMs: 5_000 });\n\napp.get(\"/health/live\", (ctx) => ctx.json({ status: \"ok\" }));\n\napp.get(\"/health/ready\", (ctx) => {\n  const ready = app.state === \"ready\" && app.server.state === \"listening\";\n  return ctx.json({ ready, coreState: app.state, httpState: app.server.state }, ready ? 200 : 503);\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconsole.log(`Listening on http://${addr.host}:${String(addr.port)} (${app.state})`);\n\nconst handleSignal = (): void => {\n  void app.shutdown().then(() => {\n    console.log(\"Shutdown complete:\", app.state);\n  });\n};\n\nprocess.once(\"SIGINT\", handleSignal);\nprocess.once(\"SIGTERM\", handleSignal);",
+        "content": "import { createApplication } from \"@rovixjs/node\";\n\nconst app = createApplication({ shutdownTimeoutMs: 5_000 });\n\napp.get(\"/health/live\", (ctx) => ctx.json({ status: \"ok\" }));\n\napp.get(\"/health/ready\", (ctx) => {\n  const ready = app.state === \"ready\" && app.server.state === \"listening\";\n  return ctx.json({ ready, coreState: app.state, httpState: app.server.state }, ready ? 200 : 503);\n});\n\nconst addr = await app.listen(0, \"127.0.0.1\");\nconsole.log(`Listening on http://${addr.host}:${String(addr.port)} (${app.state})`);\n\nconst handleSignal = (): void => {\n  void app.shutdown().then(() => {\n    console.log(\"Shutdown complete:\", app.state);\n  });\n};\n\nprocess.once(\"SIGINT\", handleSignal);\nprocess.once(\"SIGTERM\", handleSignal);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -433,7 +433,7 @@ const doc: DocItem = {
               "id": "application-lifecycle-code-9",
               "language": "typescript",
               "filename": "src/exercises/ex1-reverse-cleanup.ts",
-              "content": "import { createApplication } from \"@rovixjs-internal/core\";\n\nconst disposed: string[] = [];\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  initialize(context) {\n    context.registerResource({\n      name: \"first-resource\",\n      dispose() {\n        disposed.push(\"first-resource\");\n      },\n    });\n    context.registerResource({\n      name: \"second-resource\",\n      dispose() {\n        disposed.push(\"second-resource\");\n      },\n    });\n  },\n});\n\nawait app.initialize();\nawait app.shutdown();\nconsole.log(\"Dispose order:\", disposed);",
+              "content": "import { createApplication } from \"@rovixjs/core\";\n\nconst disposed: string[] = [];\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  initialize(context) {\n    context.registerResource({\n      name: \"first-resource\",\n      dispose() {\n        disposed.push(\"first-resource\");\n      },\n    });\n    context.registerResource({\n      name: \"second-resource\",\n      dispose() {\n        disposed.push(\"second-resource\");\n      },\n    });\n  },\n});\n\nawait app.initialize();\nawait app.shutdown();\nconsole.log(\"Dispose order:\", disposed);",
               "executable": true,
               "verificationType": "execute",
               "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
@@ -445,7 +445,7 @@ const doc: DocItem = {
               "id": "application-lifecycle-code-10",
               "language": "typescript",
               "filename": "src/exercises/ex2-abort-timeout.ts",
-              "content": "import { ApplicationShutdownError, createApplication } from \"@rovixjs-internal/core\";\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  shutdownTimeoutMs: 50,\n  initialize(context) {\n    context.registerResource({\n      name: \"hanging-worker\",\n      dispose(signal) {\n        return new Promise<void>((resolve) => {\n          signal.addEventListener(\"abort\", () => {\n            console.log(\"AbortSignal received by hanging-worker\");\n            resolve();\n          });\n        });\n      },\n    });\n  },\n});\n\nawait app.initialize();\ntry {\n  await app.shutdown();\n} catch (error) {\n  console.log(\"Shutdown error:\", error instanceof ApplicationShutdownError);\n  console.log(\"App state:\", app.state);\n}",
+              "content": "import { ApplicationShutdownError, createApplication } from \"@rovixjs/core\";\n\nconst app = createApplication({\n  configuration: { input: {}, validate: (v) => v },\n  shutdownTimeoutMs: 50,\n  initialize(context) {\n    context.registerResource({\n      name: \"hanging-worker\",\n      dispose(signal) {\n        return new Promise<void>((resolve) => {\n          signal.addEventListener(\"abort\", () => {\n            console.log(\"AbortSignal received by hanging-worker\");\n            resolve();\n          });\n        });\n      },\n    });\n  },\n});\n\nawait app.initialize();\ntry {\n  await app.shutdown();\n} catch (error) {\n  console.log(\"Shutdown error:\", error instanceof ApplicationShutdownError);\n  console.log(\"App state:\", app.state);\n}",
               "executable": true,
               "verificationType": "execute",
               "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"
@@ -483,7 +483,7 @@ const doc: DocItem = {
         "id": "application-lifecycle-code-12",
         "language": "typescript",
         "filename": "src/telemetry-worker.ts",
-        "content": "import type { DisposableResource } from \"@rovixjs-internal/core\";\n\nexport interface TelemetryWorker {\n  readonly resource: DisposableResource;\n  recordRequest(): void;\n  snapshot(): { readonly totalRequests: number; readonly stopped: boolean };\n}\n\nexport function createTelemetryWorker(): TelemetryWorker {\n  let totalRequests = 0;\n  let stopped = false;\n\n  const timer = setInterval(() => {\n    // Periodic flush simulation\n  }, 30_000);\n  timer.unref();\n\n  return {\n    resource: {\n      name: \"telemetry-flush-worker\",\n      dispose() {\n        stopped = true;\n        clearInterval(timer);\n      },\n    },\n    recordRequest() {\n      totalRequests += 1;\n    },\n    snapshot() {\n      return { totalRequests, stopped };\n    },\n  };\n}",
+        "content": "import type { DisposableResource } from \"@rovixjs/core\";\n\nexport interface TelemetryWorker {\n  readonly resource: DisposableResource;\n  recordRequest(): void;\n  snapshot(): { readonly totalRequests: number; readonly stopped: boolean };\n}\n\nexport function createTelemetryWorker(): TelemetryWorker {\n  let totalRequests = 0;\n  let stopped = false;\n\n  const timer = setInterval(() => {\n    // Periodic flush simulation\n  }, 30_000);\n  timer.unref();\n\n  return {\n    resource: {\n      name: \"telemetry-flush-worker\",\n      dispose() {\n        stopped = true;\n        clearInterval(timer);\n      },\n    },\n    recordRequest() {\n      totalRequests += 1;\n    },\n    snapshot() {\n      return { totalRequests, stopped };\n    },\n  };\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -495,7 +495,7 @@ const doc: DocItem = {
         "id": "application-lifecycle-code-13",
         "language": "typescript",
         "filename": "src/server.ts",
-        "content": "import { createApplication } from \"@rovixjs-internal/node\";\nimport { createTelemetryWorker } from \"./telemetry-worker.js\";\n\nconst worker = createTelemetryWorker();\n\nconst app = createApplication({\n  shutdownTimeoutMs: 2_000,\n  initialize(context) {\n    context.registerResource(worker.resource);\n  },\n});\n\napp.get(\"/work\", (ctx) => {\n  worker.recordRequest();\n  return ctx.json({\n    appState: app.state,\n    metrics: worker.snapshot(),\n  });\n});\n\nconst address = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${address.host}:${String(address.port)}`;\n\nconst res1 = await fetch(`${baseUrl}/work`);\nconst res2 = await fetch(`${baseUrl}/work`);\nconsole.log(\"GET #1:\", res1.status, await res1.json());\nconsole.log(\"GET #2:\", res2.status, await res2.json());\n\nawait app.shutdown();\nconsole.log(\"After shutdown -> state:\", app.state, \"worker:\", worker.snapshot());",
+        "content": "import { createApplication } from \"@rovixjs/node\";\nimport { createTelemetryWorker } from \"./telemetry-worker.js\";\n\nconst worker = createTelemetryWorker();\n\nconst app = createApplication({\n  shutdownTimeoutMs: 2_000,\n  initialize(context) {\n    context.registerResource(worker.resource);\n  },\n});\n\napp.get(\"/work\", (ctx) => {\n  worker.recordRequest();\n  return ctx.json({\n    appState: app.state,\n    metrics: worker.snapshot(),\n  });\n});\n\nconst address = await app.listen(0, \"127.0.0.1\");\nconst baseUrl = `http://${address.host}:${String(address.port)}`;\n\nconst res1 = await fetch(`${baseUrl}/work`);\nconst res2 = await fetch(`${baseUrl}/work`);\nconsole.log(\"GET #1:\", res1.status, await res1.json());\nconsole.log(\"GET #2:\", res2.status, await res2.json());\n\nawait app.shutdown();\nconsole.log(\"After shutdown -> state:\", app.state, \"worker:\", worker.snapshot());",
         "executable": true,
         "verificationType": "execute",
         "verificationNotes": "Executable Markdown code example compiled and run against RovixJS runtime"

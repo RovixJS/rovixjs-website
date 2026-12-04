@@ -64,7 +64,7 @@ const doc: DocItem = {
       "code": {
         "id": "architecture-internals-code-1",
         "language": "text",
-        "content": "Incoming TCP Socket (node:http.IncomingMessage / ServerResponse)\n  │\n  ▼\n[@rovixjs-internal/node] NodeHttpServerImplementation\n  ├─ Freezes immutable HttpRequest (headers, method, url, signal, body stream)\n  ├─ Wraps request in AbortController (aborts on premature close / client disconnect)\n  └─ Invokes single compiled handler -> catches unhandled errors -> HTTP error boundary\n  │\n  ▼\nGlobal Pipeline (compiled once during app.initialize())\n  ├─ 1. Observability middleware (if options.observability provided)\n  ├─ 2. Global bodyParser middleware (if options.bodyParser enabled)\n  ├─ 3. Global app.use(...) middleware (securityPreset, logger, CORS, custom)\n  │\n  ▼\n[@rovixjs-internal/router] Compiled Radix Trie Router\n  ├─ Resolves route table built from app.* + feature.routes (static > param > wildcard)\n  ├─ Wraps matched route handler in feature + route middleware chain (composeMiddleware)\n  ├─ Dispatches DefaultHandlerContext or Controller instance method\n  │\n  ▼\nError Boundary & Response Writer\n  ├─ If handler or middleware throws -> handleRequestError(cause, request) -> RFC 7807 JSON\n  └─ Writes immutable HttpResponse (headers + status + body; omits body on HEAD)",
+        "content": "Incoming TCP Socket (node:http.IncomingMessage / ServerResponse)\n  │\n  ▼\n[@rovixjs/node] NodeHttpServerImplementation\n  ├─ Freezes immutable HttpRequest (headers, method, url, signal, body stream)\n  ├─ Wraps request in AbortController (aborts on premature close / client disconnect)\n  └─ Invokes single compiled handler -> catches unhandled errors -> HTTP error boundary\n  │\n  ▼\nGlobal Pipeline (compiled once during app.initialize())\n  ├─ 1. Observability middleware (if options.observability provided)\n  ├─ 2. Global bodyParser middleware (if options.bodyParser enabled)\n  ├─ 3. Global app.use(...) middleware (securityPreset, logger, CORS, custom)\n  │\n  ▼\n[@rovixjs/router] Compiled Radix Trie Router\n  ├─ Resolves route table built from app.* + feature.routes (static > param > wildcard)\n  ├─ Wraps matched route handler in feature + route middleware chain (composeMiddleware)\n  ├─ Dispatches DefaultHandlerContext or Controller instance method\n  │\n  ▼\nError Boundary & Response Writer\n  ├─ If handler or middleware throws -> handleRequestError(cause, request) -> RFC 7807 JSON\n  └─ Writes immutable HttpResponse (headers + status + body; omits body on HEAD)",
         "executable": false,
         "verificationType": "none",
         "skipReason": "non-code-artifact",
@@ -141,7 +141,7 @@ const doc: DocItem = {
     {
       "title": "1. Functional `feature.routes` vs Callback Form",
       "headingLevel": 3,
-      "text": "In `@rovixjs-internal/core` (`features.ts`), `compileFeatureRoutes` processes object-form route definitions:",
+      "text": "In `@rovixjs/core` (`features.ts`), `compileFeatureRoutes` processes object-form route definitions:",
       "list": [
         "**Supported**: Object definitions (`{ prefix, middleware, controller, routes: [...] }`).",
         "**Not Auto-Compiled**: Callback-style `feature.routes` functions when passed through core's generic route collector. Register functional feature routes via object definitions (`routes: { routes: [...] }`), top-level `app.get(...)` / `app.group(...)`, or a `registerXRoutes(routes)` helper called during router setup."
@@ -158,7 +158,7 @@ const doc: DocItem = {
     {
       "text": "**Safe solutions:**",
       "list": [
-        "Inside `feature.context` POST/PUT/PATCH handlers, read raw JSON payloads using `readJsonBody(ctx.request)` from `@rovixjs-internal/http` (since `ctx.request` is an own frozen property chainable without `#private` field access), OR",
+        "Inside `feature.context` POST/PUT/PATCH handlers, read raw JSON payloads using `readJsonBody(ctx.request)` from `@rovixjs/http` (since `ctx.request` is an own frozen property chainable without `#private` field access), OR",
         "Read query parameters from `new URL(ctx.request.url, \"http://localhost\").searchParams`, OR",
         "Register routes via `app.get/post(...)` or class-based `defineController(...)` where the authentic `DefaultHandlerContext` instance is passed directly without `Object.create` wrapping."
       ]

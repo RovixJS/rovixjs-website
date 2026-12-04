@@ -153,11 +153,11 @@ const doc: DocItem = {
     },
     {
       "title": "How to Run Every Tutorial Locally",
-      "text": "Because workspace packages are currently pre-release (`@rovixjs-internal/*` at `0.0.0`, see [Package Identity](/docs/package-identity)), `create-rovixjs` is **not published to public npm yet**. Run it from your local monorepo checkout (or tarball `.packages` directory) with `--skip-install`, wire workspace/tarball dependencies, and install any optional peers needed by a tutorial (such as `pino` for Tutorial 9):",
+      "text": "Because workspace packages are currently pre-release (`@rovixjs/*` at `0.0.0`, see [Package Identity](/docs/package-identity)), `create-rovixjs` is **not published to public npm yet**. Run it from your local monorepo checkout (or tarball `.packages` directory) with `--skip-install`, wire workspace/tarball dependencies, and install any optional peers needed by a tutorial (such as `pino` for Tutorial 9):",
       "code": {
         "id": "tutorial-hub-code-1",
         "language": "bash",
-        "content": "node packages/create-rovixjs/bin/create-rovixjs.js tutorial-sandbox --starter minimal --package-manager pnpm --skip-install --yes\ncd tutorial-sandbox\n# Configure @rovixjs-internal/* tarball (.packages/*.tgz) or workspace resolutions in package.json, then:\npnpm install\n# Optional peer required by @rovixjs-internal/logger-pino (Tutorial 9 / Logging guide):\npnpm add pino",
+        "content": "node packages/create-rovixjs/bin/create-rovixjs.js tutorial-sandbox --starter minimal --package-manager pnpm --skip-install --yes\ncd tutorial-sandbox\n# Configure @rovixjs/* tarball (.packages/*.tgz) or workspace resolutions in package.json, then:\npnpm install\n# Optional peer required by @rovixjs/logger-pino (Tutorial 9 / Logging guide):\npnpm add pino",
         "executable": false,
         "verificationType": "cli",
         "verificationNotes": "Verified against live CLI parser, execution, and help output"

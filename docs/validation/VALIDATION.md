@@ -1,6 +1,6 @@
 # Validation & Standard Schema
 
-**Framework Package:** `@rovixjs-internal/validation` (`packages/validation/src/index.ts`)
+**Framework Package:** `@rovixjs/validation` (`packages/validation/src/index.ts`)
 **Audience:** Backend Developers
 **Level:** Beginner to Intermediate
 **Prerequisites:** [HTTP & Routing](../http-routing/HTTP_AND_ROUTING.md), [Request Body Parsing](../http-routing/REQUEST_BODY_PARSING.md)
@@ -10,7 +10,7 @@
 
 ## 1. Learn: Schema-Agnostic Request Validation
 
-**RovixJS** (`@rovixjs-internal/validation`) provides zero-dependency request validation across bodies, query strings, route parameters, and headers. Rather than locking your codebase into a single schema library, RovixJS natively supports **Standard Schema v1** (`~standard`, implemented by Zod v3.24+/v4, Valibot v1+, and ArkType), structured `ValidationSchema` objects, and plain TypeScript validator functions.
+**RovixJS** (`@rovixjs/validation`) provides zero-dependency request validation across bodies, query strings, route parameters, and headers. Rather than locking your codebase into a single schema library, RovixJS natively supports **Standard Schema v1** (`~standard`, implemented by Zod v3.24+/v4, Valibot v1+, and ArkType), structured `ValidationSchema` objects, and plain TypeScript validator functions.
 
 Validation failures throw `ValidationError` (`400 Bad Request`), automatically converted into RFC 7807 `application/problem+json` with structured `invalidParams`.
 
@@ -45,13 +45,13 @@ When validating `body`, `createValidationMiddleware` resolves raw input in order
 **File:** `src/validation-quickstart.ts`
 
 ```ts
-import { createApplication } from "@rovixjs-internal/node";
+import { createApplication } from "@rovixjs/node";
 import {
   createValidationMiddleware,
   getValidatedData,
   type ValidatedRequestData,
   type ValidationSchema,
-} from "@rovixjs-internal/validation";
+} from "@rovixjs/validation";
 
 interface CreateNoteBody {
   readonly title: string;
@@ -165,7 +165,7 @@ Extends `BadRequestError` (`statusCode = 400`, `code = "ROVIX_VALIDATION_ERROR"`
 ### Using Standard Schema v1 Libraries (such as Zod — Optional Peer)
 
 > [!NOTE]
-> **Optional Peer Prerequisite**: `zod` is not bundled inside `@rovixjs-internal/validation`. Install `zod` (`pnpm add zod`) in your application before importing it.
+> **Optional Peer Prerequisite**: `zod` is not bundled inside `@rovixjs/validation`. Install `zod` (`pnpm add zod`) in your application before importing it.
 
 **File:** `src/schemas/register-zod.example.ts`
 
@@ -175,7 +175,7 @@ import {
   createValidationMiddleware,
   getValidatedData,
   type ValidatedRequestData,
-} from "@rovixjs-internal/validation";
+} from "@rovixjs/validation";
 
 const RegisterBody = z.object({
   email: z.string().email(),
@@ -198,7 +198,7 @@ export function extractRegisterInput(ctx: object): RegisterInput {
 **File:** `src/validators/pagination.ts`
 
 ```ts
-import { type ValidatorFunction, validateRequest } from "@rovixjs-internal/validation";
+import { type ValidatorFunction, validateRequest } from "@rovixjs/validation";
 
 export interface Pagination {
   readonly limit: number;
@@ -244,13 +244,13 @@ console.log(ok);
 **File:** `src/exercises/ex1-params-query.ts`
 
 ```ts
-import { createHttpErrorHandler, type HttpRequest } from "@rovixjs-internal/http";
-import { createRouter } from "@rovixjs-internal/router";
+import { createHttpErrorHandler, type HttpRequest } from "@rovixjs/http";
+import { createRouter } from "@rovixjs/router";
 import {
   createValidationMiddleware,
   getValidatedData,
   type ValidatedRequestData,
-} from "@rovixjs-internal/validation";
+} from "@rovixjs/validation";
 
 const errorHandler = createHttpErrorHandler({ environment: "development" });
 
@@ -310,7 +310,7 @@ import {
   ValidationError,
   validateRequest,
   type ValidationSchema,
-} from "@rovixjs-internal/validation";
+} from "@rovixjs/validation";
 
 const emailSchema: ValidationSchema<unknown, { readonly email: string }> = {
   validate(raw) {
@@ -358,7 +358,7 @@ validated-users/
 **File:** `src/user.schemas.ts`
 
 ```ts
-import type { ValidationIssue, ValidationSchema } from "@rovixjs-internal/validation";
+import type { ValidationIssue, ValidationSchema } from "@rovixjs/validation";
 
 export interface RegisterUserBody {
   readonly email: string;
@@ -425,12 +425,12 @@ export const userIdParamsSchema: ValidationSchema<unknown, UserIdParams> = {
 **File:** `src/server.ts`
 
 ```ts
-import { ConflictError, NotFoundError, createApplication } from "@rovixjs-internal/node";
+import { ConflictError, NotFoundError, createApplication } from "@rovixjs/node";
 import {
   createValidationMiddleware,
   getValidatedData,
   type ValidatedRequestData,
-} from "@rovixjs-internal/validation";
+} from "@rovixjs/validation";
 import {
   registerUserBodySchema,
   userIdParamsSchema,
@@ -507,7 +507,7 @@ try {
 
 ## 7B. Third-Party Standard Schema Libraries (Zod, Valibot, ArkType)
 
-Because `@rovixjs-internal/validation` inspects the open **Standard Schema v1** (`schema["~standard"].version === 1`) contract at runtime, any schema library exporting `~standard` works identically with `validateRequest` and `createValidationMiddleware` without framework-specific adapter packages:
+Because `@rovixjs/validation` inspects the open **Standard Schema v1** (`schema["~standard"].version === 1`) contract at runtime, any schema library exporting `~standard` works identically with `validateRequest` and `createValidationMiddleware` without framework-specific adapter packages:
 
 | Library | Support Status in RovixJS | Requirements |
 | --- | --- | --- |
@@ -519,7 +519,7 @@ Because `@rovixjs-internal/validation` inspects the open **Standard Schema v1** 
 ### Verifying Any Schema at Startup with `isStandardSchema`
 
 ```ts
-import { isStandardSchema, type StandardSchemaV1 } from "@rovixjs-internal/validation";
+import { isStandardSchema, type StandardSchemaV1 } from "@rovixjs/validation";
 
 const minEmailSchema: StandardSchemaV1<unknown, { readonly email: string }> = {
   "~standard": {

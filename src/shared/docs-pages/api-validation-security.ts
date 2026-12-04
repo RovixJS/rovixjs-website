@@ -22,8 +22,8 @@ const doc: DocItem = {
       "level": 2
     },
     {
-      "id": "@rovixjs-internalvalidation",
-      "text": "`@rovixjs-internal/validation`",
+      "id": "@rovixjsvalidation",
+      "text": "`@rovixjs/validation`",
       "level": 2
     },
     {
@@ -112,8 +112,8 @@ const doc: DocItem = {
       "level": 3
     },
     {
-      "id": "@rovixjs-internalsecurity",
-      "text": "`@rovixjs-internal/security`",
+      "id": "@rovixjssecurity",
+      "text": "`@rovixjs/security`",
       "level": 2
     },
     {
@@ -286,7 +286,7 @@ const doc: DocItem = {
         ],
         "rows": [
           [
-            "`@rovixjs-internal/validation`",
+            "`@rovixjs/validation`",
             "17",
             "0",
             "17",
@@ -294,7 +294,7 @@ const doc: DocItem = {
             "Standard Schema v1 compiler, validation middleware, getValidatedData, and ValidationError."
           ],
           [
-            "`@rovixjs-internal/security`",
+            "`@rovixjs/security`",
             "31",
             "0",
             "31",
@@ -305,7 +305,7 @@ const doc: DocItem = {
       }
     },
     {
-      "title": "`@rovixjs-internal/validation`",
+      "title": "`@rovixjs/validation`",
       "text": "Standard Schema v1 compiler, validation middleware, getValidatedData, and ValidationError. Total AST-verified exports: **17** (**17** canonical, **0** re-exports).",
       "table": {
         "headers": [
@@ -349,7 +349,7 @@ const doc: DocItem = {
             "[`SchemaValidator`](#schemavalidator)",
             "`type`",
             "Public",
-            "Union of all schema and validator representations accepted across @rovixjs-internal/validation."
+            "Union of all schema and validator representations accepted across @rovixjs/validation."
           ],
           [
             "[`StandardSchemaV1`](#standardschemav1)",
@@ -424,7 +424,7 @@ const doc: DocItem = {
       "title": "`compileValidator`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { compileValidator } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import { compileValidator } from \"@rovixjs/validation\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Adapts a StandardSchemaV1, ValidationSchema, or ValidatorFunction into a uniform async validation function.",
         "**Behavior & Lifecycle:** For StandardSchemaV1, awaits ~standard.validate and converts non-empty issues with normalized (string | number)[] paths and frozen issues array. For ValidationSchema, delegates directly to schema.validate(value). For ValidatorFunction, awaits fn(value) and catches thrown values into { success: false, issues: Object.freeze([{ message }]) }.",
@@ -467,7 +467,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-2",
         "language": "typescript",
         "filename": "api-validation-security-2.ts",
-        "content": "import { compileValidator } from \"@rovixjs-internal/validation\";\n\nconst checkPositive = compileValidator<number>((raw) => {\n  if (typeof raw !== \"number\" || raw <= 0) throw new Error(\"Must be > 0\");\n  return raw;\n});\nconsole.log(await checkPositive(5));",
+        "content": "import { compileValidator } from \"@rovixjs/validation\";\n\nconst checkPositive = compileValidator<number>((raw) => {\n  if (typeof raw !== \"number\" || raw <= 0) throw new Error(\"Must be > 0\");\n  return raw;\n});\nconsole.log(await checkPositive(5));",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -480,7 +480,7 @@ const doc: DocItem = {
       "title": "`createValidationMiddleware`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { createValidationMiddleware } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import { createValidationMiddleware } from \"@rovixjs/validation\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Builds HTTP middleware that validates request body, query, params, and headers, storing frozen validated data on the context.",
         "**Behavior & Lifecycle:** Compiles validators eagerly at setup. Resolves body via options.getBody(context), else context.body, else context.parseBody() if present. Parses context.queryString into a null-prototype object; defaults missing params/headers to null-prototype empty objects. Collects issues across all sections with path prefixes ('body', 'query', 'params', 'headers'), stores frozen ValidatedRequestData in a WeakMap, and assigns context.validated if context is unfrozen.",
@@ -523,7 +523,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-4",
         "language": "typescript",
         "filename": "api-validation-security-4.ts",
-        "content": "import { createRouter } from \"@rovixjs-internal/router\";\nimport { createValidationMiddleware, getValidatedData } from \"@rovixjs-internal/validation\";\n\nconst router = createRouter((routes) => {\n  routes.post(\n    \"/items\",\n    {\n      middleware: [\n        createValidationMiddleware({\n          body: (raw: unknown) => raw as { readonly title: string },\n        }),\n      ],\n    },\n    (ctx) => {\n      const { body } = getValidatedData<{ readonly body: { readonly title: string } }>(ctx);\n      return ctx.json({ title: body.title }, 201);\n    },\n  );\n});\nvoid router;",
+        "content": "import { createRouter } from \"@rovixjs/router\";\nimport { createValidationMiddleware, getValidatedData } from \"@rovixjs/validation\";\n\nconst router = createRouter((routes) => {\n  routes.post(\n    \"/items\",\n    {\n      middleware: [\n        createValidationMiddleware({\n          body: (raw: unknown) => raw as { readonly title: string },\n        }),\n      ],\n    },\n    (ctx) => {\n      const { body } = getValidatedData<{ readonly body: { readonly title: string } }>(ctx);\n      return ctx.json({ title: body.title }, 201);\n    },\n  );\n});\nvoid router;",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -536,7 +536,7 @@ const doc: DocItem = {
       "title": "`getValidatedData`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { getValidatedData } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import { getValidatedData } from \"@rovixjs/validation\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Retrieves validated request data attached to a context by createValidationMiddleware.",
         "**Behavior & Lifecycle:** Works even when context is frozen because middleware always records the payload in a WeakMap.",
@@ -579,7 +579,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-6",
         "language": "typescript",
         "filename": "api-validation-security-6.ts",
-        "content": "import { getValidatedData, type ValidatedContext } from \"@rovixjs-internal/validation\";\n\nfunction handler(ctx: ValidatedContext<unknown, { readonly params: { readonly id: string } }>) {\n  const data = getValidatedData<{ readonly params: { readonly id: string } }>(ctx);\n  return data.params.id;\n}\nvoid handler;",
+        "content": "import { getValidatedData, type ValidatedContext } from \"@rovixjs/validation\";\n\nfunction handler(ctx: ValidatedContext<unknown, { readonly params: { readonly id: string } }>) {\n  const data = getValidatedData<{ readonly params: { readonly id: string } }>(ctx);\n  return data.params.id;\n}\nvoid handler;",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -592,7 +592,7 @@ const doc: DocItem = {
       "title": "`isStandardSchema`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { isStandardSchema } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import { isStandardSchema } from \"@rovixjs/validation\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Type guard detecting objects implementing the Standard Schema v1 ('~standard') contract.",
         "**Returns:** True when value is a non-null, non-array object whose '~standard' property is a non-null, non-array object with a function validate."
@@ -633,7 +633,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-8",
         "language": "typescript",
         "filename": "api-validation-security-8.ts",
-        "content": "import { isStandardSchema } from \"@rovixjs-internal/validation\";\n\nconst check = isStandardSchema({ \"~standard\": { vendor: \"custom\", version: 1, validate: (v: unknown) => ({ value: v }) } });",
+        "content": "import { isStandardSchema } from \"@rovixjs/validation\";\n\nconst check = isStandardSchema({ \"~standard\": { vendor: \"custom\", version: 1, validate: (v: unknown) => ({ value: v }) } });",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -646,7 +646,7 @@ const doc: DocItem = {
       "title": "`RequestValidationOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RequestValidationOptions } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import type { RequestValidationOptions } from \"@rovixjs/validation\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration object specifying optional validators for body, query, params, and headers in createValidationMiddleware."
       ],
@@ -711,9 +711,9 @@ const doc: DocItem = {
       "title": "`SchemaValidator`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { SchemaValidator } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import type { SchemaValidator } from \"@rovixjs/validation\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
-        "**Purpose:** Union of all schema and validator representations accepted across @rovixjs-internal/validation.",
+        "**Purpose:** Union of all schema and validator representations accepted across @rovixjs/validation.",
         "**Behavior & Lifecycle:** Accepts StandardSchemaV1<TInput, TOutput>, ValidationSchema<TInput, TOutput>, or ValidatorFunction<TOutput>."
       ],
       "code": {
@@ -734,7 +734,7 @@ const doc: DocItem = {
       "title": "`StandardSchemaV1`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { StandardSchemaV1 } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import type { StandardSchemaV1 } from \"@rovixjs/validation\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Structural interface matching the Standard Schema v1 specification for third-party schema interoperability.",
         "**Behavior & Lifecycle:** Recognized at runtime via isStandardSchema()."
@@ -776,7 +776,7 @@ const doc: DocItem = {
       "title": "`StandardSchemaV1Issue`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { StandardSchemaV1Issue } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import type { StandardSchemaV1Issue } from \"@rovixjs/validation\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Issue entry shape returned inside a StandardSchemaV1Result failure."
       ],
@@ -823,7 +823,7 @@ const doc: DocItem = {
       "title": "`StandardSchemaV1Result`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { StandardSchemaV1Result } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import type { StandardSchemaV1Result } from \"@rovixjs/validation\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Result union returned by StandardSchemaV1['~standard'].validate().",
         "**Behavior & Lifecycle:** Either { value: T, issues?: undefined } on success or { issues: readonly StandardSchemaV1Issue[], value?: undefined } on failure."
@@ -846,7 +846,7 @@ const doc: DocItem = {
       "title": "`ValidatedContext`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ValidatedContext } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import type { ValidatedContext } from \"@rovixjs/validation\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Type utility intersecting a context type with a readonly validated payload property.",
         "**Behavior & Lifecycle:** Useful when contexts are mutable and assigned context.validated directly; frozen contexts should use getValidatedData()."
@@ -869,7 +869,7 @@ const doc: DocItem = {
       "title": "`ValidatedRequestData`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ValidatedRequestData } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import type { ValidatedRequestData } from \"@rovixjs/validation\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Frozen container object holding validated body, headers, params, and query sections produced by createValidationMiddleware."
       ],
@@ -928,7 +928,7 @@ const doc: DocItem = {
       "title": "`validateRequest`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { validateRequest } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import { validateRequest } from \"@rovixjs/validation\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Standalone async helper validating an arbitrary value against any SchemaValidator.",
         "**Behavior & Lifecycle:** Compiles validator via compileValidator and runs it once against value.",
@@ -977,7 +977,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-17",
         "language": "typescript",
         "filename": "api-validation-security-17.ts",
-        "content": "import { ValidationError, validateRequest } from \"@rovixjs-internal/validation\";\n\nfunction parseName(raw: unknown): { readonly name: string } {\n  const obj = raw as { readonly name?: unknown };\n  if (typeof obj?.name !== \"string\" || obj.name.length < 2) {\n    throw new ValidationError([{ message: \"Name must be >= 2 chars.\", path: [\"name\"] }]);\n  }\n  return { name: obj.name };\n}\nconst parsed = await validateRequest({ name: \"Ada\" }, parseName);\nconsole.log(parsed.name);",
+        "content": "import { ValidationError, validateRequest } from \"@rovixjs/validation\";\n\nfunction parseName(raw: unknown): { readonly name: string } {\n  const obj = raw as { readonly name?: unknown };\n  if (typeof obj?.name !== \"string\" || obj.name.length < 2) {\n    throw new ValidationError([{ message: \"Name must be >= 2 chars.\", path: [\"name\"] }]);\n  }\n  return { name: obj.name };\n}\nconst parsed = await validateRequest({ name: \"Ada\" }, parseName);\nconsole.log(parsed.name);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -990,10 +990,10 @@ const doc: DocItem = {
       "title": "`ValidationError`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { ValidationError } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import { ValidationError } from \"@rovixjs/validation\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** HTTP 400 BadRequestError subclass thrown on validation failure with frozen structured issue details.",
-        "**Behavior & Lifecycle:** Extends @rovixjs-internal/http BadRequestError with statusCode=400, code='ROVIX_VALIDATION_ERROR', expose=true, title='Bad Request', and name='ValidationError'."
+        "**Behavior & Lifecycle:** Extends @rovixjs/http BadRequestError with statusCode=400, code='ROVIX_VALIDATION_ERROR', expose=true, title='Bad Request', and name='ValidationError'."
       ],
       "code": {
         "id": "api-validation-security-code-18",
@@ -1056,7 +1056,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-19",
         "language": "typescript",
         "filename": "api-validation-security-19.ts",
-        "content": "import { ValidationError } from \"@rovixjs-internal/validation\";\n\nconst err = new ValidationError([{ message: \"Invalid email\", path: [\"email\"] }]);\nconsole.log(err.statusCode, err.issues.length);",
+        "content": "import { ValidationError } from \"@rovixjs/validation\";\n\nconst err = new ValidationError([{ message: \"Invalid email\", path: [\"email\"] }]);\nconsole.log(err.statusCode, err.issues.length);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1069,7 +1069,7 @@ const doc: DocItem = {
       "title": "`ValidationIssue`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ValidationIssue } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import type { ValidationIssue } from \"@rovixjs/validation\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Normalized validation error item attached to failed ValidationResult objects and ValidationError.issues."
       ],
@@ -1122,7 +1122,7 @@ const doc: DocItem = {
       "title": "`ValidationResult`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ValidationResult } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import type { ValidationResult } from \"@rovixjs/validation\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Discriminated result union returned by ValidationSchema.validate() and compileValidator().",
         "**Behavior & Lifecycle:** { success: true, data: T } when valid, or { success: false, issues: readonly ValidationIssue[] } when invalid."
@@ -1145,7 +1145,7 @@ const doc: DocItem = {
       "title": "`ValidationSchema`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ValidationSchema } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import type { ValidationSchema } from \"@rovixjs/validation\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Native RovixJS schema object interface exposing a validate() method."
       ],
@@ -1186,7 +1186,7 @@ const doc: DocItem = {
       "title": "`ValidatorFunction`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ValidatorFunction } from \"@rovixjs-internal/validation\";`",
+        "**Import:** `import type { ValidatorFunction } from \"@rovixjs/validation\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Simple function validator signature returning parsed output or throwing on invalid input.",
         "**Behavior & Lifecycle:** Wrapped by compileValidator so thrown Errors become a failed ValidationResult with a single issue."
@@ -1206,7 +1206,7 @@ const doc: DocItem = {
       "text": "**Related APIs:** [`SchemaValidator`](#schemavalidator) · [`compileValidator`](#compilevalidator)"
     },
     {
-      "title": "`@rovixjs-internal/security`",
+      "title": "`@rovixjs/security`",
       "text": "Defense-in-depth securityPreset, CSP/HSTS headers, CORS, CSRF, rate limiting, and proxy trust utilities. Total AST-verified exports: **31** (**31** canonical, **0** re-exports).",
       "table": {
         "headers": [
@@ -1274,7 +1274,7 @@ const doc: DocItem = {
             "[`defaultMaxBodyBytes`](#defaultmaxbodybytes)",
             "`const`",
             "Public",
-            "Default maximum request body size in bytes (1048576 / 1 MiB) re-exported from @rovixjs-internal/http."
+            "Default maximum request body size in bytes (1048576 / 1 MiB) re-exported from @rovixjs/http."
           ],
           [
             "[`defaultSecurityHeaders`](#defaultsecurityheaders)",
@@ -1409,7 +1409,7 @@ const doc: DocItem = {
       "title": "`compileProxyTrust`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { compileProxyTrust } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { compileProxyTrust } from \"@rovixjs/security\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Compiles a ProxyTrustConfig into a synchronous IP predicate function.",
         "**Behavior & Lifecycle:** Booleans return constant predicates; functions are returned as-is; numbers return () => true (hop count handled in resolveClientIp); string arrays normalize '::ffff:' prefixes, strip IPv4 port suffixes, match '127.0.0.1' against '::1', and evaluate IPv4 CIDR masks; other values return () => false.",
@@ -1451,7 +1451,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-25",
         "language": "typescript",
         "filename": "api-validation-security-25.ts",
-        "content": "import { Readable } from \"node:stream\";\nimport { compileProxyTrust, resolveClientIp } from \"@rovixjs-internal/security\";\n\nconst trustMatcher = compileProxyTrust([\"127.0.0.1\", \"10.0.0.0/8\"]);\nconst req = {\n  body: Readable.from([]),\n  headers: { \"x-forwarded-for\": \"203.0.113.5\" },\n  method: \"GET\",\n  signal: new AbortController().signal,\n  url: \"/\",\n  raw: { socket: { remoteAddress: \"10.0.0.2\" } },\n};\nconst ip = resolveClientIp(req, trustMatcher);\nconsole.log(ip);",
+        "content": "import { Readable } from \"node:stream\";\nimport { compileProxyTrust, resolveClientIp } from \"@rovixjs/security\";\n\nconst trustMatcher = compileProxyTrust([\"127.0.0.1\", \"10.0.0.0/8\"]);\nconst req = {\n  body: Readable.from([]),\n  headers: { \"x-forwarded-for\": \"203.0.113.5\" },\n  method: \"GET\",\n  signal: new AbortController().signal,\n  url: \"/\",\n  raw: { socket: { remoteAddress: \"10.0.0.2\" } },\n};\nconst ip = resolveClientIp(req, trustMatcher);\nconsole.log(ip);",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1464,7 +1464,7 @@ const doc: DocItem = {
       "title": "`compileSecurityHeaders`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { compileSecurityHeaders } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { compileSecurityHeaders } from \"@rovixjs/security\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Compiles SecurityHeadersOptions into a frozen map of lowercase security header names and values.",
         "**Behavior & Lifecycle:** Emits 9 default headers (nosniff, DENY, no-referrer, COOP same-origin, CORP same-origin, origin-agent-cluster ?1, dns-prefetch off, download noopen, permitted-cross-domain none) unless set to false. COEP, HSTS, and CSP are only emitted when explicitly configured (not undefined or false).",
@@ -1506,7 +1506,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-27",
         "language": "typescript",
         "filename": "api-validation-security-27.ts",
-        "content": "import { compileSecurityHeaders } from \"@rovixjs-internal/security\";\n\nconst headers = compileSecurityHeaders({ xContentTypeOptions: \"nosniff\", frameOptions: \"DENY\" });",
+        "content": "import { compileSecurityHeaders } from \"@rovixjs/security\";\n\nconst headers = compileSecurityHeaders({ xContentTypeOptions: \"nosniff\", frameOptions: \"DENY\" });",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1519,7 +1519,7 @@ const doc: DocItem = {
       "title": "`ContentSecurityPolicyOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ContentSecurityPolicyOptions } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import type { ContentSecurityPolicyOptions } from \"@rovixjs/security\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Options configuring Content-Security-Policy or Report-Only header directives.",
         "**Behavior & Lifecycle:** Empty directive source arrays emit the bare directive name without trailing space."
@@ -1567,7 +1567,7 @@ const doc: DocItem = {
       "title": "`cors`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { cors } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { cors } from \"@rovixjs/security\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates CORS middleware enforcing origin checks, handling OPTIONS preflight responses, and attaching Access-Control headers to responses and HttpErrors.",
         "**Behavior & Lifecycle:** Extracts HttpRequest from context.request or context; passes through untouched when request, non-empty Origin header, or origin match is absent. Reflects requestOrigin unless origin is '*' with credentials=false; sets Vary: Origin (deduplicated) when not '*'. On OPTIONS preflight with access-control-request-method, short-circuits with 204 (reflecting access-control-request-headers if allowedHeaders is unset). On downstream HttpError, mutates error headers via cause.withHeaders() and rethrows.",
@@ -1610,7 +1610,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-30",
         "language": "typescript",
         "filename": "api-validation-security-30.ts",
-        "content": "import { createRouter } from \"@rovixjs-internal/router\";\nimport { cors } from \"@rovixjs-internal/security\";\n\nconst router = createRouter((r) => {\n  r.use(cors({ origin: [\"https://example.com\"], credentials: true }));\n});\nvoid router;",
+        "content": "import { createRouter } from \"@rovixjs/router\";\nimport { cors } from \"@rovixjs/security\";\n\nconst router = createRouter((r) => {\n  r.use(cors({ origin: [\"https://example.com\"], credentials: true }));\n});\nvoid router;",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1623,7 +1623,7 @@ const doc: DocItem = {
       "title": "`CorsOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { CorsOptions } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import type { CorsOptions } from \"@rovixjs/security\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Options object configuring allowed origins, methods, headers, credentials, and preflight cache age for cors()."
       ],
@@ -1694,7 +1694,7 @@ const doc: DocItem = {
       "title": "`CorsOrigin`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { CorsOrigin } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import type { CorsOrigin } from \"@rovixjs/security\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Allowed origin specification type supporting booleans, exact strings, string lists, RegExp, or async/sync predicates.",
         "**Behavior & Lifecycle:** true and '*' match any non-empty Origin; false rejects all; predicates receive the trimmed request Origin header."
@@ -1717,7 +1717,7 @@ const doc: DocItem = {
       "title": "`csrf`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { csrf } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { csrf } from \"@rovixjs/security\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates Double Submit Cookie CSRF middleware using constant-time token comparison and automatic cookie issuance.",
         "**Behavior & Lifecycle:** Extracts HttpRequest from context.request or context. Parses Cookie header; if cookieToken is missing/blank, generates one via generateCsrfToken(). For methods outside ignoredMethods, extracts submitted token from options.getToken(context) or trimmed x-csrf-token/x-xsrf-token header and compares UTF-8 buffers with timingSafeEqual. Appends Set-Cookie onto the frozen response only when a new token was generated and next() resolves.",
@@ -1760,7 +1760,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-34",
         "language": "typescript",
         "filename": "api-validation-security-34.ts",
-        "content": "import { createRouter } from \"@rovixjs-internal/router\";\nimport { csrf, generateCsrfToken } from \"@rovixjs-internal/security\";\n\nconst token = generateCsrfToken();\nconst router = createRouter((r) => {\n  r.use(csrf());\n  r.get(\"/csrf\", (ctx) => ctx.json({ token }));\n});\nvoid router;",
+        "content": "import { createRouter } from \"@rovixjs/router\";\nimport { csrf, generateCsrfToken } from \"@rovixjs/security\";\n\nconst token = generateCsrfToken();\nconst router = createRouter((r) => {\n  r.use(csrf());\n  r.get(\"/csrf\", (ctx) => ctx.json({ token }));\n});\nvoid router;",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1773,7 +1773,7 @@ const doc: DocItem = {
       "title": "`CsrfCookieOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { CsrfCookieOptions } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import type { CsrfCookieOptions } from \"@rovixjs/security\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Cookie attribute configuration for the CSRF token cookie issued by csrf()."
       ],
@@ -1850,7 +1850,7 @@ const doc: DocItem = {
       "title": "`CsrfOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { CsrfOptions } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import type { CsrfOptions } from \"@rovixjs/security\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration object for csrf() middleware."
       ],
@@ -1903,9 +1903,9 @@ const doc: DocItem = {
       "title": "`defaultMaxBodyBytes`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { defaultMaxBodyBytes } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { defaultMaxBodyBytes } from \"@rovixjs/security\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
-        "**Purpose:** Default maximum request body size in bytes (1048576 / 1 MiB) re-exported from @rovixjs-internal/http.",
+        "**Purpose:** Default maximum request body size in bytes (1048576 / 1 MiB) re-exported from @rovixjs/http.",
         "**Behavior & Lifecycle:** Equals DEFAULT_MAX_BODY_BYTES (1_048_576)."
       ],
       "code": {
@@ -1926,7 +1926,7 @@ const doc: DocItem = {
       "title": "`defaultSecurityHeaders`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { defaultSecurityHeaders } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { defaultSecurityHeaders } from \"@rovixjs/security\";`",
         "**Kind:** `const` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Precomputed frozen header record returned by compileSecurityHeaders({}).",
         "**Behavior & Lifecycle:** Contains the 9 default security headers and excludes opt-in COEP, HSTS, and CSP headers."
@@ -1949,7 +1949,7 @@ const doc: DocItem = {
       "title": "`generateCsrfToken`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { generateCsrfToken } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { generateCsrfToken } from \"@rovixjs/security\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Generates a cryptographically random CSRF token string.",
         "**Returns:** 64-character lowercase hex string created from crypto.randomBytes(32)."
@@ -1971,7 +1971,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-40",
         "language": "typescript",
         "filename": "api-validation-security-40.ts",
-        "content": "import { generateCsrfToken } from \"@rovixjs-internal/security\";\n\nconst csrfToken = generateCsrfToken();",
+        "content": "import { generateCsrfToken } from \"@rovixjs/security\";\n\nconst csrfToken = generateCsrfToken();",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -1984,7 +1984,7 @@ const doc: DocItem = {
       "title": "`MemoryRateLimitStore`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { MemoryRateLimitStore } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { MemoryRateLimitStore } from \"@rovixjs/security\";`",
         "**Kind:** `class` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** In-memory fixed-window RateLimitStore implementation with periodic unref'd expiration sweeps.",
         "**Behavior & Lifecycle:** Tracks per-key { count, resetTime } buckets reset when Date.now() >= resetTime. increment() computes isLimited = count > maxRequests and remaining = max(0, maxRequests - count); reset(key) deletes a bucket; dispose() clears the unref'd sweep timer and clears all buckets."
@@ -2056,7 +2056,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-42",
         "language": "typescript",
         "filename": "api-validation-security-42.ts",
-        "content": "import { MemoryRateLimitStore } from \"@rovixjs-internal/security\";\n\nconst store = new MemoryRateLimitStore();\nconst decision = store.increment(\"127.0.0.1\", 60_000, 100);\nstore.dispose();",
+        "content": "import { MemoryRateLimitStore } from \"@rovixjs/security\";\n\nconst store = new MemoryRateLimitStore();\nconst decision = store.increment(\"127.0.0.1\", 60_000, 100);\nstore.dispose();",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2069,7 +2069,7 @@ const doc: DocItem = {
       "title": "`ProxyTrustConfig`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ProxyTrustConfig } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import type { ProxyTrustConfig } from \"@rovixjs/security\";`",
         "**Kind:** `type` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Policy type defining how upstream reverse proxies are trusted for client IP and protocol extraction.",
         "**Behavior & Lifecycle:** Accepts boolean, trusted hop count number, readonly string[] of IPs/IPv4 CIDRs, or (ip: string) => boolean predicate."
@@ -2092,7 +2092,7 @@ const doc: DocItem = {
       "title": "`ProxyTrustOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ProxyTrustOptions } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import type { ProxyTrustOptions } from \"@rovixjs/security\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Shared option interface carrying an optional trustProxy policy."
       ],
@@ -2133,7 +2133,7 @@ const doc: DocItem = {
       "title": "`rateLimit`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { rateLimit } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { rateLimit } from \"@rovixjs/security\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates rate-limiting middleware tracking request counts per key and emitting standard RateLimit-* headers.",
         "**Behavior & Lifecycle:** Checks skip(context) first; derives key from keyGenerator(context) or resolveClientIp(request, trustProxy) (defaulting to '127.0.0.1' if no request exists); increments store and converts resetMs via Math.ceil(resetMs / 1000). Sets ratelimit-limit, ratelimit-remaining, and ratelimit-reset.",
@@ -2176,7 +2176,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-46",
         "language": "typescript",
         "filename": "api-validation-security-46.ts",
-        "content": "import { createRouter } from \"@rovixjs-internal/router\";\nimport { MemoryRateLimitStore, rateLimit } from \"@rovixjs-internal/security\";\n\nconst store = new MemoryRateLimitStore();\nconst router = createRouter((r) => {\n  r.use(rateLimit({ maxRequests: 60, windowMs: 60_000, store }));\n});\nstore.dispose();\nvoid router;",
+        "content": "import { createRouter } from \"@rovixjs/router\";\nimport { MemoryRateLimitStore, rateLimit } from \"@rovixjs/security\";\n\nconst store = new MemoryRateLimitStore();\nconst router = createRouter((r) => {\n  r.use(rateLimit({ maxRequests: 60, windowMs: 60_000, store }));\n});\nstore.dispose();\nvoid router;",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2189,7 +2189,7 @@ const doc: DocItem = {
       "title": "`RateLimitOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RateLimitOptions } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import type { RateLimitOptions } from \"@rovixjs/security\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration options for rateLimit() middleware."
       ],
@@ -2266,7 +2266,7 @@ const doc: DocItem = {
       "title": "`RateLimitResult`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RateLimitResult } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import type { RateLimitResult } from \"@rovixjs/security\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Decision payload returned by RateLimitStore.increment() describing remaining quota and reset timing."
       ],
@@ -2325,7 +2325,7 @@ const doc: DocItem = {
       "title": "`RateLimitStore`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { RateLimitStore } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import type { RateLimitStore } from \"@rovixjs/security\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Pluggable persistence contract enabling in-memory or distributed backends for rateLimit()."
       ],
@@ -2378,10 +2378,10 @@ const doc: DocItem = {
       "title": "`readBody`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { readBody } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { readBody } from \"@rovixjs/security\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Streams and caches a bounded request body Buffer, failing immediately if maxBytes is exceeded or the request aborts.",
-        "**Behavior & Lifecycle:** Delegates to @rovixjs-internal/http readBodyBuffer, caching the Buffer and in-flight promise per request in a WeakMap and checking content-length plus cumulative chunk bytes.",
+        "**Behavior & Lifecycle:** Delegates to @rovixjs/http readBodyBuffer, caching the Buffer and in-flight promise per request in a WeakMap and checking content-length plus cumulative chunk bytes.",
         "**Returns:** Promise<Buffer> containing the request body.",
         "**Errors & Edge Cases:** Throws PayloadTooLargeError (ROVIX_BODY_TOO_LARGE) when exceeding maxBytes and RequestTimeoutError (ROVIX_REQUEST_ABORTED) if request.signal.aborted is true."
       ],
@@ -2428,7 +2428,7 @@ const doc: DocItem = {
       "title": "`ReadBodyOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { ReadBodyOptions } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import type { ReadBodyOptions } from \"@rovixjs/security\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Options configuring the maximum byte limit when reading request bodies."
       ],
@@ -2469,10 +2469,10 @@ const doc: DocItem = {
       "title": "`readJsonBody`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { readJsonBody } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { readJsonBody } from \"@rovixjs/security\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Reads, parses, and prototype-pollution-sanitizes a bounded JSON request body.",
-        "**Behavior & Lifecycle:** Delegates to @rovixjs-internal/http readJsonBody, caching the parsed JSON result per request.",
+        "**Behavior & Lifecycle:** Delegates to @rovixjs/http readJsonBody, caching the parsed JSON result per request.",
         "**Returns:** Promise<T> containing parsed JSON with '__proto__', 'constructor', and 'prototype' keys stripped into null-prototype objects.",
         "**Errors & Edge Cases:** Throws PayloadTooLargeError (ROVIX_BODY_TOO_LARGE), RequestTimeoutError (ROVIX_REQUEST_ABORTED), or BadRequestError (ROVIX_UNSUPPORTED_ENCODING, ROVIX_BODY_EMPTY on blank body, ROVIX_INVALID_JSON on syntax error)."
       ],
@@ -2519,10 +2519,10 @@ const doc: DocItem = {
       "title": "`readTextBody`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { readTextBody } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { readTextBody } from \"@rovixjs/security\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Reads and decodes a bounded request body string using explicit or Content-Type charset encoding.",
-        "**Behavior & Lifecycle:** Delegates to @rovixjs-internal/http readTextBody, validating encoding against supported Node encodings.",
+        "**Behavior & Lifecycle:** Delegates to @rovixjs/http readTextBody, validating encoding against supported Node encodings.",
         "**Returns:** Promise<string> (empty string when body length is 0).",
         "**Errors & Edge Cases:** Throws PayloadTooLargeError (ROVIX_BODY_TOO_LARGE), RequestTimeoutError (ROVIX_REQUEST_ABORTED), or BadRequestError (ROVIX_UNSUPPORTED_ENCODING)."
       ],
@@ -2569,7 +2569,7 @@ const doc: DocItem = {
       "title": "`requestTimeout`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { requestTimeout } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { requestTimeout } from \"@rovixjs/security\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates middleware enforcing a maximum execution duration for downstream handlers.",
         "**Behavior & Lifecycle:** Schedules an unref'd setTimeout per invocation, races it against next(), and clears the timer in finally. Does not abort request.signal.",
@@ -2612,7 +2612,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-55",
         "language": "typescript",
         "filename": "api-validation-security-55.ts",
-        "content": "import { createRouter } from \"@rovixjs-internal/router\";\nimport { requestTimeout } from \"@rovixjs-internal/security\";\n\nconst router = createRouter((r) => {\n  r.use(requestTimeout(5_000));\n});\nvoid router;",
+        "content": "import { createRouter } from \"@rovixjs/router\";\nimport { requestTimeout } from \"@rovixjs/security\";\n\nconst router = createRouter((r) => {\n  r.use(requestTimeout(5_000));\n});\nvoid router;",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2625,7 +2625,7 @@ const doc: DocItem = {
       "title": "`resolveClientIp`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { resolveClientIp } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { resolveClientIp } from \"@rovixjs/security\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Resolves the client IP address from socket metadata and X-Forwarded-For according to a ProxyTrustConfig.",
         "**Behavior & Lifecycle:** Returns raw socket IP directly when trustConfig is false or x-forwarded-for is missing/blank. When trustConfig is true, returns the leftmost hop; when a number n, steps back Math.max(1, n) hops from the right; when a predicate or IP/CIDR list, verifies socket IP is trusted and walks hops right-to-left returning the first untrusted hop (or hops[0] if all are trusted).",
@@ -2673,7 +2673,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-57",
         "language": "typescript",
         "filename": "api-validation-security-57.ts",
-        "content": "import { resolveClientIp, type ProxyTrustConfig } from \"@rovixjs-internal/security\";\nimport type { HttpRequest } from \"@rovixjs-internal/http\";\n\nfunction getIp(req: HttpRequest, trust: ProxyTrustConfig): string {\n  return resolveClientIp(req, trust);\n}",
+        "content": "import { resolveClientIp, type ProxyTrustConfig } from \"@rovixjs/security\";\nimport type { HttpRequest } from \"@rovixjs/http\";\n\nfunction getIp(req: HttpRequest, trust: ProxyTrustConfig): string {\n  return resolveClientIp(req, trust);\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2686,7 +2686,7 @@ const doc: DocItem = {
       "title": "`resolveClientProtocol`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { resolveClientProtocol } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { resolveClientProtocol } from \"@rovixjs/security\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Resolves the client protocol ('http' or 'https') from X-Forwarded-Proto when trusted or socket encryption state.",
         "**Behavior & Lifecycle:** When trustConfig !== false (including numeric 0 or empty array), parses the first comma-separated x-forwarded-proto token case-insensitively if 'http' or 'https'; otherwise returns 'https' iff request.raw.socket.encrypted === true, else 'http'.",
@@ -2734,7 +2734,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-59",
         "language": "typescript",
         "filename": "api-validation-security-59.ts",
-        "content": "import { resolveClientProtocol, type ProxyTrustConfig } from \"@rovixjs-internal/security\";\nimport type { HttpRequest } from \"@rovixjs-internal/http\";\n\nfunction getScheme(req: HttpRequest, trust: ProxyTrustConfig): \"http\" | \"https\" {\n  return resolveClientProtocol(req, trust);\n}",
+        "content": "import { resolveClientProtocol, type ProxyTrustConfig } from \"@rovixjs/security\";\nimport type { HttpRequest } from \"@rovixjs/http\";\n\nfunction getScheme(req: HttpRequest, trust: ProxyTrustConfig): \"http\" | \"https\" {\n  return resolveClientProtocol(req, trust);\n}",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2747,7 +2747,7 @@ const doc: DocItem = {
       "title": "`securityHeaders`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { securityHeaders } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { securityHeaders } from \"@rovixjs/security\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Creates middleware that injects precompiled security headers onto responses and unwinds them onto thrown HttpErrors.",
         "**Behavior & Lifecycle:** Precompiles headers once at creation. Existing response.headers override compiled defaults on normal returns; on downstream HttpError, attaches compiled headers via cause.withHeaders(compiled) and rethrows.",
@@ -2790,7 +2790,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-61",
         "language": "typescript",
         "filename": "api-validation-security-61.ts",
-        "content": "import { createRouter } from \"@rovixjs-internal/router\";\nimport { securityHeaders } from \"@rovixjs-internal/security\";\n\nconst router = createRouter((r) => {\n  r.use(securityHeaders({ frameOptions: \"DENY\", xContentTypeOptions: \"nosniff\" }));\n});\nvoid router;",
+        "content": "import { createRouter } from \"@rovixjs/router\";\nimport { securityHeaders } from \"@rovixjs/security\";\n\nconst router = createRouter((r) => {\n  r.use(securityHeaders({ frameOptions: \"DENY\", xContentTypeOptions: \"nosniff\" }));\n});\nvoid router;",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2803,7 +2803,7 @@ const doc: DocItem = {
       "title": "`SecurityHeadersOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { SecurityHeadersOptions } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import type { SecurityHeadersOptions } from \"@rovixjs/security\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Configuration options controlling each HTTP security header emitted by compileSecurityHeaders and securityHeaders."
       ],
@@ -2910,7 +2910,7 @@ const doc: DocItem = {
       "title": "`securityPreset`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import { securityPreset } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import { securityPreset } from \"@rovixjs/security\";`",
         "**Kind:** `function` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Composes securityHeaders, optional cors, and optional rateLimit into a single security middleware.",
         "**Returns:** HttpMiddleware<TContext> running enabled middleware in order [securityHeaders, cors, rateLimit] via composeMiddleware.",
@@ -2952,7 +2952,7 @@ const doc: DocItem = {
         "id": "api-validation-security-code-64",
         "language": "typescript",
         "filename": "api-validation-security-64.ts",
-        "content": "import { createNodeHttpApplication } from \"@rovixjs-internal/node\";\nimport { securityPreset } from \"@rovixjs-internal/security\";\n\nconst app = createNodeHttpApplication();\napp.use(securityPreset({\n  cors: { origin: [\"https://app.example.com\"] },\n  rateLimit: { maxRequests: 100, windowMs: 60_000 },\n}));",
+        "content": "import { createNodeHttpApplication } from \"@rovixjs/node\";\nimport { securityPreset } from \"@rovixjs/security\";\n\nconst app = createNodeHttpApplication();\napp.use(securityPreset({\n  cors: { origin: [\"https://app.example.com\"] },\n  rateLimit: { maxRequests: 100, windowMs: 60_000 },\n}));",
         "executable": false,
         "verificationType": "compile",
         "verificationNotes": "TypeScript snippet compiled against installed @rovixjs-internal/* definitions"
@@ -2965,7 +2965,7 @@ const doc: DocItem = {
       "title": "`SecurityPresetOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { SecurityPresetOptions } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import type { SecurityPresetOptions } from \"@rovixjs/security\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Options object enabling, configuring, or disabling headers, CORS, and rate limiting in securityPreset()."
       ],
@@ -3018,7 +3018,7 @@ const doc: DocItem = {
       "title": "`StrictTransportSecurityOptions`",
       "headingLevel": 3,
       "list": [
-        "**Import:** `import type { StrictTransportSecurityOptions } from \"@rovixjs-internal/security\";`",
+        "**Import:** `import type { StrictTransportSecurityOptions } from \"@rovixjs/security\";`",
         "**Kind:** `interface` · **Stability:** Public · **Status:** Implemented",
         "**Purpose:** Options configuring the Strict-Transport-Security (HSTS) response header."
       ],

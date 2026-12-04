@@ -1,7 +1,7 @@
 import { open, realpath, stat } from "node:fs/promises";
 import { isAbsolute, normalize, relative, resolve, sep } from "node:path";
-import type { NodeHttpRequest } from "@rovixjs-internal/node";
-import type { HttpResponse } from "@rovixjs-internal/http";
+import type { NodeHttpRequest } from "@rovixjs/node";
+import type { HttpResponse } from "@rovixjs/http";
 
 const STATIC_ROOT = resolve(process.cwd(), "dist", "client");
 const STATIC_ASSET_ROOT = resolve(STATIC_ROOT, "assets");

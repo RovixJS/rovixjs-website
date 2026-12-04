@@ -1,6 +1,6 @@
 # CLI & Developer Tooling
 
-**Framework Packages:** `create-rovixjs` (`0.0.0`, `private: true`), `@rovixjs-internal/cli` (`0.0.0`, `private: true`, binary `rovix`)
+**Framework Packages:** `create-rovixjs` (`0.0.0`, `private: true`), `@rovixjs/cli` (`0.0.0`, `private: true`, binary `rovix`)
 **Audience:** Backend Developers
 **Level:** Beginner
 **Prerequisites:** [Installation & Setup](../getting-started/INSTALLATION.md), [Package Identity & Status](../getting-started/PACKAGE_IDENTITY.md)
@@ -13,7 +13,7 @@
 RovixJS cleanly separates project scaffolding from in-project code generation and diagnostics across two packages built exclusively on `node:*` standard library modules (`Node.js >= 18.3.0`):
 
 1. **`create-rovixjs` (`packages/create-rovixjs`)**: Scaffolds brand-new projects safely using transactional parent-volume staging, flag/JSON-plan parsing, and package-manager execution.
-2. **`@rovixjs-internal/cli` / `rovix` binary (`packages/cli`)**: Installed as a project `devDependency` providing application startup and builds (`rovix start`, `rovix build`), 8 code generators (`rovix generate`), static workspace inspection (`rovix inspect`), protocol handshake (`rovix protocol`), and offline read-only diagnostics (`rovix doctor`).
+2. **`@rovixjs/cli` / `rovix` binary (`packages/cli`)**: Installed as a project `devDependency` providing application startup and builds (`rovix start`, `rovix build`), 8 code generators (`rovix generate`), static workspace inspection (`rovix inspect`), protocol handshake (`rovix protocol`), and offline read-only diagnostics (`rovix doctor`).
 
 The CLI uses only Node.js built-in modules (`Node.js >= 18.3.0`) and never wraps ORM migration binaries (`ADR-031`, `ADR-032`, `ADR-038`).
 
@@ -34,7 +34,7 @@ The CLI uses only Node.js built-in modules (`Node.js >= 18.3.0`) and never wraps
 | `--plan <file.json>` | — | file path | Non-interactive declarative JSON scaffold plan |
 | `--yes` | `-y` | boolean | Skip interactive prompts using defaults |
 | `--dry-run` | — | boolean | Validate and print planned files without writing to disk |
-| `--package-scope <scope>` | — | `@rovixjs`, `@rovixjs-internal` | Generated import scope (defaults to `@rovixjs-internal` unless `ROVIXJS_PUBLIC_PACKAGES=true`) |
+| `--package-scope <scope>` | — | `@rovixjs`, `@rovixjs` | Generated import scope (defaults to `@rovixjs` unless `ROVIXJS_PUBLIC_PACKAGES=true`) |
 | `--help` / `--version` | `-h`, `-v` | boolean | Print help text or version (`0.0.0`) |
 
 *(Legacy flags such as `--template`, `--db`, or `--pm` do not exist and are rejected immediately.)*
@@ -50,7 +50,7 @@ The CLI uses only Node.js built-in modules (`Node.js >= 18.3.0`) and never wraps
   "packageManager": "pnpm",
   "installDependencies": false,
   "initializeGit": true,
-  "packageScope": "@rovixjs-internal"
+  "packageScope": "@rovixjs"
 }
 ```
 *(Note: `--plan` also accepts legacy `"initGit"` as an alias for `"initializeGit"`.)*
@@ -89,13 +89,13 @@ All database starters share `src/server.ts`, `src/config.ts`, `src/app.ts`, `src
 
 | ORM (`--database`) | Generated Integration Files & Package Scripts | Token Helper |
 | :--- | :--- | :--- |
-| **`drizzle`** | `drizzle.config.ts`, `src/database/schema.ts`, `src/database/connection.ts`, `src/features/users/`, `db:generate`, `db:migrate`, `db:studio` | `getDrizzleToken()` from `@rovixjs-internal/db-drizzle` |
-| **`prisma`** | `prisma/schema.prisma`, `src/database/prisma.ts`, `src/features/users/`, `db:generate`, `db:migrate`, `db:studio` | `getPrismaToken()` from `@rovixjs-internal/db-prisma` |
-| **`mongoose`** | `src/database/connection.ts`, `src/database/models/user.model.ts`, `src/features/users/` *(no `db:*` CLI scripts generated)* | `getMongooseToken()` / `getMongooseModelToken()` from `@rovixjs-internal/db-mongoose` |
+| **`drizzle`** | `drizzle.config.ts`, `src/database/schema.ts`, `src/database/connection.ts`, `src/features/users/`, `db:generate`, `db:migrate`, `db:studio` | `getDrizzleToken()` from `@rovixjs/db-drizzle` |
+| **`prisma`** | `prisma/schema.prisma`, `src/database/prisma.ts`, `src/features/users/`, `db:generate`, `db:migrate`, `db:studio` | `getPrismaToken()` from `@rovixjs/db-prisma` |
+| **`mongoose`** | `src/database/connection.ts`, `src/database/models/user.model.ts`, `src/features/users/` *(no `db:*` CLI scripts generated)* | `getMongooseToken()` / `getMongooseModelToken()` from `@rovixjs/db-mongoose` |
 
 ---
 
-## 3. Developer CLI: `rovix` (`@rovixjs-internal/cli`)
+## 3. Developer CLI: `rovix` (`@rovixjs/cli`)
 
 Run via package manager exec (`pnpm exec rovix`, `npm exec -- rovix`, `yarn rovix`) or `npm run generate -- ...`:
 
@@ -189,7 +189,7 @@ pnpm exec rovix start --prod
 - `--cwd <path>`: Target another project root directory.
 - `--overwrite`: Allow overwriting existing files (conflicts abort safely otherwise).
 - `--dry-run`: Preview generated files without modifying disk.
-- `--package-scope <scope>`: Choose `@rovixjs` or `@rovixjs-internal` imports.
+- `--package-scope <scope>`: Choose `@rovixjs` or `@rovixjs` imports.
 - `--help, -h`: Print generator usage.
 
 ```bash
@@ -205,7 +205,7 @@ rovix doctor --json
 
 `rovix doctor` never modifies files or connects to remote registries. Supported flags are `--cwd <path>` and `--json` (there is no `--strict` flag). It verifies:
 
-- Core dependencies (`core`, `node`, `router`) and single-scope consistency (`@rovixjs/*` vs `@rovixjs-internal/*`).
+- Core dependencies (`core`, `node`, `router`) and single-scope consistency (`@rovixjs/*` vs `@rovixjs/*`).
 - Paired ORM adapters (`db-prisma`, `db-drizzle`, `db-mongoose`).
 - Observability (`observability`), logging (`logger-pino`), `security`, and `validation` declarations.
 - ESM `"type": "module"`, `tsconfig.json` `strict: true` and `"module": "NodeNext"`, `.env.example`, and Node.js `>= 18.3.0`.
@@ -261,7 +261,7 @@ Wire the generated files cleanly with `static readonly inject` and explicit priv
 **File:** `src/validators/create-user.validator.ts`
 
 ```ts
-import type { ValidationResult, ValidationSchema } from "@rovixjs-internal/validation";
+import type { ValidationResult, ValidationSchema } from "@rovixjs/validation";
 
 export interface CreateUserInput {
   readonly email: string;
@@ -306,9 +306,9 @@ export class CreateUserValidator implements ValidationSchema<unknown, CreateUser
 **File:** `src/guards/auth.guard.ts`
 
 ```ts
-import { UnauthorizedError, type HttpMiddleware, type HttpResponse } from "@rovixjs-internal/http";
-import type { NodeHttpRequest } from "@rovixjs-internal/node";
-import type { RouteContext } from "@rovixjs-internal/router";
+import { UnauthorizedError, type HttpMiddleware, type HttpResponse } from "@rovixjs/http";
+import type { NodeHttpRequest } from "@rovixjs/node";
+import type { RouteContext } from "@rovixjs/router";
 
 export interface AuthGuardOptions {
   readonly requiredRole?: string;
@@ -405,10 +405,10 @@ export class UsersService {
 **File:** `src/features/users/users.controller.ts`
 
 ```ts
-import { NotFoundError, type HttpResponse } from "@rovixjs-internal/http";
-import type { NodeHttpRequest } from "@rovixjs-internal/node";
-import type { RouteContext } from "@rovixjs-internal/router";
-import { getValidatedData } from "@rovixjs-internal/validation";
+import { NotFoundError, type HttpResponse } from "@rovixjs/http";
+import type { NodeHttpRequest } from "@rovixjs/node";
+import type { RouteContext } from "@rovixjs/router";
+import { getValidatedData } from "@rovixjs/validation";
 import type { CreateUserInput } from "../../validators/create-user.validator.js";
 import { UsersService } from "./users.service.js";
 
@@ -443,8 +443,8 @@ export class UsersController {
 **File:** `src/features/users/users.feature.ts`
 
 ```ts
-import { defineFeature } from "@rovixjs-internal/core";
-import { createValidationMiddleware } from "@rovixjs-internal/validation";
+import { defineFeature } from "@rovixjs/core";
+import { createValidationMiddleware } from "@rovixjs/validation";
 import { AuthGuard } from "../../guards/auth.guard.js";
 import { CreateUserValidator } from "../../validators/create-user.validator.js";
 import { UsersController } from "./users.controller.js";
@@ -485,7 +485,7 @@ export const usersFeature = defineFeature({
 | `Invalid project name: Project name must not contain path separators` | Passed `./apps/my-api` to `create-rovixjs` | Change into parent directory first (`cd apps`) or pass `--plan`. |
 | `Target directory "..." exists and is not empty.` | Destination contains existing files | Use a new directory name; `create-rovixjs` refuses non-empty directories safely. |
 | `Error: Unknown generator type "..."` | Unsupported generator (e.g., `module` or `dto`) | Run `rovix generate --help` for the 8 valid types. |
-| `Mixed package scopes detected` in `rovix doctor` | Mixed `@rovixjs/*` and `@rovixjs-internal/*` deps | Align all packages in `package.json` to one scope. |
+| `Mixed package scopes detected` in `rovix doctor` | Mixed `@rovixjs/*` and `@rovixjs/*` deps | Align all packages in `package.json` to one scope. |
 | `503 Service Unavailable` on `/health/ready` in Database Starter | Database daemon unreachable or `DATABASE_URL` invalid | Start DB engine, verify `.env`, and run schema migrations. |
 
 ---

@@ -23,7 +23,7 @@ In RovixJS, **functional** and **class-based** code execute through the **exact 
 
 ## 2. Performance & Runtime Parity
 
-Measurable throughput and routing performance are governed by the compiled radix trie (`@rovixjs-internal/router`) and Node transport (`@rovixjs-internal/node`), not by whether business logic lives inside a closure or a class method:
+Measurable throughput and routing performance are governed by the compiled radix trie (`@rovixjs/router`) and Node transport (`@rovixjs/node`), not by whether business logic lives inside a closure or a class method:
 
 - **Singleton Allocation Happens Once at Startup**: Whether `factory: (...) => createUsersService(...)` or `useClass: UsersService` is used, `scope: "singleton"` allocates and wires dependencies **once** during `app.initialize()`.
 - **Same Hot-Path Handler Dispatch**: During HTTP requests, both tracks run through the identical pre-composed middleware array (`composeMiddleware`) and frozen `DefaultHandlerContext` (unless you attach `feature.context`, which wraps `RouteContext` via `Object.create`).
@@ -38,7 +38,7 @@ Look closely at what **changed** and what **stayed identical** between the Funct
 ### What Remained Identical
 1. **Feature Boundary & DI Tokens**: Both declare `USER_REPOSITORY_TOKEN` internally and export `USERS_SERVICE_TOKEN` via `defineFeature({ name, providers, exports: [USERS_SERVICE_TOKEN] })`.
 2. **Error Handling**: Both throw `NotFoundError` (404), `ConflictError` (409), and `ValidationError` (400), serialized by `createHttpErrorHandler` into identical RFC 7807 `application/problem+json`.
-3. **Validation Engine**: Both call `validateRequest(payload, validator)` from `@rovixjs-internal/validation`.
+3. **Validation Engine**: Both call `validateRequest(payload, validator)` from `@rovixjs/validation`.
 4. **Testing Surface**: Both execute in-memory via `app.handle(req)` and live TCP via `app.listen()`.
 
 ### What Changed

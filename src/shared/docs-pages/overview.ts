@@ -60,7 +60,7 @@ const doc: DocItem = {
   "sections": [
     {
       "title": "What Is RovixJS?",
-      "text": "**RovixJS** is a modular, strict-TypeScript backend framework for Node.js (`>=20.19.0`, tested with `>=22.0.0`). It combines an explicit dependency-injection runtime (`@rovixjs-internal/core`), a radix-trie router and RFC 7807 error boundary (`@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/node`), Standard Schema validation, security middleware, database adapters, and OpenTelemetry-compatible observability into a cohesive system with zero hidden decorators or implicit globals."
+      "text": "**RovixJS** is a modular, strict-TypeScript backend framework for Node.js (`>=20.19.0`, tested with `>=22.0.0`). It combines an explicit dependency-injection runtime (`@rovixjs/core`), a radix-trie router and RFC 7807 error boundary (`@rovixjs/http`, `@rovixjs/router`, `@rovixjs/node`), Standard Schema validation, security middleware, database adapters, and OpenTelemetry-compatible observability into a cohesive system with zero hidden decorators or implicit globals."
     },
     {
       "title": "Why RovixJS? Framework Philosophy",
@@ -77,7 +77,7 @@ const doc: DocItem = {
         "**Explicitness Over Magic** — Configuration values, secret redaction paths (`secretPaths`), feature encapsulation (`exports`), dependency tokens (`createToken`), and request/response boundaries use plain TypeScript values you can inspect with Go-to-Definition.",
         "**Production Correctness on Day One** — Startup failures roll back partially initialized resources in reverse order, graceful shutdown drains sockets before closing database pools, body parsers sanitize `__proto__` / `constructor` / `prototype` keys, and error handlers emit deterministic RFC 7807 `application/problem+json` payloads.",
         "**TypeScript `erasableSyntaxOnly` & Native ESM Alignment** — All framework packages compile under strict TypeScript settings (`strict: true`, `exactOptionalPropertyTypes: true`, `erasableSyntaxOnly: true`) and native ESM (`NodeNext`) so code remains compatible with native TypeScript stripping and modern bundlers.",
-        "**Transport-Agnostic Core, Swappable Adapters** — `@rovixjs-internal/core`, `@rovixjs-internal/http`, and `@rovixjs-internal/router` depend only on standard Web/Node abstractions (`Uint8Array`, `AbortSignal`, `Readable`). Database adapters (`Drizzle`, `Prisma`, `Mongoose`), loggers (`Pino`), and HTTP transport (`node`) plug in via explicit contracts."
+        "**Transport-Agnostic Core, Swappable Adapters** — `@rovixjs/core`, `@rovixjs/http`, and `@rovixjs/router` depend only on standard Web/Node abstractions (`Uint8Array`, `AbortSignal`, `Readable`). Database adapters (`Drizzle`, `Prisma`, `Mongoose`), loggers (`Pino`), and HTTP transport (`node`) plug in via explicit contracts."
       ],
       "listOrdered": true
     },
@@ -85,7 +85,7 @@ const doc: DocItem = {
       "title": "Performance & Security Philosophy",
       "list": [
         "**Performance Without Microbenchmark Theater**: Static routes resolve from a flat exact-match table before parametric/wildcard radix traversal, routes compile once at startup instead of dynamically per request, and middleware arrays compose upfront. Verified Phase 10 optimized benchmarks in the framework repository measure `/api/health` at **4,141.24 req/s** (`4.8073 ms` mean latency) vs native `node:http` (`3,263.14 req/s`), with isolated static router dispatch at **2.0 µs (`0.002 ms`)**. We publish raw local methodology and do not claim synthetic edge numbers.",
-        "**Security by Safe Defaults & Fail-Closed Boundaries**: `@rovixjs-internal/security` pairs HSTS, CSP, `X-Frame-Options`, CORS origin validation, CSRF cookie/header checks, sliding/bucket rate limiting, and proxy IP trust resolution (`resolveClientIp`) with `@rovixjs-internal/http` byte limits and body sanitization."
+        "**Security by Safe Defaults & Fail-Closed Boundaries**: `@rovixjs/security` pairs HSTS, CSP, `X-Frame-Options`, CORS origin validation, CSRF cookie/header checks, sliding/bucket rate limiting, and proxy IP trust resolution (`resolveClientIp`) with `@rovixjs/http` byte limits and body sanitization."
       ]
     },
     {
@@ -99,7 +99,7 @@ const doc: DocItem = {
         "rows": [
           [
             "**Core Kernel & DI**",
-            "`@rovixjs-internal/core`",
+            "`@rovixjs/core`",
             "Application container, typed tokens, singletons/transient/request scopes, feature encapsulation, validated snapshots, rollback/shutdown lifecycle"
           ],
           [
@@ -124,7 +124,7 @@ const doc: DocItem = {
           ],
           [
             "**Tooling & Scaffolding**",
-            "`create-rovixjs`, `@rovixjs-internal/cli`",
+            "`create-rovixjs`, `@rovixjs/cli`",
             "Non-interactive & wizard project scaffolding (4 starters), `rovix generate` (8 artifact types in functional or class style), `rovix doctor`"
           ]
         ]
@@ -150,7 +150,7 @@ const doc: DocItem = {
       "title": "Do NOT choose RovixJS today if you need:",
       "headingLevel": 3,
       "list": [
-        "**Public npm Registry Consumption Right Now**: Framework packages are currently private (`@rovixjs-internal/*`, `0.0.0`) inside the development workspace until public package publishing gates close.",
+        "**Public npm Registry Consumption Right Now**: Framework packages are currently private (`@rovixjs/*`, `0.0.0`) inside the development workspace until public package publishing gates close.",
         "**Built-in Auth, Caching, or GraphQL/gRPC/WebSocket Suites**: Packages like `@rovixjs/auth`, `@rovixjs/cache`, TypeORM, MikroORM, or WebSocket adapters are not part of the implemented framework surface today.",
         "**Angular/Nest Decorator Syntax (`@Controller`, `@Injectable`)**: RovixJS intentionally rejects experimental decorators in favor of plain functions and static property arrays (`static readonly inject`)."
       ]

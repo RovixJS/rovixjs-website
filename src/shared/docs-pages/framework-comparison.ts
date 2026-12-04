@@ -48,7 +48,7 @@ const doc: DocItem = {
       "table": {
         "headers": [
           "Architectural Dimension",
-          "RovixJS (`@rovixjs-internal/*`)",
+          "RovixJS (`@rovixjs/*`)",
           "Express (v4/v5)",
           "Fastify (v5)",
           "NestJS (v10/v11)"
@@ -70,7 +70,7 @@ const doc: DocItem = {
           ],
           [
             "**Routing Engine**",
-            "Radix trie + static O(1) lookup compiled once (`@rovixjs-internal/router`)",
+            "Radix trie + static O(1) lookup compiled once (`@rovixjs/router`)",
             "Linear regex / path-to-regexp layer scan",
             "`find-my-way` radix tree",
             "Delegates to Express or Fastify adapter"
@@ -151,7 +151,7 @@ const doc: DocItem = {
             "Native `node:http`: `3,263.14 req/s`"
           ],
           [
-            "**Isolated Static Router Lookup (`@rovixjs-internal/router`)**",
+            "**Isolated Static Router Lookup (`@rovixjs/router`)**",
             "**~500,000 ops/sec scale**",
             "**2.0 µs (`0.002 ms`)**",
             "Isolated in-process route matching"

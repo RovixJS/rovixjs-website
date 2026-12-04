@@ -6,8 +6,8 @@
 
 This advanced capstone combines every production building block in RovixJS into a deployable service:
 1. Validated immutable configuration (`createConfigurationSnapshot` + `secretPaths` + `.redacted()`)
-2. Redacting structured Pino logging (`@rovixjs-internal/logger-pino`)
-3. OpenTelemetry-compatible W3C tracing & Prometheus `/metrics` (`@rovixjs-internal/observability`)
+2. Redacting structured Pino logging (`@rovixjs/logger-pino`)
+3. OpenTelemetry-compatible W3C tracing & Prometheus `/metrics` (`@rovixjs/observability`)
 4. Hardened HTTP security (`securityPreset` + CSP + rate limit + timeouts + `proxyTrust`)
 5. Health probes (`/health/live`, `/health/ready` via `createDatabaseRegistry` + `createDatabaseHealthChecker`)
 6. Full end-to-end HTTP assertion verification + graceful teardown
@@ -16,7 +16,7 @@ This advanced capstone combines every production building block in RovixJS into 
 
 ## Prerequisites & How to Run
 
-`@rovixjs-internal/logger-pino` delegates log formatting to the optional peer dependency `pino` at runtime (`create-rovixjs --starter minimal` does not install `pino` automatically). Install `pino` in your project before running this tutorial:
+`@rovixjs/logger-pino` delegates log formatting to the optional peer dependency `pino` at runtime (`create-rovixjs --starter minimal` does not install `pino` automatically). Install `pino` in your project before running this tutorial:
 
 ```bash
 pnpm add pino
@@ -42,25 +42,25 @@ import assert from "node:assert/strict";
 import { IncomingMessage } from "node:http";
 import { Socket } from "node:net";
 import { Readable } from "node:stream";
-import { createConfigurationSnapshot, type ConfigurationDefinition } from "@rovixjs-internal/core";
+import { createConfigurationSnapshot, type ConfigurationDefinition } from "@rovixjs/core";
 import {
   createDatabaseHealthChecker,
   createDatabaseRegistry,
   createMockDatabaseAdapter,
   getDatabaseConnectionToken,
   type DatabaseConnection,
-} from "@rovixjs-internal/database";
-import { createHttpErrorHandler, type HttpRequest } from "@rovixjs-internal/http";
-import { createLogger, createLoggingFeature, requestLogger } from "@rovixjs-internal/logger-pino";
-import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs-internal/node";
+} from "@rovixjs/database";
+import { createHttpErrorHandler, type HttpRequest } from "@rovixjs/http";
+import { createLogger, createLoggingFeature, requestLogger } from "@rovixjs/logger-pino";
+import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs/node";
 import {
   InMemorySpanExporter,
   createObservabilityManager,
   createPrometheusMetricsHandler,
   getActiveSpan,
   observability,
-} from "@rovixjs-internal/observability";
-import { MemoryRateLimitStore, requestTimeout, securityPreset } from "@rovixjs-internal/security";
+} from "@rovixjs/observability";
+import { MemoryRateLimitStore, requestTimeout, securityPreset } from "@rovixjs/security";
 
 // 1) Validated configuration with explicit secretPaths redaction
 interface ProdConfig {

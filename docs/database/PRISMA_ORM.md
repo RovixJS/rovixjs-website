@@ -1,6 +1,6 @@
 # Prisma ORM Integration Guide
 
-**Framework Package:** `@rovixjs-internal/db-prisma` (`packages/db-prisma/src/*`)
+**Framework Package:** `@rovixjs/db-prisma` (`packages/db-prisma/src/*`)
 **Audience:** Backend Developers
 **Level:** Beginner to Intermediate
 **Prerequisites:** [Database Integration](./DATABASE_INTEGRATION.md), familiarity with Prisma Client (`@prisma/client`)
@@ -10,14 +10,14 @@
 
 ## 1. Learn: Managed `PrismaClient` Lifecycle (`ADR-017`, `ADR-031`)
 
-`@rovixjs-internal/db-prisma` manages `PrismaClient` connection (`$connect()`), graceful disconnection (`$disconnect()`) during Core shutdown, secret-redacted startup diagnostics, optional degraded startup, and health checks — without wrapping Prisma's generated type-safe queries.
+`@rovixjs/db-prisma` manages `PrismaClient` connection (`$connect()`), graceful disconnection (`$disconnect()`) during Core shutdown, secret-redacted startup diagnostics, optional degraded startup, and health checks — without wrapping Prisma's generated type-safe queries.
 
 > [!NOTE]
 > **Optional Peer Dependency**: Production apps must install `@prisma/client` and run `prisma generate`. Structurally compatible mock clients implementing `PrismaClientLike` (`$connect`, `$disconnect`) compile and run cleanly for local tests.
 
 ---
 
-## 2. Explore API: Exported Contracts (`@rovixjs-internal/db-prisma`)
+## 2. Explore API: Exported Contracts (`@rovixjs/db-prisma`)
 
 | Export | Purpose |
 | :--- | :--- |
@@ -36,8 +36,8 @@
 
 ```ts
 import { PrismaClient } from "@prisma/client";
-import { createPrismaFeature, getPrismaToken } from "@rovixjs-internal/db-prisma";
-import { createApplication } from "@rovixjs-internal/node";
+import { createPrismaFeature, getPrismaToken } from "@rovixjs/db-prisma";
+import { createApplication } from "@rovixjs/node";
 
 const PRIMARY_PRISMA_TOKEN = getPrismaToken<PrismaClient>("default");
 
@@ -68,14 +68,14 @@ await app.shutdown();
 **File:** `src/prisma-structural.ts`
 
 ```ts
-import { defineFeature, type FeatureHandlerContext } from "@rovixjs-internal/core";
+import { defineFeature, type FeatureHandlerContext } from "@rovixjs/core";
 import {
   createPrismaFeature,
   getPrismaClient,
   isPrismaClientAvailable,
   type PrismaClientLike,
-} from "@rovixjs-internal/db-prisma";
-import { createApplication, type NodeHttpRequest, type RouteContext } from "@rovixjs-internal/node";
+} from "@rovixjs/db-prisma";
+import { createApplication, type NodeHttpRequest, type RouteContext } from "@rovixjs/node";
 
 class InMemoryPrisma implements PrismaClientLike {
   connected = false;
@@ -125,9 +125,9 @@ await app.shutdown();
 **File:** `src/prisma-service-di.ts`
 
 ```ts
-import { defineProvider, type ProviderDefinition } from "@rovixjs-internal/core";
-import { createPrismaFeature, getPrismaToken, type PrismaClientLike } from "@rovixjs-internal/db-prisma";
-import { createNodeHttpApplication } from "@rovixjs-internal/node";
+import { defineProvider, type ProviderDefinition } from "@rovixjs/core";
+import { createPrismaFeature, getPrismaToken, type PrismaClientLike } from "@rovixjs/db-prisma";
+import { createNodeHttpApplication } from "@rovixjs/node";
 
 export const PRISMA_PRIMARY = getPrismaToken<PrismaClientLike>("primary");
 
@@ -186,7 +186,7 @@ export const app = createNodeHttpApplication({
 
 - **Practice**: Pass `optional: true` and a failing `$connect()` factory into `createPrismaFeature`, boot the application, and confirm `isPrismaClientAvailable(client)` evaluates to `false` without crashing startup.
 - **Transactions & Migrations**: Use `await prisma.$transaction(async (tx) => { ... })` directly and execute `npx prisma generate` / `npx prisma migrate deploy` directly (`ADR-031`).
-- **Common Mistake**: Importing `createApplication` from `@rovixjs-internal/core` without `configuration` when expecting an HTTP server. Always import `createApplication` from `@rovixjs-internal/node` for HTTP APIs.
+- **Common Mistake**: Importing `createApplication` from `@rovixjs/core` without `configuration` when expecting an HTTP server. Always import `createApplication` from `@rovixjs/node` for HTTP APIs.
 
 ---
 

@@ -27,10 +27,10 @@ Documentation claims must strictly match the real implementation:
 
 Package boundaries are enforced strictly across the monorepo (`ROVIXJS_MASTER_SPEC.md`):
 
-- `@rovixjs-internal/core` imports **zero** HTTP, router, database, Node socket, or UI dependencies.
-- `@rovixjs-internal/http` depends only on `core`.
-- `@rovixjs-internal/router` depends only on `http` (`router -> http`).
-- `@rovixjs-internal/node` bridges `core`, `http`, and `router` into `node:http`.
+- `@rovixjs/core` imports **zero** HTTP, router, database, Node socket, or UI dependencies.
+- `@rovixjs/http` depends only on `core`.
+- `@rovixjs/router` depends only on `http` (`router -> http`).
+- `@rovixjs/node` bridges `core`, `http`, and `router` into `node:http`.
 - Adapter packages (`db-prisma`, `db-drizzle`, `db-mongoose`, `logger-pino`, `observability`, `validation`, `security`) must **never** leak back into `core`.
 
 ---

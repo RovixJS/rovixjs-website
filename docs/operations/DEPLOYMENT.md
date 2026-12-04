@@ -1,6 +1,6 @@
 # Production Deployment
 
-**Framework Packages:** `@rovixjs-internal/node`, `@rovixjs-internal/core`, `@rovixjs-internal/security`, `@rovixjs-internal/observability`, `@rovixjs-internal/logger-pino`
+**Framework Packages:** `@rovixjs/node`, `@rovixjs/core`, `@rovixjs/security`, `@rovixjs/observability`, `@rovixjs/logger-pino`
 **Audience:** Platform Engineers, SREs, Backend Developers
 **Level:** Intermediate to Advanced
 **Prerequisites:** [Application Lifecycle](../core-concepts/APPLICATION_LIFECYCLE.md), [Security Suite](../security/SECURITY.md), [Observability, Tracing & Metrics](../observability/OBSERVABILITY_METRICS.md)
@@ -43,20 +43,20 @@ import {
   defineProvider,
   type ConfigurationDefinition,
   type ProviderDefinition,
-} from "@rovixjs-internal/core";
-import type { HttpRequest } from "@rovixjs-internal/http";
-import { createLogger, requestLogger } from "@rovixjs-internal/logger-pino";
+} from "@rovixjs/core";
+import type { HttpRequest } from "@rovixjs/http";
+import { createLogger, requestLogger } from "@rovixjs/logger-pino";
 import {
   createApplication,
   createHttpErrorHandler,
   type NodeHttpRequest,
-} from "@rovixjs-internal/node";
+} from "@rovixjs/node";
 import {
   createObservabilityManager,
   createPrometheusMetricsHandler,
   observability,
-} from "@rovixjs-internal/observability";
-import { MemoryRateLimitStore, securityPreset } from "@rovixjs-internal/security";
+} from "@rovixjs/observability";
+import { MemoryRateLimitStore, securityPreset } from "@rovixjs/security";
 
 interface ProdConfig {
   readonly environment: "development" | "production" | "test";
@@ -257,7 +257,7 @@ NODE_ENV=production node dist/src/entrypoint.js
 
 ### Verified Runtime Behavior vs. Recommended Infrastructure Templates
 
-| Concern | Verified in `@rovixjs-internal/*` | Infrastructure You Supply |
+| Concern | Verified in `@rovixjs/*` | Infrastructure You Supply |
 | --- | --- | --- |
 | **Listening Port & Host** | `HOST` (`127.0.0.1` / `0.0.0.0`) & `PORT` via `app.listen(port, host)` | Container port mapping / load balancer upstream target |
 | **Health Probes** | Starter endpoints `/health/live` & `/health/ready` + `createDatabaseHealthChecker` | Kubernetes `livenessProbe` / `readinessProbe` HTTP GET paths |

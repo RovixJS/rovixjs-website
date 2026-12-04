@@ -10,19 +10,19 @@ const rootDir = path.resolve(import.meta.dirname, "..");
 
 function runPackageExportAstInventory() {
   const pkgEntries = [
-    { name: "@rovixjs-internal/core", dir: "node_modules/@rovixjs-internal/core" },
-    { name: "@rovixjs-internal/http", dir: "node_modules/@rovixjs-internal/http" },
-    { name: "@rovixjs-internal/router", dir: "node_modules/@rovixjs-internal/router" },
-    { name: "@rovixjs-internal/node", dir: "node_modules/@rovixjs-internal/node" },
-    { name: "@rovixjs-internal/validation", dir: "node_modules/@rovixjs-internal/validation" },
-    { name: "@rovixjs-internal/security", dir: "node_modules/@rovixjs-internal/security" },
-    { name: "@rovixjs-internal/database", dir: "node_modules/@rovixjs-internal/database" },
-    { name: "@rovixjs-internal/db-drizzle", dir: "node_modules/@rovixjs-internal/db-drizzle" },
-    { name: "@rovixjs-internal/db-prisma", dir: "node_modules/@rovixjs-internal/db-prisma" },
-    { name: "@rovixjs-internal/db-mongoose", dir: "node_modules/@rovixjs-internal/db-mongoose" },
-    { name: "@rovixjs-internal/logger-pino", dir: "node_modules/@rovixjs-internal/logger-pino" },
-    { name: "@rovixjs-internal/observability", dir: "node_modules/@rovixjs-internal/observability" },
-    { name: "@rovixjs-internal/cli", dir: "node_modules/@rovixjs-internal/cli" },
+    { name: "@rovixjs/core", dir: "node_modules/@rovixjs/core" },
+    { name: "@rovixjs/http", dir: "node_modules/@rovixjs/http" },
+    { name: "@rovixjs/router", dir: "node_modules/@rovixjs/router" },
+    { name: "@rovixjs/node", dir: "node_modules/@rovixjs/node" },
+    { name: "@rovixjs/validation", dir: "node_modules/@rovixjs/validation" },
+    { name: "@rovixjs/security", dir: "node_modules/@rovixjs/security" },
+    { name: "@rovixjs/database", dir: "node_modules/@rovixjs/database" },
+    { name: "@rovixjs/db-drizzle", dir: "node_modules/@rovixjs/db-drizzle" },
+    { name: "@rovixjs/db-prisma", dir: "node_modules/@rovixjs/db-prisma" },
+    { name: "@rovixjs/db-mongoose", dir: "node_modules/@rovixjs/db-mongoose" },
+    { name: "@rovixjs/logger-pino", dir: "node_modules/@rovixjs/logger-pino" },
+    { name: "@rovixjs/observability", dir: "node_modules/@rovixjs/observability" },
+    { name: "@rovixjs/cli", dir: "node_modules/@rovixjs/cli" },
     { name: "create-rovixjs", dir: "node_modules/create-rovixjs" },
   ];
 
@@ -139,7 +139,7 @@ function checkSyncAndSidebarParity() {
 
 function checkCliHelpOutputs() {
   const createBin = path.join(rootDir, "node_modules/create-rovixjs/bin/create-rovixjs.js");
-  const devBin = path.join(rootDir, "node_modules/@rovixjs-internal/cli/bin/rovix.js");
+  const devBin = path.join(rootDir, "node_modules/@rovixjs/cli/bin/rovix.js");
 
   const createHelp = execFileSync(process.execPath, [createBin, "--help"], { encoding: "utf8" });
   for (const flag of [

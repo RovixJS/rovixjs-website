@@ -6,7 +6,7 @@
 Every tutorial in this system includes:
 - Clear **prerequisites**, **learning objectives**, and **estimated completion time**
 - Exact **directory tree** and **architecture decisions**
-- **Complete working source files** using real `@rovixjs-internal/*` contracts
+- **Complete working source files** using real `@rovixjs/*` contracts
 - **Verified request/response tests** and **common mistakes**
 
 ---
@@ -45,14 +45,14 @@ Harden services for Kubernetes, CI verification, metrics scraping, and zero-down
 
 ## How to Run Every Tutorial Locally
 
-Because workspace packages are currently pre-release (`@rovixjs-internal/*` at `0.0.0`, see [Package Identity](../getting-started/PACKAGE_IDENTITY.md)), `create-rovixjs` is **not published to public npm yet**. Run it from your local monorepo checkout (or tarball `.packages` directory) with `--skip-install`, wire workspace/tarball dependencies, and install any optional peers needed by a tutorial (such as `pino` for Tutorial 9):
+Because workspace packages are currently pre-release (`@rovixjs/*` at `0.0.0`, see [Package Identity](../getting-started/PACKAGE_IDENTITY.md)), `create-rovixjs` is **not published to public npm yet**. Run it from your local monorepo checkout (or tarball `.packages` directory) with `--skip-install`, wire workspace/tarball dependencies, and install any optional peers needed by a tutorial (such as `pino` for Tutorial 9):
 
 ```bash
 node packages/create-rovixjs/bin/create-rovixjs.js tutorial-sandbox --starter minimal --package-manager pnpm --skip-install --yes
 cd tutorial-sandbox
-# Configure @rovixjs-internal/* tarball (.packages/*.tgz) or workspace resolutions in package.json, then:
+# Configure @rovixjs/* tarball (.packages/*.tgz) or workspace resolutions in package.json, then:
 pnpm install
-# Optional peer required by @rovixjs-internal/logger-pino (Tutorial 9 / Logging guide):
+# Optional peer required by @rovixjs/logger-pino (Tutorial 9 / Logging guide):
 pnpm add pino
 ```
 

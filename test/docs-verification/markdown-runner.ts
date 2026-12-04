@@ -133,7 +133,7 @@ function symlinkJunction(target: string, linkPath: string): void {
 function linkSandboxDeps(sandboxDir: string, rootDir: string, includeVitestRuntime = false): void {
   const nm = path.join(sandboxDir, "node_modules");
   fs.mkdirSync(nm, { recursive: true });
-  symlinkJunction(path.join(rootDir, "node_modules/@rovixjs-internal"), path.join(nm, "@rovixjs-internal"));
+  symlinkJunction(path.join(rootDir, "node_modules/@rovixjs"), path.join(nm, "@rovixjs"));
   symlinkJunction(path.join(rootDir, "node_modules/create-rovixjs"), path.join(nm, "create-rovixjs"));
   symlinkJunction(path.join(rootDir, "node_modules/zod"), path.join(nm, "zod"));
   symlinkJunction(path.join(rootDir, "node_modules/typescript"), path.join(nm, "typescript"));
@@ -229,10 +229,10 @@ function resolvePinoStoreDir(rootDir: string): string | null {
 }
 
 function attachPinoSandboxDeps(dir: string, rootDir: string, pinoStore: string): void {
-  // Copy @rovixjs-internal so logger-pino's createRequire resolves pino inside dir/node_modules
-  const scopeDir = path.join(dir, "node_modules/@rovixjs-internal");
+  // Copy @rovixjs so logger-pino's createRequire resolves pino inside dir/node_modules
+  const scopeDir = path.join(dir, "node_modules/@rovixjs");
   fs.rmSync(scopeDir, { recursive: true, force: true });
-  fs.cpSync(path.join(rootDir, "node_modules/@rovixjs-internal"), scopeDir, { recursive: true });
+  fs.cpSync(path.join(rootDir, "node_modules/@rovixjs"), scopeDir, { recursive: true });
   for (const dep of fs.readdirSync(pinoStore)) {
     const target = path.join(pinoStore, dep);
     const dest = path.join(dir, "node_modules", dep);

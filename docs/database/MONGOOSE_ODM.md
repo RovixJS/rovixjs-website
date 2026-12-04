@@ -1,6 +1,6 @@
 # Mongoose ODM Integration Guide
 
-**Framework Package:** `@rovixjs-internal/db-mongoose` (`packages/db-mongoose/src/*`)
+**Framework Package:** `@rovixjs/db-mongoose` (`packages/db-mongoose/src/*`)
 **Audience:** Backend Developers
 **Level:** Beginner to Intermediate
 **Prerequisites:** [Database Integration](./DATABASE_INTEGRATION.md), familiarity with MongoDB & Mongoose (`mongoose`)
@@ -12,14 +12,14 @@
 
 Standard Mongoose usage often calls the global `mongoose.connect()` singleton, leaking shared connection state across parallel test suites and preventing multi-database isolation.
 
-`@rovixjs-internal/db-mongoose` creates **isolated Mongoose `Connection` instances** (`mongoose.createConnection()`) and binds per-model DI tokens into Core's application container, closing connections automatically during `app.shutdown()`.
+`@rovixjs/db-mongoose` creates **isolated Mongoose `Connection` instances** (`mongoose.createConnection()`) and binds per-model DI tokens into Core's application container, closing connections automatically during `app.shutdown()`.
 
 > [!NOTE]
 > **Optional Peer Dependency**: Production MongoDB persistence requires installing `mongoose` and running MongoDB. Structural doubles matching `MongooseConnectionLike` allow zero-database local testing.
 
 ---
 
-## 2. Explore API: Verified Contracts (`@rovixjs-internal/db-mongoose`)
+## 2. Explore API: Verified Contracts (`@rovixjs/db-mongoose`)
 
 | Export | Signature / Purpose |
 | :--- | :--- |
@@ -39,8 +39,8 @@ Standard Mongoose usage often calls the global `mongoose.connect()` singleton, l
 
 ```ts
 import mongoose, { Schema, type HydratedDocument, type Model } from "mongoose";
-import { createMongooseFeature, getMongooseModelToken } from "@rovixjs-internal/db-mongoose";
-import { createApplication } from "@rovixjs-internal/node";
+import { createMongooseFeature, getMongooseModelToken } from "@rovixjs/db-mongoose";
+import { createApplication } from "@rovixjs/node";
 
 interface UserDoc {
   readonly email: string;
@@ -83,7 +83,7 @@ await app.shutdown();
 **File:** `src/mongoose-structural.ts`
 
 ```ts
-import { defineFeature, type FeatureHandlerContext } from "@rovixjs-internal/core";
+import { defineFeature, type FeatureHandlerContext } from "@rovixjs/core";
 import {
   createMongooseFeature,
   getMongooseModel,
@@ -91,8 +91,8 @@ import {
   isMongooseModelAvailable,
   type MongooseConnectionLike,
   type MongooseModelLike,
-} from "@rovixjs-internal/db-mongoose";
-import { createApplication, type NodeHttpRequest, type RouteContext } from "@rovixjs-internal/node";
+} from "@rovixjs/db-mongoose";
+import { createApplication, type NodeHttpRequest, type RouteContext } from "@rovixjs/node";
 
 interface ActivityModel extends MongooseModelLike {
   count(): number;
@@ -161,7 +161,7 @@ import {
   getMongooseToken,
   type MongooseConnectionLike,
   type MongooseModelLike,
-} from "@rovixjs-internal/db-mongoose";
+} from "@rovixjs/db-mongoose";
 
 const EXAMPLE_SCHEMA = { paths: ["email"] };
 export const MONGO_CONN_TOKEN = getMongooseToken("primary");

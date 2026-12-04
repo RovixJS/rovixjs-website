@@ -2,7 +2,7 @@
 
 **Section:** 05 — Programming Styles
 **Learning Track:** Class-Based Architecture (Decorators Not Required)
-**Verified Packages:** `@rovixjs-internal/core`, `@rovixjs-internal/http`, `@rovixjs-internal/router`, `@rovixjs-internal/node`, `@rovixjs-internal/validation`
+**Verified Packages:** `@rovixjs/core`, `@rovixjs/http`, `@rovixjs/router`, `@rovixjs/node`, `@rovixjs/validation`
 
 RovixJS provides complete **class-based architecture**—controllers, injectable services, repositories, constructor dependency injection, provider tokens, scopes, and DI overrides—without requiring TypeScript experimental decorators or `reflect-metadata`. Classes remain standard ES/TypeScript constructs compatible with strict mode and `erasableSyntaxOnly: true`.
 
@@ -40,7 +40,7 @@ import {
   defineFeature,
   defineProvider,
   type ProviderDefinition,
-} from "@rovixjs-internal/core";
+} from "@rovixjs/core";
 
 export interface LoggerPort {
   info(message: string): void;
@@ -108,7 +108,7 @@ When you want interface-driven loose coupling (e.g., swapping a Drizzle reposito
 
 ## 4. Class Controllers, Middleware & Mounting Rules
 
-Use `defineController` from `@rovixjs-internal/router` to pair a controller class with a path prefix, middleware, and route action map.
+Use `defineController` from `@rovixjs/router` to pair a controller class with a path prefix, middleware, and route action map.
 
 > [!WARNING]
 > **Controller Mounting & DI Container Visibility**
@@ -118,8 +118,8 @@ Use `defineController` from `@rovixjs-internal/router` to pair a controller clas
 **File:** `src/class-based/audit-controller.ts`
 
 ```ts
-import { type ClassConstructor, defineController } from "@rovixjs-internal/router";
-import type { RouteContext } from "@rovixjs-internal/router";
+import { type ClassConstructor, defineController } from "@rovixjs/router";
+import type { RouteContext } from "@rovixjs/router";
 import { AuditService } from "./di-basics.js";
 
 export class HealthAuditController {
@@ -147,15 +147,15 @@ export const healthAuditControllerDef = defineController({
 
 > [!NOTE]
 > **Why `as unknown as ClassConstructor`?**
-> `@rovixjs-internal/router`'s `ClassConstructor<T>` is typed as `new (...args: readonly unknown[]) => T`, whereas concrete controllers declare strongly typed constructor parameters (`constructor(audit: AuditService)`). Asserting `as unknown as ClassConstructor` bridges typed constructors cleanly into `defineController` while `static readonly inject` supplies the runtime arguments from DI.
+> `@rovixjs/router`'s `ClassConstructor<T>` is typed as `new (...args: readonly unknown[]) => T`, whereas concrete controllers declare strongly typed constructor parameters (`constructor(audit: AuditService)`). Asserting `as unknown as ClassConstructor` bridges typed constructors cleanly into `defineController` while `static readonly inject` supplies the runtime arguments from DI.
 
 ### Class-Based Middleware, Guards & Validators
 
 Classes encapsulate reusable stateful or configurable policies without decorators:
 
 ```ts
-import { ForbiddenError, type HttpMiddleware } from "@rovixjs-internal/http";
-import type { RouteContext } from "@rovixjs-internal/router";
+import { ForbiddenError, type HttpMiddleware } from "@rovixjs/http";
+import type { RouteContext } from "@rovixjs/router";
 
 // Class-based Guard
 export class RoleGuard {
@@ -175,7 +175,7 @@ export class RoleGuard {
   }
 }
 
-// Class-based ValidationSchema (implements @rovixjs-internal/validation ValidationSchema<T>)
+// Class-based ValidationSchema (implements @rovixjs/validation ValidationSchema<T>)
 export class NonEmptyEmailValidator {
   validate(raw: unknown) {
     if (typeof raw === "object" && raw !== null && "email" in raw) {
@@ -237,24 +237,24 @@ import {
   defineFeature,
   defineProvider,
   type ProviderDefinition,
-} from "@rovixjs-internal/core";
+} from "@rovixjs/core";
 import {
   ConflictError,
   NotFoundError,
   createHttpErrorHandler,
-} from "@rovixjs-internal/http";
-import { createNodeHttpApplication } from "@rovixjs-internal/node";
+} from "@rovixjs/http";
+import { createNodeHttpApplication } from "@rovixjs/node";
 import {
   defineController,
   type ClassConstructor,
   type RouteContext,
-} from "@rovixjs-internal/router";
+} from "@rovixjs/router";
 import {
   validateRequest,
   type ValidationIssue,
   type ValidationResult,
   type ValidationSchema,
-} from "@rovixjs-internal/validation";
+} from "@rovixjs/validation";
 
 export interface UserEntity {
   readonly id: string;
@@ -547,7 +547,7 @@ import assert from "node:assert/strict";
 import { IncomingMessage } from "node:http";
 import { Socket } from "node:net";
 import { Readable } from "node:stream";
-import type { NodeHttpRequest } from "@rovixjs-internal/node";
+import type { NodeHttpRequest } from "@rovixjs/node";
 import { buildClassUsersApp } from "./users-api.js";
 
 function mockRequest(method: string, url: string, json?: unknown): NodeHttpRequest {
@@ -616,7 +616,7 @@ import assert from "node:assert/strict";
 import { IncomingMessage } from "node:http";
 import { Socket } from "node:net";
 import { Readable } from "node:stream";
-import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs-internal/node";
+import { createNodeHttpApplication, type NodeHttpRequest } from "@rovixjs/node";
 import { USER_REPOSITORY_TOKEN, usersClassFeature, usersControllerDef } from "./users-api.js";
 
 const stubRequest: NodeHttpRequest = {
@@ -672,7 +672,7 @@ Notice `new UsersController(...)` itself also stays directly unit-testable if yo
 ### Limitations to Watch
 1. **`static readonly inject` Discipline**: Omitting `static readonly inject` on a class with constructor parameters causes `ProviderMetadataError` at container startup.
 2. **strict `erasableSyntaxOnly` Rules**: Avoid `constructor(private readonly x: T)` shorthand; declare explicit class fields and assign them in the constructor.
-3. **Router Type Adaptation**: When passing a controller class with a typed constructor into `defineController`, cast `MyController as unknown as ClassConstructor` (the `@rovixjs-internal/router` constructor signature uses `...args: readonly unknown[]`).
+3. **Router Type Adaptation**: When passing a controller class with a typed constructor into `defineController`, cast `MyController as unknown as ClassConstructor` (the `@rovixjs/router` constructor signature uses `...args: readonly unknown[]`).
 
 ---
 
